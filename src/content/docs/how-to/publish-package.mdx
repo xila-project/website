@@ -1,0 +1,40 @@
+---
+title: "Publish a package"
+docType: how-to
+description: "Publish a released, signed package version in the Xila registry with an issue form, without a fork or local tools."
+---
+
+This guide shows how to publish a package version in the registry from your browser. The registry stores format 4 entries. To prepare the entry yourself, see [Submit a package](/how-to/submit-package/).
+
+## Before you begin
+
+- Build a signed package and keep its public key. See [Package an application](/how-to/package-application/). The public key is the package key. Each package has its own key.
+- Release the `.xpk` at an HTTPS URL. The archive can be at most 16 MiB. For an automatic publication, attach it to a GitHub release of the repository that the signed manifest names as the package source (`metadata.source`).
+- Have a GitHub account.
+- Have the raw 32-byte Ed25519 public key in base64, for example the output of `base64 -w0 package.pub`.
+- For the first version of a package, own the namespace of the package identifier. The submission workflow accepts two namespaces: `dev.xila` (with the domain proof of the official website) and `io.github.<account>`, when the submitting GitHub account is `<account>`. For any other namespace, ask a maintainer to add the first entry with a pull request.
+
+## Steps
+
+1. Open the [Submit a package](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) form in the registry repository.
+2. In **Archive URL**, give the HTTPS URL of the `.xpk`.
+3. Optional: in **Archive SHA-256**, give the SHA-256 of the archive, or the HTTPS URL of its `.sha256` file. The workflow refuses the archive if the digest differs.
+4. In **Package public key**, give the base64 form of the package public key.
+5. Confirm that you control the package key and that you may publish the package, then submit the issue.
+6. Wait for the comment of the submission workflow on the issue. If the workflow refused the submission, edit the issue description. The workflow runs again after an edit that changes the description.
+
+## Verify the result
+
+The workflow downloads the archive, verifies its signature, generates the registry entry, validates the registry and opens a pull request. The registry workflow signs the entry with the repository key when it publishes the registry. You do not sign the entry. The workflow comments one of these results:
+
+- **Published:** the pull request merged automatically and the registry was signed and deployed. This happens only for a new version of a package that is already in the registry, when all these conditions are true: the archive is a WebAssembly (Wasm) package, the archive uses the current package key, and the archive is an asset of a GitHub release of the source repository in the signed manifest. The entry is at `https://registry.xila.dev/packages/<identifier, dots as />/<version>.json`.
+- **Waits for a maintainer review:** the pull request stays open until a maintainer merges it. A maintainer reviews the first version of every package, every native executable and every archive from another source.
+- **Already in the registry:** published versions are immutable. Release a new version and submit it. The workflow closes the issue as not planned.
+- **Refused:** the comment quotes the reason, for example a signature made by another key, an archive digest that differs, or a first version in a namespace that the workflow cannot verify.
+
+## Related
+
+- [Submit a package](/how-to/submit-package/)
+- [Package an application](/how-to/package-application/)
+- [Package management](/explanation/package-management/)
+- [Registry README](https://github.com/xila-project/registry#publishing-a-version)
