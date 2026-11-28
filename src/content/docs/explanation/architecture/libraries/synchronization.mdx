@@ -27,7 +27,7 @@ The crate re-exports concurrency tools from `embassy-sync`:
 
 ### Portable reference counting
 
-The <Api path="synchronization::Arc" /> and <Api path="synchronization::Weak" /> types are re-exports from `portable_atomic_util` (<CodeReference path="libraries/synchronization/src/arc/mod.rs" />). That crate provides atomic reference counting. A target without atomic compare-and-swap instructions, such as the ESP32-C2, ESP32-C3 and ESP32-S2, needs a backend from `portable-atomic`: the firmware must enable its `unsafe-assume-single-core` or `critical-section` feature. The `synchronization` crate does not select the backend.
+The <Api path="synchronization::Arc" /> and <Api path="synchronization::Weak" /> types are re-exports from `portable_atomic_util` (<CodeReference path="libraries/synchronization/src/arc.rs" />). That crate provides atomic reference counting. A target without atomic compare-and-swap instructions, such as the ESP32-C2, ESP32-C3 and ESP32-S2, needs a backend from `portable-atomic`: the firmware must enable its `unsafe-assume-single-core` or `critical-section` feature. The `synchronization` crate does not select the backend.
 
 The following diagram shows the categorization of synchronization primitives and the reference-counted pointer re-export:
 
