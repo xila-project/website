@@ -1,0 +1,19 @@
+# Design decisions
+
+This folder holds the decision records of this repository. Each record is one Markdown file named `NNNN-short-title.md`, where `NNNN` is a four-digit number in date order inside this repository. A record states one design decision, the context, the reasons, the impact on the design priorities (RAM, flash memory, CPU time, security and stability, maintainability), the rejected alternatives and the consequences. The header of a record gives its status, its date, its source, the crates or packages it concerns (`Crates:`), and the event or measurement that should make someone revisit it (`Review trigger:`). Records are written in ASD-STE100 Simplified Technical English: one idea per sentence, short active sentences, present tense, the same term for the same concept, no em or en dashes. A record has `Source: Recorded (link)` when a pull request, issue, commit or document states the decision, or `Source: Inferred` when the code and the history show a deliberate choice without a recorded decision. Never rewrite an accepted record: a change of decision is a new record that supersedes the old one, and the old one gets `Superseded by NNNN`. Read this folder before you change a design that a record covers, and add or supersede a record when you make a design choice.
+
+| Number | Title                                                                | Status             | Date       |
+| ------ | -------------------------------------------------------------------- | ------------------ | ---------- |
+| 0001   | Build the documentation site with VitePress and Pagefind search      | Superseded by 0005 | 2026-01-11 |
+| 0002   | Render diagrams with Mermaid in the browser                          | Superseded by 0008 | 2026-01-12 |
+| 0003   | License the website under Apache 2.0                                 | Accepted           | 2026-10-15 |
+| 0004   | Machine-check documentation links and source references              | Accepted           | 2026-10-28 |
+| 0005   | Build the site with Astro and Starlight                              | Accepted           | 2026-11-07 |
+| 0006   | Organize the documentation with Diátaxis and write it from the code  | Accepted           | 2026-11-17 |
+| 0007   | Write every page in ASD-STE100 Simplified Technical English          | Accepted           | 2026-11-24 |
+| 0008   | Render every diagram with D2 at build time                           | Accepted           | 2026-11-24 |
+| 0009   | Publish the Rust API documentation as pages of the site              | Accepted           | 2026-11-24 |
+| 0010   | Read the package registry from the browser in the catalog            | Accepted           | 2026-11-24 |
+| 0011   | Show the browser demonstration in a frame of the site                | Accepted           | 2026-11-24 |
+| 0012   | Move pages directly and add no redirects while pre-production        | Accepted           | 2026-11-24 |
+| 0013   | Group the sidebar into reader paths with labels equal to page titles | Accepted           | 2026-11-24 |

@@ -8,6 +8,10 @@ This root `AGENTS.md` applies to the entire repository. If a more specific `AGEN
 
 `AGENTS.md` is the canonical agent instruction file. Compatibility aliases such as `CLAUDE.md` and `GEMINI.md` should point to this file rather than duplicate its contents. Edit `AGENTS.md`, not an alias.
 
+## Design decisions
+
+Read `documentation/decisions/` before you change a design that a record covers, and add or supersede a record when you make a design choice.
+
 ## Repository map
 
 | Path                            | Purpose                                                                    |
