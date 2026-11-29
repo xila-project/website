@@ -8,18 +8,18 @@
 
 ## Context
 
-No recorded decision was found. This record is inferred from the code and the history; it states the probable reasons, not a recorded decision. The site was built with Hugo until 2026-01-11. The repository history shows the replacement by VitePress on 2026-01-11 (commit 17d32ec) and the addition of Pagefind full-text search on 2026-01-14 (commit c420814). The README of that era lists the stack: VitePress "for fast, modern documentation", Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
+No recorded decision was found. This record is inferred from the code and the history. It states the probable reasons, not a recorded decision. The site was built with Hugo until 2026-01-11. The repository history shows the replacement by VitePress on 2026-01-11 (commit 17d32ec). It shows the addition of Pagefind full-text search on 2026-01-14 (commit c420814). The README of that era lists the stack. The stack is VitePress "for fast, modern documentation", Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
 
 ## Decision
 
-The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pagefind search at build time and Prettier formatting, replacing Hugo and its Compose deployment. No decision record states the reasons; the probable reason is a static documentation generator that is faster to build and easier to theme than Hugo.
+The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pagefind search at build time and Prettier formatting, replacing Hugo and its Compose deployment. No decision record states the reasons. The probable reason is a static documentation generator. It is faster to build and easier to theme than Hugo.
 
 ## Impact on the design priorities
 
-- RAM: no runtime impact; the output is static HTML plus a prebuilt search index.
+- RAM: no runtime impact. The output is static HTML plus a prebuilt search index.
 - Flash memory: no device impact.
 - CPU time: the search index is built at build time, not per page view.
-- Security and stability: static output on GitHub Pages; no server-side code.
+- Security and stability: static output on GitHub Pages. No server-side code runs.
 - Maintainability: one Node.js project with a documented stack in the README.
 
 ## Alternatives that were rejected
@@ -32,5 +32,5 @@ Superseded by record 0005 (Astro and Starlight, 2026-11-07), which records the r
 
 ## References
 
-- Commit 17d32ec (replace Hugo with VitePress) and commit c420814 (Pagefind) in this repository
-- The README "Documentation stack" section at that revision
+- Commit 17d32ec (replace Hugo with VitePress) and commit c420814 (Pagefind) in this repository.
+- The README "Documentation stack" section at that revision.

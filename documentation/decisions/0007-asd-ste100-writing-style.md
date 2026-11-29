@@ -8,31 +8,31 @@
 
 ## Context
 
-The documentation was rewritten from the code before the project adopted a controlled writing style. Many pages used long sentences, passive voice and em or en dashes, which are hard to read and hard to translate.
+The documentation was rewritten from the code before the project adopted a controlled writing style. Many pages used long sentences, passive voice and em or en dashes. Those are hard to read and hard to translate.
 
 ## Decision
 
-Published documentation is English only and follows ASD-STE100 Simplified Technical English: one idea per sentence, short active sentences (procedural sentences 20 words at most, descriptive sentences 25 words at most), present tense, the same term for the same concept, spelled-out words, no unexplained abbreviations, and no em or en dashes (a hyphen or a comma instead). The rules live in the "Authoring rules" section of `AGENTS.md`, and the page templates contain no dash characters that a copied page would inherit. A style pass over every page is allowed to change wording only, never facts: code blocks, component tags, link targets, anchors and frontmatter keys stay byte-identical, and statements whose meaning cannot be confirmed from the code are listed for a content decision instead of being silently changed.
+Published documentation is English only. It follows ASD-STE100 Simplified Technical English. The style has one idea per sentence and short active sentences. Procedural sentences have 20 words at most. Descriptive sentences have 25 words at most. It uses present tense, the same term for the same concept, spelled-out words and no unexplained abbreviations. It uses no em or en dashes. A hyphen or a comma replaces them. The rules live in the "Authoring rules" section of `AGENTS.md`. The page templates contain no dash characters that a copied page would inherit. A style pass over every page may change wording only, never facts. Code blocks, component tags, link targets, anchors and frontmatter keys stay byte-identical. Statements whose meaning cannot be confirmed from the code are listed for a content decision instead of being silently changed.
 
 ## Impact on the design priorities
 
 - RAM: no runtime impact.
 - Flash memory: shorter sentences reduce page size slightly. Not measured.
 - CPU time: no impact.
-- Security and stability: style-only passes keep facts intact, so the pass cannot introduce errors; unclear statements are flagged, not guessed.
+- Security and stability: style-only passes keep facts intact. The pass cannot introduce errors. Unclear statements are flagged, not guessed.
 - Maintainability: one style for every page and every contributor.
 
 ## Alternatives that were rejected
 
-- Leaving the style to each author: rejected; the pages read inconsistently and translation/paraphrase tools handle controlled English better.
-- Rewriting facts during the style pass: rejected; content changes need their own review against the code.
+- Leaving the style to each author: rejected. The pages read inconsistently. Translation and paraphrase tools handle controlled English better.
+- Rewriting facts during the style pass: rejected. Content changes need their own review against the code.
 
 ## Consequences
 
-Every new page follows the style; CI-style checks grep for em and en dashes in changed files.
+Every new page follows the style. Checks grep for em and en dashes in changed files.
 
 ## References
 
-- AGENTS.md section "Authoring rules"
-- https://github.com/xila-project/website/issues/121
-- https://github.com/xila-project/website/pull/123
+- AGENTS.md section "Authoring rules".
+- https://github.com/xila-project/website/issues/121.
+- https://github.com/xila-project/website/pull/123.
