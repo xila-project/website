@@ -6,7 +6,7 @@ description: "Create a Wasm application from the template, run it in Xila, packa
 
 In this tutorial, you create a WebAssembly (Wasm) application from the Xila template, run it in Xila's headless runtime, and package it as a signed `.xpk` file. At the end, you have a signed package and the steps to publish it in the Xila registry.
 
-The following diagram shows the files that you create in each stage. The last two steps run `xila-package bundle build` and `xila-package bundle archive`.
+The diagram shows how the project becomes a signed package and a registry entry.
 
 <div className="diagram">
 
@@ -16,20 +16,18 @@ direction: down
 project: "Your Rust project" { class: component }
 guest: "hello-xila.wasm" { class: stored }
 runtime: "Xila headless runtime" { class: component }
-bundle: "Signed bundle" { class: record }
 archive: "HelloXila.xpk" { class: stored }
 entry: "Registry entry" { class: record }
 
 project -> guest: cargo build
 guest -> runtime: docker run
-guest -> bundle: bundle build
-bundle -> archive: bundle archive
+project -> archive: xila-package build
 archive -> entry: release and submission
 ```
 
 </div>
 
-The project builds a guest. The runtime runs the guest in developer mode. The package tool signs the guest into a bundle and an archive. The registry lists the released archive.
+The runtime runs the compiled guest in developer mode. The package builder creates the signed archive from the same project. The registry lists the released archive.
 
 ## Before you begin
 
@@ -59,6 +57,12 @@ This tutorial builds a Wasm application. The Xila project also has a [Rust nativ
    ```toml
    name = "hello-xila"
    ```
+
+   In `[package.metadata.xila]`, change `artifact` to
+   `target/{target}/release/hello-xila.wasm`. In `[package.metadata.xila.application]`,
+   set `entrypoint` to `executables/hello-xila.wasm` and `display_name` to
+   `Hello Xila`. In `shortcut.json`, set `name` to `Hello Xila` and change the
+   guest argument to `@bundle/executables/hello-xila.wasm`.
 
 3. In the project directory, open `src/main.rs`. Change the greeting in the function that has the `wasm32` condition:
 
@@ -149,35 +153,22 @@ Xila runs only guests from an installed package. The `--developer-mode` option a
 
    Cargo installs the `xila-package` command in `~/.cargo/bin`. The `xila package` command of the [Xila tools](https://github.com/xila-project/tools) runs the same code with the same subcommands.
 
-2. In the project directory, create the package source directory. Replace `example` in the identifier with your GitHub account name in lowercase. The identifier must have at least three parts. The registry gives a package identifier only to the developer key that holds its namespace.
+2. In `Cargo.toml`, set `name` in `[package.metadata.xila]` to
+   `io.github.example.hello-xila`. Replace `example` with your GitHub account
+   name in lowercase. The registry gives a package identifier only to the
+   developer key that holds its namespace.
 
-   ```sh
-   xila-package bundle init ./package io.github.example.hello-xila 0.1.0 wasm32-wasip1 \
-     --xila-version 0.1 \
-     --entrypoint executables/hello-xila.wasm \
-     --display-name "Hello Xila"
+   Add the catalog metadata to `Cargo.toml` and replace the source URL with
+   the URL of your repository.
+
+   ```toml
+   [package.metadata.xila.metadata]
+   summary = "Prints a greeting."
+   license = "MIT"
+   source = "https://github.com/example/hello-xila"
    ```
 
-   The command creates `package/xila-package.json` and the directories `package/executables` and `package/resources`.
-
-3. In the project directory, copy the application into the package source:
-
-   ```sh
-   cp target/wasm32-wasip1/release/hello-xila.wasm package/executables/
-   ```
-
-4. Open `package/xila-package.json`. Replace `"metadata":null` with the description of your package. The registry copies this text into its entry. Replace the source URL with the URL of your repository.
-
-   ```json
-   "metadata": {
-     "summary": "Prints a greeting.",
-     "license": "MIT",
-     "source": "https://github.com/example/hello-xila",
-     "homepage": null
-   }
-   ```
-
-5. In the project directory, create a signing key pair outside the project. The command creates the files `private.seed` and `public.key`.
+3. In the project directory, create a signing key pair outside the project.
 
    ```sh
    mkdir ../hello-xila-keys
@@ -185,27 +176,25 @@ Xila runs only guests from an installed package. The `--developer-mode` option a
    ```
 
    :::caution
-   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. The command never overwrites an existing key file.
+   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. The command refuses to overwrite an existing key file.
    :::
 
-6. In the project directory, build and sign the bundle:
+4. In the project directory, build the signed package.
 
    ```sh
-   xila-package bundle build ./package ./target/HelloXila.app \
-     --signing-key ../hello-xila-keys/private.seed
+   xila-package build . --signing-key ../hello-xila-keys/private.seed --output target/HelloXila.xpk
    ```
 
-   The command prints nothing. The directory `target/HelloXila.app` has the files `.xila/manifest.json`, `.xila/manifest.sig` and `executables/hello-xila.wasm`. The manifest lists the size and the SHA-256 hash of every file. The signature covers the manifest.
+   The builder runs Cargo, signs the manifest and verifies the package.
+   It prints the path `target/HelloXila.xpk`.
 
-7. In the same directory, verify the bundle with your public key. Then create the archive and verify it:
+5. In the same directory, verify the archive against your public key.
 
    ```sh
-   xila-package bundle verify ./target/HelloXila.app --public-key ../hello-xila-keys/public.key
-   xila-package bundle archive ./target/HelloXila.app ./target/HelloXila.xpk
-   xila-package verify ./target/HelloXila.xpk ../hello-xila-keys/public.key
+   xila-package verify target/HelloXila.xpk ../hello-xila-keys/public.key
    ```
 
-   Each command prints nothing and exits with status `0`. The file `target/HelloXila.xpk` is your package. It has the same three files as the bundle, and the manifest comes first.
+   The verification exits with status `0`.
 
 ## Publish the package
 
@@ -246,7 +235,7 @@ Your signing keys stay in `../hello-xila-keys`. Keep them if you want to publish
 
 ## Next steps
 
-- [Add a launcher shortcut](/how-to/add-shortcut/) so that the graphical shell lists your application.
+- [Customize the launcher shortcut](/how-to/add-shortcut/) for the graphical shell.
 - [Package an application](/how-to/package-application/) for the package options in detail.
 - [Guest API](/reference/guest/) to read what a guest can call.
 - [Package management](/explanation/package-management/) to learn how the registry and the signing keys work together.
