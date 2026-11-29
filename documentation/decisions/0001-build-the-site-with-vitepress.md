@@ -8,7 +8,7 @@
 
 ## Context
 
-No recorded decision was found. This record is inferred from the code and the history; it states the probable reasons, not a recorded decision. The site was a Hugo site deployed with Docker Compose until 2026-01-11. The repository history shows the replacement by VitePress on 2026-01-11 (commit 17d32ec) and the addition of Pagefind full-text search on 2026-01-14 (commit c420814). The README of that era lists the stack: VitePress "for fast, modern documentation", Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
+No recorded decision was found. This record is inferred from the code and the history; it states the probable reasons, not a recorded decision. The site was built with Hugo until 2026-01-11. The repository history shows the replacement by VitePress on 2026-01-11 (commit 17d32ec) and the addition of Pagefind full-text search on 2026-01-14 (commit c420814). The README of that era lists the stack: VitePress "for fast, modern documentation", Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
 
 ## Decision
 
@@ -24,7 +24,7 @@ The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pa
 
 ## Alternatives that were rejected
 
-- Keeping Hugo with Docker Compose: replaced on 2026-01-11. The history does not record the reason.
+- Keeping Hugo: replaced on 2026-01-11. The history does not record the reason.
 
 ## Consequences
 

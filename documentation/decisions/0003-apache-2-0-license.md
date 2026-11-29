@@ -8,7 +8,7 @@
 
 ## Context
 
-The website carried the GPL license text from the Hugo era. Core changed its license to Apache 2.0 in core pull request #313, and the public repositories of the project had to match, because the site, the code and the documentation are one project.
+The website carried the GPL license text until 2026-10-15. Core changed its license to Apache 2.0 in core pull request #313, and the public repositories of the project had to match, because the site, the code and the documentation are one project.
 
 ## Decision
 
