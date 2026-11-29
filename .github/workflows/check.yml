@@ -77,10 +77,12 @@ jobs:
       - name: "Setup | Published API index"
         run: mise exec -- npm run docs:api-index
 
+      # API links stay warnings here: the published index lags behind a Core
+      # rename until the next deployment. The rustdoc job checks them strictly
+      # against the API built from Core and Applications main.
       - name: "Validate | Documentation and references"
         env:
           XILA_STRICT_SOURCE_REFERENCES: "1"
-          XILA_STRICT_API_LINKS: "1"
           XILA_CORE_PATH: ${{ github.workspace }}/.reference-checkouts/core
           XILA_APPLICATIONS_PATH: ${{ github.workspace }}/.reference-checkouts/applications
           XILA_PLATFORMS_PATH: ${{ github.workspace }}/.reference-checkouts/platforms

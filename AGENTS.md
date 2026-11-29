@@ -201,7 +201,7 @@ The documentation validator checks:
 - non-empty `description` frontmatter on substantive pages;
 - rendered internal links;
 - rendered anchors;
-- `rust:` links, `Api` components and links to `/api/` against the API index, when an index or the API pages are available (a broken API link is a warning, or an error with `XILA_STRICT_API_LINKS=1`, which CI sets);
+- `rust:` links, `Api` components and links to `/api/` against the API index, when an index or the API pages are available (a broken API link is a warning, or an error with `XILA_STRICT_API_LINKS=1`, which the CI rustdoc and deployment jobs set; the documentation job checks against the published index, which lags behind a Core rename, so it keeps API links as warnings);
 - `CodeReference` source paths when a Core checkout is available at `XILA_CORE_PATH` or `../core`.
 
 If Core is unavailable, the validator explicitly skips Core source-path checks. Report that limitation rather than implying those references were verified.
