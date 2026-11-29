@@ -31,15 +31,17 @@ Account records persist as JSON files inside the virtual file system:
 - User records: `/system/accounts/users/<user_name>`
 - Group records: `/system/accounts/groups/<group_name>`
 
-The library serializes and deserializes records with `miniserde`. The <Api path="authentication::User" /> struct stores:
+The library serializes and deserializes records with `miniserde`. The <Api path="authentication::user::User" /> struct stores:
 
+- `version`: user record format version.
 - `identifier`: unique 16-bit user identifier (`u16`).
 - `name`: human-readable username string.
 - `primary_group`: primary group identifier (`u16`).
+- `home`: path to the user's home directory.
 - `hash`: SHA-512 hexadecimal digest string.
 - `salt`: 16-character random salt string.
 
-The <Api path="authentication::Group" /> struct stores:
+The <Api path="authentication::group::Group" /> struct stores:
 
 - `identifier`: unique 16-bit group identifier (`u16`).
 - `name`: human-readable group name string.
@@ -47,16 +49,16 @@ The <Api path="authentication::Group" /> struct stores:
 
 ### Seeded accounts
 
-First-install provisioning uses the <Api path="authentication::initialize_seeded" /> helper to initialize reference images:
+First-install provisioning uses the <Api path="authentication::seed::initialize_seeded" /> helper to initialize reference images:
 
 1. Check for the seed marker file at `SEED_PENDING_PATH` (`/system/accounts/.seed-pending`).
 2. Verify that the file contents match `SEED_PENDING_CONTENT` (`b"xila-seed-v1\n"`).
-3. Load existing users and groups via `load_all_users_and_groups`.
-4. If the marker is present, seed the `administrator` group (identifier 1000) and user (identifier 1000) with an empty password.
-5. Write records atomically to temporary files (`.seed-group.tmp` and `.seed-user.tmp`), then rename them to their final paths.
+3. Load existing users and groups into the users manager.
+4. If the marker is present, create the `administrator` group and user if they are missing. Both have identifier 1000. The new user has no password.
+5. Write each new record to a temporary file (`.seed-group.tmp` or `.seed-user.tmp`), then rename the file to its final path.
 6. Delete `/system/accounts/.seed-pending`.
 
-An unmarked disk never authorizes account creation or password replacement during startup.
+An unmarked disk never authorizes account creation or password replacement during startup. A seeded administrator must set a password with <Api path="authentication::user::set_first_password" /> before a session can start.
 
 ### Account helpers and runtime operations
 
@@ -65,16 +67,16 @@ The <Api path="authentication::Context" /> struct bundles references to the virt
 - <Api path="authentication::load_all_users_and_groups" />: Scan
   `/system/accounts/groups` and `/system/accounts/users`. Register every record
   in the users manager.
-- <Api path="authentication::authenticate_user" />: Read the user record,
+- <Api path="authentication::user::authenticate_user" />: Read the user record,
   compute the SHA-512 hash with the stored salt, compare the result, and return
   the verified user identifier.
-- <Api path="authentication::create_user" />: Allocate a new user identifier,
-  add the account to the users manager, generate a salt, hash the password, and
-  write the user JSON file.
+- <Api path="authentication::user::create_user" />: Allocate a new user
+  identifier, add the account to the users manager, generate a salt, hash the
+  password, and write the user JSON file.
 - `change_user_password`: Generate a new random salt, compute the new password hash, and update the stored record.
 - `change_user_name`: Update the username field and rename the file in `/system/accounts/users/`.
-- <Api path="authentication::create_group" />: Allocate a group identifier,
-  register it in the users manager, and write the group JSON file.
+- <Api path="authentication::group::create_group" />: Allocate a group
+  identifier, register it in the users manager, and write the group JSON file.
 
 User and group mutations are serialized: one asynchronous mutex guards every create, rename, remove and password change, so the file system and the users manager stay in step. Password changes hold the mutex until they finish using the temporary record. Records are created with exclusive file creation and removed again when registration fails, and a renamed user record is moved back when the users manager rejects the new name.
 
@@ -105,7 +107,7 @@ auth -> client: Ok(UserIdentifier) { class: optional }
 
 </div>
 
-A client calls `authenticate_user` with a username and password. The library reads the user file from the virtual file system to get the stored salt and hash. It opens `/devices/compute/hasher`, selects SHA-512, writes the password and salt bytes, and reads the digest. If the digest matches the stored hash, the library returns the user identifier.
+A client calls `authenticate_user` with a username and password. The library reads the user file from the virtual file system. If the account has no password, it returns `PasswordNotSet`. Otherwise, it opens `/devices/compute/hasher`, selects SHA-512, writes the password and salt bytes, and reads the digest. If the non-empty password matches the stored hash, the library returns the user identifier. If an empty password matches an older record, the library returns `PasswordNotSet`.
 
 ## Design choices and trade-offs
 
@@ -124,14 +126,14 @@ A client calls `authenticate_user` with a username and password. The library rea
 - <Api path="authentication" />: package documentation and root exports.
 - <Api path="authentication::Context" />: context bundling virtual file system,
   task, and user managers.
-- <Api path="authentication::User" />: user account data model.
-- <Api path="authentication::Group" />: user group data model.
-- <Api path="authentication::authenticate_user" />: verifies credentials against
-  stored records.
-- <Api path="authentication::create_user" />: creates and persists a new user
-  account.
-- <Api path="authentication::initialize_seeded" />: provisions default accounts
-  when a seed marker exists.
+- <Api path="authentication::user::User" />: user account data model.
+- <Api path="authentication::group::Group" />: user group data model.
+- <Api path="authentication::user::authenticate_user" />: verifies credentials
+  against stored records.
+- <Api path="authentication::user::create_user" />: creates and persists a new
+  user account.
+- <Api path="authentication::seed::initialize_seeded" />: provisions default
+  accounts when a seed marker exists.
 - <Api path="authentication::load_all_users_and_groups" />: loads persisted
   accounts into the users manager.
 

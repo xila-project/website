@@ -22,7 +22,7 @@ The host API documentation is the rustdoc of the Rust crates in the Core workspa
 
 ## Cargo features
 
-The `xila` crate in <CodeReference path="core/Cargo.toml" /> is a `#![no_std]` façade (<CodeReference path="core/src/lib.rs" />). It re-exports Core workspace subsystems and libraries under unified names. These modules, among others, are always available without optional features: `authentication`, `executable`, `file_system`, `internationalization` (via `embedded-i18n`), `little_fs`, `log`, `memory`, `shared`, `synchronization`, `task`, `time`, `users`, and `virtual_file_system`.
+The `xila` crate in <CodeReference path="core/Cargo.toml" /> is a `#![no_std]` façade (<CodeReference path="core/src/lib.rs" />). It re-exports Core workspace subsystems and libraries under unified names. These modules, among others, are always available without optional features: `authentication`, `executable`, `file_system`, `internationalization` (via `embedded-i18n`), `little_fs`, `log`, `memory`, `shared`, `task`, `time`, `users`, and `virtual_file_system`.
 
 | Feature                       | Default | Effect                                                                                                 |
 | ----------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
@@ -72,7 +72,6 @@ The `xila` crate in <CodeReference path="core/Cargo.toml" /> is a `#![no_std]` f
 | <Api path="neural_network" />             | `xila-neural-network`  | Synchronous machine learning model loader and tensor inference traits. See [Neural network](/explanation/architecture/libraries/neural_network/).                                                                  |
 | <Api path="peripherals" />                | `xila-peripherals`     | Base traits and types for hardware peripheral bus access (`adc`, `gpio`, `i2c`, `pwm`, `spi`, `uart`). See [Peripherals](/explanation/architecture/libraries/peripherals/).                                        |
 | <Api path="shared" />                     | `xila-shared`          | Type-erased buffer representations (`AnyByLayout`), numeric formatting, and common data structures. See [Shared](/explanation/architecture/libraries/shared/).                                                     |
-| <Api path="synchronization" />            | `xila-synchronization` | Asynchronous synchronization primitives (`Mutex`, `RwLock`, `Channel`, `Signal`, `OnceLock`) backed by Embassy. See [Synchronization](/explanation/architecture/libraries/synchronization/).                       |
 | <Api path="testing" />                    | `xila-testing`         | Host test environment and mock devices for unit and integration testing without platform drivers. See [Testing](/explanation/architecture/libraries/testing/).                                                     |
 | <DocsRsReference crate="embedded-i18n" /> | `embedded-i18n`        | Re-exported as `xila::internationalization` for compile-time localized string catalogs and runtime lookup (`i18n!`, `t!`). See [Internationalization](/explanation/architecture/libraries/internationalization/).  |
 

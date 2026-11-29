@@ -4,7 +4,6 @@ docType: explanation
 description: "In-memory test environment, mock hardware devices, and integration test helpers."
 ---
 
-import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
 The `testing` crate provides minimal `std` test infrastructure for Xila unit and integration tests without requiring platform drivers or physical hardware. It lives in the Core repository under `libraries/testing/` and is published as the `xila-testing` package.
@@ -17,28 +16,30 @@ Testing operating system components such as the virtual file system, the task ma
 
 ### Test harness devices
 
-The crate provides lightweight, deterministic character devices:
+The test environment uses devices and helpers from these Core crates:
 
-- <Api path="testing::TimeDevice" />: Mock clock implementing
-  `DirectCharacterDevice`. It responds to `GET_SYSTEM_TIME` control commands and
-  reads microsecond timestamps from the host system time.
-- <Api path="testing::RandomDevice" />: Entropy source implementing
+- <Api path="testing_support::TimeDevice" />: Host wall clock. Reads return a
+  `Duration` since the Unix epoch. The device also implements
+  `time::RealtimeSource` to initialize the real-time clock.
+- <Api path="testing_support::RandomDevice" />: Entropy source implementing
   `DirectCharacterDevice`. It fills byte buffers using the host `getrandom`
   crate.
-- <Api path="testing::ConsoleDevice" />: Implements `DirectCharacterDevice` with
-  `Input`, `Output`, and `Error` variants. It routes standard I/O through the
-  host standard input, output, and error streams.
-- <Api path="testing::HashDevice" />: Cryptographic hash device implementing
-  `DirectCharacterDevice`. It handles the `SET_ALGORITHM` control command with
-  SHA-256 and SHA-512 via the `sha2` crate. It streams input data into the
-  internal hash state and outputs the digest on read.
-- <Api path="testing::Logger" />: Simple logger implementing the `log::Log`
-  trait.
-- <Api path="testing::MemoryManager" />: In-memory heap manager backed by
-  `std::alloc::System`.
-- <Api path="testing::HeadlessScreenDevice" />: 800×600 pixel in-memory frame
-  buffer (enabled by the `graphics` Cargo feature) implementing graphics device
-  operations without creating host desktop windows.
+- <Api path="testing_support::ConsoleDevice" />: Implements
+  `DirectCharacterDevice` with `Input`, `Output`, and `Error` variants. It
+  routes standard I/O through the host standard input, output, and error
+  streams.
+- <Api path="drivers_core::HashDevice" />: Cryptographic hash device
+  implementing `DirectCharacterDevice`. It handles the `SET_ALGORITHM` control
+  command with SHA-256, SHA-512 and other SHA-2 variants via the `sha2` crate.
+  It streams input data into the internal hash state and outputs the digest on
+  read.
+- <Api path="testing_support::logger::Logger" />: Simple logger implementing the
+  `log::Log` trait.
+- <Api path="testing_support::MemoryManager" />: In-memory heap manager backed
+  by `std::alloc::System`.
+- <Api path="graphics::headless_screen::HeadlessScreenDevice" />: Graphics
+  device that renders to an in-memory frame buffer without opening a desktop
+  window.
 
 ### In-memory environment bootstrap
 
@@ -67,7 +68,7 @@ The bootstrap runs these steps in order:
    - `/devices/standard_io/null` (`drivers_core::NullDevice`)
    - `/devices/compute/hasher` (`HashDevice`)
 7. If `network_enabled` is true, initialize the network manager without physical network interfaces or active HTTP clients.
-8. Seed the default `administrator` group and user (identifier 1000) with an empty password.
+8. Create the `administrator` group (identifier 1000) and user. Use <Api path="testing::administrator_password" /> to get the random password shared by tests in the same process.
 9. Set the default environment variables `Paths` = `/` and `Host` = `xila`.
 10. Open and return `Standard<'static>` streams bound to `/devices/standard_io/*`.
 
@@ -119,11 +120,12 @@ The initializer formats an in-memory LittleFS instance and creates the default d
   environment.
 - <Api path="testing::load_file" />: copies a host file into the in-memory
   virtual file system.
-- <Api path="testing::TimeDevice" />: mock clock character device.
-- <Api path="testing::RandomDevice" />: mock entropy character device.
-- <Api path="testing::HashDevice" />: mock cryptographic hash character device.
-- <Api path="testing::HeadlessScreenDevice" />: off-screen 800×600 framebuffer
-  screen device.
+- <Api path="testing_support::TimeDevice" />: mock clock character device.
+- <Api path="testing_support::RandomDevice" />: mock entropy character device.
+- <Api path="drivers_core::HashDevice" />: software cryptographic hash character
+  device.
+- <Api path="graphics::headless_screen::HeadlessScreenDevice" />: off-screen
+  graphics device.
 
 ## Related
 
