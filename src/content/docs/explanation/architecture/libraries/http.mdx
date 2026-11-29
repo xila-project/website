@@ -74,15 +74,13 @@ decoder -> decoded: compact payload in place
 
 Incoming data contains chunk boundaries, hexadecimal lengths, and carriage-return line feeds. The decoder strips the delimiter tokens and copies payload bytes toward the start of the buffer. The decoded content is then ready for the application, without separate copy buffers.
 
-### Request and response builders
+### Request builder and parsers
 
 The library also supplies fixed-buffer formatting and parsing abstractions:
 
 - <Api path="xila_http::HttpRequestBuilder" />: Formats request lines, headers,
   and payloads into a byte slice.
 - `HttpRequestParser`: Parses request method, path, and headers from an input buffer.
-- <Api path="xila_http::HttpResponseBuilder" />: Formats response status lines,
-  headers, and chunked frames via `add_chunk` and `finish_chunks`.
 - `HttpResponseParser`: Extracts response status code, headers, and body slices from a buffer.
 
 ## Design choices and trade-offs
@@ -107,10 +105,8 @@ The library also supplies fixed-buffer formatting and parsing abstractions:
   framing.
 - <Api path="xila_http::HttpRequestBuilder" />: fixed-buffer HTTP request
   builder.
-- <Api path="xila_http::HttpResponseBuilder" />: fixed-buffer HTTP response and
-  chunk builder.
 
 ## Related
 
 - [Network](/explanation/architecture/subsystems/network/): Network sockets and interface management.
-- [Shared](/explanation/architecture/libraries/shared/): Reusable URL parsing and utility re-exports.
+- [Shared](/explanation/architecture/libraries/shared/): Cross-cutting primitives such as layout-based type erasure.
