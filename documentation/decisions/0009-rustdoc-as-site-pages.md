@@ -1,4 +1,4 @@
-# 0006. Publish the Rust API documentation as pages of the site
+# 0009. Publish the Rust API documentation as pages of the site
 
 - Status: Accepted
 - Date: 2026-11-24
@@ -30,7 +30,7 @@ The rustdoc output of Core (host) and Applications (guest) is published as real 
 
 ## Consequences
 
-Revisit if docs.rs becomes possible for the Xila crates or if rustdoc JSON becomes stable. The former `/rustdoc/` URLs get no redirect while the site is pre-production (record 0009).
+Revisit if docs.rs becomes possible for the Xila crates or if rustdoc JSON becomes stable. The former `/rustdoc/` URLs get no redirect while the site is pre-production (record 0012).
 
 ## References
 

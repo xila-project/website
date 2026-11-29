@@ -1,4 +1,4 @@
-# 0009. Move pages directly and add no redirects while pre-production
+# 0012. Move pages directly and add no redirects while pre-production
 
 - Status: Accepted
 - Date: 2026-11-24

@@ -1,4 +1,4 @@
-# 0002. Build the site with Astro and Starlight
+# 0005. Build the site with Astro and Starlight
 
 - Status: Accepted
 - Date: 2026-11-07
@@ -12,7 +12,7 @@ The site was built with VitePress. The Xila identity is black and white, square 
 
 ## Decision
 
-The site uses Astro with the Starlight documentation plugin and the `starlight-theme-black` theme, adapted to the Xila black-and-white identity and Montserrat. Pages live in `src/content/docs/`; each page heading is the `title` frontmatter, so Starlight renders it once. The sidebar is explicit in `astro.config.mjs`. `@astrojs/sitemap` generates the sitemap and `robots.txt` points to it. Pages are served with or without a trailing slash (`trailingSlash: "ignore"`), because content links omit it. The deploy workflow uploads `dist/` to GitHub Pages. The home page is a Starlight splash page.
+This record supersedes record 0001 (VitePress). The site uses Astro with the Starlight documentation plugin and the `starlight-theme-black` theme, adapted to the Xila black-and-white identity and Montserrat. Pages live in `src/content/docs/`; each page heading is the `title` frontmatter, so Starlight renders it once. The sidebar is explicit in `astro.config.mjs`. `@astrojs/sitemap` generates the sitemap and `robots.txt` points to it. Pages are served with or without a trailing slash (`trailingSlash: "ignore"`), because content links omit it. The deploy workflow uploads `dist/` to GitHub Pages. The home page is a Starlight splash page.
 
 ## Impact on the design priorities
 

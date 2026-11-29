@@ -1,4 +1,4 @@
-# 0010. Group the sidebar into reader paths with labels equal to page titles
+# 0013. Group the sidebar into reader paths with labels equal to page titles
 
 - Status: Accepted
 - Date: 2026-11-24
@@ -12,7 +12,7 @@ The sidebar was a flat list per section. Labels drifted from the page titles ("B
 
 ## Decision
 
-The sidebar groups pages into reader paths and every sidebar label equals the page title: Tutorials; How-to guides with the groups Run Xila, Build applications and Develop Xila; Reference with the same three groups; Explanation with Architecture (overview, component map, guest applications), then Subsystems, Libraries, Drivers and Executables as siblings, plus a Topics group. Overview pages show one card grid per group. Page titles use the real names (LittleFS, Graphics bindings, Wasm, Package format). When a page moves, its old URL redirects only when compatibility is requested (record 0009); board tabs keep their fragments through the deep-link component.
+The sidebar groups pages into reader paths and every sidebar label equals the page title: Tutorials; How-to guides with the groups Run Xila, Build applications and Develop Xila; Reference with the same three groups; Explanation with Architecture (overview, component map, guest applications), then Subsystems, Libraries, Drivers and Executables as siblings, plus a Topics group. Overview pages show one card grid per group. Page titles use the real names (LittleFS, Graphics bindings, Wasm, Package format). When a page moves, its old URL redirects only when compatibility is requested (record 0012); board tabs keep their fragments through the deep-link component.
 
 ## Impact on the design priorities
 

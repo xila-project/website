@@ -1,4 +1,4 @@
-# 0005. Render every diagram with D2 at build time
+# 0008. Render every diagram with D2 at build time
 
 - Status: Accepted
 - Date: 2026-11-24
@@ -12,7 +12,7 @@ The site had about 50 Mermaid diagrams rendered in the browser. Their colours, s
 
 ## Decision
 
-Every diagram of the site is a D2 block, rendered at build time to a static inline SVG by `astro-d2` (pinned), which runs D2.js as WebAssembly, so the build needs no `d2` binary and the page loads no diagram script. Mermaid was removed entirely (pull request #165). The stylesheet `src/styles/diagrams.css` maps every colour, stroke and font of a diagram to the site theme variables, so one render serves the light and the dark theme. The shared shape vocabulary lives in `src/diagrams/xila.d2` and `scripts/remark-d2-preamble.mjs` prepends it to every block: one shape always means the same kind of thing (cylinder for stored data, document for a signed record, oval for a key, hexagon for hardware, diamond for a decision, thick `trust` arrow for signing or authentication). Every diagram carries a title for assistive technology in the fence metadata. Layout rules keep diagrams crossing-free: plain chains or one top-to-bottom flow under the 832 px content column, short labels, and no `grid-columns` with labelled arrows between cells. In D2, `-->` is a solid arrow, so a returned value or an optional relation needs `class: optional`. Diagrams may be redesigned, not just translated.
+This record supersedes record 0002 (browser-rendered Mermaid). Every diagram of the site is a D2 block, rendered at build time to a static inline SVG by `astro-d2` (pinned), which runs D2.js as WebAssembly, so the build needs no `d2` binary and the page loads no diagram script. Mermaid was removed entirely (pull request #165). The stylesheet `src/styles/diagrams.css` maps every colour, stroke and font of a diagram to the site theme variables, so one render serves the light and the dark theme. The shared shape vocabulary lives in `src/diagrams/xila.d2` and `scripts/remark-d2-preamble.mjs` prepends it to every block: one shape always means the same kind of thing (cylinder for stored data, document for a signed record, oval for a key, hexagon for hardware, diamond for a decision, thick `trust` arrow for signing or authentication). Every diagram carries a title for assistive technology in the fence metadata. Layout rules keep diagrams crossing-free: plain chains or one top-to-bottom flow under the 832 px content column, short labels, and no `grid-columns` with labelled arrows between cells. In D2, `-->` is a solid arrow, so a returned value or an optional relation needs `class: optional`. Diagrams may be redesigned, not just translated.
 
 ## Impact on the design priorities
 

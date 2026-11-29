@@ -1,4 +1,4 @@
-# 0003. Organize the documentation with Diátaxis and write it from the code
+# 0006. Organize the documentation with Diátaxis and write it from the code
 
 - Status: Accepted
 - Date: 2026-11-17
@@ -18,7 +18,7 @@ Every substantive page is classified by the Diátaxis model by reader need: `src
 
 - RAM: no runtime impact.
 - Flash memory: no impact.
-- CPU time: the build validates every link and source path (record 0001).
+- CPU time: the build validates every link and source path (record 0004).
 - Security and stability: claims come from the code, and the CI check fails when they drift again.
 - Maintainability: one template per reader need; navigation changes stay in `astro.config.mjs`.
 

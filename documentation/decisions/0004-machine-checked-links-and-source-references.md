@@ -1,4 +1,4 @@
-# 0001. Machine-check documentation links and source references
+# 0004. Machine-check documentation links and source references
 
 - Status: Accepted
 - Date: 2026-10-28

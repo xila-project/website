@@ -1,4 +1,4 @@
-# 0007. Read the package registry from the browser in the catalog
+# 0010. Read the package registry from the browser in the catalog
 
 - Status: Accepted
 - Date: 2026-11-24
