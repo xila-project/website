@@ -22,7 +22,7 @@ This guide shows how to submit a released package to the registry.
    xila-package registry entry ./Weather.xpk ./public.key example-developer https://xila.example/Weather.xpk packages/example/xila/weather/1.0.0.json
    ```
 
-2. If this is the publisher's first contribution, add its developer-key JSON under `keys/developers/`. The key must authorize the package identifier through a namespace file under `namespaces/` or the legacy `xila.<name>` grant, and the package kind through its `kinds`. Follow the <CodeReference repo="package_manager" path="schemas/developer-key.schema.json">developer-key schema</CodeReference>.
+2. If this is the publisher's first contribution, add its developer-key JSON under `keys/developers/`. The key must authorize the package identifier through a namespace file under `namespaces/` or the legacy `xila.<name>` grant, and the package kind through its `kinds`. Follow the [developer-key schema](https://github.com/xila-project/package_manager/blob/75b7596768a3470d17f2104b2ca4255971d6e1ba/schemas/developer-key.schema.json) for the package manager revision that the registry uses.
 3. In a host shell in the registry repository root, validate the checkout:
 
    ```sh
