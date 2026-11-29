@@ -27,7 +27,7 @@ let recovered = any.cast::<u32>()?;
 
 - `from(&value)` and `from_mutable(&mut value)`: Wrap live Rust references into an `AnyByLayout`.
 - `cast::<T>()` and `cast_mutable::<T>()`: Verify that the layout size and pointer alignment match `T`. Return a typed reference.
-- `from_raw_parts`: Construct a wrapper from a raw pointer, size, and alignment.
+- `from_raw_parts`: Construct a wrapper from a raw pointer and a byte size.
 
 `AnyByLayout` underlies device control commands across the virtual file system (VFS). Drivers exchange typed command inputs and outputs through one uniform signature, without dynamic allocation or runtime type reflection.
 
@@ -39,8 +39,8 @@ The <Api path="shared::PlainData" /> trait marks a type for which every bit patt
 
 The library provides several focused utility modules:
 
-- Measurement units: The <Api path="shared::unit::Unit" /> struct formats quantities with metric and binary prefixes. `BYTES_SUFFIX` is the suffix for byte quantities.
-- Calendar and time: Functions such as <Api path="shared::decompose_unix_timestamp" /> convert Unix timestamps into calendar dates. They account for leap years and for the number of days in each month.
+- Measurement units: The <Api path="shared::unit::Unit" /> struct formats quantities with power-of-ten prefixes. `BYTES_SUFFIX` is the suffix for byte quantities.
+- Calendar and time: Functions such as <Api path="shared::decompose_unix_timestamp" /> convert Unix timestamps into calendar dates and times. They account for leap years and for the number of days in each month.
 - Slice operations: <Api path="shared::slice::align_slice_to" /> reinterprets a byte slice as a slice of `T` when its address and length fit the alignment and size of `T`.
 - UTF-8 handling: `utf8::utf8_chunks` provides safe iteration over segmented UTF-8 byte streams.
 
@@ -85,7 +85,7 @@ The caller wraps a typed payload in an `AnyByLayout`. The virtual file system pa
 - <Api path="shared::unit::Unit" />: unit and prefix conversion abstraction.
 - <Api path="shared::slice::align_slice_to" />: byte slice alignment utility.
 - <Api path="shared::decompose_unix_timestamp" />: Unix timestamp to calendar
-  date conversion.
+  date and time conversion.
 
 ## Related
 
