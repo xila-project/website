@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-10-28
 - Source: Recorded (https://github.com/xila-project/website/pull/73, https://github.com/xila-project/website/blob/main/scripts/check-docs.mjs, https://github.com/xila-project/website/blob/main/AGENTS.md)
+- Crates: all
+- Review trigger: a sixth source repository joins the check list
 
 ## Context
 

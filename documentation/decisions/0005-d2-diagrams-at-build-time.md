@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/132, https://github.com/xila-project/website/pull/146, https://github.com/xila-project/website/pull/165, https://github.com/xila-project/website/blob/main/AGENTS.md)
+- Crates: all
+- Review trigger: astro-d2 drops the WebAssembly build, or a diagram needs a new shape
 
 ## Context
 

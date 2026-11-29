@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/150, https://github.com/xila-project/website/pull/152, https://github.com/xila-project/website/pull/177, https://github.com/xila-project/website/pull/178)
+- Crates: all
+- Review trigger: the reader paths change, or Starlight changes its sidebar internals
 
 ## Context
 

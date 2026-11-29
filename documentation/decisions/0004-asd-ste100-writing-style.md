@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/121, https://github.com/xila-project/website/pull/123, https://github.com/xila-project/website/pull/127, https://github.com/xila-project/website/blob/main/AGENTS.md)
+- Crates: all
+- Review trigger: the style standard changes, or the site gains a second language
 
 ## Context
 

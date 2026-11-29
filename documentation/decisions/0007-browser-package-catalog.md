@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/106, https://github.com/xila-project/website/pull/108, https://github.com/xila-project/website/blob/main/scripts/package-registry.mjs)
+- Crates: all
+- Review trigger: one request per entry becomes too slow, or the entry format changes
 
 ## Context
 

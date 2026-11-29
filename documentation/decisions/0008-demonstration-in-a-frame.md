@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/122, https://github.com/xila-project/website/pull/128)
+- Crates: all
+- Review trigger: a browser partitions the frame storage, or phones gain a keyboard
 
 ## Context
 

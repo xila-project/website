@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/blob/main/AGENTS.md, https://github.com/xila-project/website/issues/147)
+- Crates: all
+- Review trigger: the first website release happens
 
 ## Context
 

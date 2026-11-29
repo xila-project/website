@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/129, https://github.com/xila-project/website/pull/131, https://github.com/xila-project/website/pull/134, https://github.com/xila-project/website/pull/139, https://github.com/xila-project/website/pull/143)
+- Crates: all
+- Review trigger: docs.rs becomes possible, or rustdoc JSON becomes stable
 
 ## Context
 

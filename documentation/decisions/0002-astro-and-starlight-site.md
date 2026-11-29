@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-07
 - Source: Recorded (https://github.com/xila-project/website/pull/78, https://github.com/xila-project/website/blob/main/astro.config.mjs, https://github.com/xila-project/website/blob/main/package.json)
+- Crates: all
+- Review trigger: a Starlight major version breaks an override (issues #117, #175)
 
 ## Context
 

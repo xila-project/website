@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-17
 - Source: Recorded (https://github.com/xila-project/website/pull/95, https://github.com/xila-project/website/blob/main/AGENTS.md, https://github.com/xila-project/website/blob/main/docs/templates/README.md)
+- Crates: all
+- Review trigger: a new reader need appears, or the templates change
 
 ## Context
 
