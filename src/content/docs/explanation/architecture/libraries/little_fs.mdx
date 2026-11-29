@@ -75,10 +75,10 @@ Drivers must complete immediately, because C callbacks run synchronously on the 
 
 1. <Api path="little_fs::mount_disk" />: the standard entry point used by
    production platforms. It reads the Master Boot Record, verifies
-   <Api path="file_system::XILA_DISK_SIGNATURE" />, checks partition boundaries
-   against the total block count, locates the Xila partition, and mounts it with
-   `FileSystem::new`. If the partition table or the filesystem is invalid,
-   `mount_disk` returns an error and does not modify the disk.
+   <Api path="file_system::mbr::XILA_DISK_SIGNATURE" />, checks partition
+   boundaries against the total block count, locates the Xila partition, and
+   mounts it with `FileSystem::new`. If the partition table or the filesystem is
+   invalid, `mount_disk` returns an error and does not modify the disk.
 2. `FileSystem::new`: mounts an existing filesystem without formatting. If the root directory lacks internal metadata, it initializes the root attributes (`/` with directory kind) while preserving stored files.
 3. `FileSystem::format`: reformats the entire storage block using `lfs_format`.
 

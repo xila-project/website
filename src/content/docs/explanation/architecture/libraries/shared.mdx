@@ -7,11 +7,11 @@ description: "Portable cross-cutting primitives, unit conversions, and layout-ba
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
-The `shared` crate provides cross-cutting foundational types, layout-based type erasure, bidirectional collections, unit conversion utilities, and shared HTTP types across the Xila workspace. It lives in the Core repository under `libraries/shared/`. The `xila` facade crate exposes it.
+The `shared` crate provides cross-cutting foundational types, layout-based type erasure, a plain data contract and unit conversion utilities across the Xila workspace. It lives in the Core repository under `libraries/shared/`. The `xila` facade crate exposes it.
 
 ## Context
 
-Subsystems, drivers, and libraries need shared primitives for type erasure across C-compatible boundaries, physical unit formatting, and bidirectional lookups. Instead of duplicating these utilities or creating circular dependencies, `shared` sits near the bottom of the dependency graph as a reusable, dependency-light foundation.
+Subsystems, drivers, and libraries need shared primitives for type erasure across C-compatible boundaries, checked payload layouts and physical unit formatting. Instead of duplicating these utilities or creating circular dependencies, `shared` sits near the bottom of the dependency graph as a reusable, dependency-light foundation.
 
 ## How it works
 
@@ -27,32 +27,22 @@ let recovered = any.cast::<u32>()?;
 
 - `from(&value)` and `from_mutable(&mut value)`: Wrap live Rust references into an `AnyByLayout`.
 - `cast::<T>()` and `cast_mutable::<T>()`: Verify that the layout size and pointer alignment match `T`. Return a typed reference.
-- `from_raw_parts`: Construct a wrapper from a raw pointer, size, and alignment.
+- `from_raw_parts`: Construct a wrapper from a raw pointer and a byte size.
 
 `AnyByLayout` underlies device control commands across the virtual file system (VFS). Drivers exchange typed command inputs and outputs through one uniform signature, without dynamic allocation or runtime type reflection.
 
-### Bidirectional collections
+### Plain data payloads
 
-The <Api path="shared::BijectiveBTreeMap" /> struct maintains a one-to-one mapping between keys and values:
-
-```rust
-let mut map = BijectiveBTreeMap::new();
-map.insert("name", 100);
-assert_eq!(map.get_value(&"name"), Some(&100));
-assert_eq!(map.get_key(&100), Some(&"name"));
-```
-
-Forward and reverse lookups both run in logarithmic time. They track state consistently in both directions, so no separate lookup tables are needed.
+The <Api path="shared::PlainData" /> trait marks a type for which every bit pattern of its size is a valid value. Control command payloads cross the host and guest boundary as raw bytes, so a payload type must accept every byte pattern that a guest can send. A `PlainData` type must not contain `bool`, `char`, enum, reference or pointer fields. It must not have a `Drop` implementation. The `plain_data!` macro implements the trait for a `#[repr(C)]` structure. It checks at compile time that every field is plain data and that the structure has no padding.
 
 ### Units, calendar, and slice utilities
 
 The library provides several focused utility modules:
 
-- Measurement units: The <Api path="shared::Unit" /> struct handles quantities with metric and binary prefixes (`PREFIXES`, `BYTES_SUFFIX`, `BITS_SUFFIX`, `FREQUENCY_SUFFIX`).
-- Calendar and time: Functions such as <Api path="shared::decompose_unix_timestamp" /> convert Unix timestamps into calendar dates. They account for leap years via `is_leap_year` and month day counts via `days_in_month`.
-- Slice operations: Utilities such as <Api path="shared::align_slice_to" /> align raw memory slices to requested boundary constraints.
-- UTF-8 handling: `utf8_chunks` provides safe iteration over segmented UTF-8 byte streams.
-- HTTP re-exports: Re-exports request and response builders and parsers from the `xila_http` crate.
+- Measurement units: The <Api path="shared::unit::Unit" /> struct formats quantities with power-of-ten prefixes. `BYTES_SUFFIX` is the suffix for byte quantities.
+- Calendar and time: Functions such as <Api path="shared::decompose_unix_timestamp" /> convert Unix timestamps into calendar dates and times. They account for leap years and for the number of days in each month.
+- Slice operations: <Api path="shared::slice::align_slice_to" /> reinterprets a byte slice as a slice of `T` when its address and length fit the alignment and size of `T`.
+- UTF-8 handling: `utf8::utf8_chunks` provides safe iteration over segmented UTF-8 byte streams.
 
 The following diagram shows how `AnyByLayout` bridges typed application control payloads and device drivers across the virtual file system:
 
@@ -78,26 +68,26 @@ The caller wraps a typed payload in an `AnyByLayout`. The virtual file system pa
 ## Design choices and trade-offs
 
 - Layout-based type erasure: `AnyByLayout` avoids `core::any::Any`. This removes `'static` lifetime restrictions and compiler RTTI requirements, while still allowing safe borrowed memory passing.
-- Dependency-light design: The crate depends only on `num`, `log`, and `xila_http`, minimizing compilation overhead.
+- Dependency-light design: The crate depends only on `log`, minimizing compilation overhead.
 - `no_std` with `alloc`: The crate runs on bare-metal and microcontroller targets and uses heap collections where necessary.
 
 ## Limits
 
 - `AnyByLayout` validates only byte length and pointer alignment; it cannot check semantic type identity beyond layout compatibility.
-- `BijectiveBTreeMap` requires both keys and values to implement `Ord` and `Clone`.
+- `PlainData` is an unsafe trait. The compiler cannot check that every bit pattern is valid, so the implementer must check it.
 
 ## API reference
 
 - <Api path="shared" />: package documentation and root exports.
 - <Api path="shared::AnyByLayout" />: layout-based type erasure container.
-- <Api path="shared::BijectiveBTreeMap" />: bidirectional one-to-one map.
-- <Api path="shared::Unit" />: unit and prefix conversion abstraction.
-- <Api path="shared::align_slice_to" />: byte slice alignment utility.
+- <Api path="shared::PlainData" />: contract for payloads that accept every bit
+  pattern.
+- <Api path="shared::unit::Unit" />: unit and prefix conversion abstraction.
+- <Api path="shared::slice::align_slice_to" />: byte slice alignment utility.
 - <Api path="shared::decompose_unix_timestamp" />: Unix timestamp to calendar
-  date conversion.
+  date and time conversion.
 
 ## Related
 
 - [Virtual file system](/explanation/architecture/subsystems/virtual_file_system/): Control command dispatch using layout erasure.
-- [HTTP](/explanation/architecture/libraries/http/): HTTP request and response framing.
 - [Device](/explanation/architecture/libraries/device/): Device control command definitions.
