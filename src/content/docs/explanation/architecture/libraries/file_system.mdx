@@ -63,7 +63,7 @@ Device read and write operations return `core::task::Poll<file_system::Result<T>
 
 The `mbr` module parses, validates, and writes Master Boot Record (MBR) partition tables using the <DocsRsReference crate="mbrman" /> crate.
 
-Every Xila disk image carries the disk signature <Api path="file_system::XILA_DISK_SIGNATURE" />, defined as `u32::from_le_bytes(*b"Xila")` (`0x616C6958`). The partition manager reserves the first 2,048 sectors (`Mbr::MINIMUM_START_BLOCK`) for the partition table and alignment.
+Every Xila disk image carries the disk signature <Api path="file_system::mbr::XILA_DISK_SIGNATURE" />, defined as `u32::from_le_bytes(*b"Xila")` (`0x616C6958`). The partition manager reserves the first 2,048 sectors (`Mbr::MINIMUM_START_BLOCK`) for the partition table and alignment.
 
 <Api path="file_system::mbr::Mbr">
   <code>file_system::mbr::Mbr</code>
