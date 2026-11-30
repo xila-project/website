@@ -198,9 +198,9 @@ The firmware builds from the Platforms repository root.
 
     <div className="diagram">
 
-    ```d2 title="Flash parts written by espflash flash and by the merged image"
+    ```d2 title="Flash parts written by nanoflash and by the merged image"
     direction: down
-    flash: "espflash flash (ELF and partition table)" { class: component }
+    flash: "nanoflash flash (bootloader, partition table and ELF)" { class: component }
     merged: "espflash write-bin 0x0 (merged -flash.bin)" { class: component }
     firmware: "Bootloader, partition table and factory partition" { class: component }
     storage: "storage partition (LittleFS)" { class: stored }
@@ -211,7 +211,7 @@ The firmware builds from the Platforms repository root.
 
     </div>
 
-    `espflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
+    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
 
     <h3 id="find-the-serial-port-wt32-sc01">Find the serial port</h3>
 
@@ -230,7 +230,7 @@ The firmware builds from the Platforms repository root.
        export FLASH_PORT=/dev/serial/by-id/BOARD-NAME
        ```
 
-    Do not use `/dev/ttyACM0` or `/dev/ttyUSB0`. The number of the device can change after you flash the board, and other boards on the same computer can take a number. The `/dev/serial/by-id/` path stays the same. Name the port in every `espflash` command, so that `espflash` does not choose a port.
+    Do not use `/dev/ttyACM0` or `/dev/ttyUSB0`. The number of the device can change after you flash the board, and other boards on the same computer can take a number. The `/dev/serial/by-id/` path stays the same. Set `FLASH_PORT` for every nanoflash task.
 
     <h3 id="seed-the-storage-wt32-sc01">Seed the storage</h3>
 
@@ -250,14 +250,13 @@ The firmware builds from the Platforms repository root.
 
        The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The image size is 1769472 bytes. The size equals the `storage` partition of the board.
 
-    2. Write the image to the `storage` partition:
+    2. Write the image and firmware with the destructive task:
 
        ```sh
-       mise run run:espflash -- write-bin --chip esp32 --port "$FLASH_PORT" \
-         0x250000 target/seed/wt32-sc01/storage.img
+       mise run flash:wt32-sc01-erase-storage
        ```
 
-    The offset comes from the `layout.toml` file of the board. If that file changes, read the offset of the `storage` row again.
+    This task writes the bootloader, partition table, firmware and storage image. It deletes all stored files.
 
     | Partition table                                                                                                  | Application (`factory`) | Storage (`storage`)    |
     | ---------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------- |
@@ -271,7 +270,7 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01
        ```
 
-       The task writes the espflash 4.7.0 second-stage bootloader, the generated partition table, the firmware, and the storage image. It replaces the storage contents.
+       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It preserves the storage contents. To delete all stored files, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
@@ -305,8 +304,8 @@ The firmware builds from the Platforms repository root.
     | The build stops with `Expected the Espressif Rust toolchain 1.97.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. A changed partition table loses the stored data, see the next rows.                   |
     | The log shows `Xila: LittleFS mount failed (...); formatting storage`                    | The storage holds no valid LittleFS: a new board, an old partition layout or an image of the wrong size | The message is normal at the first boot without a seeded image. Otherwise build the image again with the task of your board and write it at the `storage` offset. |
-    | `espflash write-bin` of the storage image stops with a `FlashDeflData` timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
-    | After a flash of the Plus, `espflash` stays at `Connecting`                              | Unknown. It was seen on the Plus in hardware tests                                                      | Press `Ctrl+C`. Reset the board, then open the console with a serial terminal on the `/dev/serial/by-id/` path.                                                   |
+    | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
+    | After a nanoflash flash of the Plus, the board stays at `Connecting`                              | Unknown. It was seen on the Plus in hardware tests                                                      | Press `Ctrl+C`. Reset the board, then open the console with a serial terminal on the `/dev/serial/by-id/` path.                                                   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The partition table in the firmware differs from the one on the board                                   | Back up your files first. Run the full `flash` command to write the new partition table, then write a storage image.                                              |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
@@ -356,9 +355,9 @@ The firmware builds from the Platforms repository root.
 
     <div className="diagram">
 
-    ```d2 title="Flash parts written by espflash flash and by the merged image"
+    ```d2 title="Flash parts written by nanoflash and by the merged image"
     direction: down
-    flash: "espflash flash (ELF and partition table)" { class: component }
+    flash: "nanoflash flash (bootloader, partition table and ELF)" { class: component }
     merged: "espflash write-bin 0x0 (merged -flash.bin)" { class: component }
     firmware: "Bootloader, partition table and factory partition" { class: component }
     storage: "storage partition (LittleFS)" { class: stored }
@@ -369,7 +368,7 @@ The firmware builds from the Platforms repository root.
 
     </div>
 
-    `espflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
+    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
 
     <h3 id="find-the-serial-port-wt32-sc01-plus">Find the serial port</h3>
 
@@ -388,7 +387,7 @@ The firmware builds from the Platforms repository root.
        export FLASH_PORT=/dev/serial/by-id/BOARD-NAME
        ```
 
-    Do not use `/dev/ttyACM0` or `/dev/ttyUSB0`. The `ttyACM` number of the Plus can change after you flash it, and other boards on the same computer can take a number. The `/dev/serial/by-id/` path stays the same. Name the port in every `espflash` command, so that `espflash` does not choose a port.
+    Do not use `/dev/ttyACM0` or `/dev/ttyUSB0`. The `ttyACM` number of the Plus can change after you flash it, and other boards on the same computer can take a number. The `/dev/serial/by-id/` path stays the same. Set `FLASH_PORT` for every nanoflash task.
 
     <h3 id="seed-the-storage-wt32-sc01-plus">Seed the storage</h3>
 
@@ -408,14 +407,13 @@ The firmware builds from the Platforms repository root.
 
        The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The image size is 12517376 bytes. The size equals the `storage` partition of the board.
 
-    2. Write the image to the `storage` partition:
+    2. Write the image and firmware with the destructive task:
 
        ```sh
-       mise run run:espflash -- write-bin --chip esp32s3 --port "$FLASH_PORT" \
-         0x410000 target/seed/wt32-sc01-plus/storage.img
+       mise run flash:wt32-sc01-plus-erase-storage
        ```
 
-    The offset comes from the `layout.toml` file of the board. If that file changes, read the offset of the `storage` row again.
+    This task writes the bootloader, partition table, firmware and storage image. It deletes all stored files.
 
     | Partition table                                                                                                        | Application (`factory`) | Storage (`storage`)                   |
     | ---------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------- |
@@ -429,7 +427,7 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01-plus
        ```
 
-       The task writes the espflash 4.7.0 second-stage bootloader, the generated partition table, the firmware, and the storage image. It replaces the storage contents.
+       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It preserves the storage contents. To delete all stored files, run `mise run flash:wt32-sc01-plus-erase-storage` after building the storage image.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
@@ -469,8 +467,8 @@ The firmware builds from the Platforms repository root.
     | The build stops with `Expected the Espressif Rust toolchain 1.97.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. A changed partition table loses the stored data, see the next rows.                   |
     | The log shows `Xila: LittleFS mount failed (...); formatting storage`                    | The storage holds no valid LittleFS: a new board, an old partition layout or an image of the wrong size | The message is normal at the first boot without a seeded image. Otherwise build the image again with the task of your board and write it at the `storage` offset. |
-    | `espflash write-bin` of the storage image stops with a `FlashDeflData` timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
-    | After a flash of the Plus, `espflash` stays at `Connecting`                              | Unknown. It was seen on the Plus in hardware tests                                                      | Press `Ctrl+C`. Reset the board, then open the console with a serial terminal on the `/dev/serial/by-id/` path.                                                   |
+    | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
+    | After a nanoflash flash of the Plus, the board stays at `Connecting`                              | Unknown. It was seen on the Plus in hardware tests                                                      | Press `Ctrl+C`. Reset the board, then open the console with a serial terminal on the `/dev/serial/by-id/` path.                                                   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The partition table in the firmware differs from the one on the board                                   | Back up your files first. Run the full `flash` command to write the new partition table, then write a storage image.                                              |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
