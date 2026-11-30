@@ -8,11 +8,11 @@
 
 ## Context
 
-The site was built with Hugo until 2026-01-11. On that date the maintainer replaced Hugo with VitePress (commit 17d32ec). That commit removes the Hugo build chain: the continuous integration workflow installs Go 1.25, Dart Sass 1.91.0 and the Hugo 0.149.0 extended binary, and the repository carries a Netlify configuration, a `go.mod` and the Compose Hugo theme as a submodule. The new deploy workflow runs a plain Node.js and npm build and uploads the result to GitHub Pages. Pagefind full-text search was added on 2026-01-14 (commit c420814). The README "Documentation stack" section of that era (pull request #46) records the reason: the site is built with VitePress "for fast, modern documentation", with Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
+The site was built with Hugo until 2026-01-11. On that date the maintainer replaced Hugo with VitePress (commit 17d32ec). The former build used Go 1.25, Dart Sass 1.91.0 and the Hugo 0.149.0 extended binary. The commit removes that workflow, the Netlify configuration, `go.mod` and the Compose Hugo theme submodule. The new deploy workflow runs a plain Node.js and npm build and uploads the result to GitHub Pages. Pagefind full-text search was added on 2026-01-14 (commit c420814). The later README in pull request #46 describes the stack as VitePress with Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
 
 ## Decision
 
-The documentation site was rebuilt with VitePress on 2026-01-11, with Diátaxis navigation, Pagefind search at build time and Prettier formatting, replacing Hugo, its Compose theme and its Netlify deployment chain with a plain Node.js build on GitHub Pages. The recorded reason is a static documentation generator that builds fast and modern (commit 17d32ec, the README of that era in pull request #46).
+The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pagefind search at build time and Prettier formatting, replacing Hugo and its Compose deployment.
 
 ## Impact on the design priorities
 
