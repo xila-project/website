@@ -10,65 +10,40 @@ This guide shows how to create a signed package with the desktop `xila-package` 
 
 ## Before you begin
 
-- Install the <CodeReference repo="package_manager" path="crates/builder">package manager tool</CodeReference> and prepare a compiled WebAssembly (Wasm) guest application.
-- A developer signing key: a raw 32-byte Ed25519 seed and its public key. Keep the seed outside the source directory.
+- Install the <CodeReference repo="package_manager" path="crates/builder">package builder</CodeReference> and the toolchain for your project.
+- Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-a-project).
+- For a signed package, prepare a raw 32-byte Ed25519 private seed and its public key. Keep the seed outside the project.
 
 ## Steps
 
-1. In a host shell in your working directory, initialize a source folder:
+1. In a host shell, enter the project directory.
+2. Build a signed package. Replace the private seed path with your own.
 
    ```sh
-   xila-package bundle init ./weather example.xila.weather 1.0.0 wasm32-wasip1 --xila-version 0.1 --entrypoint executables/weather.wasm --display-name Weather --icon resources/icon.png
+   xila-package build . --signing-key ../signing/private.seed --output target/Weather.xpk
    ```
 
-2. Place the compiled guest at `weather/executables/weather.wasm` and its icon at `weather/resources/icon.png`. Then review `weather/xila-package.json`.
-3. In the same host shell, build and sign the bundle:
+   The builder runs the project toolchain and verifies the package. It creates
+   `target/Weather.xpk`. If you omit `--output`, it writes
+   `target/<identifier>-<version>.xpk`.
+
+3. In the same shell, verify the archive with the corresponding public key.
 
    ```sh
-   xila-package bundle build ./weather ./Weather.app --signing-key ./signing/private.seed
+   xila-package verify target/Weather.xpk ../signing/public.key
    ```
 
-4. In the same host shell, verify the bundle and make the package:
+   Successful verification exits with status `0`.
 
-   ```sh
-   xila-package bundle verify ./Weather.app --public-key ./signing/public.key
-   xila-package bundle archive ./Weather.app ./Weather.xpk
-   ```
+For an unsigned development package, run `xila-package build .` without a
+signing key. For a WebAssembly application, copy the archive to the device and
+run `package install <archive> --allow-untrusted` in Xila. The installer still
+checks the file hashes. The on-device installer does not accept native archives
+yet; [Applications issue #283](https://github.com/xila-project/applications/issues/283)
+tracks that support.
 
-The following diagram shows the artifacts of the four `bundle` commands and where the signing key is used.
-
-<div className="diagram">
-
-```d2 title="Artifacts of the xila-package bundle commands"
-direction: down
-
-seed: "Developer seed (Ed25519)" { class: key }
-public_key: "Developer public key" { class: key }
-init: "bundle init" { class: component }
-source: "Source folder (xila-package.json)" { class: stored }
-build: "bundle build" { class: component }
-bundle: "Signed bundle (.app)" { class: record }
-verify: "bundle verify" { class: component }
-archive: "bundle archive" { class: component }
-package: "Package (.xpk)" { class: io }
-
-init -> source
-source -> build
-seed -> build: signs { class: trust }
-build -> bundle
-bundle -> verify
-public_key -> verify
-bundle -> archive
-archive -> package
-```
-
-</div>
-
-`bundle init` creates the source folder with the editable `xila-package.json`. `bundle build` hashes every payload file and signs the manifest only when `--signing-key` is given; the thick arrow shows the developer seed signing the bundle. `bundle verify` checks the payload hashes and the signature against the trusted public key. `bundle archive` packs the validated bundle into the deterministic `.xpk` package.
-
-## Verify the result
-
-The commands succeed and `Weather.xpk` exists. Verification with the trusted public key checks the signed manifest and inventory.
+If you already have a compiled executable and a prepared bundle source
+directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-an-existing-bundle-source-directory).
 
 ## Related
 
