@@ -356,15 +356,15 @@ The firmware builds from the Platforms repository root.
     | ---------------------------------------------- | ----------------------------------------------------- |
     | `target/espressif-emulator/wt32-sc01-plus.elf` | `target/espressif-emulator/wt32-sc01-plus-flash.bin` |
 
-    This guide flashes the ELF file. The merged image writes the whole flash from offset `0x0` and erases the stored data. Use it only to provision a new or wiped board.
+    The flash task writes the bootloader, the partition table and the application image listed by the nanoflash manifest. It preserves the `storage` partition. The merged image writes the whole flash from offset `0x0` and erases the stored data. Use it only to provision a new or wiped board.
 
     The following diagram shows which parts of the flash each command writes.
 
     <div className="diagram">
 
-    ```d2 title="Flash parts written by the WT32-SC01 flashing tasks"
+    ```d2 title="Flash parts written by the WT32-SC01 Plus flashing tasks"
     direction: down
-    flash: "mise run flash:wt32-sc01" { class: component }
+    flash: "mise run flash:wt32-sc01-plus" { class: component }
     merged: "espflash write-bin 0x0 (merged -flash.bin)" { class: component }
     firmware: "Bootloader, partition table and factory partition" { class: component }
     storage: "storage partition (LittleFS)" { class: stored }
