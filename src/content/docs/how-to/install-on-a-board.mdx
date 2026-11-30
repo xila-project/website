@@ -28,7 +28,7 @@ The requirements of your board:
   <TabItem label="Arduino Nano 33 BLE">
 
     - An Arduino Nano 33 BLE board (Nordic Semiconductor nRF52840 SoC, 1 MiB internal flash, 256 KiB RAM) and a micro-USB cable.
-    - Flashing tools: the Arduino fork of `bossac` (version 1.9.1-arduino2, supplied automatically by mise) and an ARM-compatible binary copy utility (`rust-objcopy`, `llvm-objcopy`, or `arm-none-eabi-objcopy`).
+    - Flashing tools: nanoflash 0.1.1 (supplied automatically by mise) and an ARM-compatible binary copy utility (`rust-objcopy`, `llvm-objcopy`, or `arm-none-eabi-objcopy`).
     - Host serial permissions: write access to `/dev/ttyACM*` (for example membership in the `dialout` or `uucp` group on Linux).
 
   </TabItem>
@@ -96,15 +96,11 @@ The firmware builds from the Platforms repository root.
     mise run flash:nano-33-ble
     ```
 
-    The flashing script (`examples/nano_33_ble/flash.sh`):
+    nanoflash converts the ELF executable, sends the 1200-baud touch, waits for the Arduino bootloader (`2341:005a`), and writes only the firmware at offset `0x10000`.
 
-    - Converts the ELF executable into a raw binary image using `objcopy`.
-    - Sends a 1200-baud touch (`stty -F /dev/ttyACM0 1200 hupcl`) to reboot the board into the Arduino bootloader.
-    - Waits for the bootloader USB device (`2341:005a`) to appear.
-    - Executes `bossac` to write and verify the firmware starting at offset `0x10000`.
-    - Resets the microcontroller into the newly flashed firmware.
+    nanoflash 0.1.1 can connect before the bootloader is ready. If it reports `Protocol error while connecting`, run the same command a second time. If the board fails to enter the bootloader, double-tap the physical reset button and run the command again.
 
-    If the board fails to enter the bootloader automatically, double-tap the physical reset button on the board (the onboard orange LED pulses) and run the command again.
+    To replace the file system with an erased image, run `mise run flash:nano-33-ble-erase-storage`. This deletes all files.
 
     <h3 id="recover-the-board-nano-33-ble">Recover the board</h3>
 
@@ -261,24 +257,23 @@ The firmware builds from the Platforms repository root.
          0x250000 target/seed/wt32-sc01/storage.img
        ```
 
-    The offset comes from the `partitions.csv` file of the board. If that file changes, read the offset of the `storage` row again.
+    The offset comes from the `layout.toml` file of the board. If that file changes, read the offset of the `storage` row again.
 
     | Partition table                                                                                                  | Application (`factory`) | Storage (`storage`)    |
     | ---------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------- |
-    | <CodeReference repo="platforms" path="examples/boards/wt32-sc01/partitions.csv">`partitions.csv`</CodeReference> | `0x10000`, 2.25 MiB     | `0x250000`, 1.6875 MiB |
+    | <CodeReference repo="platforms" path="examples/boards/wt32-sc01/layout.toml">`layout.toml`</CodeReference> | `0x10000`, 2.25 MiB     | `0x250000`, 1.6875 MiB |
 
     <h3 id="flash-the-firmware-wt32-sc01">Flash the firmware</h3>
 
-    1. In the Platforms repository root, flash the board. The command writes the bootloader, the partition table and the application. It does not write the `storage` partition.
+    1. In the Platforms repository root, flash the board:
 
        ```sh
-       mise run run:espflash -- flash --chip esp32 --port "$FLASH_PORT" \
-         --flash-size 4mb --flash-mode dio \
-         --partition-table examples/boards/wt32-sc01/partitions.csv --partition-table-offset 0x8000 \
-         --monitor target/espressif-emulator/wt32-sc01.elf
+       mise run flash:wt32-sc01
        ```
 
-    2. Watch the boot log that `--monitor` prints. Press `Ctrl+C` to close the monitor.
+       The task writes the espflash 4.7.0 second-stage bootloader, the generated partition table, the firmware, and the storage image. It replaces the storage contents.
+
+    2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
     <h3 id="update-only-the-application-wt32-sc01">Update only the application</h3>
 
@@ -287,8 +282,7 @@ The firmware builds from the Platforms repository root.
     1. In the Platforms repository root, find the offset of the `factory` partition in the partition table of the board:
 
        ```sh
-       factory_offset=$(awk -F ',' '$1 == "factory" { gsub(/ /, "", $4); print $4 }' \
-         examples/boards/wt32-sc01/partitions.csv)
+       factory_offset=0x10000
        ```
 
        The file gives `0x10000`.
@@ -309,7 +303,7 @@ The firmware builds from the Platforms repository root.
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | The build stops with `Expected the Espressif Rust toolchain 1.97.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
-    | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `partitions.csv`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. A changed partition table loses the stored data, see the next rows.                   |
+    | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. A changed partition table loses the stored data, see the next rows.                   |
     | The log shows `Xila: LittleFS mount failed (...); formatting storage`                    | The storage holds no valid LittleFS: a new board, an old partition layout or an image of the wrong size | The message is normal at the first boot without a seeded image. Otherwise build the image again with the task of your board and write it at the `storage` offset. |
     | `espflash write-bin` of the storage image stops with a `FlashDeflData` timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
     | After a flash of the Plus, `espflash` stays at `Connecting`                              | Unknown. It was seen on the Plus in hardware tests                                                      | Press `Ctrl+C`. Reset the board, then open the console with a serial terminal on the `/dev/serial/by-id/` path.                                                   |
@@ -421,26 +415,23 @@ The firmware builds from the Platforms repository root.
          0x410000 target/seed/wt32-sc01-plus/storage.img
        ```
 
-    The offset comes from the `partitions.csv` file of the board. If that file changes, read the offset of the `storage` row again.
+    The offset comes from the `layout.toml` file of the board. If that file changes, read the offset of the `storage` row again.
 
     | Partition table                                                                                                        | Application (`factory`) | Storage (`storage`)                   |
     | ---------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------- |
-    | <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/partitions.csv">`partitions.csv`</CodeReference> | `0x10000`, 4 MiB        | `0x410000`, 3056 blocks of 4096 bytes |
+    | <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/layout.toml">`layout.toml`</CodeReference> | `0x10000`, 4 MiB        | `0x410000`, 3056 blocks of 4096 bytes |
 
     <h3 id="flash-the-firmware-wt32-sc01-plus">Flash the firmware</h3>
 
-    1. In the Platforms repository root, flash the board. The command writes the bootloader, the partition table and the application. It does not write the `storage` partition.
+    1. In the Platforms repository root, flash the board:
 
        ```sh
-       mise run run:espflash -- flash --chip esp32s3 --port "$FLASH_PORT" \
-         --flash-size 16mb --flash-mode qio --flash-freq 80mhz \
-         --partition-table examples/boards/wt32-sc01-plus/partitions.csv --partition-table-offset 0x8000 \
-         --monitor target/espressif-emulator/wt32-sc01-plus.elf
+       mise run flash:wt32-sc01-plus
        ```
 
-    2. Watch the boot log that `--monitor` prints. Press `Ctrl+C` to close the monitor. The monitor can stop at `Connecting` after the flash. Then press `Ctrl+C`, reset the board and open the console as in [Open the console and log in](#open-the-console-and-log-in).
+       The task writes the espflash 4.7.0 second-stage bootloader, the generated partition table, the firmware, and the storage image. It replaces the storage contents.
 
-    With the Plus, the bootloader and the application use different flash modes. The second-stage bootloader uses dual I/O at 80 MHz, which the ROM requires, and it switches the flash chip to quad I/O. The application image uses quad I/O at 80 MHz. The bootloader that `espflash` bundles writes both modes. Do not configure a local bootloader in `espflash`: it can bypass the bundled bootloader that selects quad I/O.
+    2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
     <h3 id="update-only-the-application-wt32-sc01-plus">Update only the application</h3>
 
@@ -449,8 +440,7 @@ The firmware builds from the Platforms repository root.
     1. In the Platforms repository root, find the offset of the `factory` partition in the partition table of the board:
 
        ```sh
-       factory_offset=$(awk -F ',' '$1 == "factory" { gsub(/ /, "", $4); print $4 }' \
-         examples/boards/wt32-sc01-plus/partitions.csv)
+       factory_offset=0x10000
        ```
 
        The file gives `0x10000`.
@@ -477,7 +467,7 @@ The firmware builds from the Platforms repository root.
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | The build stops with `Expected the Espressif Rust toolchain 1.97.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
-    | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `partitions.csv`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. A changed partition table loses the stored data, see the next rows.                   |
+    | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. A changed partition table loses the stored data, see the next rows.                   |
     | The log shows `Xila: LittleFS mount failed (...); formatting storage`                    | The storage holds no valid LittleFS: a new board, an old partition layout or an image of the wrong size | The message is normal at the first boot without a seeded image. Otherwise build the image again with the task of your board and write it at the `storage` offset. |
     | `espflash write-bin` of the storage image stops with a `FlashDeflData` timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
     | After a flash of the Plus, `espflash` stays at `Connecting`                              | Unknown. It was seen on the Plus in hardware tests                                                      | Press `Ctrl+C`. Reset the board, then open the console with a serial terminal on the `/dev/serial/by-id/` path.                                                   |
