@@ -17,7 +17,7 @@ The rustdoc output of Core (host) and Applications (guest) is published as real 
 ## Impact on the design priorities
 
 - RAM: static pages. No client framework.
-- Flash memory: the API is large (about 8,800 pages) but static. Search records are small. Not measured beyond the build.
+- Flash memory: the API pages are static. Issue #147 estimated that redirects for the former URLs would need about 8,800 additional files. Search records are small. Not measured beyond the build.
 - CPU time: indexing at build time. Search runs client-side on a prebuilt index.
 - Security and stability: every API link is checked against the index. Renames fail CI instead of producing dead links. Hostile paths (`..`, `//`, schemes) are rejected by the frame page.
 - Maintainability: one link syntax (`rust:`, `<Api>`) for both APIs. The old viewer components are removed, not kept beside the new ones. The site is pre-production.
@@ -36,4 +36,5 @@ Revisit if docs.rs becomes possible for the Xila crates or if rustdoc JSON becom
 
 - `scripts/build-rustdoc.mjs`, `scripts/api-shell.mjs`, `api-index.json`.
 - https://github.com/xila-project/website/issues/129.
+- https://github.com/xila-project/website/issues/147.
 - https://github.com/xila-project/website/pull/131.

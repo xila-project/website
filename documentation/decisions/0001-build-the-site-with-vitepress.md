@@ -2,17 +2,17 @@
 
 - Status: Superseded by 0005
 - Date: 2026-01-11
-- Source: Inferred (commit 17d32ec "Replace Hugo with Vitepress", commit c420814 adding Pagefind, the README "Documentation stack" section of that era)
+- Source: Recorded (commit 17d32ec "Replace Hugo with Vitepress" of 2026-01-11, commit c420814 "add pagefind and vitepress-plugin-pagefind" of 2026-01-14, the "Documentation stack" section of the README of that era, pull request #46)
 - Crates: all
 - Review trigger: superseded; revisit only if the current stack of record 0005 is challenged
 
 ## Context
 
-No recorded decision was found. This record is inferred from the code and the history. It states the probable reasons, not a recorded decision. The site was built with Hugo until 2026-01-11. The repository history shows the replacement by VitePress on 2026-01-11 (commit 17d32ec). It shows the addition of Pagefind full-text search on 2026-01-14 (commit c420814). The README of that era lists the stack. The stack is VitePress "for fast, modern documentation", Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
+The site was built with Hugo until 2026-01-11. On that date the maintainer replaced Hugo with VitePress (commit 17d32ec). The former build used Go 1.25, Dart Sass 1.91.0 and the Hugo 0.149.0 extended binary. The commit removes that workflow, the Netlify configuration, `go.mod` and the Compose Hugo theme submodule. The new deploy workflow runs a plain Node.js and npm build and uploads the result to GitHub Pages. Pagefind full-text search was added on 2026-01-14 (commit c420814). The later README in pull request #46 describes the stack as VitePress with Diátaxis organization, Mermaid diagrams, Pagefind search and Prettier formatting.
 
 ## Decision
 
-The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pagefind search at build time and Prettier formatting, replacing Hugo and its Compose deployment. No decision record states the reasons. The probable reason is a static documentation generator. It is faster to build and easier to theme than Hugo.
+The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pagefind search at build time and Prettier formatting, replacing Hugo and its Compose deployment.
 
 ## Impact on the design priorities
 
@@ -24,7 +24,7 @@ The documentation site was rebuilt with VitePress, with Diátaxis navigation, Pa
 
 ## Alternatives that were rejected
 
-- Keeping Hugo: replaced on 2026-01-11. The history does not record the reason.
+- Keeping Hugo: replaced on 2026-01-11 (commit 17d32ec). The Hugo era needed a Go toolchain, Dart Sass and a downloaded Hugo binary in every build, plus a Netlify configuration and a theme submodule. The commit removes all of them.
 
 ## Consequences
 
@@ -32,5 +32,7 @@ Superseded by record 0005 (Astro and Starlight, 2026-11-07), which records the r
 
 ## References
 
-- Commit 17d32ec (replace Hugo with VitePress) and commit c420814 (Pagefind) in this repository.
-- The README "Documentation stack" section at that revision.
+- [Commit 17d32ec "Replace Hugo with Vitepress" (2026-01-11)](https://github.com/xila-project/website/commit/17d32ecaac574458666c91756cb284118033d190), with the Hugo workflow, `netlify.toml`, `go.mod` and Compose theme it removes.
+- [Commit c420814 "chore: add pagefind and vitepress-plugin-pagefind dependencies" (2026-01-14)](https://github.com/xila-project/website/commit/c4208148d30842d071c7594c3e18aa70a4699686).
+- The README "Documentation stack" section of that era, added by [pull request #46](https://github.com/xila-project/website/pull/46) (commit 016cbc0).
+- [Pull request #78](https://github.com/xila-project/website/pull/78), the migration that superseded this record.

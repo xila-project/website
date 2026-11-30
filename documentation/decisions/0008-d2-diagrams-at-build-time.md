@@ -17,7 +17,7 @@ This record supersedes record 0002 (browser-rendered Mermaid). Every diagram of 
 ## Impact on the design priorities
 
 - RAM: no client-side rendering. The SVG is inline in the static HTML.
-- Flash memory: smaller page payloads than a client-side diagram library. Not measured.
+- Flash memory: measured in the trial of pull request #135 (2026-11-24). The D2 SVG of the repository-layering diagram is 6.2 KB (1.8 KB gzip) against 18 KB (3.6 KB gzip) for themed Mermaid. A D2 page downloads no diagram JavaScript, against 2.4 MB decoded for a page with a Mermaid diagram.
 - CPU time: rendering happens once at build time, not per page view.
 - Security and stability: no client script parses diagram text. The theme toggle needs no second render.
 - Maintainability: one shape vocabulary and authoring rules in the AGENTS.md "Diagrams" section.
@@ -36,4 +36,5 @@ New diagrams are D2 only. A `mermaid` fence no longer renders. The conversion wa
 - AGENTS.md section "Diagrams".
 - `src/diagrams/xila.d2`, `src/styles/diagrams.css`.
 - https://github.com/xila-project/website/issues/132.
+- https://github.com/xila-project/website/pull/135.
 - https://github.com/xila-project/website/pull/146.
