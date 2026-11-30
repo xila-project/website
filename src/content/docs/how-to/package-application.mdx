@@ -36,9 +36,11 @@ This guide shows how to create a signed package with the desktop `xila-package` 
    Successful verification exits with status `0`.
 
 For an unsigned development package, run `xila-package build .` without a
-signing key. Copy the archive to the device and run
-`package install <archive> --allow-untrusted` in Xila. The installer still checks
-the file hashes.
+signing key. For a WebAssembly application, copy the archive to the device and
+run `package install <archive> --allow-untrusted` in Xila. The installer still
+checks the file hashes. The on-device installer does not accept native archives
+yet; [Applications issue #283](https://github.com/xila-project/applications/issues/283)
+tracks that support.
 
 If you already have a compiled executable and a prepared bundle source
 directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-an-existing-bundle-source-directory).
