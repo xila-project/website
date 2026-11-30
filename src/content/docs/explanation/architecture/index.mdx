@@ -68,7 +68,7 @@ direction: down
 
 executables: "Executables\n(shells, tools, Wasm runner)" { class: component }
 subsystems: "Subsystems\n(virtual file system, task, graphics, network)" { class: component }
-libraries: "Libraries\n(file system, authentication, synchronization)" { class: component }
+libraries: "Libraries\n(file system, authentication, shared)" { class: component }
 devices: "Devices\n(device traits, control commands)" { class: component }
 drivers: "Drivers\n(screen, console, storage, Wi-Fi)" { class: hardware }
 
@@ -85,7 +85,7 @@ drivers -> libraries
 Crates belong to one of five architectural roles:
 
 1. **Subsystems**: own runtime state and background lifecycles for core services such as task scheduling, graphics rendering, and path resolution.
-2. **Libraries**: provide stateless contracts, data formats, cryptographic utilities, and synchronization primitives.
+2. **Libraries**: provide stateless contracts, data formats, and cryptographic utilities.
 3. **Devices**: define unified interface traits and typed control commands for hardware and virtual devices.
 4. **Drivers**: implement concrete hardware or host adapters that fulfill the device trait contracts.
 5. **Executables**: programs that the system launches. They interact with services through runtime contexts.
