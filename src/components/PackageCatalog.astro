@@ -590,7 +590,7 @@ import { Icon } from "@astrojs/starlight/components";
 
       const header = createElement("div", "detail-header");
       const titleWrap = createElement("div", "detail-title-wrap");
-      const title = createElement("h2", "detail-title", detail.displayName);
+      const title = createElement("h2", "detail-title", pkg.name);
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
       const idBadge = createElement("code", "package-id", pkg.name);
@@ -619,7 +619,7 @@ import { Icon } from "@astrojs/starlight/components";
           createElement(
             "span",
             undefined,
-            "Summary, license, and source repository fields are absent because this entry has metadata: null.",
+            "Summary, license, source, and author fields are absent because this entry has metadata: null.",
           ),
         );
         detailView.append(notice);
@@ -691,11 +691,22 @@ import { Icon } from "@astrojs/starlight/components";
         return link;
       };
 
-      addSpec("Publisher", selectedEntry.publisher);
+      addSpec(
+        "Package key",
+        createElement(
+          "code",
+          "package-key-code",
+          selectedEntry.packageKey.publicKey,
+        ),
+      );
+      addSpec("Key generation", String(selectedEntry.packageKey.generation));
       addSpec("Target", selectedEntry.target);
       addSpec("Compatibility", compatibilityLabel(selectedEntry));
       addSpec("Size", formatBytes(selectedEntry.archive.size));
       addSpec("License", selectedEntry.metadata?.license ?? "Not provided");
+      if (selectedEntry.metadata?.author) {
+        addSpec("Author", selectedEntry.metadata.author);
+      }
       addSpec(
         "Source",
         selectedEntry.metadata?.source
@@ -1521,6 +1532,13 @@ import { Icon } from "@astrojs/starlight/components";
     font-family: var(--sl-font-mono, ui-monospace, monospace);
     font-size: 0.75rem;
     word-break: break-all;
+    color: var(--foreground);
+  }
+
+  .package-catalog :global(.package-key-code) {
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
     color: var(--foreground);
   }
 

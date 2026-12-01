@@ -4,20 +4,23 @@ export const DEFAULT_FETCH_CONCURRENCY = 6;
 export const CATALOG_FILE = "catalog.json";
 
 const SHA256_RE = /^[0-9a-f]{64}$/;
-// Patterns from package_manager `schemas/registry-entry.schema.json`. The
-// package name pattern accepts the format 2 rule (at least three components)
-// and the legacy two-component `xila.<name>` rule. Each name component is
-// limited to 63 characters. The name and the version go into the install
-// command, so they must not hold spaces or shell characters.
+// Patterns from package_manager `schemas/registry-entry.schema.json`
+// (format 4, the only format the registry serves). The package name needs at
+// least three components, each at most 63 characters. The name and the
+// version go into the install command, so they must not hold spaces or shell
+// characters.
 const PACKAGE_NAME_RE =
-  /^(?:[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?){2,}|xila\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?)$/;
+  /^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?){2,}$/;
 const PACKAGE_VERSION_RE = /^[A-Za-z0-9.+-]{1,64}$/;
 const TARGET_RE = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
-const PUBLISHER_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+// Canonical base64 of a raw 32-byte Ed25519 public key: 42 characters, a
+// 43rd character whose two low bits are zero, and the padding `=`.
+const PUBLIC_KEY_RE = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
+// package_manager `manifest::rotation::MAX_KEY_GENERATION`.
+const MAXIMUM_KEY_GENERATION = 33;
 // SPDX license expression character set; it also excludes control characters.
 const LICENSE_RE = /^[A-Za-z0-9.+() -]*[A-Za-z0-9.+()-][A-Za-z0-9.+() -]*$/;
 // Control characters are not allowed in catalog summaries.
-const CONTROL_CHARACTER_RE = /[\u0000-\u001f\u007f]/;
 // The catalog schema also excludes the C1 control characters from its
 // free-text fields (author, summary).
 const EXTENDED_CONTROL_CHARACTER_RE = /[\u0000-\u001f\u007f-\u009f]/;
@@ -55,25 +58,35 @@ function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
 }
 
+// xila-package enforces the schema length limits on UTF-8 bytes, so the
+// parser measures bytes, not UTF-16 code units.
+const UTF8_ENCODER = new TextEncoder();
+
+function byteLength(value) {
+  return UTF8_ENCODER.encode(value).length;
+}
+
 function isHttpsUrl(value) {
   if (
     typeof value !== "string" ||
-    value.length > MAXIMUM_URL_LENGTH ||
-    /\s/.test(value)
+    byteLength(value) > MAXIMUM_URL_LENGTH ||
+    /\s/.test(value) ||
+    EXTENDED_CONTROL_CHARACTER_RE.test(value)
   ) {
     return false;
   }
   try {
     const parsed = new URL(value);
-    return parsed.protocol === "https:";
+    return parsed.protocol === "https:" && parsed.hostname !== "";
   } catch {
     return false;
   }
 }
 
-// Free-text fields of the catalog schema: no control characters (including
-// C1) and at least one non-whitespace character.
-function isCatalogText(value) {
+// Free-text fields (catalog author and summary, entry metadata summary and
+// author): no control characters (including C1) and at least one
+// non-whitespace character.
+function isFreeText(value) {
   return (
     typeof value === "string" &&
     !EXTENDED_CONTROL_CHARACTER_RE.test(value) &&
@@ -91,21 +104,21 @@ function isValidEntryPath(path) {
 }
 
 /**
- * Parse and validate a registry entry payload (format version 2,
- * `xila_version`), the only format the registry publishes.
+ * Parse and validate a registry entry payload (format version 4,
+ * `package_key`), the only format the registry publishes.
  */
 export function parseRegistryEntry(raw) {
   if (!isRecord(raw)) {
     throw new Error("Registry entry must be a JSON object.");
   }
-  if (raw.format_version !== 2) {
+  if (raw.format_version !== 4) {
     throw new Error(
       `Unsupported registry entry format version: ${String(raw.format_version)}.`,
     );
   }
   if (
     typeof raw.name !== "string" ||
-    raw.name.length > 96 ||
+    byteLength(raw.name) > 96 ||
     !PACKAGE_NAME_RE.test(raw.name)
   ) {
     throw new Error("Registry entry has an invalid package name.");
@@ -118,42 +131,28 @@ export function parseRegistryEntry(raw) {
   }
   if (
     typeof raw.target !== "string" ||
-    raw.target.length > 64 ||
+    byteLength(raw.target) > 64 ||
     !TARGET_RE.test(raw.target)
   ) {
     throw new Error(`Registry entry ${raw.name} has an invalid target.`);
   }
   if (
-    typeof raw.publisher !== "string" ||
-    raw.publisher.length > 64 ||
-    !PUBLISHER_RE.test(raw.publisher)
+    typeof raw.xila_version !== "string" ||
+    !XILA_VERSION_RE.test(raw.xila_version)
   ) {
-    throw new Error(`Registry entry ${raw.name} has an invalid publisher.`);
+    throw new Error(`Registry entry ${raw.name} has invalid xila_version.`);
   }
   if (
     !Array.isArray(raw.capabilities) ||
     raw.capabilities.length > 32 ||
     !raw.capabilities.every(
       (item) =>
-        typeof item === "string" && item.length >= 1 && item.length <= 64,
+        typeof item === "string" &&
+        byteLength(item) >= 1 &&
+        byteLength(item) <= 64,
     )
   ) {
     throw new Error(`Registry entry ${raw.name} has invalid capabilities.`);
-  }
-  if (
-    raw.display_name !== null &&
-    (typeof raw.display_name !== "string" ||
-      raw.display_name.length < 1 ||
-      raw.display_name.length > 128)
-  ) {
-    throw new Error(`Registry entry ${raw.name} has invalid display_name.`);
-  }
-
-  if (
-    typeof raw.xila_version !== "string" ||
-    !XILA_VERSION_RE.test(raw.xila_version)
-  ) {
-    throw new Error(`Registry entry ${raw.name} has invalid xila_version.`);
   }
 
   let metadata = null;
@@ -162,11 +161,10 @@ export function parseRegistryEntry(raw) {
       throw new Error(`Registry entry ${raw.name} has invalid metadata.`);
     }
     if (
-      !isNonEmptyString(raw.metadata.summary) ||
-      raw.metadata.summary.length > 256 ||
-      CONTROL_CHARACTER_RE.test(raw.metadata.summary) ||
-      !isNonEmptyString(raw.metadata.license) ||
-      raw.metadata.license.length > 64 ||
+      !isFreeText(raw.metadata.summary) ||
+      byteLength(raw.metadata.summary) > 256 ||
+      !isFreeText(raw.metadata.license) ||
+      byteLength(raw.metadata.license) > 64 ||
       !LICENSE_RE.test(raw.metadata.license) ||
       !isHttpsUrl(raw.metadata.source)
     ) {
@@ -181,12 +179,32 @@ export function parseRegistryEntry(raw) {
     ) {
       throw new Error(`Registry entry ${raw.name} has invalid homepage URL.`);
     }
+    if (
+      raw.metadata.author !== undefined &&
+      raw.metadata.author !== null &&
+      (!isFreeText(raw.metadata.author) ||
+        byteLength(raw.metadata.author) > 128)
+    ) {
+      throw new Error(`Registry entry ${raw.name} has an invalid author.`);
+    }
     metadata = {
       summary: raw.metadata.summary,
       license: raw.metadata.license,
       source: raw.metadata.source,
       homepage: raw.metadata.homepage ?? null,
+      author: raw.metadata.author ?? null,
     };
+  }
+
+  if (
+    !isRecord(raw.package_key) ||
+    !Number.isInteger(raw.package_key.generation) ||
+    raw.package_key.generation < 1 ||
+    raw.package_key.generation > MAXIMUM_KEY_GENERATION ||
+    typeof raw.package_key.public_key !== "string" ||
+    !PUBLIC_KEY_RE.test(raw.package_key.public_key)
+  ) {
+    throw new Error(`Registry entry ${raw.name} has an invalid package key.`);
   }
 
   if (
@@ -207,12 +225,11 @@ export function parseRegistryEntry(raw) {
     target: raw.target,
     xilaVersion: raw.xila_version,
     capabilities: [...raw.capabilities],
-    displayName:
-      raw.display_name && raw.display_name.trim().length > 0
-        ? raw.display_name
-        : null,
     metadata,
-    publisher: raw.publisher,
+    packageKey: {
+      generation: raw.package_key.generation,
+      publicKey: raw.package_key.public_key,
+    },
     archive: {
       url: raw.archive.url,
       sha256: raw.archive.sha256,
@@ -245,13 +262,13 @@ export function parseCatalogPackage(raw) {
   }
   if (
     raw.author !== null &&
-    (!isCatalogText(raw.author) || raw.author.length > 128)
+    (!isFreeText(raw.author) || raw.author.length > 128)
   ) {
     throw new Error(`Catalog package ${raw.name} has an invalid author.`);
   }
   if (
     raw.summary !== null &&
-    (!isCatalogText(raw.summary) || raw.summary.length > 256)
+    (!isFreeText(raw.summary) || raw.summary.length > 256)
   ) {
     throw new Error(`Catalog package ${raw.name} has an invalid summary.`);
   }
@@ -486,28 +503,17 @@ export function groupPackages(entries) {
     const targets = [...new Set(sorted.map((entry) => entry.target))].sort(
       (a, b) => a.localeCompare(b, "en"),
     );
-    const publishers = [
-      ...new Set(sorted.map((entry) => entry.publisher)),
-    ].sort((a, b) => a.localeCompare(b, "en"));
 
     packages.push({
       name,
-      displayName: latest.displayName ?? name,
       latestVersion: latest.version,
       latest,
       versions: sorted,
       targets,
-      publishers,
     });
   }
 
-  packages.sort((a, b) => {
-    const titleOrder = a.displayName.localeCompare(b.displayName, "en", {
-      sensitivity: "base",
-    });
-    if (titleOrder !== 0) return titleOrder;
-    return a.name.localeCompare(b.name, "en");
-  });
+  packages.sort((a, b) => a.name.localeCompare(b.name, "en"));
 
   return packages;
 }

@@ -4,7 +4,7 @@
 - Date: 2026-12-01
 - Source: Recorded (https://github.com/xila-project/package_manager/issues/109, https://github.com/xila-project/website/pull/198)
 - Crates: all
-- Review trigger: the registry catalog schema changes, or the registry stops publishing `catalog.json`
+- Review trigger: the registry catalog schema or the registry entry format changes, or the registry stops publishing `catalog.json`
 
 ## Context
 
@@ -12,7 +12,7 @@ Record 0010 made the catalog at `/packages/` read the signed registry index and 
 
 ## Decision
 
-The list view of `/packages/` sends one request for `catalog.json`. When the top-level file names pages, it sends one request per `catalog/<page>.json` page. The list, the search and the filters read only this summary. The detail view of one package still fetches the entries of that package alone, at the entry paths the catalog gives: `entry_path` for the latest version, the derived path for the other versions. The parser (`scripts/package-registry.mjs`) checks each catalog item against the patterns and limits of the registry catalog schema of package_manager (format 1, at most 500 packages per file, at least 2 pages when the list is split). It accepts only `https` URLs. It skips an invalid or duplicate item with a report on the page. An empty catalog is valid and shows an empty list. The list filters are the search, the target and the namespace. The detail view shows the versions, target, compatibility, capabilities, size, license, source, archive link, SHA-256 and the install command. Registry strings are written with `textContent` only. The page keeps stating that it does not verify signatures. The `package` command on the device verifies them before installation. The catalog summary is unsigned and not trusted; devices never read it.
+The list view of `/packages/` sends one request for `catalog.json`. When the top-level file names pages, it sends one request per `catalog/<page>.json` page. The list, the search and the filters read only this summary. The detail view of one package still fetches the entries of that package alone, at the entry paths the catalog gives: `entry_path` for the latest version, the derived path for the other versions. The parser (`scripts/package-registry.mjs`) checks each catalog item against the patterns and limits of the registry catalog schema of package_manager (format 1, at most 500 packages per file, at least 2 pages when the list is split). It accepts only `https` URLs. It skips an invalid or duplicate item with a report on the page. An empty catalog is valid and shows an empty list. The list filters are the search, the target and the namespace. The detail view shows the versions, target, compatibility, capabilities, size, license, source, archive link, SHA-256, the package key with its generation, and the install command. The parser checks each entry against the patterns and limits of the registry entry schema, including the UTF-8 byte limits that xila-package enforces. The catalog accepts only registry entry format 4, the only format the registry serves since registry pull request #42. Format 4 entries carry no display name and no publisher, so the catalog shows the package identifier as the title. Registry strings are written with `textContent` only. The page keeps stating that it does not verify signatures. The `package` command on the device verifies them before installation. The catalog summary is unsigned and not trusted; devices never read it.
 
 ## Impact on the design priorities
 
@@ -36,3 +36,5 @@ When the registry grows past 500 packages, the publication writes a top-level fi
 - `scripts/package-registry.mjs`, `src/components/PackageCatalog.astro`.
 - https://github.com/xila-project/package_manager/issues/109.
 - https://github.com/xila-project/package_manager/blob/main/schemas/registry-catalog.schema.json.
+- https://github.com/xila-project/package_manager/blob/main/schemas/registry-entry.schema.json.
+- https://github.com/xila-project/registry/pull/42.
