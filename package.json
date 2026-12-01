@@ -23,6 +23,6 @@
     "astro": "^7.4.13",
     "astro-d2": "0.14.1",
     "pagefind": "^1.5.2",
-    "starlight-theme-black": "^0.7.1"
+    "starlight-theme-black": "^0.7.2"
   }
 }
