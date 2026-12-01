@@ -41,9 +41,9 @@ import { Icon } from "@astrojs/starlight/components";
       </label>
 
       <label class="control-field">
-        <span class="control-label">Publisher</span>
-        <select data-filter-publisher>
-          <option value="">All publishers</option>
+        <span class="control-label">Namespace</span>
+        <select data-filter-namespace>
+          <option value="">All namespaces</option>
         </select>
       </label>
     </div>
@@ -55,7 +55,7 @@ import { Icon } from "@astrojs/starlight/components";
         aria-live="polite"
         data-status-text
       >
-        Loading registry index…
+        Loading package catalog…
       </p>
       <button
         type="button"
@@ -76,7 +76,7 @@ import { Icon } from "@astrojs/starlight/components";
 
     <div class="catalog-alert" role="alert" data-error-state hidden>
       <div class="alert-copy">
-        <strong>Unable to load package registry</strong>
+        <strong>Unable to load the package catalog</strong>
         <p data-error-message></p>
       </div>
       <button type="button" class="catalog-button-primary" data-retry-button>
@@ -90,7 +90,9 @@ import { Icon } from "@astrojs/starlight/components";
     </details>
 
     <div class="catalog-empty" data-empty-state hidden>
-      <p>No packages match the current search and filter selection.</p>
+      <p data-empty-message>
+        No packages match the current search and filter selection.
+      </p>
       <button
         type="button"
         class="catalog-button-secondary"
@@ -111,15 +113,18 @@ import { Icon } from "@astrojs/starlight/components";
     DEFAULT_REGISTRY_URL,
     buildCatalogUrl,
     buildInstallCommand,
+    fetchPackageEntries,
     fetchRegistryCatalog,
-    filterPackages,
+    filterCatalogPackages,
     formatBytes,
+    groupPackages,
     readCatalogUrlState,
   } from "../../scripts/package-registry.mjs";
 
   type RegistryCatalog = Awaited<ReturnType<typeof fetchRegistryCatalog>>;
   type CatalogPackage = RegistryCatalog["packages"][number];
-  type CatalogEntry = CatalogPackage["latest"];
+  type PackageEntries = Awaited<ReturnType<typeof fetchPackageEntries>>;
+  type CatalogEntry = PackageEntries["entries"][number];
 
   for (const root of document.querySelectorAll<HTMLElement>(
     "[data-package-catalog]",
@@ -132,8 +137,8 @@ import { Icon } from "@astrojs/starlight/components";
     const targetSelect = root.querySelector<HTMLSelectElement>(
       "[data-filter-target]",
     );
-    const publisherSelect = root.querySelector<HTMLSelectElement>(
-      "[data-filter-publisher]",
+    const namespaceSelect = root.querySelector<HTMLSelectElement>(
+      "[data-filter-namespace]",
     );
     const statusText = root.querySelector<HTMLElement>("[data-status-text]");
     const clearFiltersButton = root.querySelector<HTMLButtonElement>(
@@ -150,6 +155,9 @@ import { Icon } from "@astrojs/starlight/components";
       "[data-retry-button]",
     );
     const emptyState = root.querySelector<HTMLElement>("[data-empty-state]");
+    const emptyMessage = root.querySelector<HTMLElement>(
+      "[data-empty-message]",
+    );
     const emptyClearButton = root.querySelector<HTMLButtonElement>(
       "[data-empty-clear-button]",
     );
@@ -167,7 +175,7 @@ import { Icon } from "@astrojs/starlight/components";
       !detailView ||
       !queryInput ||
       !targetSelect ||
-      !publisherSelect ||
+      !namespaceSelect ||
       !statusText ||
       !clearFiltersButton ||
       !loadingState ||
@@ -175,6 +183,7 @@ import { Icon } from "@astrojs/starlight/components";
       !errorMessage ||
       !retryButton ||
       !emptyState ||
+      !emptyMessage ||
       !emptyClearButton ||
       !grid ||
       !skippedState ||
@@ -185,7 +194,10 @@ import { Icon } from "@astrojs/starlight/components";
     }
 
     let catalog: RegistryCatalog | null = null;
+    let packageEntries: { name: string; data: PackageEntries } | null = null;
+    let pendingEntriesName: string | null = null;
     let activeController: AbortController | null = null;
+    let entriesController: AbortController | null = null;
     let selectedState = readCatalogUrlState(
       window.location.search,
       window.location.hash,
@@ -268,16 +280,11 @@ import { Icon } from "@astrojs/starlight/components";
     };
 
     const createPackageCard = (pkg: CatalogPackage) => {
-      const entry = pkg.latest;
       const card = createElement("article", "package-card");
 
       const header = createElement("div", "package-card-header");
       const titleGroup = createElement("div", "package-card-titles");
-      const titleLink = createElement(
-        "a",
-        "package-card-title",
-        pkg.displayName,
-      );
+      const titleLink = createElement("a", "package-card-title", pkg.name);
       titleLink.href = buildCatalogUrl(window.location.pathname, pkg.name);
       titleLink.dataset.packageName = pkg.name;
       titleLink.addEventListener("click", (event) => {
@@ -291,11 +298,10 @@ import { Icon } from "@astrojs/starlight/components";
           return;
         }
         event.preventDefault();
-        navigateTo(pkg.name, entry.version, true);
+        navigateTo(pkg.name, pkg.latestVersion, true);
       });
 
-      const idCode = createElement("code", "package-id", pkg.name);
-      titleGroup.append(titleLink, idCode);
+      titleGroup.append(titleLink);
 
       const versionBadge = createElement(
         "span",
@@ -306,10 +312,8 @@ import { Icon } from "@astrojs/starlight/components";
 
       const summary = createElement(
         "p",
-        entry.metadata ? "package-summary" : "package-summary is-missing",
-        entry.metadata
-          ? entry.metadata.summary
-          : "No catalog summary published for this version.",
+        pkg.summary ? "package-summary" : "package-summary is-missing",
+        pkg.summary ?? "No summary published for this package.",
       );
 
       const meta = createElement("dl", "package-meta-list");
@@ -321,9 +325,9 @@ import { Icon } from "@astrojs/starlight/components";
         );
         meta.append(group);
       };
-      addMetaItem("Publisher", pkg.publishers.join(", "));
+      addMetaItem("Namespace", pkg.namespace);
       addMetaItem("Target", pkg.targets.join(", "));
-      addMetaItem("Compatibility", compatibilityLabel(entry));
+      addMetaItem("Compatibility", `Xila >= ${pkg.xilaVersion}`);
       if (pkg.versions.length > 1) {
         addMetaItem("Versions", `${pkg.versions.length} published`);
       }
@@ -332,7 +336,7 @@ import { Icon } from "@astrojs/starlight/components";
       const command = createElement(
         "code",
         "package-card-command",
-        buildInstallCommand(pkg.name, entry.version, true),
+        buildInstallCommand(pkg.name, pkg.latestVersion, true),
       );
       const inspectLink = createElement(
         "a",
@@ -351,7 +355,7 @@ import { Icon } from "@astrojs/starlight/components";
           return;
         }
         event.preventDefault();
-        navigateTo(pkg.name, entry.version, true);
+        navigateTo(pkg.name, pkg.latestVersion, true);
       });
 
       footer.append(command, inspectLink);
@@ -363,14 +367,14 @@ import { Icon } from "@astrojs/starlight/components";
       if (!catalog) return;
       const query = queryInput.value;
       const target = targetSelect.value;
-      const publisher = publisherSelect.value;
-      const hasFilters = Boolean(query.trim() || target || publisher);
+      const namespace = namespaceSelect.value;
+      const hasFilters = Boolean(query.trim() || target || namespace);
       clearFiltersButton.hidden = !hasFilters;
 
-      const visible = filterPackages(catalog.packages, {
+      const visible = filterCatalogPackages(catalog.packages, {
         query,
         target,
-        publisher,
+        namespace,
       });
 
       const totalCount = catalog.packages.length;
@@ -378,8 +382,9 @@ import { Icon } from "@astrojs/starlight/components";
         visible.length === totalCount
           ? `${totalCount} ${totalCount === 1 ? "package" : "packages"}`
           : `${visible.length} of ${totalCount} packages`;
-      // The index version is its signing time in Unix seconds.
-      const indexDate = new Date(catalog.index.version * 1000)
+      // The catalog index version is the signing time of the registry index
+      // in Unix seconds.
+      const indexDate = new Date(catalog.indexVersion * 1000)
         .toISOString()
         .slice(0, 10);
       statusText.textContent = `${countText} · Registry index of ${indexDate}`;
@@ -388,6 +393,10 @@ import { Icon } from "@astrojs/starlight/components";
         grid.hidden = true;
         grid.replaceChildren();
         emptyState.hidden = false;
+        emptyMessage.textContent =
+          totalCount === 0
+            ? "The registry does not list any package yet."
+            : "No packages match the current search and filter selection.";
         return;
       }
 
@@ -396,10 +405,7 @@ import { Icon } from "@astrojs/starlight/components";
       grid.replaceChildren(...visible.map((pkg) => createPackageCard(pkg)));
     };
 
-    const renderDetail = (packageName: string, requestedVersion: string) => {
-      if (!catalog) return;
-      detailView.replaceChildren();
-
+    const appendBackButton = () => {
       const backButton = createElement(
         "a",
         "detail-back-link",
@@ -420,6 +426,125 @@ import { Icon } from "@astrojs/starlight/components";
         navigateTo("", "", true);
       });
       detailView.append(backButton);
+    };
+
+    const renderDetailError = (pkg: CatalogPackage, error: unknown) => {
+      detailView.replaceChildren();
+      appendBackButton();
+      const details = error instanceof Error ? error.message : String(error);
+      // Only a failed request is a network problem; a rejected document or
+      // entry is invalid registry data.
+      const isNetworkError =
+        error instanceof TypeError || details.startsWith("Failed to fetch");
+      const alert = createElement("div", "catalog-alert");
+      const copy = createElement("div", "alert-copy");
+      copy.append(
+        createElement("strong", undefined, "Unable to load package entries"),
+        createElement(
+          "p",
+          undefined,
+          isNetworkError
+            ? `Check the network connection, then retry. Details: ${details}`
+            : `The registry returned invalid data. Details: ${details}`,
+        ),
+      );
+      const retry = createElement("button", "catalog-button-primary", "Retry");
+      retry.type = "button";
+      retry.addEventListener("click", () => {
+        void loadPackageEntries(pkg);
+      });
+      alert.append(copy, retry);
+      detailView.append(alert);
+    };
+
+    // The detail view fetches only the entries of one package, at the paths
+    // the catalog gives for it.
+    const loadPackageEntries = async (pkg: CatalogPackage) => {
+      if (pendingEntriesName === pkg.name) return;
+      pendingEntriesName = pkg.name;
+      entriesController?.abort();
+      entriesController = new AbortController();
+      try {
+        const fetched = await fetchPackageEntries({
+          baseUrl: DEFAULT_REGISTRY_URL,
+          catalogPackage: pkg,
+          signal: entriesController.signal,
+        });
+        // An entry whose name does not match the catalog package is skipped
+        // and reported, so the detail view shows only matching versions.
+        const entries: CatalogEntry[] = [];
+        const skippedEntries = [...fetched.skippedEntries];
+        for (const entry of fetched.entries) {
+          if (entry.name === pkg.name) {
+            entries.push(entry);
+          } else {
+            skippedEntries.push({
+              label: `${entry.name}@${entry.version}`,
+              reason: "The entry name does not match the catalog package.",
+            });
+          }
+        }
+        if (entries.length === 0) {
+          throw new Error(
+            "No registry entry for this package could be loaded.",
+          );
+        }
+        packageEntries = { name: pkg.name, data: { entries, skippedEntries } };
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        if (pendingEntriesName !== pkg.name) return;
+        packageEntries = null;
+        if (selectedState.packageName === pkg.name) {
+          renderDetailError(pkg, error);
+        }
+        return;
+      } finally {
+        if (pendingEntriesName === pkg.name) {
+          pendingEntriesName = null;
+        }
+      }
+      if (selectedState.packageName === pkg.name) {
+        renderDetail(pkg.name, selectedState.version);
+      }
+    };
+
+    // Report the entries of the selected package that could not be loaded or
+    // read, so the detail view never hides them silently.
+    const appendSkippedEntriesReport = (
+      skippedEntries: PackageEntries["skippedEntries"],
+    ) => {
+      if (skippedEntries.length === 0) return;
+      const warning = createElement("details", "catalog-warning");
+      warning.append(
+        createElement(
+          "summary",
+          undefined,
+          `${skippedEntries.length} registry ${
+            skippedEntries.length === 1 ? "entry was" : "entries were"
+          } not shown because ${
+            skippedEntries.length === 1 ? "it" : "they"
+          } could not be loaded or read.`,
+        ),
+      );
+      const list = createElement("ul");
+      for (const { label, reason } of skippedEntries) {
+        const item = createElement("li");
+        item.append(
+          createElement("code", undefined, label),
+          document.createTextNode(`: ${reason}`),
+        );
+        list.append(item);
+      }
+      warning.append(list);
+      detailView.append(warning);
+    };
+
+    const renderDetail = (packageName: string, requestedVersion: string) => {
+      if (!catalog) return;
+      detailView.replaceChildren();
+      appendBackButton();
 
       const pkg = catalog.packages.find((item) => item.name === packageName);
       if (!pkg) {
@@ -428,24 +553,44 @@ import { Icon } from "@astrojs/starlight/components";
           createElement(
             "p",
             undefined,
-            `Package "${packageName}" was not found in the registry index.`,
+            `Package "${packageName}" was not found in the registry catalog.`,
           ),
         );
         detailView.append(missing);
         return;
       }
 
+      if (packageEntries?.name !== packageName) {
+        detailView.append(
+          createElement("p", "detail-note", "Loading package entries…"),
+        );
+        void loadPackageEntries(pkg);
+        return;
+      }
+
+      const grouped = groupPackages(packageEntries.data.entries);
+      const detail = grouped.find((item) => item.name === packageName);
+      if (!detail) {
+        renderDetailError(
+          pkg,
+          new Error("No registry entry for this package could be loaded."),
+        );
+        return;
+      }
+      const versions = detail.versions;
+      appendSkippedEntriesReport(packageEntries.data.skippedEntries);
+
       const selectedEntry =
         (requestedVersion
-          ? pkg.versions.find((entry) => entry.version === requestedVersion)
-          : undefined) ?? pkg.latest;
+          ? versions.find((entry) => entry.version === requestedVersion)
+          : undefined) ?? detail.latest;
       const isLatest =
-        selectedEntry.version === pkg.latestVersion &&
-        selectedEntry.target === pkg.latest.target;
+        selectedEntry.version === detail.latestVersion &&
+        selectedEntry.target === detail.latest.target;
 
       const header = createElement("div", "detail-header");
       const titleWrap = createElement("div", "detail-title-wrap");
-      const title = createElement("h2", "detail-title", pkg.displayName);
+      const title = createElement("h2", "detail-title", detail.displayName);
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
       const idBadge = createElement("code", "package-id", pkg.name);
@@ -612,7 +757,7 @@ import { Icon } from "@astrojs/starlight/components";
       versionsSection.append(createElement("h3", undefined, "Versions"));
 
       const versionList = createElement("div", "version-list");
-      for (const entry of pkg.versions) {
+      for (const entry of versions) {
         const active =
           entry.version === selectedEntry.version &&
           entry.target === selectedEntry.target;
@@ -638,8 +783,8 @@ import { Icon } from "@astrojs/starlight/components";
           navigateTo(
             pkg.name,
             entry.version,
-            entry.version === pkg.latestVersion &&
-              entry.target === pkg.latest.target,
+            entry.version === detail.latestVersion &&
+              entry.target === detail.latest.target,
           );
         });
         versionList.append(versionItem);
@@ -647,7 +792,7 @@ import { Icon } from "@astrojs/starlight/components";
       versionsSection.append(versionList);
       detailView.append(versionsSection);
 
-      if (isLatest && pkg.versions.length > 1) {
+      if (isLatest && versions.length > 1) {
         // Keep history URL canonical without redundant version param on latest.
         const canonical = buildCatalogUrl(
           window.location.pathname,
@@ -685,7 +830,7 @@ import { Icon } from "@astrojs/starlight/components";
       grid.hidden = true;
       detailView.hidden = true;
       listView.hidden = false;
-      statusText.textContent = "Loading registry index…";
+      statusText.textContent = "Loading package catalog…";
 
       try {
         catalog = await fetchRegistryCatalog({
@@ -694,22 +839,22 @@ import { Icon } from "@astrojs/starlight/components";
         });
 
         const targets = [
-          ...new Set(catalog.entries.map((entry) => entry.target)),
+          ...new Set(catalog.packages.flatMap((pkg) => pkg.targets)),
         ].sort((a, b) => a.localeCompare(b, "en"));
-        const publishers = [
-          ...new Set(catalog.entries.map((entry) => entry.publisher)),
+        const namespaces = [
+          ...new Set(catalog.packages.map((pkg) => pkg.namespace)),
         ].sort((a, b) => a.localeCompare(b, "en"));
 
-        const skipped = catalog.skippedEntries;
+        const skipped = catalog.skippedItems;
         skippedState.hidden = skipped.length === 0;
-        skippedSummary.textContent = `${skipped.length} registry ${
-          skipped.length === 1 ? "entry is" : "entries are"
+        skippedSummary.textContent = `${skipped.length} catalog ${
+          skipped.length === 1 ? "item is" : "items are"
         } not shown because ${skipped.length === 1 ? "it" : "they"} could not be loaded or read.`;
         skippedList.replaceChildren(
-          ...skipped.map(({ entryPath, reason }) => {
+          ...skipped.map(({ label, reason }) => {
             const item = createElement("li");
             item.append(
-              createElement("code", undefined, entryPath),
+              createElement("code", undefined, label),
               document.createTextNode(`: ${reason}`),
             );
             return item;
@@ -717,7 +862,7 @@ import { Icon } from "@astrojs/starlight/components";
         );
 
         populateSelect(targetSelect, targets, "All targets");
-        populateSelect(publisherSelect, publishers, "All publishers");
+        populateSelect(namespaceSelect, namespaces, "All namespaces");
 
         loadingState.hidden = true;
       } catch (error) {
@@ -726,7 +871,7 @@ import { Icon } from "@astrojs/starlight/components";
         }
         loadingState.hidden = true;
         errorState.hidden = false;
-        statusText.textContent = "Failed to load registry.";
+        statusText.textContent = "Failed to load the package catalog.";
         const details = error instanceof Error ? error.message : String(error);
         // Only a failed request is a network problem; a rejected index or
         // entry is invalid registry data.
@@ -745,13 +890,13 @@ import { Icon } from "@astrojs/starlight/components";
     const clearFilters = () => {
       queryInput.value = "";
       targetSelect.value = "";
-      publisherSelect.value = "";
+      namespaceSelect.value = "";
       renderList();
     };
 
     queryInput.addEventListener("input", renderList);
     targetSelect.addEventListener("change", renderList);
-    publisherSelect.addEventListener("change", renderList);
+    namespaceSelect.addEventListener("change", renderList);
     clearFiltersButton.addEventListener("click", clearFilters);
     emptyClearButton.addEventListener("click", clearFilters);
     retryButton.addEventListener("click", loadCatalog);

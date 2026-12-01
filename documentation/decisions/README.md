@@ -13,7 +13,8 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0007   | Write every page in ASD-STE100 Simplified Technical English          | Accepted           | 2026-11-24 |
 | 0008   | Render every diagram with D2 at build time                           | Accepted           | 2026-11-24 |
 | 0009   | Publish the Rust API documentation as pages of the site              | Accepted           | 2026-11-24 |
-| 0010   | Read the package registry from the browser in the catalog            | Accepted           | 2026-11-24 |
+| 0010   | Read the package registry from the browser in the catalog            | Superseded by 0014 | 2026-11-24 |
 | 0011   | Show the browser demonstration in a frame of the site                | Accepted           | 2026-11-24 |
 | 0012   | Move pages directly and add no redirects while pre-production        | Accepted           | 2026-11-24 |
 | 0013   | Group the sidebar into reader paths with labels equal to page titles | Accepted           | 2026-11-24 |
+| 0014   | Read the registry catalog summary for the package list               | Accepted           | 2026-12-01 |
