@@ -5,7 +5,7 @@ description: Understand Xila's build-time locale selection and external embedded
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
-import HostReference from "@/components/HostReference.astro";
+import DocsRsReference from "@/components/DocsRsReference.astro";
 
 Xila uses the external `embedded-i18n` 0.2.0 dependency for build-time localization. Core re-exports it as `xila::internationalization`; there is no separate `internationalization` crate under the new `libraries/` tree.
 
@@ -78,7 +78,7 @@ English fallback remains configured, while strict builds reject missing messages
 
 ## Related documentation
 
-- <HostReference crate="embedded_i18n" />
+- <DocsRsReference crate="embedded-i18n" />
 - <CodeReference path="core/src/lib.rs" /> and
   <CodeReference path=".cargo/config.toml" />.
 - <CodeReference path="subsystems/graphics/build.rs" />.
