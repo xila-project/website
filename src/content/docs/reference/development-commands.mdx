@@ -61,10 +61,6 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | `format:toml`              | Core       | Format TOML files                                                               |
 | `format:json`              | Core       | Format JSON files                                                               |
 | `format:all`               | Core       | Format Rust, TOML, and JSON                                                     |
-| `translate:compare`        | Core       | Compare translation catalogs                                                    |
-| `translate:sync`           | Core       | Synchronize translation catalogs                                                |
-| `translate:pull`           | Core       | Pull translation catalogs                                                       |
-| `translate:push`           | Core       | Push translation catalogs                                                       |
 | `lint:all`                 | Core       | Run workspace Clippy with all features                                          |
 | `run:cargo`                | Core       | Run a Cargo binary                                                              |
 | `coverage:host`            | Core       | Run host-only workspace coverage                                                |
@@ -135,9 +131,6 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | `ci:quality-extra`   | Applications | Validate application manifests, workflows, and localization                                                                                                                                |
 | `format:rust`        | Applications | Runs `cargo fmt --all`                                                                                                                                                                     |
 | `format:toml`        | Applications | Runs `taplo format`                                                                                                                                                                        |
-| `translate:compare`  | Applications | Runs `npm exec tolgee compare`                                                                                                                                                             |
-| `translate:pull`     | Applications | Runs `npm exec tolgee pull && python3 tools/localization/relocate_shortcuts.py`                                                                                                            |
-| `translate:push`     | Applications | Runs `npm exec tolgee push`                                                                                                                                                                |
 
 ## Package manager tasks
 
