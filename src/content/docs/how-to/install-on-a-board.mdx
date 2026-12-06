@@ -1,16 +1,77 @@
 ---
 title: "Install Xila on a board"
 docType: how-to
-description: "Build the Xila firmware, flash a supported board, and log in to the command-line shell on the first boot."
+description: "Flash a supported board from the browser, or build the Xila firmware and flash it from the command line, then log in on the first boot."
 ---
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
+import BoardFlasher from "@/components/BoardFlasher.astro";
 import CodeReference from "@/components/CodeReference.astro";
 import TabDeepLink from "@/components/TabDeepLink.astro";
 
-This guide shows how to install Xila on a supported board: build the firmware from the Platforms repository, flash the board, and log in to the command-line shell. Use it for the first installation of a board and for later firmware updates. Select your board in the tabs; every tab group of this page stays in sync. Steps that are the same for every board are outside the tabs. For the features of each board, see [Supported hardware](/reference/supported-hardware/). To control the GPIO pins of an installed board, see [Control GPIO pins](/how-to/control-gpio-pins/).
+This guide shows how to install Xila on a supported board and log in to the command-line shell. There are two methods. The browser flasher writes the files of a Xila release to the board, and needs no build. The command-line method builds the firmware from the Platforms repository and flashes it. Use either method for the first installation of a board and for later firmware updates. Select your board in the tabs; every tab group of this page stays in sync. Steps that are the same for every board are outside the tabs. For the features of each board, see [Supported hardware](/reference/supported-hardware/). To control the GPIO pins of an installed board, see [Control GPIO pins](/how-to/control-gpio-pins/).
 
-## Before you begin
+## Flash from the browser
+
+Use this method to try Xila without a build. The browser writes the files of a Xila release to the board over Web Serial, a browser interface to serial ports. The site hosts the release files. No other server receives your data.
+
+Requirements:
+
+- A computer with Chrome, Edge or Opera. Other browsers, such as Firefox and Safari, have no Web Serial. Use the command-line method there.
+- The board and a USB cable that carries data.
+- For Install: a copy of every file that you want to keep from the board.
+
+Choose one action for your board:
+
+| Action          | Writes                     | Keeps accounts and files |
+| --------------- | -------------------------- | ------------------------ |
+| Install         | Firmware and storage image | No                       |
+| Update firmware | Firmware only              | Yes                      |
+
+On the WT32 boards, Install also writes the bootloader and the partition table of the release. The WT32 update writes the firmware at the firmware offset of that partition table and keeps the table. Run Install first on a WT32 board that does not use this partition table.
+
+1. Connect the board to the computer with the USB cable.
+2. Select your board in the tabs below.
+3. Select **Install** or **Update firmware**.
+4. In the port chooser of the browser, select the port of the board.
+5. Wait until the page shows a line that starts with `Done:`. Do not disconnect the board while the page writes.
+
+Before the flasher erases or writes anything, it compares the SHA-256 digest of each file with the digest in the manifest. If a digest differs, the flasher stops and the board stays as it was.
+
+<Tabs syncKey="board">
+  <TabItem label="Arduino Nano 33 BLE">
+
+    <BoardFlasher board="nano-33-ble" />
+
+    The flasher resets the Arduino Nano 33 BLE into its bootloader. The bootloader appears as a second USB device. The browser then asks for a port a second time, and the page shows the button **Select the board in bootloader mode**. Select the button and choose the board again. The browser keeps this permission for the next flash. If the bootloader does not answer, press the reset button of the board twice quickly, then select the button.
+
+  </TabItem>
+  <TabItem label="WT32-SC01">
+
+    <BoardFlasher board="wt32-sc01" />
+
+  </TabItem>
+  <TabItem label="WT32-SC01 Plus">
+
+    <BoardFlasher board="wt32-sc01-plus" />
+
+  </TabItem>
+</Tabs>
+
+After the flasher writes the board, continue with [Open the console and log in](#open-the-console-and-log-in) and [Verify the result](#verify-the-result). Both need a serial terminal, for example `picocom`.
+
+### Fix a flasher error
+
+| Message or symptom                                   | Cause and fix                                                                                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| The page says that the browser cannot use Web Serial | The browser has no Web Serial. Use Chrome, Edge or Opera on a computer, or use the command-line method.                   |
+| The browser could not use the port                   | Another program or browser tab uses the port. Close it, disconnect the board, connect it again and retry.                 |
+| Wrong chip                                           | You selected the port of another board. Select the port of the board that the tab names, and disconnect the other boards. |
+| The board did not answer                             | The USB cable may carry no data. Use another cable, disconnect the board, connect it again and retry.                     |
+| A downloaded file differs from its manifest          | The flasher wrote nothing. Reload the page and retry. If the error returns, open an issue in the website repository.      |
+| The page names no release files                      | This build of the site has no release files. Use the command-line method.                                                 |
+
+## Before you build the firmware
 
 - An x86_64 Linux development system with [Git](https://git-scm.com/) and [mise](https://mise.jdx.dev/). The WT32 boards need a Debian-based distribution, because their native package step uses `apt`.
 - A serial terminal, for example `picocom`.
@@ -35,18 +96,18 @@ The requirements of your board:
   <TabItem label="WT32-SC01">
 
     - A Wireless-Tag WT32-SC01 (ESP32) board and a USB cable that carries data. The WT32-SC01 uses its USB port with the CP210x serial bridge.
-    - No release download exists for this board. The Xila releases contain the firmware of the Arduino Nano 33 BLE only. Build the firmware from the Platforms repository, as the first step shows.
+    - Build the firmware from the Platforms repository, as the first step shows. To only try Xila, use [Flash from the browser](#flash-from-the-browser).
 
   </TabItem>
   <TabItem label="WT32-SC01 Plus">
 
     - A Wireless-Tag WT32-SC01 Plus (ESP32-S3) board and a USB cable that carries data. The Plus uses its USB-C port.
-    - No release download exists for this board. The Xila releases contain the firmware of the Arduino Nano 33 BLE only. Build the firmware from the Platforms repository, as the first step shows.
+    - Build the firmware from the Platforms repository, as the first step shows. To only try Xila, use [Flash from the browser](#flash-from-the-browser).
 
   </TabItem>
 </Tabs>
 
-## Steps
+## Build and flash from the command line
 
 The firmware builds from the Platforms repository root.
 
