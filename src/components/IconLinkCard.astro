@@ -1,7 +1,8 @@
 ---
 /*
  * A clickable card with a Starlight icon, for navigation hubs. Starlight's
- * Card has an icon but no link, and LinkCard has a link but no icon.
+ * Card has an icon but no link, and LinkCard has a link but no icon. The card
+ * look is shared with the other cards in src/styles/xila.css.
  */
 import { Icon } from "@astrojs/starlight/components";
 import type { StarlightIcon } from "@astrojs/starlight/types";
@@ -37,24 +38,13 @@ const { title, href, icon, description } = Astro.props;
     grid-template-columns: auto 1fr auto;
     align-items: start;
     gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    border-radius: calc(var(--radius, 0.5rem) + 0.25rem);
-    background-color: var(--code-background, var(--sl-color-gray-6));
-    color: var(--foreground, var(--sl-color-white));
     text-decoration: none;
-    transition: background-color 0.15s;
-  }
-  .icon-link-card:hover {
-    background-color: color-mix(
-      in oklab,
-      var(--code-background, var(--sl-color-gray-6)) 75%,
-      var(--secondary, var(--sl-color-gray-5))
-    );
   }
   .icon-box {
     display: flex;
+    color: var(--foreground);
     padding: 0.5rem;
-    border-radius: calc(var(--radius, 0.5rem) - 2px);
+    border-radius: var(--xila-radius-control);
     background-color: var(--sl-color-gray-6);
     border: 1px solid var(--sl-color-hairline-light);
   }
@@ -63,22 +53,18 @@ const { title, href, icon, description } = Astro.props;
     flex-direction: column;
     gap: 0.25rem;
   }
-  .title {
-    font-weight: 600;
-    line-height: 1.5rem;
-  }
   .description {
     font-size: 0.875rem;
     line-height: 1.5rem;
-    color: var(--muted-foreground, var(--sl-color-gray-3));
+    color: var(--muted-foreground);
   }
   .arrow {
     align-self: center;
-    color: var(--muted-foreground, var(--sl-color-gray-3));
+    color: var(--muted-foreground);
     transition: transform 0.15s;
   }
   .icon-link-card:hover .arrow {
-    color: var(--foreground, var(--sl-color-white));
+    color: var(--foreground);
     transform: translateX(2px);
   }
 </style>

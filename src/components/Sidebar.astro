@@ -130,18 +130,18 @@ const { sidebar } = Astro.locals.starlightRoute;
     width: 100%;
     height: 2.25rem;
     padding: 0 2.25rem 0 0.75rem;
-    border: 1px solid var(--border, var(--sl-color-gray-5));
-    border-radius: calc(var(--radius, 0.5rem) - 2px);
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
     background-color: transparent;
-    color: var(--foreground, var(--sl-color-white));
+    color: var(--foreground);
     font: inherit;
     font-size: 0.875rem;
   }
   input::placeholder {
-    color: var(--muted-foreground, var(--sl-color-gray-3));
+    color: var(--muted-foreground);
   }
   input:focus-visible {
-    outline: 2px solid var(--foreground, var(--sl-color-white));
+    outline: 2px solid var(--foreground);
     outline-offset: -1px;
   }
   input::-webkit-search-cancel-button {
@@ -150,13 +150,7 @@ const { sidebar } = Astro.locals.starlightRoute;
   kbd {
     position: absolute;
     inset-inline-end: 0.5rem;
-    padding: 0 0.375rem;
-    border-radius: 0.25rem;
-    background-color: var(--muted, var(--sl-color-gray-6));
-    color: var(--muted-foreground, var(--sl-color-gray-3));
-    font-family: inherit;
-    font-size: 0.75rem;
-    line-height: 1.25rem;
+    /* The look of the key is in Search.astro. */
     pointer-events: none;
   }
 </style>

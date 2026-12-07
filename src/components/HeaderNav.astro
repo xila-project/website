@@ -53,7 +53,7 @@ const demonstrationState = navigationState(
     align-items: center;
     min-height: 2rem;
     padding: 0 0.625rem;
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--xila-radius-control);
     color: var(--foreground);
     font-size: 0.875rem;
     font-weight: 500;
@@ -68,7 +68,7 @@ const demonstrationState = navigationState(
   }
 
   .header-link:hover {
-    background-color: color-mix(in oklab, var(--accent) 80%, transparent);
+    background-color: var(--xila-hover);
   }
 
   .header-link:focus-visible {

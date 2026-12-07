@@ -24,7 +24,7 @@ const thumb =
   <div class="right-sidebar-panel sl-hidden lg:sl-block">
     <div class="page-actions">
       <div class="feedback" data-page={Astro.url.pathname}>
-        <p class="label">Was this helpful?</p>
+        <p class="label xila-label">Was this helpful?</p>
         <div class="buttons">
           <button type="button" data-helpful="yes">
             <Fragment set:html={thumb} />
@@ -86,16 +86,11 @@ const thumb =
     gap: 1rem;
     margin-top: 0.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid var(--border, var(--sl-color-hairline));
+    border-top: 1px solid var(--border);
     font-size: 0.8125rem;
   }
   .label {
     margin: 0 0 0.625rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted-foreground, var(--sl-color-gray-3));
   }
   .buttons {
     display: flex;
@@ -108,16 +103,16 @@ const thumb =
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.3125rem 0.75rem;
-    border: 1px solid var(--border, var(--sl-color-gray-5));
-    border-radius: calc(var(--radius, 0.5rem) - 2px);
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
     background: transparent;
-    color: var(--foreground, var(--sl-color-white));
+    color: var(--foreground);
     font: inherit;
     cursor: pointer;
   }
   button:hover {
-    background-color: var(--accent, var(--sl-color-gray-6));
+    background-color: var(--xila-hover);
   }
   .flip {
     display: inline-flex;
@@ -125,16 +120,16 @@ const thumb =
   }
   .status {
     margin: 0;
-    color: var(--muted-foreground, var(--sl-color-gray-3));
+    color: var(--muted-foreground);
   }
   .page-actions > a {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--muted-foreground, var(--sl-color-gray-3));
+    color: var(--muted-foreground);
     text-decoration: none;
   }
   .page-actions > a:hover {
-    color: var(--foreground, var(--sl-color-white));
+    color: var(--foreground);
   }
 </style>

@@ -110,7 +110,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
       color: var(--foreground);
     }
     site-search > button[data-open-modal]:hover {
-      background-color: color-mix(in oklab, var(--accent) 80%, transparent);
+      background-color: var(--xila-hover);
     }
     site-search > button[data-open-modal] > svg {
       display: block;
@@ -174,18 +174,6 @@ import Default from "@astrojs/starlight/components/Search.astro";
       border: 0;
       background: none;
     }
-    site-search > button[data-open-modal] > kbd > kbd {
-      min-width: 1.25rem;
-      padding: 0 0.3rem;
-      border: 1px solid var(--border);
-      border-radius: 0.25rem;
-      background-color: var(--muted);
-      color: var(--muted-foreground);
-      font-family: var(--sl-font-mono, ui-monospace, monospace);
-      font-size: 0.6875rem;
-      line-height: 1.125rem;
-      text-align: center;
-    }
   }
 
   /* Dialog: compact, with the input separated from the results by a rule. */
@@ -194,7 +182,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
       max-width: 37.5rem;
       min-height: 0;
       border: 1px solid var(--border);
-      border-radius: calc(var(--radius) + 0.25rem);
+      border-radius: var(--xila-radius-large);
       background-color: var(--background);
       overflow: hidden;
     }
@@ -279,7 +267,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
   #starlight__search .pagefind-ui__result-link:focus-visible {
     outline: 2px solid var(--foreground);
     outline-offset: 2px;
-    border-radius: 0.25rem;
+    border-radius: var(--xila-radius-small);
   }
 
   /* Empty state, shown until something is typed. */
@@ -330,13 +318,18 @@ import Default from "@astrojs/starlight/components/Search.astro";
     margin-inline-start: auto;
   }
 
-  .xila-search-footer kbd {
+  /* Keys: one style for the search button, the search footer and the
+     sidebar filter (Sidebar.astro). */
+  site-search > button > kbd > kbd,
+  .xila-search-footer kbd,
+  .sidebar-filter kbd {
     min-width: 1.25rem;
     padding: 0 0.3rem;
     border: 1px solid var(--border);
-    border-radius: 0.25rem;
+    border-radius: var(--xila-radius-small);
     background-color: var(--muted);
-    font-family: inherit;
+    color: var(--muted-foreground);
+    font-family: var(--sl-font-mono);
     font-size: 0.6875rem;
     line-height: 1.125rem;
     text-align: center;
