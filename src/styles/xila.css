@@ -3,9 +3,79 @@
  * black-and-white palette and the layout.
  */
 
-/* Xila's typeface instead of the theme's Geist. */
+/*
+ * Design tokens on top of the theme's colours and --radius (website#208).
+ * Use them in every component instead of one-off values:
+ * - colours: the theme variables only (--foreground, --muted-foreground,
+ *   --border, --muted, --code-background, --accent), plus --xila-hover;
+ * - spacing: multiples of the theme's --spacing (0.25rem), with 0.125rem
+ *   half steps for tight insets;
+ * - type: Starlight's --sl-text-* scale; uppercase labels use .xila-label;
+ * - weights: 400 text, 600 headings and titles, 700 emphasis (brand), and
+ *   500 for controls and labels, as the theme does;
+ * - radii: the scale below.
+ */
 :root {
+  /* Xila's typeface instead of the theme's Geist. */
   --sl-font: "Montserrat", Arial, Helvetica, sans-serif;
+
+  /*
+   * Map the Starlight defaults to the theme's neutral text and page colours.
+   */
+  --sl-color-white: var(--foreground);
+  --sl-color-black: var(--background);
+
+  /* One hover and current-item background for every control. */
+  --xila-hover: color-mix(in oklab, var(--accent) 80%, transparent);
+
+  /* Radius scale around the theme's --radius (0.625rem, menus and frames). */
+  --xila-radius-small: calc(var(--radius) - 4px); /* chips, keys, badges */
+  --xila-radius-control: calc(var(--radius) - 2px); /* buttons, inputs, items */
+  --xila-radius-large: calc(var(--radius) + 0.25rem); /* cards, panels, code */
+}
+
+/*
+ * The theme's light muted text (--gray-4) has a contrast of 4.35:1 on the
+ * muted surfaces (cards, code). This mix reaches 5.2:1 there (WCAG AA).
+ */
+:root[data-theme="light"] {
+  --muted-foreground: color-mix(in oklab, var(--gray-4) 75%, var(--gray-3));
+}
+
+/* Headings: the brand heading weight (SemiBold 600); the theme uses 500. */
+.sl-markdown-content :is(h2, h3, h4, h5, h6) {
+  font-weight: 600;
+}
+
+/* Keys: one style for the search button, the search footer and the
+   sidebar filter (Sidebar.astro). */
+site-search > button > kbd > kbd,
+.xila-search-footer kbd,
+.sidebar-filter kbd {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--xila-radius-small);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-family: var(--sl-font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+/*
+ * Uppercase labels: one style for every label of the site, including the
+ * table of contents heading and the language badge of code blocks.
+ */
+.xila-label,
+.right-sidebar-panel starlight-toc h2,
+.expressive-code .frame pre[data-language]::after {
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /*
@@ -105,7 +175,7 @@ header.header {
   row-gap: 0.125rem;
   background: transparent;
   color: var(--foreground);
-  font-size: 1rem;
+  font-size: var(--sl-text-base);
   white-space: normal;
 }
 
@@ -126,7 +196,7 @@ header.header {
 :root:root .pagination-links :is(a.prev, a.next)::before {
   grid-row: 1;
   color: var(--muted-foreground);
-  font-size: 0.8125rem;
+  font-size: var(--sl-text-xs);
   font-weight: 400;
 }
 
@@ -166,57 +236,72 @@ header.header {
 }
 
 /*
- * "Related documentation" and "Next steps" lists render as cards. The whole
- * card follows its first link; small corner squares echo the Xila mark.
+ * Cards: one style for the Starlight cards, the icon link cards and the
+ * "Related documentation" and "Next steps" lists, which render as cards. The
+ * whole list card follows its first link. See website#175 for the theme
+ * markup and colours that these rules use.
  */
-.sl-markdown-content
-  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
-  + ul {
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   padding: 0;
   list-style: none;
 }
 
-.sl-markdown-content
-  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
-  + ul
-  > li {
+.sl-markdown-content :is(.card, .sl-link-card),
+.icon-link-card,
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul > li {
   position: relative;
-  margin: 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
+  padding: 1.25rem;
+  border-radius: var(--xila-radius-large);
+  background-color: var(--code-background);
   color: var(--muted-foreground);
-  background:
-    linear-gradient(var(--border), var(--border)) top left / 6px 6px no-repeat,
-    linear-gradient(var(--border), var(--border)) top right / 6px 6px no-repeat,
-    linear-gradient(var(--border), var(--border)) bottom left / 6px 6px
-      no-repeat,
-    linear-gradient(var(--border), var(--border)) bottom right / 6px 6px
-      no-repeat;
+  transition: background-color 0.15s;
 }
 
-.sl-markdown-content
-  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul > li {
+  margin: 0;
+}
+
+.sl-markdown-content .sl-link-card:hover,
+.card:hover,
+.icon-link-card:hover,
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
   + ul
   > li:hover {
-  border-color: var(--muted-foreground);
+  background-color: color-mix(
+    in oklab,
+    var(--code-background) 75%,
+    var(--secondary)
+  );
 }
 
-.sl-markdown-content
-  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
+.sl-markdown-content :is(.card .title, .sl-link-card .title),
+.icon-link-card .title,
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
   + ul
   > li
   > a:first-child {
   display: block;
   margin-bottom: 0.25rem;
   color: var(--foreground);
+  font-size: var(--sl-text-base);
   font-weight: 600;
+  line-height: 1.5rem;
   text-decoration: none;
 }
 
-.sl-markdown-content
-  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
+.sl-markdown-content .card .title,
+.icon-link-card .title {
+  display: flex;
+  margin: 0;
+}
+
+.sl-markdown-content .sl-link-card a {
+  text-decoration: none;
+}
+
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
   + ul
   > li
   > a:first-child::after {
@@ -241,15 +326,10 @@ header.header {
   right: 0.75rem;
   padding: 0.125rem 0.375rem;
   border: 1px solid var(--border);
-  border-radius: 0.25rem;
+  border-radius: var(--xila-radius-small);
   background-color: var(--muted);
-  color: var(--muted-foreground);
   font-family: var(--sl-font);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
   line-height: 1rem;
-  text-transform: uppercase;
   pointer-events: none;
   transition: opacity 0.15s;
 }
@@ -277,29 +357,75 @@ header.header {
 }
 
 /*
- * Tab labels: since Starlight 0.43 the tab anchors carry no class, so the
- * theme's `.sl-markdown-content a:not([class])` underline applies to them.
+ * Tab groups: the theme draws a group as a filled panel with pill tabs when a
+ * panel starts with a code block, and as underlined tabs otherwise. Every
+ * tab group of the site mixes text and code, so the synchronized board tabs
+ * of one page alternated between the two looks. Keep the underlined tabs for
+ * every group: the panel content stays normal page content, and a code block
+ * in a panel looks like any other code block. See website#175 for the
+ * Starlight markup and theme rules that these selectors depend on.
  */
-:root:root .sl-markdown-content [role="tab"] {
+starlight-tabs .tablist-wrapper,
+starlight-tabs [role="tabpanel"] {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+starlight-tabs [role="tablist"] {
+  gap: 0;
+  border-bottom: 2px solid transparent;
+}
+
+/* Since Starlight 0.43 the tab anchors carry no class, so the theme's
+   `.sl-markdown-content a:not([class])` underline applies to them. */
+starlight-tabs .tab > [role="tab"] {
+  min-height: 0;
+  padding: 0.275rem 1.25rem;
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 2px 0 var(--sl-tab-color-border);
+  color: var(--muted-foreground);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: var(--sl-line-height-headings);
   text-decoration: none;
 }
 
-/*
- * Tab panels: the theme pulls a code block out to the panel edges, which
- * suits a panel holding only code. When the panel also has text, keep the
- * block in the flow with a border so it does not cover the line above.
- */
-starlight-tabs [role="tabpanel"] > .expressive-code:not(:only-child) {
-  margin: 1rem 0;
+starlight-tabs .tab > [role="tab"]:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
 }
 
-starlight-tabs [role="tabpanel"] > .expressive-code:not(:only-child) .frame {
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 0.25rem);
+starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+  color: var(--foreground);
+  font-weight: 600;
 }
 
-starlight-tabs [role="tabpanel"] > .expressive-code:not(:only-child) pre {
-  border-radius: calc(var(--radius) + 0.25rem);
+starlight-tabs .tablist-wrapper ~ [role="tabpanel"] {
+  margin-top: 1rem;
+}
+
+starlight-tabs [role="tabpanel"] p {
+  color: inherit;
+}
+
+starlight-tabs [role="tabpanel"] > .expressive-code {
+  margin: 1rem 0 0;
+}
+
+starlight-tabs [role="tabpanel"] > .expressive-code:first-child {
+  margin-top: 0;
+}
+
+starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
+  border-radius: var(--xila-radius-large);
+}
+
+/* Asides: the card radius, not the theme's larger one. */
+.sl-markdown-content .starlight-aside {
+  border-radius: var(--xila-radius-large);
 }
 
 /* Home page: keep the logo a mark, not a poster, and the feature cards mono. */
@@ -323,7 +449,7 @@ starlight-tabs [role="tabpanel"] > .expressive-code:not(:only-child) pre {
 }
 
 .card .icon {
-  color: var(--sl-color-white);
+  color: var(--foreground);
   background: var(--sl-color-gray-6);
   border-color: var(--sl-color-hairline-light);
 }

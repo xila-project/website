@@ -45,17 +45,14 @@
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--xila-radius-control);
     cursor: pointer;
-    color: color-mix(in oklab, var(--foreground) 76%, var(--muted-foreground));
+    color: var(--foreground);
     background-color: transparent;
-    transition:
-      color 0.15s,
-      background-color 0.15s;
+    transition: background-color 0.15s;
   }
   button:hover {
-    color: var(--accent-foreground);
-    background-color: color-mix(in oklab, var(--accent) 80%, transparent);
+    background-color: var(--xila-hover);
   }
   svg {
     flex-shrink: 0;

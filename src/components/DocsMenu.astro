@@ -85,7 +85,7 @@ const inside = sections.some(({ state }) => state);
   .docs-menu {
     position: relative;
     display: inline-block;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     line-height: 1.25rem;
   }
 
@@ -95,7 +95,7 @@ const inside = sections.some(({ state }) => state);
     gap: 0.25rem;
     min-height: 2rem;
     padding: 0 0.5rem 0 0.625rem;
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--xila-radius-control);
     color: var(--foreground);
     font-weight: 500;
     list-style: none;
@@ -109,7 +109,7 @@ const inside = sections.some(({ state }) => state);
 
   summary:hover,
   .docs-menu[open] > summary {
-    background-color: color-mix(in oklab, var(--accent) 80%, transparent);
+    background-color: var(--xila-hover);
   }
 
   summary:focus-visible {
@@ -154,23 +154,23 @@ const inside = sections.some(({ state }) => state);
     flex-direction: column;
     gap: 0.125rem;
     padding: 0.5rem;
-    border-radius: calc(var(--radius) - 4px);
+    border-radius: var(--xila-radius-small);
     color: var(--foreground);
     text-decoration: none;
   }
 
   a:hover {
-    background-color: var(--accent);
+    background-color: var(--xila-hover);
   }
 
   a:focus-visible {
-    background-color: var(--accent);
+    background-color: var(--xila-hover);
     outline: 2px solid var(--foreground);
     outline-offset: -2px;
   }
 
   a[aria-current] {
-    background-color: var(--accent);
+    background-color: var(--xila-hover);
   }
 
   .label {
@@ -190,7 +190,7 @@ const inside = sections.some(({ state }) => state);
 
   .description {
     color: var(--muted-foreground);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
     line-height: 1rem;
   }
 </style>
