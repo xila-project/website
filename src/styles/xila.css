@@ -20,8 +20,7 @@
   --sl-font: "Montserrat", Arial, Helvetica, sans-serif;
 
   /*
-   * The theme does not map these two Starlight colours, which keep a
-   * blue-tinted default. Black and white are the brand colours.
+   * Map the Starlight defaults to the theme's neutral text and page colours.
    */
   --sl-color-white: var(--foreground);
   --sl-color-black: var(--background);
@@ -46,6 +45,23 @@
 /* Headings: the brand heading weight (SemiBold 600); the theme uses 500. */
 .sl-markdown-content :is(h2, h3, h4, h5, h6) {
   font-weight: 600;
+}
+
+/* Keys: one style for the search button, the search footer and the
+   sidebar filter (Sidebar.astro). */
+site-search > button > kbd > kbd,
+.xila-search-footer kbd,
+.sidebar-filter kbd {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--xila-radius-small);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-family: var(--sl-font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+  text-align: center;
 }
 
 /*
@@ -159,7 +175,7 @@ header.header {
   row-gap: 0.125rem;
   background: transparent;
   color: var(--foreground);
-  font-size: 1rem;
+  font-size: var(--sl-text-base);
   white-space: normal;
 }
 
@@ -180,7 +196,7 @@ header.header {
 :root:root .pagination-links :is(a.prev, a.next)::before {
   grid-row: 1;
   color: var(--muted-foreground);
-  font-size: 0.8125rem;
+  font-size: var(--sl-text-xs);
   font-weight: 400;
 }
 
@@ -222,7 +238,8 @@ header.header {
 /*
  * Cards: one style for the Starlight cards, the icon link cards and the
  * "Related documentation" and "Next steps" lists, which render as cards. The
- * whole list card follows its first link.
+ * whole list card follows its first link. See website#175 for the theme
+ * markup and colours that these rules use.
  */
 .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul {
   display: grid;
@@ -235,7 +252,6 @@ header.header {
 .icon-link-card,
 .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul > li {
   position: relative;
-  margin: 0;
   padding: 1.25rem;
   border-radius: var(--xila-radius-large);
   background-color: var(--code-background);
@@ -243,6 +259,12 @@ header.header {
   transition: background-color 0.15s;
 }
 
+.sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul > li {
+  margin: 0;
+}
+
+.sl-markdown-content .sl-link-card:hover,
+.card:hover,
 .icon-link-card:hover,
 .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
   + ul
@@ -340,7 +362,8 @@ header.header {
  * tab group of the site mixes text and code, so the synchronized board tabs
  * of one page alternated between the two looks. Keep the underlined tabs for
  * every group: the panel content stays normal page content, and a code block
- * in a panel looks like any other code block.
+ * in a panel looks like any other code block. See website#175 for the
+ * Starlight markup and theme rules that these selectors depend on.
  */
 starlight-tabs .tablist-wrapper,
 starlight-tabs [role="tabpanel"] {
@@ -368,6 +391,11 @@ starlight-tabs .tab > [role="tab"] {
   font-weight: 400;
   line-height: var(--sl-line-height-headings);
   text-decoration: none;
+}
+
+starlight-tabs .tab > [role="tab"]:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
 }
 
 starlight-tabs .tab > [role="tab"][aria-selected="true"] {

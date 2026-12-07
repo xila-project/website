@@ -214,7 +214,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
     border-radius: 0;
     background-color: transparent;
     color: var(--foreground);
-    font-size: 1rem;
+    font-size: var(--sl-text-base);
     font-weight: 400;
   }
 
@@ -236,7 +236,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
      so iOS does not zoom the page. */
   @media (max-width: 24rem) {
     #starlight__search .pagefind-ui__search-input::placeholder {
-      font-size: 0.875rem;
+      font-size: var(--sl-text-sm);
     }
   }
 
@@ -248,7 +248,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
     }
 
     #starlight__search .pagefind-ui__search-input::placeholder {
-      font-size: 0.75rem;
+      font-size: var(--sl-text-2xs);
     }
   }
 
@@ -278,7 +278,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
     gap: 0.75rem;
     padding: 2.5rem 1rem 3rem;
     color: var(--muted-foreground);
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
   }
 
   .xila-search-empty p {
@@ -299,7 +299,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
     padding: 0.625rem 1rem;
     border-top: 1px solid var(--border);
     color: var(--muted-foreground);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
   }
 
   @media (min-width: 50rem) {
@@ -316,22 +316,5 @@ import Default from "@astrojs/starlight/components/Search.astro";
 
   .xila-search-footer .powered {
     margin-inline-start: auto;
-  }
-
-  /* Keys: one style for the search button, the search footer and the
-     sidebar filter (Sidebar.astro). */
-  site-search > button > kbd > kbd,
-  .xila-search-footer kbd,
-  .sidebar-filter kbd {
-    min-width: 1.25rem;
-    padding: 0 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
-    background-color: var(--muted);
-    color: var(--muted-foreground);
-    font-family: var(--sl-font-mono);
-    font-size: 0.6875rem;
-    line-height: 1.125rem;
-    text-align: center;
   }
 </style>

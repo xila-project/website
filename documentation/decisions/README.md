@@ -18,4 +18,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0012   | Move pages directly and add no redirects while pre-production        | Accepted           | 2026-11-24 |
 | 0013   | Group the sidebar into reader paths with labels equal to page titles | Accepted           | 2026-11-24 |
 | 0014   | Read the registry catalog summary for the package list               | Accepted           | 2026-12-01 |
-| 0015   | Style every component with one set of design tokens                  | Accepted           | 2026-12-07 |
+| 0016   | Style every component with one set of design tokens                  | Accepted           | 2026-12-07 |

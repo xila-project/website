@@ -135,7 +135,7 @@ const { sidebar } = Astro.locals.starlightRoute;
     background-color: transparent;
     color: var(--foreground);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
   }
   input::placeholder {
     color: var(--muted-foreground);
@@ -150,7 +150,6 @@ const { sidebar } = Astro.locals.starlightRoute;
   kbd {
     position: absolute;
     inset-inline-end: 0.5rem;
-    /* The look of the key is in Search.astro. */
     pointer-events: none;
   }
 </style>

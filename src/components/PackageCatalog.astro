@@ -999,7 +999,7 @@ import { Icon } from "@astrojs/starlight/components";
     background-color: var(--background);
     color: var(--foreground);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
   }
 
   .package-catalog input[type="search"] {
@@ -1032,7 +1032,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .catalog-count {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     color: var(--muted-foreground);
   }
 
@@ -1047,7 +1047,7 @@ import { Icon } from "@astrojs/starlight/components";
     padding: 0.375rem 0.875rem;
     border-radius: var(--xila-radius-control);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--sl-text-xs);
     font-weight: 500;
     cursor: pointer;
     transition:
@@ -1142,7 +1142,7 @@ import { Icon } from "@astrojs/starlight/components";
     border-radius: var(--xila-radius-large);
     background-color: var(--sl-color-orange-low);
     color: var(--sl-color-orange-high);
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
   }
 
   .catalog-warning summary {
@@ -1164,7 +1164,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .alert-copy p {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     overflow-wrap: anywhere;
   }
 
@@ -1231,7 +1231,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .package-catalog :global(.package-id) {
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
     color: var(--muted-foreground);
     overflow-wrap: anywhere;
   }
@@ -1244,13 +1244,13 @@ import { Icon } from "@astrojs/starlight/components";
     background-color: var(--muted);
     color: var(--foreground);
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
     font-weight: 500;
   }
 
   .package-catalog :global(.package-summary) {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     line-height: 1.5;
     color: var(--foreground);
   }
@@ -1274,7 +1274,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .package-catalog :global(.package-meta-item dd) {
     margin: 0.125rem 0 0;
-    font-size: 0.8125rem;
+    font-size: var(--sl-text-xs);
     color: var(--foreground);
     overflow-wrap: anywhere;
   }
@@ -1299,14 +1299,14 @@ import { Icon } from "@astrojs/starlight/components";
     background-color: var(--code-background);
     color: var(--foreground);
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
     overflow-x: auto;
     white-space: nowrap;
   }
 
   .package-catalog :global(.package-card-action) {
     flex-shrink: 0;
-    font-size: 0.8125rem;
+    font-size: var(--sl-text-xs);
     font-weight: 600;
     color: var(--foreground);
     text-decoration: none;
@@ -1329,7 +1329,7 @@ import { Icon } from "@astrojs/starlight/components";
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     font-weight: 500;
     color: var(--muted-foreground);
     text-decoration: none;
@@ -1367,7 +1367,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .package-catalog :global(.detail-summary) {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--sl-text-base);
     line-height: 1.6;
     color: var(--foreground);
   }
@@ -1381,7 +1381,7 @@ import { Icon } from "@astrojs/starlight/components";
     border-radius: var(--xila-radius-large);
     background-color: var(--muted);
     color: var(--muted-foreground);
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
   }
 
   .package-catalog :global(.detail-metadata-missing strong) {
@@ -1424,14 +1424,14 @@ import { Icon } from "@astrojs/starlight/components";
     margin: 0;
     overflow-x: auto;
     font-family: var(--sl-font-mono);
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     line-height: 1.5;
     color: var(--foreground);
   }
 
   .package-catalog :global(.detail-note) {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--sl-text-xs);
     line-height: 1.5;
     color: var(--muted-foreground);
   }
@@ -1468,7 +1468,7 @@ import { Icon } from "@astrojs/starlight/components";
   }
 
   .package-catalog :global(.detail-spec-row dt) {
-    font-size: 0.8125rem;
+    font-size: var(--sl-text-xs);
     font-weight: 500;
     color: var(--muted-foreground);
   }
@@ -1476,7 +1476,7 @@ import { Icon } from "@astrojs/starlight/components";
   .package-catalog :global(.detail-spec-row dd) {
     margin: 0;
     min-width: 0;
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     color: var(--foreground);
     overflow-wrap: anywhere;
   }
@@ -1503,7 +1503,7 @@ import { Icon } from "@astrojs/starlight/components";
     border-radius: var(--xila-radius-small);
     background-color: var(--muted);
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
   }
 
   .package-catalog :global(.sha-wrap) {
@@ -1516,14 +1516,14 @@ import { Icon } from "@astrojs/starlight/components";
 
   .package-catalog :global(.sha-code) {
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
     word-break: break-all;
     color: var(--foreground);
   }
 
   .package-catalog :global(.package-key-code) {
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--sl-text-2xs);
     overflow-wrap: anywhere;
     color: var(--foreground);
   }
@@ -1566,12 +1566,12 @@ import { Icon } from "@astrojs/starlight/components";
 
   .package-catalog :global(.version-number) {
     font-family: var(--sl-font-mono);
-    font-size: 0.875rem;
+    font-size: var(--sl-text-sm);
     font-weight: 600;
   }
 
   .package-catalog :global(.version-meta) {
-    font-size: 0.8125rem;
+    font-size: var(--sl-text-xs);
     color: var(--muted-foreground);
   }
 
