@@ -19,7 +19,7 @@ const page = (ids = []) =>
     .join("")}</body></html>`;
 
 /**
- * A small rustdoc tree in the layout of Rust 1.97: a façade crate `xila`
+ * A small rustdoc tree in the layout that rustdoc writes: a façade crate `xila`
  * that re-exports `task`, a `task` crate with a struct, a function, a macro,
  * a submodule and an item of a private module, and a guest crate `wasm`.
  */
