@@ -32,21 +32,25 @@ The following diagram shows the sequence of a graphics call from guest code thro
 shape: sequence_diagram
 
 guest: Guest application { class: component }
-adapter: Wasmi graphics adapter { class: component }
+adapter: "Wasm host adapter (Wasmi or WAMR)" { class: component }
 dispatch: Checked dispatch and marshalling { class: component }
 graphics: Graphics manager and LVGL { class: component }
 
-guest -> adapter: "xila_graphics_call(function_id, arguments)"
+guest -> adapter: "xila_graphics_call_retry(function_id, arguments)"
 adapter -> dispatch: Borrow guest memory and graphics state
 dispatch -> dispatch: Validate signature, arguments, memory, and handles
 dispatch -> graphics: Invoke LVGL API under graphics lock
 graphics -> dispatch: Native result { class: optional }
 dispatch -> guest: Write output data and return status code { class: optional }
+guest -> adapter: "retry with the same arguments" { class: optional }
+adapter -> guest: "stored status and result" { class: optional }
 ```
 
 </div>
 
-When a guest application calls a graphics function such as <Api api="guest" path="wasm::button_create" />, the safe wrapper places up to seven machine-word arguments into registers. It then calls the host import `xila_graphics_call`. The Wasmi adapter (<CodeReference repo="applications" path="executables/wasm/src/host/graphics/wasmi.rs" />) checks that the calling task has graphics capabilities. It also borrows the guest linear memory.
+When a guest application calls a graphics function such as <Api api="guest" path="wasm::button_create" />, the safe wrapper places up to seven machine-word arguments into registers. It then calls the host import `xila_graphics_call_retry`. Both the Wasmi host (<CodeReference repo="applications" path="executables/wasm/src/host/graphics/wasmi.rs" />) and the WAMR host (<CodeReference repo="applications" path="executables/wasm/src/host/wamr/graphics.rs" />) provide this import, so one guest binary runs on both engines. The host checks that the calling task has graphics capabilities. It also borrows the guest linear memory.
+
+When the host must wait, for example because the graphics lock is busy or a window event has not arrived yet, it returns `-1`. The guest calls the import again with the same arguments and receives the stored result. A retry with different arguments returns `InvalidValue` (7). The Wasmi host waits inside the host call and returns the completed status on the first call. The WAMR host suspends the guest and its SDK repeats the import with the original arguments (<CodeReference repo="applications" path="executables/wasm/src/guest/graphics/prelude.rs" />).
 
 The dispatch layer validates the function identifier and the parameter count. It resolves handle identifiers in the object table of the virtual machine. The call then runs inside a scoped LVGL session under the process-wide graphics lock: the executor acquires a <Api path="graphics::GraphicsGuard" /> for exactly that one call (<Api path="graphics::call::execute" />), or runs with <Api path="graphics::call::execute_locked" /> when the caller already holds the guard. If the function produces output data, the dispatcher copies the results into guest memory and returns a status code.
 
@@ -70,7 +74,7 @@ All data transfers across the boundary are strictly bounded. This keeps memory u
 
 ## Design choices and trade-offs
 
-- Single multiplexer import: One host function (`xila_graphics_call`) replaces hundreds of individual imports. This simplifies linker configuration and reduces the module binary size.
+- Single multiplexer import: One host function (`xila_graphics_call_retry`) replaces hundreds of individual imports. This simplifies linker configuration and reduces the module binary size.
 - Host-owned allocations: Copying complex structures such as button-map string arrays and canvas pixels into host memory prevents guest memory growth or reallocation from corrupting native LVGL data structures.
 - Static catalog filtering: The build generates wrappers only for verified host dispatchers. Uncallable APIs do not compile, so guest code fails at compile time instead of at runtime.
 

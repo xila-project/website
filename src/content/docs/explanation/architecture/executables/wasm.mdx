@@ -42,7 +42,7 @@ guest.app -> import -> runtime -> subsystem -> driver
 
 </div>
 
-The guest application runs in sandboxed WebAssembly linear memory and calls an imported host function. System calls enter through `wasi_snapshot_preview1` for standard I/O or through `xila_graphics_call` for graphical operations. The host runtime checks memory bounds and task capabilities, then forwards the request to the Core subsystems. The subsystems dispatch typed control commands or pixel operations to the device drivers.
+The guest application runs in sandboxed WebAssembly linear memory and calls an imported host function. System calls enter through `wasi_snapshot_preview1` for standard I/O or through `xila_graphics_call_retry` for graphical operations. The host runtime checks memory bounds and task capabilities, then forwards the request to the Core subsystems. The subsystems dispatch typed control commands or pixel operations to the device drivers.
 
 ### Module initialization and lifecycle
 

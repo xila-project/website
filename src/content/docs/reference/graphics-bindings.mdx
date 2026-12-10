@@ -11,10 +11,10 @@ The graphics bindings connect WebAssembly (Wasm) guest applications to the LVGL 
 
 ## Host import ABI
 
-The host registers a single multiplexer import in the `"host"` namespace (<CodeReference repo="applications" path="executables/wasm/src/host/graphics/wasmi.rs" />):
+Both WebAssembly hosts, Wasmi and WAMR, register the same single multiplexer import in the `"host"` namespace (<CodeReference repo="applications" path="executables/wasm/src/host/graphics/wasmi.rs" />, <CodeReference repo="applications" path="executables/wasm/src/host/wamr/graphics.rs" />):
 
 ```rust
-fn xila_graphics_call(
+fn xila_graphics_call_retry(
     function: i32,
     a: usize,
     b: usize,
@@ -41,15 +41,21 @@ guest: Guest { class: component }
 host: "Host import" { class: component }
 lvgl: "Call executor and LVGL" { class: component }
 
-guest -> host: "xila_graphics_call(function, arguments)"
+guest -> host: "xila_graphics_call_retry(function, arguments)"
 host -> lvgl: "dispatch to the call executor"
 lvgl -> host: "result, or NativeFailure" { class: optional }
 host -> guest: "status code, optional result" { class: optional }
+guest -> host: "retry with the same arguments" { class: optional }
+host -> guest: "stored status and result" { class: optional }
 ```
 
 </div>
 
 The host import writes the optional result into guest memory at the given address and returns the status code to the guest.
+
+### Retry semantics
+
+When the host must wait, for example because the graphics lock is busy or a window event has not arrived yet, it returns `-1`. The guest calls the import again with the same arguments and receives the stored result of the completed call. A retry with different arguments returns `InvalidValue` (7). The Wasmi host waits inside the host call and returns the completed status on the first call. The WAMR host suspends the guest and its SDK repeats the import with the original arguments (<CodeReference repo="applications" path="executables/wasm/src/guest/graphics/prelude.rs" />).
 
 The call executor (<CodeReference path="subsystems/graphics/src/call.rs" />) takes the process-wide graphics lock for exactly one call and holds nothing between calls: <Api path="graphics::call::execute" /> blocks the thread while another holder has the lock, and a caller on a cooperative executor that already holds a <Api path="graphics::GraphicsGuard" /> runs the call with <Api path="graphics::call::execute_locked" /> inside its LVGL session instead.
 
@@ -59,6 +65,7 @@ Every graphics call returns a numeric status code (<CodeReference path="subsyste
 
 | Code | Name                    | Description                                                              |
 | ---- | ----------------------- | ------------------------------------------------------------------------ |
+| -1   | Retry                   | The host must wait; call again with the same arguments                   |
 | 0    | Success                 | Operation completed successfully                                         |
 | 1    | `InvalidArgumentsCount` | Argument count does not match the catalog signature                      |
 | 2    | `InvalidMemory`         | Pointer or slice exceeds guest linear memory bounds                      |
@@ -66,8 +73,10 @@ Every graphics call returns a numeric status code (<CodeReference path="subsyste
 | 4    | `Unsupported`           | Call identifier is unmapped or unsupported                               |
 | 5    | `InvalidHandle`         | Object handle is unrecognized, unallocated, or previously deleted        |
 | 6    | `ResourceLimit`         | Operation exceeds capacity limits for objects, canvas pixels, or buffers |
-| 7    | `InvalidValue`          | Argument value is out of bounds or represents an invalid enum state      |
+| 7    | `InvalidValue`          | Argument value is out of bounds, or a retry used different arguments     |
 | 8    | `NativeFailure`         | Underlying LVGL graphics operation returned failure                      |
+| 9    | `BufferTooSmall`        | Result buffer is too small for the output data                           |
+| 10   | `End`                   | Window event wait ended without an event                                 |
 
 The layer that returns each code differs. The host import (<CodeReference repo="applications" path="executables/wasm/src/host/graphics/wasmi.rs" />) returns `InvalidMemory` when the module has no linear memory and `Unavailable` when the execution context has no graphics manager, before any dispatch. The call executor (<CodeReference path="subsystems/graphics/src/call.rs" />) returns `Unsupported` for an unmapped call identifier, `InvalidArgumentsCount` for a wrong argument count, `Unavailable` when the state has no graphics manager, and `InvalidMemory` for a result pointer outside guest memory. Argument marshalling (<CodeReference path="subsystems/graphics/src/call/marshal.rs" />) returns `InvalidMemory`, `ResourceLimit`, and `InvalidValue`. The widget handlers and the object table return `InvalidHandle`. A failed LVGL operation, or a failed graphics lock acquisition, returns `NativeFailure`.
 
