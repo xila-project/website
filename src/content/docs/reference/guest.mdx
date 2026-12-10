@@ -38,7 +38,7 @@ Guest crates depend on `xila-wasm` with `default-features = false` to omit the h
 Guest modules interact with Xila through two host import namespaces:
 
 - `wasi_snapshot_preview1`: Standard WASI Preview 1 system calls for I/O, file systems, clocks, and Xila's custom descriptor control function `fd_control`.
-- `host`: The graphics multiplexer import `xila_graphics_call`.
+- `host`: The graphics multiplexer import `xila_graphics_call_retry`, provided by both the Wasmi and WAMR hosts. It returns `-1` when the host must wait; the guest calls again with the same arguments and receives the stored result. A retry with different arguments returns `InvalidValue` (7). See [Graphics bindings](/reference/graphics-bindings/#retry-semantics).
 
 ## WASI Preview 1 imports
 
