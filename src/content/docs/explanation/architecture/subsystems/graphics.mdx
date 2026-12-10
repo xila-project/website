@@ -76,12 +76,26 @@ Executables create visual interfaces by calling `Manager::create_window(&mut lv)
 - Dropping an `OwnedWindow` takes the graphics lock if it is free and destroys the LVGL object; when the lock is busy, the drop queues the window for deletion and the next session drains the queued deletions (and retired process states) before running its closure. `OwnedWindow::close().await` waits for the lock and deletes the window before returning, and `OwnedWindow::delete(lv)` deletes it inside the current session.
 - Theme changes require exclusive guard access: `Manager::update_theme` takes the lock itself.
 
-### Typography and font variants
+### Typography and glyph selection
 
-Fonts are compiled into C archive members through the `selected_fonts!` macro using the `XILA_FONT_VARIANT` compile-time environment variable. The subsystem provides two primary font families:
+The build compiles six fonts into the `font_assets` archive: Montserrat in sizes 10, 14, 18, and 28 points (`get_font_small()`, `get_font_medium()`, `get_font_large()`, and `get_font_extra_large()`), and Unscii in sizes 8 and 16 points (`get_font_monospace_small()` and `get_font_monospace_medium()`). Each build generates only its own six fonts under fixed symbol names (`font_montserrat_10`, `font_montserrat_14`, `font_montserrat_18`, `font_montserrat_28`, `font_unscii_8`, `font_unscii_16`; see <CodeReference path="subsystems/graphics/src/fonts.rs" />). The LVGL configuration names `font_montserrat_14` as the default font, so LVGL does not link its built-in Montserrat 14. A missing glyph draws the LVGL placeholder rectangle.
 
-- **Montserrat**: proportional typeface provided in sizes 10, 14, 18, and 28 points (`get_font_small()`, `get_font_medium()`, `get_font_large()`, and `get_font_extra_large()`).
-- **Unscii**: bitmap monospace typeface provided in sizes 8 and 16 points (`get_font_monospace_small()` and `get_font_monospace_medium()`).
+The build script (<CodeReference path="subsystems/graphics/build.rs" />) selects the glyph set of the build from:
+
+- printable ASCII and a shared punctuation set (no-break space, guillemets, degree sign, dashes, quotation marks, bullet, ellipsis, euro sign), always;
+- the alphabet of the selected locale and of each fallback locale;
+- the alphabet of each enabled Cargo glyph feature;
+- the characters of the selected translation catalogs and of the localized date and time names.
+
+The locale comes from `default-locale` in `[package.metadata.i18n]` of the graphics manifest. The `EMBEDDED_I18N_LOCALE` environment variable overrides it. The `fallback` array lists the fallback locales. An alphabet is the letters of a language, not a whole Unicode block. A locale without an alphabet, such as Chinese or Japanese, uses the Unicode ranges of `embedded-i18n`.
+
+Boards add alphabets with the Cargo features `glyphs_french`, `glyphs_german`, `glyphs_spanish`, `glyphs_italian`, `glyphs_portuguese`, `glyphs_polish`, and `glyphs_cyrillic` (<CodeReference path="subsystems/graphics/build/fonts.rs" />). The `xila` crate forwards each feature as `graphics_glyphs_*`.
+
+The build reads the `locales/<locale>.json` catalogs of the Core checkout and of every path in `XILA_FONT_CATALOG_ROOTS`. The variable holds a path list; each path can supply external catalogs for any locale. The build collects catalog characters for the selected locale, its base language, and the fallbacks. It also collects the month, weekday, period, and date and time names of `embedded_i18n` (<CodeReference path="subsystems/graphics/build/catalogs.rs" />).
+
+For Chinese (`zh`, `zh-CN`) and Japanese (`ja`, `ja-JP`) builds, the whole CJK ranges are not rasterized. The build subsets a Source Han Sans font to the catalog characters: `SourceHanSansSC-Regular.otf` for Chinese, `SourceHanSansJP-Regular.otf` for Japanese (its path can be overridden with `XILA_JAPANESE_FONT_PATH`). The CJK glyphs are merged into all six fonts, including the terminal fonts (<CodeReference path="subsystems/graphics/build/generate.rs" />, <CodeReference path="subsystems/graphics/fonts/README.md" />).
+
+The generated font sources are cached under `OUT_DIR`, keyed by a digest of the glyph set, so switching back to an earlier locale reuses them.
 
 ## Design choices and trade-offs
 
@@ -93,7 +107,7 @@ Fonts are compiled into C archive members through the `selected_fonts!` macro us
 ## Limits
 
 - Screen snapshots are capped at `SCREEN_SNAPSHOT_MAX_PIXELS` (64,000,000 pixels). This avoids unbounded memory allocations.
-- Font variants must be selected at compile time. Loading dynamic TrueType or OpenType fonts at runtime is not supported.
+- The glyph set is selected at compile time. Loading dynamic TrueType or OpenType fonts at runtime is not supported.
 - Window creation fails with `AlreadyInUse` during a screen transition; callers must retry after the transition.
 
 ## API reference
