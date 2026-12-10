@@ -10,26 +10,43 @@ This guide shows how to submit a released package to the registry.
 
 ## Before you begin
 
-- Build a signed package and retain its developer public key. See [Package an application](/how-to/package-application/).
+- Generate one package key for your package identifier and sign the package with it. Retain the public key: the submission form asks for it. See [Package an application](/how-to/package-application/).
+
+  ```sh
+  xila-package key generate ./weather.seed ./weather.pub
+  ```
+
 - Publish the `.xpk` at an HTTPS release URL and install the <CodeReference repo="package_manager" path="crates/builder">desktop tool</CodeReference>.
-- Obtain a checkout of the [registry repository](https://github.com/xila-project/registry) and access to open a pull request.
+- For a manual submission or a key rotation, obtain a checkout of the [registry repository](https://github.com/xila-project/registry) and access to open a pull request.
 
 ## Steps
 
-1. In a host shell in the registry repository root, generate the entry using your package, public key, publisher ID and release URL:
+1. Usually submit through the **Submit a package** issue form of the registry repository. Give the HTTPS URL of the released `.xpk` (at most 16 MiB), optionally its SHA-256 or the HTTPS URL of its `.sha256` file, and the base64 form of the raw 32-byte Ed25519 package public key. The form does not accept suite-tagged keys yet ([registry#44](https://github.com/xila-project/registry/pull/44)). The key file that `xila-package key generate` writes starts with one suite byte, so drop that byte: `tail -c 32 weather.pub | base64 -w0`. Confirm that you control that key. The submission workflow downloads the archive, checks the digest if you gave one, verifies the archive signature with your key, generates the format 4 entry, validates the registry, writes the result as a comment on the issue, and opens a pull request with the entry.
+2. The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key.
+3. A later Wasm version merges automatically when the archive is signed with the current pinned package key and is a GitHub release asset of the source repository that the signed manifest names in `metadata.source`. Native executables and archives from other sources wait for a maintainer review. To correct a refused submission, edit the issue description; the workflow runs again.
+4. To submit by hand instead of the form, run in a host shell in the registry repository root:
 
    ```sh
-   xila-package registry entry ./Weather.xpk ./public.key example-developer https://xila.example/Weather.xpk packages/example/xila/weather/1.0.0.json
+   xila-package registry entry ./Weather.xpk ./weather.pub https://xila.example/Weather.xpk packages/dev/xila/weather/1.0.0.json
+   xila-package registry check-owner packages/dev/xila/weather/1.0.0.json claims/dev.xila.json
    ```
 
-2. If this is the publisher's first contribution, add its developer-key JSON under `keys/developers/`. The key must authorize the package identifier through a namespace file under `namespaces/` or the legacy `xila.<name>` grant, and the package kind through its `kinds`. Follow the [developer-key schema](https://github.com/xila-project/package_manager/blob/75b7596768a3470d17f2104b2ca4255971d6e1ba/schemas/developer-key.schema.json) for the package manager revision that the registry uses.
-3. In a host shell in the registry repository root, validate the checkout:
+   The first entry of an identifier pins package key generation 1 and must match a namespace claim (`registry check-owner`). After a rotation, pass `--generation <n>`. Then validate the checkout and open a pull request with the entry:
 
    ```sh
    bash tools/validate.sh
    ```
 
-4. Open a pull request adding the entry and, if needed, the developer key. Published version entries cannot be modified or deleted. Submit a new version instead. The `tools/check_immutable.sh` check enforces this.
+   Published entries and rotations cannot be modified or deleted. Submit a new version instead. The `tools/check_immutable.sh` check enforces this.
+
+5. To rotate the package key, generate the new key pair and create the rotation record signed with the previous key:
+
+   ```sh
+   xila-package key generate ./weather-2026.seed ./weather-2026.pub
+   xila-package registry rotate dev.xila.weather 2 ./weather.seed ./weather-2026.pub rotations/dev/xila/weather/2.json
+   ```
+
+   Add the rotation JSON and its detached signature in a maintainer pull request. Later versions then use the new key and generation.
 
 The following diagram shows the current submission path, from the release URL to the published registry entry.
 
@@ -41,12 +58,12 @@ direction: down
 release: "Released .xpk at an HTTPS URL" { class: io }
 form: "Submit a package issue form" { class: component }
 workflow: "Submission workflow" { class: component }
-pull_request: "Pull request: entry, and developer key if new" { class: component }
+pull_request: "Pull request: registry entry pinning the package key" { class: component }
 publish: "xila-package registry sign" { class: component }
 registry: "Published registry at registry.xila.dev" { class: stored }
 repository_key: "Repository key" { class: key }
 
-release -> form: "URL, SHA-256, publisher"
+release -> form: "URL, SHA-256, package public key"
 form -> workflow: "issue text"
 workflow -> pull_request: "downloads, verifies, generates the entry"
 pull_request -> publish: "validate.sh, then merge (automatic or after review)"
@@ -56,17 +73,17 @@ repository_key -> publish: signs { class: trust }
 
 </div>
 
-You usually submit through the **Submit a package** issue form of the registry repository; the steps above describe the same submission done by hand. The submission workflow runs when the issue is opened or reopened, or when an edit changes the issue body; an edit that changes only the title starts no run. It downloads the archive (HTTPS only, at most 16 MiB), verifies its signature, generates the entry with `xila-package registry entry`, runs `tools/validate.sh`, and opens the pull request. The pull request runs the same validation, including the immutability check.
+You usually submit through the **Submit a package** issue form of the registry repository; step 4 describes the same submission done by hand. The submission workflow runs when the issue is opened or reopened, or when an edit changes the issue body; an edit that changes only the title starts no run. It downloads the archive (HTTPS only, including redirects, at most 5 redirects, 16 MiB and 120 seconds per download, with 3 retries), verifies its signature with the submitted package key, generates the entry with `xila-package registry entry`, runs `tools/validate.sh`, and opens the pull request. The pull request runs the same validation, including the immutability check.
 
-The workflow merges the pull request automatically only when the developer key already exists and the submission adds no key and no namespace file, the namespace and kind grants of the key cover the package, the version is new, validation passes, and the archive is a GitHub release asset of the repository that the signed package names in `metadata.source`; every other submission waits for a maintainer review. An automatic submission that finds an open review pull request of the same repository on the same submission branch closes it with a comment, deletes the branch with a lease on the commit it read, and continues.
+The workflow merges the pull request automatically only when the identifier already has an entry, the version is new, validation passes, the archive is signed with the current pinned package key and generation, the package targets a Wasm target, and the archive is a GitHub release asset of the repository that the signed package names in `metadata.source`; every other submission, including every first publication, waits for a maintainer review. An automatic submission that finds an open review pull request of the same repository on the same submission branch closes it with a comment, deletes the branch with a lease on the commit it read, and continues.
 
 Two hardening rules apply to the workflow itself. The job that proposes a pull request commits only the expected file paths on the commit that the preparation validated, and runs `xila-package registry check` (without `--archives`) on the final tree before it records the `required` status or merges, so the job holding the write token checks the content it proposes. Only one proposal runs at a time per submission branch, while submissions of different versions queue in parallel. And every job that runs the `xila-package` binary (validate, prepare, propose and publish) first verifies it against the SHA-256 digest committed in `tools/xila-package.sh`; only the final binary is cached, never the build directory, and the binary is built as a static musl executable with remapped paths on a pinned runner image and pinned Rust, so the digest does not drift. A cache entry planted by a compromised run therefore fails the job before the binary executes.
 
-After the merge, the publish workflow signs every entry, developer key, namespace file and the index with the repository key (the thick arrow) and deploys the signed site to registry.xila.dev.
+After the merge, the publish workflow signs every entry and the index with the repository key (the thick arrow), publishes the rotation records, and deploys the signed site to registry.xila.dev. It also writes `catalog.json`, an unsigned summary of the entries for the package list of the website; devices never read it.
 
 ## Verify the result
 
-Validation checks entry placement, publisher authorization, and every archive's signature, hash and metadata. The registry's `tools/validate.sh` downloads each entry's archive itself, with curl, into a temporary directory where each file is named after its URL: HTTPS only, including redirects, at most 5 redirects, 16 MiB (`--max-filesize 16777216`) and 120 seconds (`--max-time 120`) per download, with 3 retries. It then runs `xila-package registry check <root> --archives <directory>`, which does not download anything: it verifies each downloaded archive against its entry, checking the size and SHA-256, the signed manifest with the publisher's public key, and the fields the entry copied from that manifest. An archive replaced after publication therefore no longer matches its entry. The pull request runs the same registry validation.
+Validation checks the namespace ownership proof, entry placement, rotation chains, and every archive's signature, hash and metadata. The registry's `tools/validate.sh` downloads each entry's archive itself, with curl, into a temporary directory where each file is named after its URL: HTTPS only, including redirects, at most 5 redirects, 16 MiB (`--max-filesize 16777216`) and 120 seconds (`--max-time 120`) per download, with 3 retries. It then runs `xila-package registry check <root> --archives <directory>`, which does not download anything: it verifies each downloaded archive against its entry, checking the size and SHA-256, the signed manifest with the package key that the entry pins, and the fields the entry copied from that manifest. On pull requests it also passes `--previous` with the approved revision, which enforces immutability and requires new versions to use the current key generation. An archive replaced after publication therefore no longer matches its entry. The pull request runs the same registry validation.
 
 ## Related
 

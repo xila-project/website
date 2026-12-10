@@ -10,7 +10,7 @@ Package management connects signed application files to registry metadata and in
 
 ## Context
 
-A package (a `.xpk` file) carries a manifest and payload. The [registry repository](https://github.com/xila-project/registry) holds registry entries, developer keys and namespace files. Project releases host the packages. Published entries are immutable: a new release is a new entry. Xila's own applications are published under the `xila` developer key (`keys/developers/xila.json`).
+The [registry repository](https://github.com/xila-project/registry) holds format 4 registry entries and signed package key rotation records. Project releases host the packages. Published entries are immutable: a new release is a new entry. Xila's own applications are published in the `dev.xila` namespace (`packages/dev/xila/<name>/<version>.json`).
 
 ## How it works
 
@@ -21,19 +21,19 @@ The following diagram shows the publication and installation paths.
 ```d2 title="Publication and installation paths of a package"
 direction: down
 
-developer_key: "Developer key" { class: key }
+package_key: "Package key (one per package)" { class: key }
 tool: "Package tool" { class: component }
-bundle: "Signed bundle" { class: record }
+bundle: "Bundle with signed manifest" { class: record }
 archive: "Package (.xpk)" { class: stored }
-entry: "Registry entry" { class: record }
+entry: "Registry entry (format 4)" { class: record }
 repository_key: "Repository key" { class: key }
 registry: Registry { class: stored }
 device: "Device (verifies and installs)" { class: hardware }
 
 tool -> bundle: builds
-developer_key -> bundle: signs { class: trust }
+package_key -> bundle: signs the manifest { class: trust }
 bundle -> archive: archives
-archive -> entry: generates
+archive -> entry: generates and pins the package key
 repository_key -> entry: signs { class: trust }
 entry -> registry: published in
 registry -> device: entry
@@ -42,7 +42,7 @@ archive -> device: downloaded
 
 </div>
 
-The desktop tool builds and signs a bundle, then makes a package from it. A registry entry (format 2) is generated from the package, never written by hand. Registry publication signs each entry, developer key, namespace file and the index with the repository key. The device downloads the package from its release URL.
+The desktop tool builds the bundle and signs its manifest with the package key, then archives it as a package. A registry entry (format 4) is generated from the package, never written by hand. The entry pins the archive URL, SHA-256 and size, copies the display metadata from the signed manifest, and pins the one package key and its generation that must sign the archive. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
 
 The following diagram shows the trust chain for a repository install.
 
@@ -51,25 +51,31 @@ The following diagram shows the trust chain for a repository install.
 ```d2 title="Trust chain of a repository install"
 direction: down
 
-root_key: "Trusted root key" { class: key }
+root_key: "Trusted root key (offline)" { class: key }
+root_file: "root.json" { class: record }
 repository_key: "Repository key" { class: key }
-developer_key: "Developer key" { class: key }
-signature: "Package signature" { class: record }
-hashes: "File hashes" { class: component }
+entry: "Registry entry" { class: record }
+package_key: "Package key (pinned by the entry)" { class: key }
+signature: "Manifest signature" { class: record }
+hashes: "SHA-256 file hashes" { class: component }
 
-root_key -> repository_key: authenticates { class: trust }
-repository_key -> developer_key: authorizes { class: trust }
-developer_key -> signature: signs { class: trust }
+root_key -> root_file: signs { class: trust }
+root_file -> repository_key: lists { class: trust }
+repository_key -> entry: signs { class: trust }
+entry -> package_key: pins { class: trust }
+package_key -> signature: signs { class: trust }
 signature -> hashes: covers
 ```
 
 </div>
 
-The root key authenticates repository keys. A repository key signs each entry, developer key, namespace file and the index. The entry names the authorized publisher, pins the archive URL, digest and size, and copies the display name and catalog metadata from the signed manifest. The developer key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records.
+The root key is kept offline and signs only `root.json`, which lists the allowed repository keys. Devices pin the root public key (`root.pub`). The repository key signs `index.json` and every registry entry. It is a delegate of the root key, so a new `root.json` replaces it without a firmware update. The entry pins the archive URL, digest and size, and the one package key and generation that must sign the archive. The package key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records, in order: root key, repository key, registry entry, package key, package signature, then file hashes.
+
+Key changes use signed rotation records (`rotations/<identifier>/<generation>.json` with a detached signature). A rotation binds the package identifier, the next generation and both keys, and carries the previous key's signature. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time.
 
 ## Design choices and trade-offs
 
-A repository install verifies the signed root and index metadata, the entry and developer key, and the archive and manifest. The installer remembers the accepted root and index versions, but it does not check index expiry without a trustworthy clock. A local archive instead goes through the registry entry that pins it: the installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
+A repository install verifies the signed root and index metadata, the entry and the pinned package key, and the archive and manifest. The installer remembers the accepted root and index versions, but it does not check index expiry without a trustworthy clock. It also keeps key continuity: an upgrade must be signed by the installed package key or by a key that a signed rotation record authorizes. A local archive instead goes through the registry entry that pins it: the installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
 
 ## Limits
 
@@ -91,7 +97,14 @@ The installer stages files before moving the verified bundle into place, as a cr
 - <CodeReference repo="package_manager" path="crates/manifest/src/trust.rs">
     Trust metadata
   </CodeReference>
-  : root and index formats.
+  : root, index and signature domains.
+- <CodeReference repo="package_manager" path="crates/manifest/src/rotation.rs">
+    Key rotation records
+  </CodeReference>
+  : rotation format and verification.
+- <CodeReference repo="registry" path="README.md">
+    Registry layout and submission
+  </CodeReference>
 
 ## Related
 
