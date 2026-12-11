@@ -21,6 +21,7 @@ export const links = {
   "/how-to/add-shortcut/": "star",
   "/how-to/run-guest/": "rocket",
   "/how-to/package-application/": "seti:zip",
+  "/how-to/publish-package/": "approve-check-circle",
   "/how-to/submit-package/": "seti:json",
   "/how-to/run-xila-with-docker/": "seti:docker",
   "/how-to/contribute-core/": "seti:git",
