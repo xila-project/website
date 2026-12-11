@@ -21,7 +21,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "@astrojs/starlight": "^0.43.1",
     "astro": "^7.4.13",
-    "astro-d2": "0.14.1",
+    "astro-d2": "0.15.0",
     "pagefind": "^1.5.2",
     "starlight-theme-black": "^0.7.2"
   }
