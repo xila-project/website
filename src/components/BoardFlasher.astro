@@ -27,57 +27,76 @@ const options = [
   {
     variant: "update",
     label: "Update firmware",
-    summary: "Writes the firmware only. The accounts and files of the board stay.",
+    summary:
+      "Writes the firmware only. The accounts and files of the board stay.",
   },
 ];
 const base = import.meta.env.BASE_URL;
 ---
 
-{
-  available ? (
-    <div class="board-flasher not-content" data-board-flasher>
-      {options.map((option) => (
-        <section class="flasher-option">
-          <p class="flasher-title">{option.label}</p>
-          <p>{option.summary}</p>
-          {option.variant === "install" && (
-            <Aside type="caution">
-              Install permanently deletes the user accounts, configurations,
-              applications and files of the board.
-            </Aside>
+{available ? (
+  <div class="board-flasher not-content" data-board-flasher>
+    {options.map((option) => (
+      <section class="flasher-option">
+        <p class="flasher-title">{option.label}</p>
+        <p>{option.summary}</p>
+        {option.variant === "install" && (
+          <Aside type="caution">
+            Install permanently deletes the user accounts, configurations,
+            applications and files of the board.
+          </Aside>
+        )}
+        <div
+          class="flasher-slot"
+          data-manifest={boardFileUrl(
+            manifestFileName(board, option.variant),
+            base,
           )}
-          <div
-            class="flasher-slot"
-            data-manifest={boardFileUrl(
-              manifestFileName(board, option.variant),
-              base,
-            )}
-            data-label={option.label}
-          />
-        </section>
-      ))}
-      <p class="flasher-hint" role="status" aria-live="polite" data-flasher-hint />
+          data-label={option.label}
+        />
+      </section>
+    ))}
+    <p
+      class="flasher-hint"
+      role="status"
+      aria-live="polite"
+      data-flasher-hint
+    />
+    {release.tag === LOCAL_TAG ? (
       <p class="flasher-release">
-        {release.tag === LOCAL_TAG ? (
-          <>Files: local files, not a release.</>
-        ) : (
-          <>
-            Files: <a href={`https://github.com/${release.repository}/releases/tag/${release.tag}`}>Platforms release {release.tag}</a>.
-          </>
-        )}{" "}
-        The flasher checks the SHA-256 digest of each file before it writes.
+        Files: local files staged with XILA_BOARD_RELEASE_DIRECTORY, not a
+        release.
       </p>
-      <noscript>
-        <p>The flasher needs JavaScript. Use the command-line steps below.</p>
-      </noscript>
-    </div>
-  ) : (
-    <Aside type="note">
-      This build of the site has no release files for the {description.name}.
-      Use the command-line steps below.
-    </Aside>
-  )
-}
+    ) : release.development ? (
+      <p class="flasher-release flasher-development">
+        <strong>Development build {release.tag}</strong> (Platforms commit{" "}
+        <code>{release.commit}</code> of main, published by the development
+        release workflow). It is not a release: its behavior may change.
+      </p>
+    ) : (
+      <p class="flasher-release">
+        Files:{" "}
+        <a
+          href={`https://github.com/${release.repository}/releases/tag/${release.tag}`}
+        >
+          Platforms release {release.tag}
+        </a>
+        .
+      </p>
+    )}
+    <p class="flasher-release">
+      The flasher checks the SHA-256 digest of each file before it writes.
+    </p>
+    <noscript>
+      <p>The flasher needs JavaScript. Use the command-line steps below.</p>
+    </noscript>
+  </div>
+) : (
+  <Aside type="note">
+    This build of the site has no board files for the {description.name}. Use
+    the command-line steps below.
+  </Aside>
+)}
 
 <style>
   .board-flasher {
@@ -118,6 +137,12 @@ const base = import.meta.env.BASE_URL;
   .flasher-release {
     color: var(--sl-color-gray-2);
     font-size: var(--sl-text-sm);
+  }
+  .flasher-development {
+    color: var(--sl-color-text);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
   }
   @media (min-width: 50rem) {
     .board-flasher {

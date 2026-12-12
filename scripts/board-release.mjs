@@ -3,14 +3,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-// Copies the board files of one pinned Platforms release into public/boards/,
-// so that the flasher on the "Install Xila on a board" page reads them from
-// the same origin as the page. The browser cannot read a GitHub release
-// download: the download redirects to another host and neither response sends
-// `Access-Control-Allow-Origin`.
+// Copies the board files of one pinned Platforms pre-release into
+// public/boards/, so that the flasher on the "Install Xila on a board"
+// page reads them from the same origin as the page. The browser cannot read
+// a GitHub release download: the download redirects to another host and
+// neither response sends `Access-Control-Allow-Origin`.
 //
-// The pin is src/data/board-release.json. Without a pinned tag, the script
-// removes the staged files and the page shows the command-line steps only.
+// The pin is src/data/board-release.json: the repository and one tag,
+// `development-<YYYY-MM-DD>-<short commit>` before the first Xila release,
+// a `vX.Y.Z` release tag from 0.1 on. The build downloads the two manifests
+// of every board first, then every file they reference, and checks each
+// image against the SHA-256 digest of the manifests. Any failure stops
+// the build. Without a pinned tag, the script removes the staged files
+// and the page shows the command-line steps only.
 
 export const BOARDS = {
   "nano-33-ble": { name: "Arduino Nano 33 BLE", bootloader: false },
@@ -19,11 +24,14 @@ export const BOARDS = {
 };
 
 export const RELEASE_FILE = "release.json";
-export const CHECKSUMS_FILE = "SHA256SUMS";
 export const LOCAL_TAG = "local";
 
 const REPOSITORY_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-const TAG_PATTERN = /^v\d+\.\d+\.\d+$/;
+// A development pre-release of Platforms, or a release tag from 0.1 on.
+const TAG_PATTERN =
+  /^(?:development-\d{4}-\d{2}-\d{2}-[0-9a-f]{7,40}|v\d+\.\d+\.\d+)$/;
+const DEVELOPMENT_TAG_PATTERN =
+  /^development-(\d{4}-\d{2}-\d{2})-([0-9a-f]{7,40})$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const FILE_NAME_PATTERN = /^[a-z0-9][a-z0-9.-]*$/;
 const REQUEST_TIMEOUT_MILLISECONDS = 120_000;
@@ -63,49 +71,40 @@ export function sha256(bytes) {
   return crypto.createHash("sha256").update(bytes).digest("hex");
 }
 
-/** Reads the pin: a repository, and a tag with the digest of its SHA256SUMS. */
+/** Whether a tag is a development pre-release rather than a release. */
+export function isDevelopmentTag(tag) {
+  return DEVELOPMENT_TAG_PATTERN.test(tag);
+}
+
+/** The short commit of a development tag, or null for another tag. */
+export function commitOfTag(tag) {
+  const match = DEVELOPMENT_TAG_PATTERN.exec(tag);
+  return match ? match[2] : null;
+}
+
+/** Reads the pin: a repository and, when one is published, its tag. */
 export function parsePin(value) {
   const fail = (reason) => {
     throw new Error(`src/data/board-release.json: ${reason}`);
   };
   if (value === null || typeof value !== "object" || Array.isArray(value))
     fail("expected an object");
-  const { repository, tag = null, checksums_sha256: checksums = null } = value;
+  const { repository, tag = null } = value;
   if (typeof repository !== "string" || !REPOSITORY_PATTERN.test(repository))
     fail('"repository" must be "owner/name"');
-  if (tag === null) {
-    if (checksums !== null) fail('"checksums_sha256" needs a "tag"');
-    return { repository, tag: null, checksums: null };
-  }
-  if (typeof tag !== "string" || !TAG_PATTERN.test(tag))
-    fail('"tag" must be null or look like "v0.1.0"');
-  if (typeof checksums !== "string" || !SHA256_PATTERN.test(checksums))
+  if (tag !== null && (typeof tag !== "string" || !TAG_PATTERN.test(tag)))
     fail(
-      '"checksums_sha256" must be the SHA-256 digest of the SHA256SUMS file',
+      '"tag" must be null, a development pre-release tag ' +
+        '("development-YYYY-MM-DD-<short commit>") or a release tag ("v0.1.0")',
     );
-  return { repository, tag, checksums };
-}
-
-/** Reads a SHA256SUMS file: `<digest>  <name>` lines, as `sha256sum` prints them. */
-export function parseChecksums(text) {
-  const checksums = new Map();
-  for (const line of text.split("\n")) {
-    if (line === "") continue;
-    const match = /^([0-9a-f]{64}) [ *]([^/\\\s]+)$/.exec(line);
-    if (!match) throw new Error(`${CHECKSUMS_FILE}: invalid line "${line}"`);
-    if (checksums.has(match[2]))
-      throw new Error(`${CHECKSUMS_FILE}: "${match[2]}" appears twice`);
-    checksums.set(match[2], match[1]);
-  }
-  return checksums;
+  return { repository, tag };
 }
 
 /**
- * Checks the manifest of one board file set against the files themselves: it
- * names exactly one board, every image path is a file of the set, and every
- * digest matches the bytes of that file.
+ * Parses one manifest: exactly one board, a known protocol, and images with
+ * a path and a SHA-256 digest. Returns the board and its file references.
  */
-export function checkManifest(name, text, files) {
+export function parseManifest(name, text) {
   let manifest;
   try {
     manifest = JSON.parse(text);
@@ -120,13 +119,31 @@ export function checkManifest(name, text, files) {
     throw new Error(`${name}: the board has no identifier`);
   if (board.protocol !== "espressif" && board.protocol !== "samba")
     throw new Error(`${name}: unexpected protocol ${board.protocol}`);
-  const referenced = [];
-  if (board.layout !== undefined) referenced.push(board.layout);
+  if (board.layout !== undefined && typeof board.layout !== "string")
+    throw new Error(`${name}: the layout is not a file name`);
   if (!Array.isArray(board.image) || board.image.length === 0)
     throw new Error(`${name}: the board lists no image`);
   for (const image of board.image) {
+    if (typeof image.path !== "string" || !FILE_NAME_PATTERN.test(image.path))
+      throw new Error(
+        `${name}: image path "${image.path}" is not a plain file name`,
+      );
     if (!SHA256_PATTERN.test(image.sha256 ?? ""))
       throw new Error(`${name}: image "${image.path}" has no valid sha256`);
+  }
+  return board;
+}
+
+/**
+ * Checks the manifest of one board file set against the files themselves:
+ * every referenced file is a file of the set, and every image digest
+ * matches the bytes of that file.
+ */
+export function checkManifest(name, text, files) {
+  const board = parseManifest(name, text);
+  const referenced = [];
+  if (board.layout !== undefined) referenced.push(board.layout);
+  for (const image of board.image) {
     referenced.push(image.path);
     const bytes = files.get(image.path);
     if (bytes === undefined)
@@ -137,8 +154,6 @@ export function checkManifest(name, text, files) {
       throw new Error(`${name}: image "${image.path}" differs from its sha256`);
   }
   for (const reference of referenced) {
-    if (typeof reference !== "string" || !FILE_NAME_PATTERN.test(reference))
-      throw new Error(`${name}: "${reference}" is not a plain file name`);
     if (!files.has(reference))
       throw new Error(`${name}: "${reference}" is not a file of the release`);
   }
@@ -189,29 +204,59 @@ async function download(url, fetchFunction) {
   return bytes;
 }
 
-/** Downloads the board files of the pinned release and checks them. */
+/**
+ * Downloads the manifests of every board of the pinned tag, then every
+ * file they reference, and checks each image against the SHA-256 digest
+ * of the manifests. The manifests of one board must name one board, and a
+ * file must have the same digest in every manifest that references it.
+ */
 export async function downloadBoardFiles(pin, fetchFunction = fetch) {
   const base = `https://github.com/${pin.repository}/releases/download/${pin.tag}`;
-  const checksumBytes = await download(
-    `${base}/${CHECKSUMS_FILE}`,
-    fetchFunction,
-  );
-  if (sha256(checksumBytes) !== pin.checksums)
-    throw new Error(
-      `${CHECKSUMS_FILE} of ${pin.repository} ${pin.tag} differs from the digest in src/data/board-release.json`,
-    );
-  const checksums = parseChecksums(checksumBytes.toString("utf8"));
   const files = new Map();
+  const manifests = [];
   for (const board of Object.keys(BOARDS)) {
-    for (const name of boardFileNames(board)) {
-      const expected = checksums.get(name);
-      if (expected === undefined)
-        throw new Error(`${CHECKSUMS_FILE} does not list ${name}`);
+    const allowed = new Set(boardFileNames(board));
+    for (const variant of ["install", "update"]) {
+      const name = manifestFileName(board, variant);
       const bytes = await download(`${base}/${name}`, fetchFunction);
-      if (sha256(bytes) !== expected)
-        throw new Error(`${name} differs from its digest in ${CHECKSUMS_FILE}`);
+      const parsed = parseManifest(name, bytes.toString("utf8"));
+      const references = [
+        ...(parsed.layout !== undefined ? [parsed.layout] : []),
+        ...parsed.image.map((image) => image.path),
+      ];
+      for (const reference of references) {
+        if (!allowed.has(reference))
+          throw new Error(
+            `${name}: "${reference}" is not a file of the board ${board}`,
+          );
+      }
       files.set(name, bytes);
+      manifests.push({ board, name, parsed });
     }
+  }
+  const digests = new Map();
+  for (const { name, parsed } of manifests) {
+    for (const image of parsed.image) {
+      const known = digests.get(image.path);
+      if (known !== undefined && known !== image.sha256)
+        throw new Error(
+          `${image.path}: the manifests give different SHA-256 digests`,
+        );
+      digests.set(image.path, image.sha256);
+    }
+  }
+  for (const [name, expected] of digests) {
+    const bytes = await download(`${base}/${name}`, fetchFunction);
+    if (sha256(bytes) !== expected)
+      throw new Error(`${name} differs from its digest in the manifests`);
+    files.set(name, bytes);
+  }
+  for (const { parsed } of manifests) {
+    if (parsed.layout !== undefined && !files.has(parsed.layout))
+      files.set(
+        parsed.layout,
+        await download(`${base}/${parsed.layout}`, fetchFunction),
+      );
   }
   return files;
 }
@@ -251,6 +296,16 @@ export function readStagedRelease(directory = getStagingDirectory()) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+/** The description of the staged files of one pinned tag. */
+export function describeTag(pin) {
+  return {
+    repository: pin.repository,
+    tag: pin.tag,
+    commit: commitOfTag(pin.tag),
+    development: isDevelopmentTag(pin.tag),
+  };
+}
+
 export async function stageBoardRelease({
   pinPath = getPinPath(),
   destination = getStagingDirectory(),
@@ -264,6 +319,8 @@ export async function stageBoardRelease({
     writeStaging(destination, files, boards, {
       repository: pin.repository,
       tag: LOCAL_TAG,
+      commit: null,
+      development: true,
     });
     return { status: "local", boards };
   }
@@ -273,10 +330,7 @@ export async function stageBoardRelease({
   }
   const files = await downloadBoardFiles(pin, fetchFunction);
   const boards = checkBoardFiles(files, { requireAll: true });
-  writeStaging(destination, files, boards, {
-    repository: pin.repository,
-    tag: pin.tag,
-  });
+  writeStaging(destination, files, boards, describeTag(pin));
   return { status: "staged", boards, tag: pin.tag };
 }
 

@@ -51,10 +51,3 @@ export function releaseFixture(boards = Object.keys(BOARDS)) {
     for (const [name, bytes] of boardFixture(board)) files.set(name, bytes);
   return files;
 }
-
-/** The SHA256SUMS text of a set of files. */
-export function checksumsText(files) {
-  return [...files]
-    .map(([name, bytes]) => `${digest(bytes)}  ${name}\n`)
-    .join("");
-}

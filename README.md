@@ -112,7 +112,7 @@ documentation links.
 | `docs:validate` | Check documentation links and anchors after a build |
 | `check`         | Check formatting, build, and validate documentation |
 
-The board flasher of the page "Install Xila on a board" reads the files of the Platforms release that `src/data/board-release.json` pins. `docs:build` runs `docs:boards` first. To test the flasher before a release publishes the files, set `XILA_BOARD_RELEASE_DIRECTORY` to a directory that holds the board files (for example the `xila-nano-33-ble` artifact of Platforms CI) and run `npm run docs:build` and `npm run docs:preview`.
+The board flasher of the page "Install Xila on a board" reads the files of the Platforms tag that `src/data/board-release.json` pins (`development-<YYYY-MM-DD>-<short commit>` before the first Xila release, a `vX.Y.Z` tag from 0.1 on). `docs:build` runs `docs:boards` first: it downloads the two manifests of every board, then every file they reference, and checks each image against the SHA-256 digest of the manifests. With no pinned tag, the build stages nothing and the page shows the command-line steps. To test the flasher before a tag is pinned, set `XILA_BOARD_RELEASE_DIRECTORY` to a directory that holds the board files (for example the `xila-nano-33-ble` artifact of Platforms CI) and run `npm run docs:build` and `npm run docs:preview`.
 
 Run any command with:
 

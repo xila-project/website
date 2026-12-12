@@ -8,23 +8,26 @@ import {
   boardFileNames,
   checkBoardFiles,
   checkManifest,
+  commitOfTag,
+  describeTag,
   downloadBoardFiles,
+  isDevelopmentTag,
   manifestFileName,
-  parseChecksums,
+  parseManifest,
   parsePin,
   readStagedRelease,
   stageBoardRelease,
 } from "../scripts/board-release.mjs";
 import {
   boardFixture,
-  checksumsText,
   digest,
   releaseFixture,
 } from "./helpers/board-release-fixture.mjs";
 import { createDirectory } from "./helpers/rustdoc-fixture.mjs";
 
 const REPOSITORY = "xila-project/platforms";
-const TAG = "v0.1.0";
+const DEVELOPMENT_TAG = "development-2026-12-12-f6fb655c9d";
+const RELEASE_TAG = "v0.1.0";
 
 test("lists the six or five files of each board", () => {
   assert.deepEqual(boardFileNames("nano-33-ble"), [
@@ -54,50 +57,86 @@ test("reads a pin without a tag and a pin with a tag", () => {
   assert.deepEqual(parsePin({ repository: REPOSITORY, tag: null }), {
     repository: REPOSITORY,
     tag: null,
-    checksums: null,
   });
-  assert.deepEqual(
-    parsePin({
-      repository: REPOSITORY,
-      tag: TAG,
-      checksums_sha256: digest("sums"),
-    }),
-    { repository: REPOSITORY, tag: TAG, checksums: digest("sums") },
-  );
+  assert.deepEqual(parsePin({ repository: REPOSITORY, tag: DEVELOPMENT_TAG }), {
+    repository: REPOSITORY,
+    tag: DEVELOPMENT_TAG,
+  });
+  assert.deepEqual(parsePin({ repository: REPOSITORY, tag: RELEASE_TAG }), {
+    repository: REPOSITORY,
+    tag: RELEASE_TAG,
+  });
 });
 
-test("rejects a pin that does not name a verifiable release", () => {
+test("rejects a pin that does not name a verifiable tag", () => {
   assert.throws(() => parsePin(null), /expected an object/);
   assert.throws(() => parsePin({ repository: "platforms" }), /owner\/name/);
   assert.throws(
     () => parsePin({ repository: REPOSITORY, tag: "main" }),
-    /"tag" must be/,
+    /"tag" must be null/,
   );
   assert.throws(
-    () => parsePin({ repository: REPOSITORY, tag: TAG }),
-    /checksums_sha256/,
+    () => parsePin({ repository: REPOSITORY, tag: "development-2026-12-12" }),
+    /"tag" must be null/,
   );
   assert.throws(
-    () => parsePin({ repository: REPOSITORY, checksums_sha256: digest("x") }),
-    /needs a "tag"/,
+    () =>
+      parsePin({
+        repository: REPOSITORY,
+        tag: "development-2026-12-12-abc",
+      }),
+    /"tag" must be null/,
+  );
+  assert.throws(
+    () => parsePin({ repository: REPOSITORY, tag: "v0.1" }),
+    /"tag" must be null/,
   );
 });
 
-test("parses a SHA256SUMS file", () => {
-  const checksums = parseChecksums(
-    `${digest("a")}  a.bin\n${digest("b")} *b.bin\n`,
+test("tells development tags from release tags and reads their commit", () => {
+  assert.equal(isDevelopmentTag(DEVELOPMENT_TAG), true);
+  assert.equal(commitOfTag(DEVELOPMENT_TAG), "f6fb655c9d");
+  assert.equal(isDevelopmentTag(RELEASE_TAG), false);
+  assert.equal(commitOfTag(RELEASE_TAG), null);
+  assert.deepEqual(
+    describeTag({ repository: REPOSITORY, tag: DEVELOPMENT_TAG }),
+    {
+      repository: REPOSITORY,
+      tag: DEVELOPMENT_TAG,
+      commit: "f6fb655c9d",
+      development: true,
+    },
   );
-  assert.equal(checksums.get("a.bin"), digest("a"));
-  assert.equal(checksums.get("b.bin"), digest("b"));
-  assert.throws(() => parseChecksums("not a line\n"), /invalid line/);
+  assert.deepEqual(describeTag({ repository: REPOSITORY, tag: RELEASE_TAG }), {
+    repository: REPOSITORY,
+    tag: RELEASE_TAG,
+    commit: null,
+    development: false,
+  });
+});
+
+test("parses a manifest and rejects an invalid one", () => {
+  const files = boardFixture("wt32-sc01-plus");
+  const text = files.get("wt32-sc01-plus-install.json").toString();
+  const board = parseManifest("install.json", text);
+  assert.equal(board.identifier, "wt32-sc01-plus");
+  assert.equal(board.image.length, 3);
+  assert.throws(() => parseManifest("m", "{"), /not valid JSON/);
+  assert.throws(() => parseManifest("m", '{"board":[]}'), /one board/);
+  const manifest = JSON.parse(text);
+  manifest.board[0].protocol = "avr109";
+  assert.throws(() => parseManifest("m", JSON.stringify(manifest)), /protocol/);
+  manifest.board[0].protocol = "espressif";
+  manifest.board[0].image[0].sha256 = "abc";
+  assert.throws(() => parseManifest("m", JSON.stringify(manifest)), /sha256/);
+  manifest.board[0].image[0].sha256 = digest(Buffer.from("x"));
+  manifest.board[0].image[0].path = "../firmware.bin";
   assert.throws(
-    () => parseChecksums(`${digest("a")}  a.bin\n${digest("b")}  a.bin\n`),
-    /twice/,
+    () => parseManifest("m", JSON.stringify(manifest)),
+    /plain file name/,
   );
-  assert.throws(
-    () => parseChecksums(`${digest("a")}  ../a.bin\n`),
-    /invalid line/,
-  );
+  manifest.board[0].image = [];
+  assert.throws(() => parseManifest("m", JSON.stringify(manifest)), /no image/);
 });
 
 test("accepts the manifests of a complete board", () => {
@@ -125,38 +164,10 @@ test("rejects an image that differs from the digest of its manifest", () => {
 test("rejects a manifest that names a file outside the release", () => {
   const files = boardFixture("nano-33-ble");
   const manifest = JSON.parse(files.get("nano-33-ble-update.json"));
-  manifest.board[0].image[0].path = "../firmware.bin";
-  assert.throws(
-    () => checkManifest("update", JSON.stringify(manifest), files),
-    /is not a file of the release/,
-  );
   manifest.board[0].image[0].path = "other.bin";
   assert.throws(
     () => checkManifest("update", JSON.stringify(manifest), files),
     /is not a file of the release/,
-  );
-});
-
-test("rejects a manifest without a board, an image or a valid digest", () => {
-  const files = boardFixture("nano-33-ble");
-  assert.throws(() => checkManifest("m", "{", files), /not valid JSON/);
-  assert.throws(() => checkManifest("m", '{"board":[]}', files), /one board/);
-  const manifest = JSON.parse(files.get("nano-33-ble-update.json"));
-  manifest.board[0].protocol = "avr109";
-  assert.throws(
-    () => checkManifest("m", JSON.stringify(manifest), files),
-    /unexpected protocol/,
-  );
-  manifest.board[0].protocol = "samba";
-  manifest.board[0].image[0].sha256 = "abc";
-  assert.throws(
-    () => checkManifest("m", JSON.stringify(manifest), files),
-    /no valid sha256/,
-  );
-  manifest.board[0].image = [];
-  assert.throws(
-    () => checkManifest("m", JSON.stringify(manifest), files),
-    /lists no image/,
   );
 });
 
@@ -183,67 +194,75 @@ test("requires every file of every board for a release", () => {
   );
 });
 
-function releaseServer(files, { sums = checksumsText(files) } = {}) {
+/** A fetch function that serves the files of a tag from a map. */
+function releaseServer(files, tag = DEVELOPMENT_TAG) {
   const requested = [];
   const fetchFunction = async (url) => {
     requested.push(url);
-    const prefix = `https://github.com/${REPOSITORY}/releases/download/${TAG}/`;
+    const prefix = `https://github.com/${REPOSITORY}/releases/download/${tag}/`;
     const name = url.startsWith(prefix) ? url.slice(prefix.length) : null;
-    const body =
-      name === "SHA256SUMS" ? Buffer.from(sums) : name && files.get(name);
+    const body = name && files.get(name);
     if (!body) return { ok: false, status: 404 };
     return { ok: true, status: 200, arrayBuffer: async () => body };
   };
   return { fetchFunction, requested };
 }
 
-test("downloads the board files and checks them against SHA256SUMS", async () => {
+test("downloads the manifests first, then every file they reference", async () => {
   const files = releaseFixture();
-  const sums = checksumsText(files);
-  const { fetchFunction, requested } = releaseServer(files, { sums });
-  const pin = { repository: REPOSITORY, tag: TAG, checksums: digest(sums) };
+  const { fetchFunction, requested } = releaseServer(files);
+  const pin = { repository: REPOSITORY, tag: DEVELOPMENT_TAG };
   const downloaded = await downloadBoardFiles(pin, fetchFunction);
   assert.equal(downloaded.size, 17);
-  assert.equal(requested.length, 18);
-  assert.equal(
-    requested[0],
-    `https://github.com/${REPOSITORY}/releases/download/${TAG}/SHA256SUMS`,
-  );
+  assert.equal(requested.length, 17);
+  // The six manifests come first, so that the build knows what to download.
+  assert.deepEqual(requested.slice(0, 6), [
+    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/nano-33-ble-install.json`,
+    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/nano-33-ble-update.json`,
+    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-install.json`,
+    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-update.json`,
+    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-plus-install.json`,
+    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-plus-update.json`,
+  ]);
 });
 
-test("rejects a SHA256SUMS file that differs from the pin", async () => {
+test("rejects an image that differs from the digest of its manifest", async () => {
   const files = releaseFixture();
-  const { fetchFunction } = releaseServer(files);
-  const pin = { repository: REPOSITORY, tag: TAG, checksums: digest("other") };
-  await assert.rejects(
-    downloadBoardFiles(pin, fetchFunction),
-    /differs from the digest in src\/data\/board-release\.json/,
-  );
-});
-
-test("rejects a file that differs from SHA256SUMS or is not listed", async () => {
-  const files = releaseFixture();
-  const sums = checksumsText(files);
-  const pin = { repository: REPOSITORY, tag: TAG, checksums: digest(sums) };
   const changed = new Map(files).set("nano-33-ble.bin", Buffer.from("x"));
+  const pin = { repository: REPOSITORY, tag: DEVELOPMENT_TAG };
   await assert.rejects(
-    downloadBoardFiles(pin, releaseServer(changed, { sums }).fetchFunction),
-    /nano-33-ble\.bin differs from its digest/,
+    downloadBoardFiles(pin, releaseServer(changed).fetchFunction),
+    /nano-33-ble\.bin differs from its digest in the manifests/,
   );
-  const partial = new Map(files);
-  partial.delete("wt32-sc01-update.json");
-  const partialSums = checksumsText(partial);
+});
+
+test("rejects manifests that give different digests for one file", async () => {
+  const files = releaseFixture();
+  const update = JSON.parse(files.get("wt32-sc01-update.json"));
+  update.board[0].image[0].sha256 = digest(Buffer.from("other"));
+  files.set("wt32-sc01-update.json", Buffer.from(JSON.stringify(update)));
+  const pin = { repository: REPOSITORY, tag: DEVELOPMENT_TAG };
   await assert.rejects(
-    downloadBoardFiles(
-      { ...pin, checksums: digest(partialSums) },
-      releaseServer(partial, { sums: partialSums }).fetchFunction,
-    ),
-    /does not list wt32-sc01-update\.json/,
+    downloadBoardFiles(pin, releaseServer(files).fetchFunction),
+    /different SHA-256 digests/,
+  );
+});
+
+test("rejects a manifest that references a file of another board", async () => {
+  const files = releaseFixture();
+  const update = JSON.parse(files.get("nano-33-ble-update.json"));
+  update.board[0].image[0].path = "wt32-sc01.bin";
+  update.board[0].image[0].sha256 = digest(files.get("wt32-sc01.bin"));
+  files.set("nano-33-ble-update.json", Buffer.from(JSON.stringify(update)));
+  const pin = { repository: REPOSITORY, tag: DEVELOPMENT_TAG };
+  await assert.rejects(
+    downloadBoardFiles(pin, releaseServer(files).fetchFunction),
+    /is not a file of the board nano-33-ble/,
   );
 });
 
 test("reports a failed download", async () => {
-  const pin = { repository: REPOSITORY, tag: TAG, checksums: digest("x") };
+  const pin = { repository: REPOSITORY, tag: DEVELOPMENT_TAG };
   await assert.rejects(
     downloadBoardFiles(pin, async () => ({ ok: false, status: 404 })),
     /HTTP 404/,
@@ -252,7 +271,7 @@ test("reports a failed download", async () => {
     downloadBoardFiles(pin, async () => {
       throw new Error("offline");
     }),
-    /could not download .*SHA256SUMS: offline/,
+    /could not download .*: offline/,
   );
 });
 
@@ -277,26 +296,26 @@ test("stages nothing and removes old files without a pinned tag", async (t) => {
   assert.equal(readStagedRelease(destination), null);
 });
 
-test("stages the files of the pinned release", async (t) => {
+test("stages the files of the pinned development tag", async (t) => {
   const directory = createDirectory(t, "xila-boards-");
   const destination = path.join(directory, "boards");
   const files = releaseFixture();
-  const sums = checksumsText(files);
   const result = await stageBoardRelease({
     pinPath: writePin(directory, {
       repository: REPOSITORY,
-      tag: TAG,
-      checksums_sha256: digest(sums),
+      tag: DEVELOPMENT_TAG,
     }),
     destination,
     localDirectory: undefined,
-    fetchFunction: releaseServer(files, { sums }).fetchFunction,
+    fetchFunction: releaseServer(files).fetchFunction,
   });
   assert.equal(result.status, "staged");
   assert.equal(fs.readdirSync(destination).length, 18);
   assert.deepEqual(readStagedRelease(destination), {
     repository: REPOSITORY,
-    tag: TAG,
+    tag: DEVELOPMENT_TAG,
+    commit: "f6fb655c9d",
+    development: true,
     boards: ["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"],
   });
   assert.equal(
@@ -305,23 +324,24 @@ test("stages the files of the pinned release", async (t) => {
   );
 });
 
-test("keeps the old files when the pinned release fails its checks", async (t) => {
+test("keeps the old files when the pinned tag fails its checks", async (t) => {
   const directory = createDirectory(t, "xila-boards-");
   const destination = path.join(directory, "boards");
   fs.mkdirSync(destination);
   fs.writeFileSync(path.join(destination, "keep.bin"), "x");
+  const files = releaseFixture();
+  const changed = new Map(files).set("wt32-sc01.bin", Buffer.from("x"));
   await assert.rejects(
     stageBoardRelease({
       pinPath: writePin(directory, {
         repository: REPOSITORY,
-        tag: TAG,
-        checksums_sha256: digest("other"),
+        tag: DEVELOPMENT_TAG,
       }),
       destination,
       localDirectory: undefined,
-      fetchFunction: releaseServer(releaseFixture()).fetchFunction,
+      fetchFunction: releaseServer(changed).fetchFunction,
     }),
-    /differs from the digest/,
+    /differs from its digest/,
   );
   assert.ok(fs.existsSync(path.join(destination, "keep.bin")));
 });
@@ -343,6 +363,8 @@ test("stages the complete boards of a local directory", async (t) => {
   assert.deepEqual(readStagedRelease(destination), {
     repository: REPOSITORY,
     tag: "local",
+    commit: null,
+    development: true,
     boards: ["nano-33-ble"],
   });
   assert.equal(fs.existsSync(path.join(destination, "wt32-sc01.bin")), false);
@@ -357,4 +379,6 @@ test("reads the pin of the repository", () => {
     ),
   );
   assert.equal(pin.repository, "xila-project/platforms");
+  // No development pre-release exists yet: the build stays green without a tag.
+  assert.equal(pin.tag, null);
 });

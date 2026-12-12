@@ -14,11 +14,11 @@ On 6 December 2026, a request for a release asset of GitHub answered with a redi
 
 ## Decision
 
-The build copies the board files of one pinned Platforms release into `public/boards/` (`scripts/board-release.mjs`, run by `npm run docs:build`). The pin is `src/data/board-release.json`: the repository, the tag and the SHA-256 digest of the `SHA256SUMS` file of that release. The script downloads `SHA256SUMS`, compares its digest with the pin, downloads the 17 board files, compares each file with `SHA256SUMS`, and checks that each manifest names only files of the set and that each image digest matches the file. Any failure stops the build. Without a pinned tag, the script removes the staged files, and the page shows a note and the command-line steps.
+The build copies the board files of one pinned Platforms tag into `public/boards/` (`scripts/board-release.mjs`, run by `npm run docs:build`). The pin is `src/data/board-release.json`: the repository and the tag. Before the first Xila release, the tag is a development pre-release of Platforms, `development-<YYYY-MM-DD>-<short commit>`, published by the `Development board release` workflow of Platforms; from the 0.1 release on, the tag is the release tag (`v0.1.0`). The script downloads the two manifests of every board first, then every file they reference, compares each image with the SHA-256 digest of the manifests, and checks that each manifest names only files of its board and that the two manifests of a board name the same board. Any failure stops the build. Without a pinned tag, the script removes the staged files, and the page shows a note and the command-line steps.
 
-The page loads `nanoflash` 0.1.1 (exact version) from npm. It creates one `<nanoflash-button>` for each action (Install and Update firmware) when its slot becomes visible, so the manifest and the WebAssembly module of a protocol are not fetched for a visitor who never selects the board. The page adds a next step for the errors that the library reports (port in use, wrong chip, no answer, disconnection, digest mismatch).
+The page loads `nanoflash` 0.1.3 (exact version) from npm. It creates one `<nanoflash-button>` for each action (Install and Update firmware) when its slot becomes visible, so the manifest and the WebAssembly module of a protocol are not fetched for a visitor who never selects the board. A staged development tag gets a visible label that names the tag and the commit. The page adds a next step for the errors that the library reports (port in use, wrong chip, no answer, disconnection, digest mismatch).
 
-The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boards of a local directory, for example a Platforms CI artifact, with the tag `local`. This lets a maintainer test the flasher before a release publishes the files.
+The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boards of a local directory, for example a Platforms CI artifact, with the tag `local`. This lets a maintainer test the flasher before a pre-release is published.
 
 ## Impact on the design priorities
 
@@ -36,7 +36,7 @@ The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boar
 
 ## Consequences
 
-Each Platforms release needs a pull request that sets the tag and the digest of `SHA256SUMS`. The flasher needs a Chromium-based browser (Web Serial). Other browsers see a message and the command-line steps. The bundle contains the WebAssembly modules of the AVR protocol and of the layout checker, which no page loads, so they only add to the published size.
+Until the first Platforms pre-release is published, the pin keeps `tag: null`, the build stages nothing, and the page shows the command-line steps only. Each development pre-release then needs one pull request that sets the tag; at the 0.1 release, one pull request switches the pin to the release tag. The flasher needs a Chromium-based browser (Web Serial). Other browsers see a message and the command-line steps. The bundle contains the WebAssembly modules of the AVR protocol and of the layout checker, which no page loads, so they only add to the published size.
 
 ## References
 

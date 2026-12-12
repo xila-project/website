@@ -13,7 +13,7 @@ This guide shows how to install Xila on a supported board and log in to the comm
 
 ## Flash from the browser
 
-Use this method to try Xila without a build. The browser writes the files of a Xila release to the board over Web Serial, a browser interface to serial ports. The site hosts the release files. No other server receives your data.
+Use this method to try Xila without a build. The browser writes board files to the board over Web Serial, a browser interface to serial ports. The site hosts the files and downloads them at build time, so no other server receives your data. Until the first Xila release, this build of the site flashes a development build of the Platforms repository; the label under the buttons names its tag and commit. From the 0.1 release on, the site flashes the release files.
 
 Requirements:
 
@@ -69,7 +69,7 @@ After the flasher writes the board, continue with [Open the console and log in](
 | Wrong chip                                           | You selected the port of another board. Select the port of the board that the tab names, and disconnect the other boards. |
 | The board did not answer                             | The USB cable may carry no data. Use another cable, disconnect the board, connect it again and retry.                     |
 | A downloaded file differs from its manifest          | The flasher wrote nothing. Reload the page and retry. If the error returns, open an issue in the website repository.      |
-| The page names no release files                      | This build of the site has no release files. Use the command-line method.                                                 |
+| The page names no board files                        | This build of the site has no board files pinned. Use the command-line method.                                            |
 
 ## Before you build the firmware
 
