@@ -17,9 +17,9 @@ Native applications are trusted code. They run in the same address space as Xila
 
 ### Function table and startup
 
-The <Api path="abi_application::XilaApi" /> is a `#[repr(C)]` function table. Its packed version and byte size precede the function pointers. The C header <CodeReference path="libraries/abi/application/include/xila/application.h">`xila/application.h`</CodeReference> and the <CodeReference path="libraries/abi/application/sdk">SDK</CodeReference> stubs and slot list are committed files. The Core build regenerates them from the table. cbindgen generates the header, and a separate generator writes the SDK files. A test checks that the committed copies match.
+The <Api path="abi_application::XilaSystemTable" /> is a `#[repr(C)]` function table. Its packed version and byte size precede the function pointers. The C header <CodeReference path="libraries/abi/application/include/xila/application.h">`xila/application.h`</CodeReference> and the <CodeReference path="libraries/abi/application/sdk">SDK</CodeReference> stubs and slot list are committed files. The Core build regenerates them from the table. cbindgen generates the header, and a separate generator writes the SDK files. A test checks that the committed copies match.
 
-The host passes an `XilaStartup` pointer to the application entry point. It contains the API pointer, the arguments, and the capabilities the host grants: standard streams, a process heap, and an optional home directory. Built-in applications can call the table directly through `startup->api`. For separately linked applications, the SDK's `_xila_start` checks the startup and table sizes and the version, makes the table available to the stubs, and calls the application's `xila_main`.
+The host passes an `XilaStartup` pointer to the application entry point. It contains the system table pointer, the arguments, and the capabilities the host grants: standard streams, a process heap, and an optional home directory. Built-in applications can call the table directly through `startup->system_table`. For separately linked applications, the SDK's `_xila_start` checks the startup and table sizes and the version, makes the table available to the stubs, and calls the application's `xila_main`.
 
 ### Services
 
@@ -74,7 +74,7 @@ Core rejects raw ELF files by default. A platform can opt into running them from
 
 ## Compatibility
 
-The ABI has no version number of its own: it follows the Xila version ([Core #276](https://github.com/xila-project/core/issues/276)). <Api path="xila_version::RUNNING" /> is the running Xila version, derived from the `[workspace.package] version` of Core. The build generates `XILA_VERSION_MAJOR` and `XILA_VERSION_MINOR` in the C header from it, and `XilaApi.version` holds it packed as `(major << 16) | minor`.
+The ABI has no version number of its own: it follows the Xila version ([Core #276](https://github.com/xila-project/core/issues/276)). <Api path="xila_version::RUNNING" /> is the running Xila version, derived from the `[workspace.package] version` of Core. The build generates `XILA_VERSION_MAJOR` and `XILA_VERSION_MINOR` in the C header from it, and `XilaSystemTable.version` holds it packed as `(major << 16) | minor`.
 
 An executable records the Xila `major.minor` that it was built for in its ELF ABI note. The loader runs it only when <Api path="xila_version::compatible" /> accepts the two versions. Before 1.0, the minor versions must be equal. From 1.0, the major versions must be equal and the running minor version must be at least the declared one. Before 1.0, rebuild native applications against the matching SDK for every minor release. The package installer applies the same rule to the [`xila_version`](/reference/package-format/) field of the manifest.
 
@@ -94,7 +94,7 @@ The <CodeReference path="libraries/c_support">`xila-c-support`</CodeReference> c
 
 ## API reference
 
-- <Api path="abi_application::XilaApi" />
+- <Api path="abi_application::XilaSystemTable" />
 - <Api path="xila_version::RUNNING" />
 - <Api path="xila_version::compatible" />
 - <CodeReference path="libraries/abi/application/include/xila/application.h">
