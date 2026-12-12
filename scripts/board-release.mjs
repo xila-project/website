@@ -45,8 +45,13 @@ const MAXIMUM_FILE_BYTES = 32 * 1024 * 1024;
 const DOWNLOAD_ATTEMPTS = 3;
 const RETRY_DELAY_MILLISECONDS = 1_000;
 
+// XILA_BOARD_RELEASE_PIN replaces the pin file. The tests use it to build
+// the page without a pinned tag.
 export function getPinPath(root = process.cwd()) {
-  return path.join(root, "src", "data", "board-release.json");
+  return (
+    process.env.XILA_BOARD_RELEASE_PIN ??
+    path.join(root, "src", "data", "board-release.json")
+  );
 }
 
 export function getStagingDirectory(root = process.cwd()) {

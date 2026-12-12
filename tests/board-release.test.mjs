@@ -539,6 +539,12 @@ test("reads the pin of the repository", () => {
     ),
   );
   assert.equal(pin.repository, "xila-project/platforms");
-  // No development pre-release exists yet: the build stays green without a tag.
-  assert.equal(pin.tag, null);
+  // The pin names a development pre-release or a release tag, or no tag.
+  assert.ok(
+    pin.tag === null ||
+      /^(development-\d{4}-\d{2}-\d{2}-[0-9a-f]+|v\d+\.\d+\.\d+)$/.test(
+        pin.tag,
+      ),
+    pin.tag,
+  );
 });

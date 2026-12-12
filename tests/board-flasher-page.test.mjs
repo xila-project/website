@@ -26,6 +26,8 @@ function buildPage(environment = {}) {
   const env = { ...process.env, ...environment };
   if (!("XILA_BOARD_RELEASE_DIRECTORY" in environment))
     delete env.XILA_BOARD_RELEASE_DIRECTORY;
+  if (!("XILA_BOARD_RELEASE_PIN" in environment))
+    delete env.XILA_BOARD_RELEASE_PIN;
   const staging = spawnSync(process.execPath, ["scripts/board-release.mjs"], {
     cwd: ROOT,
     encoding: "utf8",
@@ -68,8 +70,14 @@ test("the built page puts the caution before the Install slot", (t) => {
   assert.ok(note < html.indexOf("data-board-flasher"));
 });
 
-test("without a pinned tag the built page shows the note and no flasher script", () => {
-  const html = buildPage();
+test("without a pinned tag the built page shows the note and no flasher script", (t) => {
+  const directory = createDirectory(t, "xila-flasher-pin-");
+  const pin = path.join(directory, "board-release.json");
+  fs.writeFileSync(
+    pin,
+    JSON.stringify({ repository: "xila-project/platforms", tag: null }),
+  );
+  const html = buildPage({ XILA_BOARD_RELEASE_PIN: pin });
   assert.match(html, /has no board files/);
   assert.ok(
     !/<script[^>]*src="[^"]*BoardFlasher[^"]*\.js"/.test(html),
