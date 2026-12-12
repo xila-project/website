@@ -1,7 +1,8 @@
 {
   "scripts": {
     "docs:dev": "astro dev",
-    "docs:build": "astro build",
+    "docs:boards": "node scripts/board-release.mjs",
+    "docs:build": "node scripts/board-release.mjs && astro build",
     "docs:rustdoc": "node scripts/build-rustdoc.mjs",
     "docs:api-index": "node scripts/download-api-index.mjs",
     "docs:preview": "astro preview",
@@ -22,6 +23,7 @@
     "@astrojs/starlight": "^0.43.1",
     "astro": "^7.4.13",
     "astro-d2": "0.14.1",
+    "nanoflash": "0.2.0",
     "pagefind": "^1.5.2",
     "starlight-theme-black": "^0.7.2"
   }
