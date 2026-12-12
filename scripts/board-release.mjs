@@ -9,13 +9,16 @@ import { pathToFileURL } from "node:url";
 // a GitHub release download: the download redirects to another host and
 // neither response sends `Access-Control-Allow-Origin`.
 //
-// The pin is src/data/board-release.json: the repository and one tag,
+// The pin is src/data/board-release.json: the repository, one tag,
 // `development-<YYYY-MM-DD>-<short commit>` before the first Xila release,
-// a `vX.Y.Z` release tag from 0.1 on. The build downloads the two manifests
-// of every board first, then every file they reference, and checks each
-// image against the SHA-256 digest of the manifests. Any failure stops
-// the build. Without a pinned tag, the script removes the staged files
-// and the page shows the command-line steps only.
+// a `vX.Y.Z` release tag from 0.1 on, and the SHA-256 digests of the
+// manifest and layout files of that tag. The build downloads the two
+// manifests of every board first, then every file they reference, and
+// checks each image against the SHA-256 digest of the manifests and each
+// manifest or layout file against the digest of the pin, so a replaced
+// release asset fails the build. Any failure stops the build. Without a
+// pinned tag, the script removes the staged files and the page shows the
+// command-line steps only.
 
 export const BOARDS = {
   "nano-33-ble": { name: "Arduino Nano 33 BLE", bootloader: false },
@@ -38,6 +41,9 @@ const REQUEST_TIMEOUT_MILLISECONDS = 120_000;
 // The largest published image, the storage image of the WT32-SC01 Plus, is
 // 12 MiB. A file above this limit is not a board image.
 const MAXIMUM_FILE_BYTES = 32 * 1024 * 1024;
+// A transient network error is retried a limited number of times.
+const DOWNLOAD_ATTEMPTS = 3;
+const RETRY_DELAY_MILLISECONDS = 1_000;
 
 export function getPinPath(root = process.cwd()) {
   return path.join(root, "src", "data", "board-release.json");
@@ -67,6 +73,21 @@ export function manifestFileName(board, variant) {
   return `${board}-${variant}.json`;
 }
 
+/**
+ * The manifest files of every board: the files whose SHA-256 digest the pin
+ * must fix while a tag is pinned. Layout files are separate release assets
+ * too, but only the manifests name them, so their digests are checked when
+ * they are downloaded.
+ */
+export function pinnedFileNames() {
+  const names = [];
+  for (const board of Object.keys(BOARDS)) {
+    names.push(manifestFileName(board, "install"));
+    names.push(manifestFileName(board, "update"));
+  }
+  return names;
+}
+
 export function sha256(bytes) {
   return crypto.createHash("sha256").update(bytes).digest("hex");
 }
@@ -82,14 +103,18 @@ export function commitOfTag(tag) {
   return match ? match[2] : null;
 }
 
-/** Reads the pin: a repository and, when one is published, its tag. */
+/**
+ * Reads the pin: a repository and, when one is published, its tag, plus
+ * the SHA-256 digests that fix the manifest (and layout) files of the tag.
+ * With `tag: null` no digests are needed.
+ */
 export function parsePin(value) {
   const fail = (reason) => {
     throw new Error(`src/data/board-release.json: ${reason}`);
   };
   if (value === null || typeof value !== "object" || Array.isArray(value))
     fail("expected an object");
-  const { repository, tag = null } = value;
+  const { repository, tag = null, sha256: digests = null } = value;
   if (typeof repository !== "string" || !REPOSITORY_PATTERN.test(repository))
     fail('"repository" must be "owner/name"');
   if (tag !== null && (typeof tag !== "string" || !TAG_PATTERN.test(tag)))
@@ -97,7 +122,29 @@ export function parsePin(value) {
       '"tag" must be null, a development pre-release tag ' +
         '("development-YYYY-MM-DD-<short commit>") or a release tag ("v0.1.0")',
     );
-  return { repository, tag };
+  if (digests !== null) {
+    if (typeof digests !== "object" || Array.isArray(digests))
+      fail('"sha256" must map a file name to its SHA-256 digest');
+    for (const [name, digest] of Object.entries(digests)) {
+      if (!FILE_NAME_PATTERN.test(name))
+        fail(`"sha256" holds the invalid file name "${name}"`);
+      if (!SHA256_PATTERN.test(digest))
+        fail(`"sha256" holds no valid SHA-256 digest for "${name}"`);
+    }
+  }
+  if (tag === null) {
+    if (digests !== null && Object.keys(digests).length > 0)
+      fail('"sha256" is only needed while a tag is pinned');
+  } else {
+    // While a tag is pinned, the pin fixes the digest of every manifest, so a
+    // replaced release asset fails the build instead of passing silently.
+    const missing = pinnedFileNames().filter(
+      (name) => digests?.[name] === undefined,
+    );
+    if (missing.length > 0)
+      fail(`"sha256" must hold the digest of ${missing.join(", ")}`);
+  }
+  return { repository, tag, sha256: digests };
 }
 
 /**
@@ -187,21 +234,102 @@ export function checkBoardFiles(files, { requireAll }) {
   return boards;
 }
 
-async function download(url, fetchFunction) {
+/** A download failure; only retryable failures are retried. */
+class DownloadError extends Error {
+  constructor(message, retryable) {
+    super(message);
+    this.retryable = retryable;
+  }
+}
+
+/** Rejects a manifest or layout file whose digest differs from the pin. */
+function checkPinDigest(name, bytes, pin) {
+  const digests = pin.sha256;
+  if (!digests) return;
+  const expected = digests[name];
+  if (expected === undefined)
+    throw new Error(
+      `${name} has no SHA-256 digest in src/data/board-release.json`,
+    );
+  if (sha256(bytes) !== expected)
+    throw new Error(
+      `${name} differs from the digest pinned in src/data/board-release.json`,
+    );
+}
+
+async function downloadOnce(url, fetchFunction) {
   let response;
   try {
     response = await fetchFunction(url, {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
     });
   } catch (error) {
-    throw new Error(`could not download ${url}: ${error.message}`);
+    throw new DownloadError(
+      `could not download ${url}: ${error.message}`,
+      true,
+    );
   }
   if (!response.ok)
-    throw new Error(`could not download ${url}: HTTP ${response.status}`);
+    throw new DownloadError(
+      `could not download ${url}: HTTP ${response.status}`,
+      response.status >= 500,
+    );
+  // Read the body in chunks, so a file above the size limit is stopped while
+  // it streams instead of after the whole response is buffered.
+  if (response.body) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        if (received > MAXIMUM_FILE_BYTES) {
+          await reader.cancel();
+          throw new DownloadError(
+            `${url} is larger than ${MAXIMUM_FILE_BYTES} bytes`,
+            false,
+          );
+        }
+        chunks.push(Buffer.from(value));
+      }
+    } catch (error) {
+      if (error instanceof DownloadError) throw error;
+      throw new DownloadError(`could not read ${url}: ${error.message}`, true);
+    }
+    return Buffer.concat(chunks);
+  }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAXIMUM_FILE_BYTES)
-    throw new Error(`${url} is larger than ${MAXIMUM_FILE_BYTES} bytes`);
+    throw new DownloadError(
+      `${url} is larger than ${MAXIMUM_FILE_BYTES} bytes`,
+      false,
+    );
   return bytes;
+}
+
+/** Downloads one file, with a limited retry for transient failures. */
+async function download(
+  url,
+  fetchFunction,
+  {
+    attempts = DOWNLOAD_ATTEMPTS,
+    retryDelayMilliseconds = RETRY_DELAY_MILLISECONDS,
+  } = {},
+) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await downloadOnce(url, fetchFunction);
+    } catch (error) {
+      const retryable = error instanceof DownloadError && error.retryable;
+      if (!retryable || attempt === attempts) throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryDelayMilliseconds),
+      );
+    }
+  }
+  throw new Error("unreachable");
 }
 
 /**
@@ -209,8 +337,15 @@ async function download(url, fetchFunction) {
  * file they reference, and checks each image against the SHA-256 digest
  * of the manifests. The manifests of one board must name one board, and a
  * file must have the same digest in every manifest that references it.
+ * Every downloaded manifest and layout file must also match the digest
+ * pinned in src/data/board-release.json, so a replaced release asset fails
+ * the build.
  */
-export async function downloadBoardFiles(pin, fetchFunction = fetch) {
+export async function downloadBoardFiles(
+  pin,
+  fetchFunction = fetch,
+  options = {},
+) {
   const base = `https://github.com/${pin.repository}/releases/download/${pin.tag}`;
   const files = new Map();
   const manifests = [];
@@ -218,7 +353,8 @@ export async function downloadBoardFiles(pin, fetchFunction = fetch) {
     const allowed = new Set(boardFileNames(board));
     for (const variant of ["install", "update"]) {
       const name = manifestFileName(board, variant);
-      const bytes = await download(`${base}/${name}`, fetchFunction);
+      const bytes = await download(`${base}/${name}`, fetchFunction, options);
+      checkPinDigest(name, bytes, pin);
       const parsed = parseManifest(name, bytes.toString("utf8"));
       const references = [
         ...(parsed.layout !== undefined ? [parsed.layout] : []),
@@ -246,17 +382,21 @@ export async function downloadBoardFiles(pin, fetchFunction = fetch) {
     }
   }
   for (const [name, expected] of digests) {
-    const bytes = await download(`${base}/${name}`, fetchFunction);
+    const bytes = await download(`${base}/${name}`, fetchFunction, options);
     if (sha256(bytes) !== expected)
       throw new Error(`${name} differs from its digest in the manifests`);
     files.set(name, bytes);
   }
   for (const { parsed } of manifests) {
-    if (parsed.layout !== undefined && !files.has(parsed.layout))
-      files.set(
-        parsed.layout,
-        await download(`${base}/${parsed.layout}`, fetchFunction),
+    if (parsed.layout !== undefined && !files.has(parsed.layout)) {
+      const bytes = await download(
+        `${base}/${parsed.layout}`,
+        fetchFunction,
+        options,
       );
+      checkPinDigest(parsed.layout, bytes, pin);
+      files.set(parsed.layout, bytes);
+    }
   }
   return files;
 }

@@ -36,26 +36,31 @@ const base = import.meta.env.BASE_URL;
 
 {available ? (
   <div class="board-flasher not-content" data-board-flasher>
-    {options.map((option) => (
-      <section class="flasher-option">
-        <p class="flasher-title">{option.label}</p>
-        <p>{option.summary}</p>
-        {option.variant === "install" && (
-          <Aside type="caution">
-            Install permanently deletes the user accounts, configurations,
-            applications and files of the board.
-          </Aside>
-        )}
-        <div
-          class="flasher-slot"
-          data-manifest={boardFileUrl(
-            manifestFileName(board, option.variant),
-            base,
+    {options.map((option) => {
+      const titleId = `flasher-${board}-${option.variant}`;
+      return (
+        <section class="flasher-option" aria-labelledby={titleId}>
+          <h3 class="flasher-title" id={titleId}>
+            {option.label}
+          </h3>
+          <p>{option.summary}</p>
+          {option.variant === "install" && (
+            <Aside type="caution">
+              Install permanently deletes the user accounts, configurations,
+              applications and files of the board.
+            </Aside>
           )}
-          data-label={option.label}
-        />
-      </section>
-    ))}
+          <div
+            class="flasher-slot"
+            data-manifest={boardFileUrl(
+              manifestFileName(board, option.variant),
+              base,
+            )}
+            data-label={option.label}
+          />
+        </section>
+      );
+    })}
     <p
       class="flasher-hint"
       role="status"
@@ -98,6 +103,55 @@ const base = import.meta.env.BASE_URL;
   </Aside>
 )}
 
+{available && <script>
+  import "nanoflash/button";
+  import { isSupported } from "nanoflash";
+  import {
+    UNSUPPORTED_MESSAGE,
+    hintForError,
+  } from "../../scripts/board-flasher.mjs";
+
+  // The button reads its manifest and starts to load the WebAssembly module
+  // of its protocol when it joins the page. Create it only when its slot
+  // becomes visible, so that a visitor who never selects the board
+  // downloads none of it. Without staged board files the page emits no
+  // flasher script at all, so none of nanoflash is loaded.
+  function mount(slot: HTMLElement) {
+    const button = document.createElement("nanoflash-button");
+    button.setAttribute("manifest", slot.dataset.manifest ?? "");
+    button.setAttribute("label", slot.dataset.label ?? "Install");
+    slot.append(button);
+  }
+
+  for (const flasher of document.querySelectorAll<HTMLElement>(
+    "[data-board-flasher]",
+  )) {
+    const hint = flasher.querySelector<HTMLElement>("[data-flasher-hint]");
+    const slots = flasher.querySelectorAll<HTMLElement>(".flasher-slot");
+    if (!isSupported()) {
+      if (hint) hint.textContent = UNSUPPORTED_MESSAGE;
+      for (const slot of slots) slot.hidden = true;
+      continue;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        mount(entry.target as HTMLElement);
+      }
+    });
+    for (const slot of slots) observer.observe(slot);
+    flasher.addEventListener("nanoflash-error", (event) => {
+      if (hint)
+        hint.textContent = hintForError((event as CustomEvent).detail) ?? "";
+    });
+    for (const name of ["nanoflash-progress", "nanoflash-done"])
+      flasher.addEventListener(name, () => {
+        if (hint) hint.textContent = "";
+      });
+  }
+</script>}
+
 <style>
   .board-flasher {
     display: grid;
@@ -114,10 +168,11 @@ const base = import.meta.env.BASE_URL;
     padding: 1rem;
   }
   .flasher-option > p,
+  .flasher-option > h3,
   .flasher-option > :global(.starlight-aside) {
     margin-block: 0 0.75rem;
   }
-  .flasher-option > p.flasher-title {
+  .flasher-option > h3.flasher-title {
     font-weight: 600;
     font-size: var(--sl-text-lg);
   }
@@ -154,50 +209,3 @@ const base = import.meta.env.BASE_URL;
     }
   }
 </style>
-
-<script>
-  import "nanoflash/button";
-  import { isSupported } from "nanoflash";
-  import {
-    UNSUPPORTED_MESSAGE,
-    hintForError,
-  } from "../../scripts/board-flasher.mjs";
-
-  // The button reads its manifest and starts to load the WebAssembly module of
-  // its protocol when it joins the page. Create it only when its slot becomes
-  // visible, so that a visitor who never selects the board downloads none of it.
-  function mount(slot: HTMLElement) {
-    const button = document.createElement("nanoflash-button");
-    button.setAttribute("manifest", slot.dataset.manifest ?? "");
-    button.setAttribute("label", slot.dataset.label ?? "Install");
-    slot.append(button);
-  }
-
-  for (const flasher of document.querySelectorAll<HTMLElement>(
-    "[data-board-flasher]",
-  )) {
-    const hint = flasher.querySelector<HTMLElement>("[data-flasher-hint]");
-    const slots = flasher.querySelectorAll<HTMLElement>(".flasher-slot");
-    if (!isSupported()) {
-      if (hint) hint.textContent = UNSUPPORTED_MESSAGE;
-      for (const slot of slots) slot.hidden = true;
-      continue;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        mount(entry.target as HTMLElement);
-      }
-    });
-    for (const slot of slots) observer.observe(slot);
-    flasher.addEventListener("nanoflash-error", (event) => {
-      if (hint)
-        hint.textContent = hintForError((event as CustomEvent).detail) ?? "";
-    });
-    for (const name of ["nanoflash-progress", "nanoflash-done"])
-      flasher.addEventListener(name, () => {
-        if (hint) hint.textContent = "";
-      });
-  }
-</script>

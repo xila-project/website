@@ -14,9 +14,9 @@ On 6 December 2026, a request for a release asset of GitHub answered with a redi
 
 ## Decision
 
-The build copies the board files of one pinned Platforms tag into `public/boards/` (`scripts/board-release.mjs`, run by `npm run docs:build`). The pin is `src/data/board-release.json`: the repository and the tag. Before the first Xila release, the tag is a development pre-release of Platforms, `development-<YYYY-MM-DD>-<short commit>`, published by the `Development board release` workflow of Platforms; from the 0.1 release on, the tag is the release tag (`v0.1.0`). The script downloads the two manifests of every board first, then every file they reference, compares each image with the SHA-256 digest of the manifests, and checks that each manifest names only files of its board and that the two manifests of a board name the same board. Any failure stops the build. Without a pinned tag, the script removes the staged files, and the page shows a note and the command-line steps.
+The build copies the board files of one pinned Platforms tag into `public/boards/` (`scripts/board-release.mjs`, run by `npm run docs:build`). The pin is `src/data/board-release.json`: the repository, the tag, and the SHA-256 digests of the manifest and layout files of that tag. Before the first Xila release, the tag is a development pre-release of Platforms, `development-<YYYY-MM-DD>-<short commit>`, published by the `Development board release` workflow of Platforms; from the 0.1 release on, the tag is the release tag (`v0.1.0`). The script downloads the two manifests of every board first, then every file they reference, compares each image with the SHA-256 digest of the manifests, and compares each downloaded manifest and layout file with the digest of the pin, so a replaced release asset fails the build. It also checks that each manifest names only files of its board and that the two manifests of a board name the same board. Any failure stops the build. Without a pinned tag, no digests are needed: the script removes the staged files, and the page shows a note and the command-line steps.
 
-The page loads `nanoflash` 0.1.3 (exact version) from npm. It creates one `<nanoflash-button>` for each action (Install and Update firmware) when its slot becomes visible, so the manifest and the WebAssembly module of a protocol are not fetched for a visitor who never selects the board. A staged development tag gets a visible label that names the tag and the commit. The page adds a next step for the errors that the library reports (port in use, wrong chip, no answer, disconnection, digest mismatch).
+The page loads `nanoflash` 0.2.0 (exact version) from npm. It creates one `<nanoflash-button>` for each action (Install and Update firmware) when its slot becomes visible, so the manifest and the WebAssembly module of a protocol are not fetched for a visitor who never selects the board. The page imports `nanoflash` only when board files are staged, so a build without a pinned tag emits no `nanoflash` script. A staged development tag gets a visible label that names the tag and the commit. The page adds a next step for the errors that the library reports (port in use, wrong chip, no answer, disconnection, digest mismatch).
 
 The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boards of a local directory, for example a Platforms CI artifact, with the tag `local`. This lets a maintainer test the flasher before a pre-release is published.
 
@@ -24,7 +24,7 @@ The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boar
 
 - RAM, flash memory and CPU time of the device: none. The browser flashes the same images as the command line.
 - Page weight: 15.6 KB of JavaScript (6.1 KB gzip) on this page only. A visible flasher then loads the module of its protocol: 11.5 KB of JavaScript and 0.65 to 0.70 MB of WebAssembly (0.23 to 0.25 MB gzip). The site grows by about 21 MB of board files, which a browser downloads only when it flashes.
-- Security and stability: the pin fixes the files, the build verifies them, and the library verifies the digests again before it erases. The hash of the pin changes with each release, so a change of the released files shows in a pull request. The site never receives the data of the visitor.
+- Security and stability: the pin fixes the files, the build verifies them, and the library verifies the digests again before it erases. The pin stores the SHA-256 digest of every manifest and layout file of the tag, and the build rejects any downloaded manifest or layout file whose digest differs, so replaced release assets fail the build and show in a pull request. The site never receives the data of the visitor. The site sets no Content Security Policy today; a future policy needs at least `script-src 'self' 'wasm-unsafe-eval'`, because `nanoflash` compiles its WebAssembly with `WebAssembly.instantiateStreaming`, and the flasher files are self-hosted on purpose, with no third-party CDN.
 - Maintainability: one data file and one script. No server, no proxy, no external service.
 
 ## Alternatives that were rejected
@@ -36,7 +36,33 @@ The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boar
 
 ## Consequences
 
-Until the first Platforms pre-release is published, the pin keeps `tag: null`, the build stages nothing, and the page shows the command-line steps only. Each development pre-release then needs one pull request that sets the tag; at the 0.1 release, one pull request switches the pin to the release tag. The flasher needs a Chromium-based browser (Web Serial). Other browsers see a message and the command-line steps. The bundle contains the WebAssembly modules of the AVR protocol and of the layout checker, which no page loads, so they only add to the published size.
+Until the first Platforms pre-release is published, the pin keeps `tag: null`, the build stages nothing, and the page shows the command-line steps only. Each development pre-release then needs one pull request that sets the tag and the digests of its manifest and layout files; at the 0.1 release, one pull request switches the pin to the release tag. To write the pin of a tag, run the following command with the tag as its argument and save its output as `src/data/board-release.json`:
+
+```sh
+node --input-type=module -e "
+import crypto from 'node:crypto';
+const repository = 'xila-project/platforms';
+const tag = process.argv[1];
+const boards = ['nano-33-ble', 'wt32-sc01', 'wt32-sc01-plus'];
+const names = boards.flatMap((board) => [
+  board + '-install.json',
+  board + '-update.json',
+  board + '-layout.toml',
+]);
+const sha256 = {};
+for (const name of names) {
+  const response = await fetch(
+    'https://github.com/' + repository + '/releases/download/' + tag + '/' + name,
+  );
+  if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  sha256[name] = crypto.createHash('sha256').update(bytes).digest('hex');
+}
+console.log(JSON.stringify({ repository, tag, sha256 }, null, 2));
+" "development-YYYY-MM-DD-<short commit>"
+```
+
+The flasher needs a Chromium-based browser (Web Serial). Other browsers see a message and the command-line steps. The bundle contains the WebAssembly modules of the AVR protocol and of the layout checker, which no page loads, so they only add to the published size.
 
 ## References
 

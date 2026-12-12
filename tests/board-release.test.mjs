@@ -15,6 +15,7 @@ import {
   manifestFileName,
   parseManifest,
   parsePin,
+  pinnedFileNames,
   readStagedRelease,
   stageBoardRelease,
 } from "../scripts/board-release.mjs";
@@ -54,18 +55,88 @@ test("lists the six or five files of each board", () => {
 });
 
 test("reads a pin without a tag and a pin with a tag", () => {
+  const digests = digestsOf(releaseFixture());
   assert.deepEqual(parsePin({ repository: REPOSITORY, tag: null }), {
     repository: REPOSITORY,
     tag: null,
+    sha256: null,
   });
-  assert.deepEqual(parsePin({ repository: REPOSITORY, tag: DEVELOPMENT_TAG }), {
+  assert.deepEqual(
+    parsePin({ repository: REPOSITORY, tag: DEVELOPMENT_TAG, sha256: digests }),
+    { repository: REPOSITORY, tag: DEVELOPMENT_TAG, sha256: digests },
+  );
+  assert.deepEqual(
+    parsePin({ repository: REPOSITORY, tag: RELEASE_TAG, sha256: digests }),
+    { repository: REPOSITORY, tag: RELEASE_TAG, sha256: digests },
+  );
+});
+
+/** The SHA-256 digests that a pin stores for the manifests of the fixture. */
+function digestsOf(files) {
+  const digests = {};
+  for (const name of pinnedFileNames())
+    if (files.has(name)) digests[name] = digest(files.get(name));
+  for (const board of Object.keys(BOARDS)) {
+    const layout = `${board}-layout.toml`;
+    if (files.has(layout)) digests[layout] = digest(files.get(layout));
+  }
+  return digests;
+}
+
+/** A pin whose digests fix the manifests and layout files of the files. */
+function pinWithDigests(files, tag = DEVELOPMENT_TAG) {
+  return { repository: REPOSITORY, tag, sha256: digestsOf(files) };
+}
+
+test("requires the digests of every manifest while a tag is pinned", () => {
+  const files = releaseFixture();
+  const digests = digestsOf(files);
+  const missing = { ...digests };
+  delete missing["wt32-sc01-plus-install.json"];
+  assert.throws(
+    () =>
+      parsePin({
+        repository: REPOSITORY,
+        tag: DEVELOPMENT_TAG,
+        sha256: missing,
+      }),
+    /must hold the digest of wt32-sc01-plus-install\.json/,
+  );
+  assert.throws(
+    () =>
+      parsePin({
+        repository: REPOSITORY,
+        tag: DEVELOPMENT_TAG,
+        sha256: { ...digests, "wt32-sc01-plus-install.json": "abc" },
+      }),
+    /no valid SHA-256 digest/,
+  );
+  assert.throws(
+    () =>
+      parsePin({
+        repository: REPOSITORY,
+        tag: DEVELOPMENT_TAG,
+        sha256: { ...digests, "../evil": digests["nano-33-ble-install.json"] },
+      }),
+    /invalid file name/,
+  );
+  // With tag: null no digests are needed, and none may be left over.
+  assert.deepEqual(parsePin({ repository: REPOSITORY, tag: null }), {
     repository: REPOSITORY,
-    tag: DEVELOPMENT_TAG,
+    tag: null,
+    sha256: null,
   });
-  assert.deepEqual(parsePin({ repository: REPOSITORY, tag: RELEASE_TAG }), {
-    repository: REPOSITORY,
-    tag: RELEASE_TAG,
-  });
+  assert.throws(
+    () =>
+      parsePin({
+        repository: REPOSITORY,
+        tag: null,
+        sha256: {
+          "nano-33-ble-install.json": digests["nano-33-ble-install.json"],
+        },
+      }),
+    /only needed while a tag is pinned/,
+  );
 });
 
 test("rejects a pin that does not name a verifiable tag", () => {
@@ -268,10 +339,105 @@ test("reports a failed download", async () => {
     /HTTP 404/,
   );
   await assert.rejects(
-    downloadBoardFiles(pin, async () => {
-      throw new Error("offline");
+    downloadBoardFiles(
+      pin,
+      async () => {
+        throw new Error("offline");
+      },
+      { retryDelayMilliseconds: 0 },
+    ),
+    /could not download .*: offline/,
+  );
+});
+
+test("retries a transient download failure a limited number of times", async () => {
+  const files = releaseFixture();
+  let failures = 2;
+  const requested = [];
+  const fetchFunction = async (url) => {
+    requested.push(url);
+    if (failures > 0) {
+      failures -= 1;
+      throw new Error("connection reset");
+    }
+    return releaseServer(files).fetchFunction(url);
+  };
+  const pin = pinWithDigests(files);
+  const downloaded = await downloadBoardFiles(pin, fetchFunction, {
+    attempts: 3,
+    retryDelayMilliseconds: 0,
+  });
+  assert.equal(downloaded.size, 17);
+  // The first manifest failed twice, then succeeded on the third attempt.
+  const first = `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/nano-33-ble-install.json`;
+  assert.equal(requested.filter((url) => url === first).length, 3);
+});
+
+test("gives up after the limited number of attempts", async () => {
+  const pin = pinWithDigests(releaseFixture());
+  let attempts = 0;
+  const fetchFunction = async () => {
+    attempts += 1;
+    throw new Error("offline");
+  };
+  await assert.rejects(
+    downloadBoardFiles(pin, fetchFunction, {
+      attempts: 3,
+      retryDelayMilliseconds: 0,
     }),
     /could not download .*: offline/,
+  );
+  assert.equal(attempts, 3);
+});
+
+test("stops a download above the size limit while it streams", async () => {
+  const pin = pinWithDigests(releaseFixture());
+  const oversized = {
+    ok: true,
+    status: 200,
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(33 * 1024 * 1024));
+        controller.close();
+      },
+    }),
+  };
+  await assert.rejects(
+    downloadBoardFiles(pin, async () => oversized, {
+      attempts: 1,
+      retryDelayMilliseconds: 0,
+    }),
+    /larger than 33554432 bytes/,
+  );
+});
+
+test("rejects a manifest that differs from the digest of the pin", async () => {
+  const files = releaseFixture();
+  const tampered = new Map(files).set(
+    "nano-33-ble-install.json",
+    Buffer.from("replaced asset"),
+  );
+  const pin = pinWithDigests(files);
+  await assert.rejects(
+    downloadBoardFiles(pin, releaseServer(tampered).fetchFunction, {
+      retryDelayMilliseconds: 0,
+    }),
+    /nano-33-ble-install\.json differs from the digest pinned/,
+  );
+});
+
+test("rejects a layout file that differs from the digest of the pin", async () => {
+  const files = releaseFixture();
+  const tampered = new Map(files).set(
+    "wt32-sc01-layout.toml",
+    Buffer.from("replaced layout"),
+  );
+  const pin = pinWithDigests(files);
+  await assert.rejects(
+    downloadBoardFiles(pin, releaseServer(tampered).fetchFunction, {
+      retryDelayMilliseconds: 0,
+    }),
+    /wt32-sc01-layout\.toml differs from the digest pinned/,
   );
 });
 
@@ -301,10 +467,7 @@ test("stages the files of the pinned development tag", async (t) => {
   const destination = path.join(directory, "boards");
   const files = releaseFixture();
   const result = await stageBoardRelease({
-    pinPath: writePin(directory, {
-      repository: REPOSITORY,
-      tag: DEVELOPMENT_TAG,
-    }),
+    pinPath: writePin(directory, pinWithDigests(files)),
     destination,
     localDirectory: undefined,
     fetchFunction: releaseServer(files).fetchFunction,
@@ -333,10 +496,7 @@ test("keeps the old files when the pinned tag fails its checks", async (t) => {
   const changed = new Map(files).set("wt32-sc01.bin", Buffer.from("x"));
   await assert.rejects(
     stageBoardRelease({
-      pinPath: writePin(directory, {
-        repository: REPOSITORY,
-        tag: DEVELOPMENT_TAG,
-      }),
+      pinPath: writePin(directory, pinWithDigests(files)),
       destination,
       localDirectory: undefined,
       fetchFunction: releaseServer(changed).fetchFunction,
