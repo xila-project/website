@@ -1,0 +1,211 @@
+---
+import { Aside } from "@astrojs/starlight/components";
+import {
+  BOARDS,
+  LOCAL_TAG,
+  manifestFileName,
+  readStagedRelease,
+} from "../../scripts/board-release.mjs";
+import { boardFileUrl } from "../../scripts/board-flasher.mjs";
+
+const { board } = Astro.props;
+const description = BOARDS[board];
+if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
+
+// The build copies the files of one Platforms release to public/boards/
+// (scripts/board-release.mjs). Without staged files, the component shows the
+// reason instead of two buttons.
+const release = readStagedRelease();
+const available = release?.boards.includes(board) ?? false;
+const options = [
+  {
+    variant: "install",
+    label: "Install",
+    summary:
+      "Writes the firmware and the storage image. The storage image holds the seeded accounts and applications.",
+  },
+  {
+    variant: "update",
+    label: "Update firmware",
+    summary:
+      "Writes the firmware only. The accounts and files of the board stay.",
+  },
+];
+const base = import.meta.env.BASE_URL;
+---
+
+{available ? (
+  <div class="board-flasher not-content" data-board-flasher>
+    {options.map((option) => {
+      const titleId = `flasher-${board}-${option.variant}`;
+      return (
+        <section class="flasher-option" aria-labelledby={titleId}>
+          <h3 class="flasher-title" id={titleId}>
+            {option.label}
+          </h3>
+          <p>{option.summary}</p>
+          {option.variant === "install" && (
+            <Aside type="caution">
+              Install permanently deletes the user accounts, configurations,
+              applications and files of the board.
+            </Aside>
+          )}
+          <div
+            class="flasher-slot"
+            data-manifest={boardFileUrl(
+              manifestFileName(board, option.variant),
+              base,
+            )}
+            data-label={option.label}
+          />
+        </section>
+      );
+    })}
+    <p
+      class="flasher-hint"
+      role="status"
+      aria-live="polite"
+      data-flasher-hint
+    />
+    {release.tag === LOCAL_TAG ? (
+      <p class="flasher-release">
+        Files: local files staged with XILA_BOARD_RELEASE_DIRECTORY, not a
+        release.
+      </p>
+    ) : release.development ? (
+      <p class="flasher-release flasher-development">
+        <strong>Development build {release.tag}</strong> (Platforms commit{" "}
+        <code>{release.commit}</code> of main, published by the development
+        release workflow). It is not a release: its behavior may change.
+      </p>
+    ) : (
+      <p class="flasher-release">
+        Files:{" "}
+        <a
+          href={`https://github.com/${release.repository}/releases/tag/${release.tag}`}
+        >
+          Platforms release {release.tag}
+        </a>
+        .
+      </p>
+    )}
+    <p class="flasher-release">
+      The flasher checks the SHA-256 digest of each file before it writes.
+    </p>
+    <noscript>
+      <p>The flasher needs JavaScript. Use the command-line steps below.</p>
+    </noscript>
+  </div>
+) : (
+  <Aside type="note">
+    This build of the site has no board files for the {description.name}. Use
+    the command-line steps below.
+  </Aside>
+)}
+
+{available && <script>
+  import "nanoflash/button";
+  import { isSupported } from "nanoflash";
+  import {
+    UNSUPPORTED_MESSAGE,
+    hintForError,
+  } from "../../scripts/board-flasher.mjs";
+
+  // The button reads its manifest and starts to load the WebAssembly module
+  // of its protocol when it joins the page. Create it only when its slot
+  // becomes visible, so that a visitor who never selects the board
+  // downloads none of it. Without staged board files the page emits no
+  // flasher script at all, so none of nanoflash is loaded.
+  function mount(slot: HTMLElement) {
+    const button = document.createElement("nanoflash-button");
+    button.setAttribute("manifest", slot.dataset.manifest ?? "");
+    button.setAttribute("label", slot.dataset.label ?? "Install");
+    slot.append(button);
+  }
+
+  for (const flasher of document.querySelectorAll<HTMLElement>(
+    "[data-board-flasher]",
+  )) {
+    const hint = flasher.querySelector<HTMLElement>("[data-flasher-hint]");
+    const slots = flasher.querySelectorAll<HTMLElement>(".flasher-slot");
+    if (!isSupported()) {
+      if (hint) hint.textContent = UNSUPPORTED_MESSAGE;
+      for (const slot of slots) slot.hidden = true;
+      continue;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        mount(entry.target as HTMLElement);
+      }
+    });
+    for (const slot of slots) observer.observe(slot);
+    flasher.addEventListener("nanoflash-error", (event) => {
+      if (hint)
+        hint.textContent = hintForError((event as CustomEvent).detail) ?? "";
+    });
+    for (const name of ["nanoflash-progress", "nanoflash-done"])
+      flasher.addEventListener(name, () => {
+        if (hint) hint.textContent = "";
+      });
+  }
+</script>}
+
+<style>
+  .board-flasher {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem;
+    /* The theme tokens of its primary button: the accent of this theme is a border grey. */
+    --nanoflash-button-background: var(--primary, var(--sl-color-text-accent));
+    --nanoflash-button-color: var(--primary-foreground, var(--sl-color-bg));
+    --nanoflash-progress-color: var(--primary, var(--sl-color-text-accent));
+  }
+  .flasher-option {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
+  .flasher-option > p,
+  .flasher-option > h3,
+  .flasher-option > :global(.starlight-aside) {
+    margin-block: 0 0.75rem;
+  }
+  .flasher-option > h3.flasher-title {
+    font-weight: 600;
+    font-size: var(--sl-text-lg);
+  }
+  .flasher-slot {
+    min-height: 2.5rem;
+  }
+  .board-flasher > p {
+    margin: 0;
+  }
+  .flasher-hint:empty {
+    display: none;
+  }
+  .flasher-hint {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .flasher-release {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+  .flasher-development {
+    color: var(--sl-color-text);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  @media (min-width: 50rem) {
+    .board-flasher {
+      grid-template-columns: 1fr 1fr;
+    }
+    .flasher-hint,
+    .flasher-release {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -105,11 +105,14 @@ documentation links.
 | --------------- | --------------------------------------------------- |
 | `docs:dev`      | Start Astro + Starlight in development mode         |
 | `docs:build`    | Build the static site with Astro + Starlight        |
+| `docs:boards`   | Copy the pinned Platforms board files (flasher)     |
 | `docs:preview`  | Preview the built site locally                      |
 | `format:fix`    | Format all files using Prettier                     |
 | `format:check`  | Check formatting with Prettier                      |
 | `docs:validate` | Check documentation links and anchors after a build |
 | `check`         | Check formatting, build, and validate documentation |
+
+The board flasher of the page "Install Xila on a board" reads the files of the Platforms tag that `src/data/board-release.json` pins (`development-<YYYY-MM-DD>-<short commit>` before the first Xila release, a `vX.Y.Z` tag from 0.1 on, plus the SHA-256 digests of the manifest and layout files of the tag). `docs:build` runs `docs:boards` first: it downloads the two manifests of every board, then every file they reference, and checks each image against the SHA-256 digest of the manifests and each manifest or layout file against the digest of the pin. With no pinned tag, the build stages nothing and the page shows the command-line steps. To test the flasher before a tag is pinned, set `XILA_BOARD_RELEASE_DIRECTORY` to a directory that holds the board files (for example the `xila-nano-33-ble` artifact of Platforms CI) and run `npm run docs:build` and `npm run docs:preview`.
 
 Run any command with:
 

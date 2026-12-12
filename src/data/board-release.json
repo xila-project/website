@@ -1,0 +1,15 @@
+{
+  "repository": "xila-project/platforms",
+  "tag": "development-2026-12-12-9e2ea00160",
+  "sha256": {
+    "nano-33-ble-install.json": "2ae9f564a06e10a7e94ee4b34bd7f58c3be9a28052a8ef7341b6fd3a80644591",
+    "nano-33-ble-update.json": "8eed4d25758db95acbce871387b36075c0aecd4afcb52c996a71273a9d7b5616",
+    "nano-33-ble-layout.toml": "4831fb84e983c702e8a0d5c901cd7f3701d85f1c776168848f308246d4f49849",
+    "wt32-sc01-install.json": "fb0da0061ce83e2bf81135371eda66bcaca8431eb26a0e3e065a225ce650943a",
+    "wt32-sc01-update.json": "43e28d54ef4fa4af7ddb56fb2f0489e304d512ec90600c2b2d9bf6cc8521f16b",
+    "wt32-sc01-layout.toml": "9acaf19617fa5c825d522b9c3c5305f240387e081ea1d87a04333d49e029d765",
+    "wt32-sc01-plus-install.json": "527a242f8168bcdae37a8d58d6cb4360baff44e2012545ea6863062478007439",
+    "wt32-sc01-plus-update.json": "06495bf6b7a44db853dfd0581d024c4206b633cc02f74d3a222cd6294bcbc7ef",
+    "wt32-sc01-plus-layout.toml": "636de86cc540d5bacf33cf9985253d8540ebed175be7734aef10637583737309"
+  }
+}
