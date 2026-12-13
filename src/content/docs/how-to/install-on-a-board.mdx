@@ -28,7 +28,7 @@ Choose one action for your board:
 | Install         | Firmware and storage image | No                       |
 | Update firmware | Firmware only              | Yes                      |
 
-On the WT32 boards, Install also writes the bootloader and the partition table of the release. The WT32 update writes the firmware at the firmware offset of that partition table and keeps the table. Run Install first on a WT32 board that does not use this partition table. The first flash after a layout change formats the `storage` partition at its new offset and loses the stored files, so an Update firmware on a board with an older layout also deletes the accounts and files.
+On the WT32 boards, Install also writes the bootloader and the partition table of the release. The WT32 update writes the firmware at the firmware offset of that partition table and keeps the table. Run Install first on a WT32 board that does not use this partition table. The firmware formats the `storage` partition at the first boot after a layout change, when it cannot mount the LittleFS. The stored files are then lost. An Update firmware on a board with an older layout also deletes the accounts and files.
 
 1. Connect the board to the computer with the USB cable.
 2. Select your board in the tabs below.
@@ -80,7 +80,7 @@ After the flasher writes the board, continue with [Open the console and log in](
 - A copy of every file that you want to keep from the board. The storage steps below replace the stored data.
 
 :::caution
-The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The first flash after a partition-layout change also deletes them: the firmware formats the moved `storage` partition at the first boot.
+The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The firmware formats the `storage` partition at the first boot after a layout change, when it cannot mount the LittleFS. The stored files are then lost, so the first flash after a partition-layout change also deletes them.
 :::
 
 The requirements of your board:
@@ -278,7 +278,7 @@ The firmware builds from the Platforms repository root.
 
     </div>
 
-    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The first flash after a layout change is the exception: the `storage` partition then has a new offset and holds no valid LittleFS, so the firmware formats it at the first boot and the stored files are lost. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
+    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The first flash after a layout change is the exception. The firmware formats the `storage` partition at the first boot after a layout change, when it cannot mount the LittleFS. The stored files are then lost. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
 
     <h3 id="find-the-serial-port-wt32-sc01">Find the serial port</h3>
 
@@ -315,7 +315,7 @@ The firmware builds from the Platforms repository root.
        mise run image:wt32-sc01
        ```
 
-       The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The seeded image fits the 851,968-byte `storage` partition with 44 free blocks of 4096 bytes.
+       The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The seeded image fits the 851,968-byte `storage` partition. The <CodeReference repo="platforms" path="examples/boards/README.md">Platforms board documentation</CodeReference> records 44 free blocks of 4096 bytes in it.
 
     2. Write the image and firmware with the destructive task:
 
@@ -341,7 +341,7 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01
        ```
 
-       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It does not write the `storage` partition, so an update keeps the storage contents. The first flash after a layout change does not: it formats the `storage` partition at its new offset and loses its files. To delete all stored files on purpose, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
+       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It does not write the `storage` partition, so an update keeps the storage contents. The firmware formats the `storage` partition at the first boot after a layout change, when it cannot mount the LittleFS. The stored files are then lost. To delete all stored files on purpose, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
@@ -377,7 +377,7 @@ The firmware builds from the Platforms repository root.
     | The log shows `Xila: LittleFS mount failed (...); formatting storage`                    | The storage holds no valid LittleFS: a new board, an old partition layout or an image of the wrong size | The message is normal at the first boot without a seeded image. Otherwise build the image again with the task of your board and write it at the `storage` offset. |
     | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
-    | The storage is empty after a firmware update                                             | A layout change moved the `storage` partition; the first boot after the flash formats it and loses its files | Back up your files before the first flash after a layout change. Run the full `flash` command to write the new partition table, then write a storage image.      |
+    | The storage is empty after a firmware update                                             | After a layout change, the firmware cannot mount the LittleFS. It formats the `storage` partition at the first boot and the stored files are lost | Back up your files before the first flash after a layout change. Run the full `flash` command to write the new partition table, then write a storage image.      |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
     | The application menu is empty                                                            | The storage was formatted by the firmware and holds no shortcuts                                        | Write the seeded storage image, as in the section "Seed the storage".                                                                                             |
 
