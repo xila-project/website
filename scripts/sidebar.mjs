@@ -50,6 +50,7 @@ const sidebar = [
           page("Run a guest application", "/how-to/run-guest/"),
           page("Add a launcher shortcut", "/how-to/add-shortcut/"),
           page("Package an application", "/how-to/package-application/"),
+          page("Publish a package", "/how-to/publish-package/"),
           page("Submit a package", "/how-to/submit-package/"),
         ],
       },
