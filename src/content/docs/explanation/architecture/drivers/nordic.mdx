@@ -54,7 +54,7 @@ The USB CDC serial console receives bytes and sends output. Input goes through t
 
 ## Design choices and trade-offs
 
-The example formats the flash file system when mounting it fails.
+The example formats blank storage. If mounting non-blank storage fails, boot stops and the console repeats `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` every 10 seconds. Erase the storage partition before you boot to format it.
 
 ## API reference
 
