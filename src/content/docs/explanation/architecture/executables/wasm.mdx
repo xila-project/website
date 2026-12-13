@@ -8,7 +8,7 @@ import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
 import Api from "@/components/Api.astro";
 
-The Wasm executable loads WebAssembly (Wasm) guest applications from the virtual file system (VFS) of Xila and runs them with one of two engines: the WAMR classic interpreter on the WT32-SC01 and WT32-SC01 Plus boards, or <DocsRsReference crate="wasmi" /> on the RISC-V boards, the native Linux runtime and the browser runtime ([Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The `xila-wasm` crate in the Applications repository provides the host runtime and the guest API helpers.
+The Wasm executable loads WebAssembly (Wasm) guest applications from the virtual file system (VFS) of Xila and runs them with one of two engines: the WAMR classic interpreter on the WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU boards, or <DocsRsReference crate="wasmi" /> on the RISC-V boards, the native Linux runtime and the browser runtime ([Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The `xila-wasm` crate in the Applications repository provides the host runtime and the guest API helpers.
 
 ## Context
 
@@ -58,12 +58,12 @@ When launched from the shell or desktop, the host runner completes the following
 
 ### Cooperative fuel slicing
 
-Xila uses asynchronous cooperative multitasking. To prevent a guest module from monopolizing the CPU, the host configures instruction metering on the engine:
+Xila uses asynchronous cooperative multitasking. To prevent a guest module from monopolizing the CPU, the host configures fuel metering on the engine:
 
-- Each execution slice consumes up to `--instruction-limit` instructions (default: 100,000).
-- When the limit is reached, the engine suspends execution.
+- Each execution slice consumes up to `--instruction-limit` fuel (default: 100,000 instructions).
+- When fuel is exhausted, the engine suspends execution.
 - The host runtime yields control to Xila's task scheduler, allowing other system tasks and display updates to run.
-- When the task resumes, the instruction budget is replenished and execution continues.
+- When the task resumes, fuel is replenished and execution continues.
 
 ## Design choices and trade-offs
 

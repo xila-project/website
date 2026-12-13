@@ -7,7 +7,7 @@ description: "What WebAssembly guest applications are, how Xila packages, launch
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
-Xila applications are guest applications: sandboxed WebAssembly (Wasm) modules compiled to `wasm32-wasip1` instead of native machine code. They live in the Applications repository. The Wasm executable, the `xila-wasm` host runtime, loads each guest module from the virtual file system (VFS) and runs it with the Wasm engine of the target: the WAMR classic interpreter on the WT32-SC01 and WT32-SC01 Plus boards, Wasmi on the other targets.
+Xila applications are guest applications: sandboxed WebAssembly (Wasm) modules compiled to `wasm32-wasip1` instead of native machine code. They live in the Applications repository. The Wasm executable, the `xila-wasm` host runtime, loads each guest module from the virtual file system (VFS) and runs it with the Wasm engine of the target: the WAMR classic interpreter on the WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU targets, Wasmi on the other targets.
 
 ## Context
 

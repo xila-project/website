@@ -7,7 +7,7 @@ description: "Reference for the host WebAssembly runtime, CLI options, WASI impo
 import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
 
-The `xila-wasm` crate in the Applications repository (<CodeReference repo="applications" path="executables/wasm/src/host/mod.rs" />) implements the WebAssembly (Wasm) host runtime for Xila. One build compiles one of two engines, selected by a Cargo feature: the <DocsRsReference crate="wasmi" /> 2.0.6 engine (`engine_wasmi`, the default of the crate) or the WAMR classic interpreter (`engine_wamr`). The WT32-SC01 and WT32-SC01 Plus board crates enable WAMR by default ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The RISC-V boards, the native Linux example and the browser example run guests with Wasmi.
+The `xila-wasm` crate in the Applications repository (<CodeReference repo="applications" path="executables/wasm/src/host/mod.rs" />) implements the WebAssembly (Wasm) host runtime for Xila. One build compiles one of two engines, selected by a Cargo feature: the <DocsRsReference crate="wasmi" /> 2.0.6 engine (`engine_wasmi`, the default of the crate) or the WAMR classic interpreter (`engine_wamr`). The WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU board crates enable WAMR by default ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The RISC-V boards, the native Linux example and the browser example run guests with Wasmi.
 
 ## Command syntax
 
@@ -17,14 +17,14 @@ The Wasm runner is mounted in the virtual file system (VFS) at `/applications/ex
 /applications/executables/wasm [options] <path> [-- [guest-arguments...]]
 ```
 
-| Option                | Default                                  | Description                                                 |
-| --------------------- | ---------------------------------------- | ----------------------------------------------------------- |
-| `<path>`              | Required                                 | Absolute VFS path to the `wasm32-wasip1` module             |
-| `--instruction-limit` | `100_000`                                | Instruction quantum per execution slice before yielding     |
-| `--stack-size`, `-s`  | `4096` on Wasmi, `12288` on WAMR classic | Interpreter stack size in bytes (WAMR)                      |
-| `--translation`       | Engine default                           | When to translate functions: `eager` or `lazy` (Wasmi only) |
-| `--help`, `-h`        | None                                     | Prints command usage information                            |
-| `--version`, `-v`     | None                                     | Prints version information                                  |
+| Option                | Default                                          | Description                                                 |
+| --------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
+| `<path>`              | Required                                         | Absolute VFS path to the `wasm32-wasip1` module             |
+| `--instruction-limit` | `100_000`                                        | Fuel quantum per execution slice before yielding            |
+| `--stack-size`, `-s`  | `4096` on Wasmi, `12288` on WAMR classic         | Interpreter stack size in bytes (WAMR)                      |
+| `--translation`       | Eager (lazy with the `lazy_translation` feature) | When to translate functions: `eager` or `lazy` (Wasmi only) |
+| `--help`, `-h`        | None                                             | Prints command usage information                            |
+| `--version`, `-v`     | None                                             | Prints version information                                  |
 
 Arguments after `--` go directly to the guest application. The guest reads them through standard argument APIs (`std::env::args`).
 
