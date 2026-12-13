@@ -1,14 +1,14 @@
 ---
 title: "Wasm executable"
 docType: explanation
-description: "How Xila loads and executes WebAssembly guest applications using Wasmi and cooperative scheduling."
+description: "How Xila loads and executes WebAssembly guest applications using the Wasm engine of the target and cooperative scheduling."
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
 import Api from "@/components/Api.astro";
 
-The Wasm executable loads WebAssembly (Wasm) guest applications from the virtual file system (VFS) of Xila and runs them with the <DocsRsReference crate="wasmi" /> interpreter. The `xila-wasm` crate in the Applications repository provides the host runtime and the guest API helpers.
+The Wasm executable loads WebAssembly (Wasm) guest applications from the virtual file system (VFS) of Xila and runs them with one of two engines: the WAMR classic interpreter on the WT32-SC01 and WT32-SC01 Plus boards, or <DocsRsReference crate="wasmi" /> on the RISC-V boards, the native Linux runtime and the browser runtime ([Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The `xila-wasm` crate in the Applications repository provides the host runtime and the guest API helpers.
 
 ## Context
 
@@ -50,25 +50,25 @@ When launched from the shell or desktop, the host runner completes the following
 
 1. Path resolution: The runner reads the module bytecode from the VFS into memory using <CodeReference repo="applications" path="executables/wasm/src/host/main.rs" />.
 2. Directory provisioning: For an application bundle, the runner ensures that the configuration, data, and cache directories of the calling user exist and sets the `XILA_APPLICATION_*` environment variables.
-3. Engine instantiation: A fresh Wasmi engine and store are allocated for each execution. There is no globally cached interpreter state.
-4. Eager translation: The runner translates all function bytecode before execution starts. Fuel exhaustion therefore cannot interrupt lazy compilation.
+3. Engine instantiation: A fresh engine and store are allocated for each execution. There is no globally cached interpreter state.
+4. Translation mode: The runner passes the translation mode to the engine (`--translation eager` or `lazy`). WAMR classic interprets the bytecode directly, so it has no translation step.
 5. WASI environment setup: Standard streams (`stdin`, `stdout`, `stderr`) are mapped to descriptors `0`, `1`, and `2`. If available, the root directory (`/`) is preopened as descriptor `3`.
 6. Import registration and execution: WASI and graphics imports are linked, and the runner invokes the exported entry point `_start: () -> ()`.
 7. Teardown: On exit or trap, the runtime frees the allocated resources and all graphics objects owned by the virtual machine.
 
 ### Cooperative fuel slicing
 
-Xila uses asynchronous cooperative multitasking. To prevent a guest module from monopolizing the CPU, the host configures fuel metering in Wasmi:
+Xila uses asynchronous cooperative multitasking. To prevent a guest module from monopolizing the CPU, the host configures instruction metering on the engine:
 
-- Each execution slice consumes up to `--instruction-limit` fuel (default: 100,000 instructions).
-- When fuel is exhausted, Wasmi suspends execution.
+- Each execution slice consumes up to `--instruction-limit` instructions (default: 100,000).
+- When the limit is reached, the engine suspends execution.
 - The host runtime yields control to Xila's task scheduler, allowing other system tasks and display updates to run.
-- When the task resumes, fuel is replenished and execution continues.
+- When the task resumes, the instruction budget is replenished and execution continues.
 
 ## Design choices and trade-offs
 
-- Eager compilation: Translating all functions at module load time adds a little startup latency. It removes the risk of compilation failures during time-critical event processing or when fuel runs low.
-- Isolated engine per execution: A distinct Wasmi engine and store per guest run prevents state leakage between executions. A crash or memory corruption in one application cannot affect another.
+- Translation mode: The `--translation` option chooses eager or lazy function translation on Wasmi. WAMR classic interprets bytecode, so loading a module needs no translation.
+- Isolated engine per execution: A distinct engine and store per guest run prevents state leakage between executions. A crash or memory corruption in one application cannot affect another.
 - Monotonic descriptor tables: Descriptors within a guest execution are allocated monotonically, avoiding use-after-free bugs from reused descriptor numbers.
 
 ## Limits
