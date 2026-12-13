@@ -6,7 +6,7 @@ description: "Features, status and hardware test results of every Xila target: W
 
 import CodeReference from "@/components/CodeReference.astro";
 
-This page lists the targets that Xila builds and the features that each target has. Every cell comes from the board crates, the shared firmware and the board documentation in the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>, at Platforms commit `fdcfe49` (2026-11-24).
+This page lists the targets that Xila builds and the features that each target has. Every cell comes from the board crates, the shared firmware and the board documentation in the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>, at Platforms commit `dc5516c` (2026-12-12).
 
 A cell with the value `Unknown` means that the sources do not state the fact. A cell with the value `No` means that the firmware or runtime does not enable the feature. Hardware that has no such part has the value `Not applicable`.
 
@@ -47,12 +47,12 @@ The ESP32-P4 row describes the ESP32-P4X-Function-EV-Board with chip revision v3
 
 ## Connectivity and storage
 
-The internal flash column gives the size of the `storage` partition. The firmware formats this partition with LittleFS at the first boot. Each size comes from the board's `layout.toml` file. The ESP32-P4X-Function-EV-Board still uses its `partitions.csv` file for QEMU and espflash image builds.
+The internal flash column gives the size of the `storage` partition. The firmware formats this partition with LittleFS at the first boot. The first flash after a partition-layout change also formats it, at the new offset, and loses its files. Each size comes from the board's `layout.toml` file. The ESP32-P4X-Function-EV-Board still uses its `partitions.csv` file for QEMU and espflash image builds.
 
 | Target                      | Wi-Fi                                                 | Internal flash (LittleFS)                                             | microSD                                  | GPIO                                                  |
 | --------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
 | WT32-SC01 Plus              | Yes: 2.4 GHz station, open and WPA2 Personal          | 11.94 MiB                                                             | Yes: LittleFS only, 1-bit native SD mode | Yes: 6 pins, `pin10` to `pin14` and `pin21`           |
-| WT32-SC01                   | No                                                    | 1.69 MiB                                                              | No                                       | Yes: 12 pins (listed below)                           |
+| WT32-SC01                   | No                                                    | 832 KiB                                                               | No                                       | Yes: 12 pins (listed below)                           |
 | Arduino Nano 33 BLE         | No                                                    | 512 KiB                                                               | No                                       | Yes: `d0` to `d13`, `a0` to `a7`, three RGB LED lines |
 | ESP32-P4X-Function-EV-Board | No: the chip has no radio                             | 12.94 MiB                                                             | No                                       | No                                                    |
 | ESP32-S3 in QEMU            | No: built with Wi-Fi, but QEMU has no radio           | 1.94 MiB                                                              | No                                       | No                                                    |
@@ -69,7 +69,7 @@ The firmware withholds every other pin, so that no GPIO device can change the di
 | Target                      | Wasm applications              | Native applications                             | Graphical shell | Command-line shell                                                                      |
 | --------------------------- | ------------------------------ | ----------------------------------------------- | --------------- | --------------------------------------------------------------------------------------- |
 | WT32-SC01 Plus              | Yes: lazy function translation | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on the USB console and in the Terminal application                                 |
-| WT32-SC01                   | No                             | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on UART0 and in the Terminal application                                           |
+| WT32-SC01                   | Yes: lazy function translation | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on UART0 and in the Terminal application                                           |
 | Arduino Nano 33 BLE         | No                             | No                                              | No              | Yes: on the USB console                                                                 |
 | ESP32-P4X-Function-EV-Board | No                             | No                                              | No              | Yes: on UART0 (GPIO37 transmit, GPIO38 receive), but no account exists on a fresh board |
 | ESP32-S3 in QEMU            | No                             | No                                              | No              | Yes: on UART0                                                                           |
@@ -82,7 +82,7 @@ A native application is Rust code that the firmware or runtime links into its ow
 Two other facts about native code limit the table:
 
 - Loading a separate native executable from the file system needs the `native-dev` feature. The feature is for developers only and does not sandbox the executable. The ESP32-C6 QEMU board enables it. The ESP32-P4 board and the Nano 33 BLE offer it as an option. The native Linux runtime offers it as an option on Linux x86-64 and AArch64. The firmware of the Nano 33 BLE does not fit in its flash with the feature enabled.
-- The WT32-SC01 build has no Wasm runtime. [Platforms pull request 197](https://github.com/xila-project/platforms/pull/197) is open to enable it, and [issue 177](https://github.com/xila-project/platforms/issues/177) tracks the board.
+- The default WT32-SC01 build runs WebAssembly applications with the Wasmi engine: the `wasm-engine-wasmi` feature is in the default features of the board crate ([Platforms pull request 197](https://github.com/xila-project/platforms/pull/197), merged). [Platforms pull request 443](https://github.com/xila-project/platforms/pull/443) proposes the WAMR interpreter as the default on Xtensa boards and is still open. [Issue 177](https://github.com/xila-project/platforms/issues/177) tracks the board.
 
 ## Hardware test record
 
@@ -110,7 +110,7 @@ This table lists the results that the repositories record. A result without a da
 - The ESP32-P4 board and the ESP32-C6 QEMU board have no entropy source. The firmware skips the creation of the default account on a fresh file system. A fresh P4 board reaches the login prompt, but no account can sign in. The cause for the P4 is [esp-hal issue 5982](https://github.com/esp-rs/esp-hal/issues/5982).
 - The WT32-SC01 Plus microSD slot has no card-detect line. The firmware looks for a card once, at boot. The slot shares GPIO 38 with the RS-485 connector, so do not connect an RS-485 device while a card is in the slot.
 - The WT32-SC01 Plus has no Wi-Fi traffic result in the repositories. The HTTPS client does not verify server certificates ([Platforms issue 186](https://github.com/xila-project/platforms/issues/186)).
-- The WT32-SC01 cannot hold Wi-Fi together with the Wasm runtime and the neural network loader, because of the flash and internal RAM budget ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
+- The default WT32-SC01 firmware has no Wi-Fi. Wi-Fi does not link with the default features on this chip: the code overflows the flash region and the main stack falls below its 40 KiB minimum. The Wi-Fi-only check build disables WebAssembly, the neural-network loader and the package installer ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
 - The firmware of the Nano 33 BLE sets its clock to the build date at every power-up. The board keeps no time without power.
 - The browser runtime keeps its disk in the Origin Private File System. The browser needs support for `FileSystemFileHandle.createWritable` and Web Locks. See [Browser storage](/explanation/browser-storage/).
 
