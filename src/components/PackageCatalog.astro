@@ -652,9 +652,15 @@ import { Icon } from "@astrojs/starlight/components";
       const installNote = createElement(
         "p",
         "detail-note",
-        "Run the command in the Xila shell as root or as a member of the administrator group. Seeded images configure the official xila repository. On a device without it, run ",
+        "Run the command in the Xila shell as root. A member of the sudo group runs it with ",
       );
       installNote.append(
+        createElement("code", undefined, "sudo"),
+        document.createTextNode(", for example "),
+        createElement("code", undefined, "sudo package install ..."),
+        document.createTextNode(
+          ". Seeded images configure the official xila repository. On a device without it, run ",
+        ),
         createElement(
           "code",
           undefined,

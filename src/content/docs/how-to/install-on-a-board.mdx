@@ -301,7 +301,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="seed-the-storage-wt32-sc01">Seed the storage</h3>
 
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the first-installation marker. Without it, the board formats blank storage at the first boot and the application menu is empty. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
@@ -461,7 +461,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="seed-the-storage-wt32-sc01-plus">Seed the storage</h3>
 
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the first-installation marker. Without it, the board formats blank storage at the first boot and the application menu is empty. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
@@ -526,7 +526,7 @@ The firmware builds from the Platforms repository root.
     An application-only update does not change the flash mode of the installed bootloader. Run the full `mise run flash:wt32-sc01-plus` task once when the board has an older bootloader.
 
     :::note
-    The `administrator` account cannot write to `/configuration/system`. Only root and the members of its group can. The `sudo` command runs external commands only, not commands of the shell such as `echo`. For a root task, such as the microSD format request of the Plus, first start a root shell with `sudo command_line_shell`. See the microSD section of the <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/README.md">WT32-SC01 Plus README</CodeReference>.
+    An account cannot write to `/configuration/system`; only root can. The `sudo` command runs external commands only, not commands of the shell such as `echo`. For a root task, such as the microSD format request of the Plus, first start a root shell with `sudo command_line_shell`. See the microSD section of the <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/README.md">WT32-SC01 Plus README</CodeReference>.
     :::
 
     <h3 id="troubleshooting-wt32-sc01-plus">Troubleshooting</h3>
@@ -560,7 +560,7 @@ The firmware builds from the Platforms repository root.
 
     Because the connection uses native USB CDC-ACM emulation, the host baud rate setting does not affect transmission speed.
 
-    On first startup, the firmware detects an unformatted flash region, formats the LittleFS file system, and seeds default accounts. The log shows the board banner and a file system line. The heap numbers depend on the build:
+    On first startup, the firmware detects an unformatted flash region, formats the LittleFS file system and writes the seed marker. The first login then creates the first account. The log shows the board banner and a file system line. The heap numbers depend on the build:
 
     ```text
     Xila on Arduino Nano 33 BLE
@@ -597,10 +597,10 @@ The firmware builds from the Platforms repository root.
 </Tabs>
 
 2. Reset the board and wait for the `User name:` prompt. Do not type before the prompt shows: the console garbles the input that it receives during the boot, and the login fails.
-3. Enter `administrator` as the user name.
-4. Press `Enter` at the `Password:` prompt, because the password of the default account is empty.
+3. On a fresh image there is no account yet. The console prints `No account exists. Create an account.`, then asks `User name: `, `New password: ` and `Confirm the new password: `. Answer the three prompts to create the first account. Its primary group is its own private group, and it also gets membership in the `sudo` group.
+4. On a board with an existing account, answer `User name: ` with the account name and `Password: ` with its password.
 
-The command-line shell starts and shows a prompt in the form `user@host:directory$`, for example `administrator@<host>:/$`.
+The command-line shell starts and shows a prompt in the form `user@host:directory$`, for example `alice@<host>:/$`.
 
 On a board with a screen:
 
@@ -612,12 +612,12 @@ On a board with a screen:
   </TabItem>
   <TabItem label="WT32-SC01">
 
-    The WT32-SC01 shows the bootsplash and the graphical login on its screen. Enter the same user name there and leave the password empty. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
+    The WT32-SC01 shows the bootsplash and the graphical login on its screen. On a fresh image there is no account yet: fill **User name**, **New password** and **Confirm the new password**, then choose **Create account**. On an image with an existing account, fill **User name** and **Password**, then choose **Login**. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
 
   </TabItem>
   <TabItem label="WT32-SC01 Plus">
 
-    The Plus shows the bootsplash and the graphical login on its screen. Enter the same user name there and leave the password empty. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
+    The Plus shows the bootsplash and the graphical login on its screen. On a fresh image there is no account yet: fill **User name**, **New password** and **Confirm the new password**, then choose **Create account**. On an image with an existing account, fill **User name** and **Password**, then choose **Login**. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
 
   </TabItem>
 </Tabs>
@@ -632,7 +632,7 @@ On a board with a screen:
    | WT32-SC01 Plus      | `Xila: board WT32-SC01 Plus`, the PSRAM size, `Xila: PSRAM self-test passed`, `Xila: LittleFS mounted`, the panel and touch controller lines, the heap report, `User name:`                                                       |
    | WT32-SC01           | `Xila: board WT32-SC01`, `Xila: PSRAM 4194304 bytes (registered: true)`, `Xila: PSRAM self-test passed`, `Xila: LittleFS mounted`, `Random generator works`, `Xila: ST7796 on HSPI, FT6336U chip 0x64, vendor 0x11`, `User name:` |
 
-2. Log in as `administrator` on the console. The shell shows its prompt (`user@host:directory$`).
+2. Log in with the account you created at the first login. The shell shows its prompt (`user@host:directory$`).
 3. Restart the board. The login prompt returns, and your files and the account remain.
 4. To verify a GPIO output, see [Control GPIO pins](/how-to/control-gpio-pins/).
 

@@ -36,7 +36,7 @@ The named volume persists `/var/lib/xila/drive.img` between container runs. On i
      ghcr.io/xila-project/xila-runtime:latest
    ```
 
-By default the image executes `xila-runtime shell --network=none`: this opens **Xila's own command-line shell**, not the container's Linux `bash`. On a fresh installation, log in as **administrator** with an empty password. Try `pwd` or `echo hello`, then `exit` to quit.
+By default the image executes `xila-runtime shell --network=none`: this opens **Xila's own command-line shell**, not the container's Linux `bash`. On a fresh installation there is no account yet: the console prints `No account exists. Create an account.`, then asks `User name: `, `New password: ` and `Confirm the new password: `. Answer the three prompts to create the first account, which gets membership in the `sudo` group. Then try `pwd` or `echo hello`, and `exit` to quit.
 
 You may append `shell --network=none` after the image name to select this mode explicitly. The `-it` flags attach an interactive terminal. Docker's `--network none` disables container networking independently of Xila's network setting.
 
