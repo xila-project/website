@@ -20,3 +20,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0014   | Read the registry catalog summary for the package list               | Accepted           | 2026-12-01 |
 | 0015   | Flash boards from release files that the build copies                | Accepted           | 2026-12-06 |
 | 0016   | Style every component with one set of design tokens                  | Accepted           | 2026-12-07 |
+| 0017   | Install packages on a board from the catalog over Web Serial         | Accepted           | 2026-12-14 |

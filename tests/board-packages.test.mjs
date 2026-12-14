@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import test from "node:test";
+
+import { BoardConsole } from "../scripts/board-console.mjs";
+import {
+  downloadArchive,
+  installPackage,
+  removePackage,
+} from "../scripts/board-packages.mjs";
+import { fakeBoard } from "./helpers/fake-board.mjs";
+
+const ENTRY = { name: "dev.xila.clock", version: "0.2.0" };
+const bytes = Uint8Array.from({ length: 1000 }, (_, index) => index % 251);
+const digest = new Uint8Array(createHash("sha256").update(bytes).digest());
+
+async function session(options, userName = "tester", password = "secret") {
+  const board = fakeBoard(options);
+  const host = new BoardConsole(board.transport, {
+    timeouts: { probe: 50, prompt: 500, boot: 500, program: 500 },
+  });
+  await host.logIn(userName, password);
+  return { board, host };
+}
+
+test("logs in, sends the archive, installs it and logs out", async () => {
+  const { board, host } = await session();
+  await host.startTransfer("secret");
+  const message = await installPackage(host, ENTRY, { bytes, digest });
+  await host.endTransfer();
+  await host.logOut();
+
+  assert.equal(message, "Installed dev.xila.clock 0.2.0.");
+  assert.deepEqual(board.chunkSizes, [176, 176, 176, 176, 176, 120]);
+  assert.equal(board.uploads.size, 0, "the archive is removed");
+  assert.equal(board.commands[0], "sudo transfer serve");
+  assert.match(board.commands[2], /^package install \/temporary\/dev\.xila/);
+  assert.equal(board.commands.at(-1), "exit");
+  assert.equal(board.state, "userName");
+});
+
+test("upgrades an installed package and keeps an open session", async () => {
+  const { board, host } = await session({
+    loggedInAs: "tester",
+    installed: { "dev.xila.clock": "0.1.0" },
+  });
+  await host.startTransfer("secret");
+  const message = await installPackage(host, ENTRY, { bytes, digest });
+  assert.equal(message, "Updated dev.xila.clock from 0.1.0 to 0.2.0.");
+  assert.equal(
+    await installPackage(host, ENTRY, { bytes, digest }),
+    "dev.xila.clock 0.2.0 is already installed.",
+  );
+  assert.equal(
+    await removePackage(host, ENTRY.name),
+    "Removed dev.xila.clock. The board keeps its user data.",
+  );
+  await host.endTransfer();
+  await host.logOut();
+  assert.equal(board.state, "shell");
+});
+
+test("leaves the session of another user", async () => {
+  const { board } = await session({ loggedInAs: "other" });
+  assert.equal(board.userName, "tester");
+  assert.equal(board.commands[1], "exit");
+});
+
+test("reports a refused password", async () => {
+  await assert.rejects(session({}, "tester", "wrong"), /refused the user name/);
+});
+
+test("enables a disabled transfer only on request", async () => {
+  const { board, host } = await session({ transferEnabled: false });
+  await assert.rejects(host.startTransfer("secret"), { code: "disabled" });
+  assert.equal(board.transferEnabled, false);
+  await host.enableTransfer("secret", true);
+  await host.startTransfer("secret");
+});
+
+test("rejects an archive that does not match its registry entry", async () => {
+  const archive = {
+    url: "https://example.org/a.xpk",
+    size: bytes.length,
+    sha256: Buffer.from(digest).toString("hex"),
+  };
+  const respond = async () => new Response(bytes);
+  assert.deepEqual((await downloadArchive({ archive }, respond)).bytes, bytes);
+  await assert.rejects(
+    downloadArchive(
+      { archive: { ...archive, sha256: "0".repeat(64) } },
+      respond,
+    ),
+    /does not match/,
+  );
+});

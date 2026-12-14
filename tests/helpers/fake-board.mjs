@@ -1,0 +1,192 @@
+// A board console for tests: login, shell, sudo, the `transfer` responder
+// and the `package` program, as far as the package panel uses them.
+
+import { FRAME_PREFIX, crc32 } from "../../scripts/console-protocol.mjs";
+
+export function responseFrame(...body) {
+  const checksum = new Uint8Array(4);
+  new DataView(checksum.buffer).setUint32(0, crc32(body), true);
+  return `${FRAME_PREFIX}${btoa(String.fromCharCode(...body, ...checksum))}\n`;
+}
+
+const WELCOME = responseFrame(0x81, 2, 1, 0, 2, 1);
+const DONE = responseFrame(0x82);
+const exited = (status) => responseFrame(0x88, status, 0, 0, 0);
+
+// Split a request body into its length-prefixed fields.
+function fields(body, count) {
+  const values = [];
+  let offset = 1;
+  for (let index = 0; index < count; index += 1) {
+    const length = body[offset] | (body[offset + 1] << 8);
+    values.push(body.subarray(offset + 2, offset + 2 + length));
+    offset += 2 + length;
+  }
+  return values;
+}
+
+export function fakeBoard({
+  password = "secret",
+  loggedInAs = "",
+  transferEnabled = true,
+  installed = {},
+  available = "0.2.0",
+} = {}) {
+  const queue = [];
+  const board = {
+    commands: [],
+    uploads: new Map(),
+    chunkSizes: [],
+    installed,
+    state: loggedInAs ? "shell" : "userName",
+    userName: loggedInAs,
+    transferEnabled,
+  };
+  let wake = null;
+  let input = "";
+  let command = "";
+  let upload = null;
+
+  const send = (text) => {
+    queue.push(new TextEncoder().encode(text));
+    wake?.();
+  };
+  const prompt = () => {
+    board.state = "shell";
+    send(`${board.userName}@xila:/$ \x1b7`);
+  };
+
+  function execute(line) {
+    send("\r\n");
+    if (line.endsWith("transfer serve")) {
+      if (board.transferEnabled) {
+        board.state = "transfer";
+        send(WELCOME);
+        return;
+      }
+      send(
+        "transfer: Device transfer is disabled. Run sudo transfer enable to allow it.\r\n",
+      );
+    } else if (line.endsWith("transfer enable")) {
+      board.transferEnabled = true;
+    } else if (line.endsWith("transfer disable")) {
+      board.transferEnabled = false;
+    }
+    prompt();
+  }
+
+  function runPackage([action, target]) {
+    if (action === "list") {
+      for (const [name, version] of Object.entries(board.installed)) {
+        send(`${name}\t${version}\txila\r\n`);
+      }
+    } else if (action === "remove") {
+      delete board.installed[target];
+    } else {
+      const name = target.slice("/temporary/".length, -"-00000000.xpk".length);
+      board.installed[name] = available;
+    }
+    return 0;
+  }
+
+  function request(body) {
+    const text = (value) => new TextDecoder().decode(value);
+    switch (body[0]) {
+      case 0x05:
+        upload = { path: text(fields(body, 1)[0]), data: [] };
+        break;
+      case 0x06: {
+        const [data] = fields(body, 1);
+        board.chunkSizes.push(data.length);
+        upload.data.push(...data);
+        break;
+      }
+      case 0x07:
+        board.uploads.set(upload.path, upload.data);
+        break;
+      case 0x08:
+        board.uploads.delete(text(fields(body, 1)[0]));
+        break;
+      case 0x09: {
+        const [program, list] = fields(body, 2).map(text);
+        const words = list.split("\0");
+        board.commands.push([program, ...words].join(" "));
+        send(DONE);
+        send(exited(runPackage(words)));
+        return;
+      }
+      case 0x0a:
+        send(DONE);
+        prompt();
+        return;
+    }
+    send(DONE);
+  }
+
+  function line(text) {
+    if (board.state === "userName") {
+      board.userName = text;
+      board.state = "password";
+      send(`${text}\r\nPassword: `);
+    } else if (board.state === "password") {
+      if (board.userName && text === password) {
+        send("\r\n");
+        prompt();
+      } else {
+        board.state = "userName";
+        send("\r\nAuthentication failed: Invalid credentials\r\nUser name: ");
+      }
+    } else if (board.state === "sudo") {
+      if (text === password) {
+        execute(command);
+      } else {
+        send("\r\nsudo: Authentication failed\r\n");
+        prompt();
+      }
+    } else {
+      board.commands.push(text);
+      send(text);
+      if (text === "exit") {
+        board.userName = "";
+        board.state = "userName";
+        send("\r\nUser name: ");
+      } else if (text.startsWith("sudo ")) {
+        command = text;
+        board.state = "sudo";
+        send(`\r\n[sudo] Password for ${board.userName}: `);
+      } else {
+        send("\r\n");
+        prompt();
+      }
+    }
+  }
+
+  board.transport = {
+    async read() {
+      while (queue.length === 0) {
+        await new Promise((resolve) => {
+          wake = resolve;
+        });
+      }
+      return queue.shift();
+    },
+    async write(bytes) {
+      input += new TextDecoder().decode(bytes);
+      const end = board.state === "transfer" ? "\n" : "\r";
+      let index;
+      while ((index = input.indexOf(end)) >= 0) {
+        const text = input.slice(0, index);
+        input = input.slice(index + 1);
+        if (end === "\n") {
+          const payload = atob(text.slice(FRAME_PREFIX.length));
+          request(
+            Uint8Array.from(payload.slice(0, -4), (byte) => byte.charCodeAt(0)),
+          );
+        } else {
+          line(text);
+        }
+      }
+    },
+  };
+  return board;
+}
