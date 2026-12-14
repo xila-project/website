@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -19,14 +20,32 @@ import {
 
 const VALID_SHA256 =
   "6976f8d118066b7294ac051160505b2c410fa9213cffa6a7c889946cf6fdbfcd";
-// Canonical base64 of a raw 32-byte Ed25519 public key.
+// Canonical base64 of a raw 32-byte Ed25519 public key payload.
 const VALID_PUBLIC_KEY = "tCksw4lfGA6GtjUyeMYcLdj0fM9rDxpnUKXUjQBbGh8=";
+// Canonical base64 of a 64-byte hybrid Ed25519 + SLH-DSA-SHA2-128s key
+// payload.
+const VALID_HYBRID_PUBLIC_KEY =
+  "njKh7x3kM4J/jp9TrjZDmFs1M9moLkW3qUGQ74F8gWv5S+EYMUI2siCnObMF9KbJfBN8Mw2Cj88pmxPa4aRSxQ==";
+const HYBRID_SUITE = "ed25519+slh-dsa-sha2-128s";
+const CLASSICAL_SUITE = "ed25519";
+// Suite-tagged keys of entry format 5, as the registry writes them.
+const VALID_CLASSICAL_TAGGED_KEY = `${CLASSICAL_SUITE}:${VALID_PUBLIC_KEY}`;
+const VALID_HYBRID_TAGGED_KEY = `${HYBRID_SUITE}:${VALID_HYBRID_PUBLIC_KEY}`;
 
-function makeFormat4Entry(overrides = {}) {
+// Registry entry examples of the cutover branch of
+// xila-project/registry#50 (`feat/hybrid-registry-cutover`), copied without
+// changes from its `packages/` tree.
+function loadRegistryEntryFixture(name, version) {
+  const path = `packages/${name.split(".").join("/")}/${version}.json`;
+  const url = new URL(`./fixtures/registry-entries/${path}`, import.meta.url);
+  return JSON.parse(readFileSync(url, "utf8"));
+}
+
+function makeFormat5Entry(overrides = {}) {
   return {
     $schema:
       "https://raw.githubusercontent.com/xila-project/package_manager/main/schemas/registry-entry.schema.json",
-    format_version: 4,
+    format_version: 5,
     name: "dev.xila.clock",
     version: "0.2.0",
     target: "wasm32-wasip1",
@@ -39,7 +58,7 @@ function makeFormat4Entry(overrides = {}) {
       homepage: "https://www.xila.dev/",
       author: "Xila Project",
     },
-    package_key: { generation: 1, public_key: VALID_PUBLIC_KEY },
+    package_key: { generation: 1, public_key: VALID_HYBRID_TAGGED_KEY },
     archive: {
       url: "https://github.com/xila-project/applications/releases/download/dev.xila.clock-v0.2.0/dev.xila.clock-0.2.0-wasm32-wasip1.xpk",
       sha256: VALID_SHA256,
@@ -48,35 +67,6 @@ function makeFormat4Entry(overrides = {}) {
     ...overrides,
   };
 }
-
-// The live registry entry of dev.xila.calculator 0.3.0, fetched from
-// https://registry.xila.dev/packages/dev/xila/calculator/0.3.0.json on
-// 2026-12-01.
-const LIVE_CALCULATOR_ENTRY = {
-  $schema:
-    "https://raw.githubusercontent.com/xila-project/package_manager/main/schemas/registry-entry.schema.json",
-  format_version: 4,
-  name: "dev.xila.calculator",
-  version: "0.3.0",
-  target: "wasm32-wasip1",
-  xila_version: "0.1",
-  capabilities: [],
-  metadata: {
-    summary:
-      "Calculates arithmetic and scientific expressions with a touch keypad.",
-    license: "Apache-2.0",
-    source:
-      "https://github.com/xila-project/applications/tree/main/executables/calculator",
-    homepage: null,
-    author: null,
-  },
-  package_key: { generation: 1, public_key: VALID_PUBLIC_KEY },
-  archive: {
-    url: "https://github.com/xila-project/applications/releases/download/xila.calculator-v0.3.0/dev.xila.calculator-0.3.0-wasm32-wasip1.xpk",
-    sha256: "1ca3d965deab186465a03391e11c2792d52be84da4066da6309e9f7d65f2ba74",
-    size: 116224,
-  },
-};
 
 function makeCatalogPackage(overrides = {}) {
   return {
@@ -123,56 +113,117 @@ function fixtureFetch(fixtures) {
   };
 }
 
-test("parses a format 4 entry including its package key and metadata: null", () => {
-  const entry = parseRegistryEntry(makeFormat4Entry());
-  assert.equal(entry.formatVersion, 4);
+test("parses a format 5 entry including its package key and metadata: null", () => {
+  const entry = parseRegistryEntry(makeFormat5Entry());
+  assert.equal(entry.formatVersion, 5);
   assert.equal(entry.name, "dev.xila.clock");
   assert.equal(entry.xilaVersion, "0.1");
   assert.equal(entry.metadata.license, "Apache-2.0");
   assert.equal(entry.metadata.author, "Xila Project");
   assert.deepEqual(entry.packageKey, {
     generation: 1,
+    suite: HYBRID_SUITE,
+    publicKey: VALID_HYBRID_PUBLIC_KEY,
+  });
+
+  // The format accepts the classical suite. A root with the package policy
+  // `hybrid-required` makes devices refuse such a key.
+  const classical = parseRegistryEntry(
+    makeFormat5Entry({
+      package_key: { generation: 2, public_key: VALID_CLASSICAL_TAGGED_KEY },
+    }),
+  );
+  assert.deepEqual(classical.packageKey, {
+    generation: 2,
+    suite: CLASSICAL_SUITE,
     publicKey: VALID_PUBLIC_KEY,
   });
 
   const nullMetadata = parseRegistryEntry(
-    makeFormat4Entry({
+    makeFormat5Entry({
       metadata: null,
-      package_key: { generation: 33, public_key: VALID_PUBLIC_KEY },
+      package_key: { generation: 33, public_key: VALID_HYBRID_TAGGED_KEY },
     }),
   );
   assert.equal(nullMetadata.metadata, null);
   assert.equal(nullMetadata.packageKey.generation, 33);
 });
 
-test("parses the live calculator registry entry", () => {
-  const entry = parseRegistryEntry(LIVE_CALCULATOR_ENTRY);
-  assert.equal(entry.name, "dev.xila.calculator");
-  assert.equal(entry.version, "0.3.0");
-  assert.equal(entry.metadata.summary, LIVE_CALCULATOR_ENTRY.metadata.summary);
-  assert.equal(entry.metadata.homepage, null);
-  assert.equal(entry.metadata.author, null);
-  assert.equal(entry.packageKey.publicKey, VALID_PUBLIC_KEY);
-  assert.equal(entry.archive.sha256, LIVE_CALCULATOR_ENTRY.archive.sha256);
-  assert.equal(entry.archive.size, 116224);
+test("parses the registry entry examples of the cutover branch of registry#50", () => {
+  // The fixtures are the unchanged `packages/` entries of the branch
+  // `feat/hybrid-registry-cutover` of xila-project/registry#50.
+  const fixtures = [
+    ["dev.xila.calculator", "0.6.0"],
+    ["dev.xila.clock", "0.5.1"],
+    ["dev.xila.serpent", "0.1.0"],
+    ["dev.xila.tile-merge", "0.1.1"],
+  ];
+  for (const [name, version] of fixtures) {
+    const raw = loadRegistryEntryFixture(name, version);
+    const entry = parseRegistryEntry(raw);
+    assert.equal(entry.formatVersion, 5);
+    assert.equal(entry.name, name);
+    assert.equal(entry.version, version);
+    assert.equal(entry.packageKey.suite, HYBRID_SUITE);
+    assert.equal(
+      entry.packageKey.publicKey,
+      raw.package_key.public_key.split(":")[1],
+    );
+    assert.equal(entry.archive.sha256, raw.archive.sha256);
+    assert.equal(entry.archive.size, raw.archive.size);
+    assert.equal(entry.archive.url, raw.archive.url);
+  }
+
+  // One fixture in full: the hybrid key payload and the GitHub Pages archive
+  // URL of dev.xila.clock 0.5.1.
+  const clock = parseRegistryEntry(
+    loadRegistryEntryFixture("dev.xila.clock", "0.5.1"),
+  );
+  assert.equal(clock.metadata.summary.length > 0, true);
+  assert.equal(clock.metadata.homepage, null);
+  assert.equal(clock.metadata.author, null);
+  assert.deepEqual(clock.packageKey, {
+    generation: 1,
+    suite: HYBRID_SUITE,
+    publicKey: VALID_HYBRID_PUBLIC_KEY,
+  });
+  assert.equal(
+    clock.archive.url,
+    "https://xila-project.github.io/applications/packages/dev.xila.clock/0.5.1/dev.xila.clock-0.5.1-wasm32-wasip1.xpk",
+  );
+  assert.equal(
+    clock.archive.sha256,
+    "1d17fc93c078a7673ef72897155be16cf06dd7232d5581c11e935e7e0ed5dc48",
+  );
+  assert.equal(clock.archive.size, 104960);
 });
 
 test("rejects other entry format versions and unsafe registry entries", () => {
   assert.throws(() =>
-    parseRegistryEntry(makeFormat4Entry({ format_version: 99 })),
+    parseRegistryEntry(makeFormat5Entry({ format_version: 99 })),
   );
-  // The registry serves format 4 only since registry pull request #42;
-  // format 2 entries are rejected.
+  // The registry serves format 5 only since the cutover of registry pull
+  // request #50; format 4 and format 2 entries are rejected.
   assert.throws(
     () =>
       parseRegistryEntry(
-        makeFormat4Entry({ format_version: 2, publisher: "xila" }),
+        makeFormat5Entry({
+          format_version: 4,
+          package_key: { generation: 1, public_key: VALID_PUBLIC_KEY },
+        }),
+      ),
+    /Unsupported registry entry format version: 4/,
+  );
+  assert.throws(
+    () =>
+      parseRegistryEntry(
+        makeFormat5Entry({ format_version: 2, publisher: "xila" }),
       ),
     /Unsupported registry entry format version: 2/,
   );
   assert.throws(() =>
     parseRegistryEntry(
-      makeFormat4Entry({
+      makeFormat5Entry({
         archive: {
           url: "http://insecure.example/a.xpk",
           sha256: VALID_SHA256,
@@ -183,7 +234,7 @@ test("rejects other entry format versions and unsafe registry entries", () => {
   );
   assert.throws(() =>
     parseRegistryEntry(
-      makeFormat4Entry({
+      makeFormat5Entry({
         metadata: {
           summary: "Clock",
           license: "MIT",
@@ -191,6 +242,23 @@ test("rejects other entry format versions and unsafe registry entries", () => {
         },
       }),
     ),
+  );
+});
+
+test("names the cause of a rejected package key", () => {
+  const withKey = (public_key) =>
+    makeFormat5Entry({ package_key: { generation: 1, public_key } });
+  assert.throws(
+    () => parseRegistryEntry(withKey(VALID_HYBRID_PUBLIC_KEY)),
+    /has a package key without a suite tag\./,
+  );
+  assert.throws(
+    () => parseRegistryEntry(withKey(`ml-dsa-44:${VALID_HYBRID_PUBLIC_KEY}`)),
+    /has a package key with an unknown suite\./,
+  );
+  assert.throws(
+    () => parseRegistryEntry(withKey(`${HYBRID_SUITE}:${VALID_PUBLIC_KEY}`)),
+    /has an invalid public key for the suite ed25519\+slh-dsa-sha2-128s\./,
   );
 });
 
@@ -207,21 +275,45 @@ test("rejects entry fields that do not match the registry entry schema", () => {
     { capabilities: [""] },
     { capabilities: "time" },
     { metadata: null, package_key: null },
-    { package_key: { generation: 0, public_key: VALID_PUBLIC_KEY } },
-    { package_key: { generation: 34, public_key: VALID_PUBLIC_KEY } },
-    { package_key: { generation: 1.5, public_key: VALID_PUBLIC_KEY } },
+    { package_key: { generation: 0, public_key: VALID_HYBRID_TAGGED_KEY } },
+    { package_key: { generation: 34, public_key: VALID_HYBRID_TAGGED_KEY } },
+    { package_key: { generation: 1.5, public_key: VALID_HYBRID_TAGGED_KEY } },
     { package_key: { generation: 1 } },
     { package_key: { generation: 1, public_key: "not base64!" } },
+    // A raw key without its suite tag is not a format 5 key.
+    { package_key: { generation: 1, public_key: VALID_HYBRID_PUBLIC_KEY } },
+    { package_key: { generation: 1, public_key: VALID_PUBLIC_KEY } },
+    // An unknown suite is rejected.
     {
       package_key: {
         generation: 1,
-        public_key: `${VALID_PUBLIC_KEY.slice(0, 42)}9=`, // low bits set
+        public_key: `ml-dsa-44:${VALID_HYBRID_PUBLIC_KEY}`,
       },
     },
     {
       package_key: {
         generation: 1,
-        public_key: VALID_PUBLIC_KEY.slice(0, 43), // missing padding
+        public_key: `${CLASSICAL_SUITE}:${VALID_PUBLIC_KEY.slice(0, 42)}9=`, // low bits set
+      },
+    },
+    {
+      package_key: {
+        generation: 1,
+        public_key: `${CLASSICAL_SUITE}:${VALID_PUBLIC_KEY.slice(0, 43)}`, // missing padding
+      },
+    },
+    {
+      package_key: {
+        generation: 1,
+        // The hybrid payload needs 85 characters and `==`; this one is short.
+        public_key: `${HYBRID_SUITE}:${VALID_HYBRID_PUBLIC_KEY.slice(0, 84)}=`,
+      },
+    },
+    {
+      package_key: {
+        generation: 1,
+        // The hybrid payload ends in `==`, not `=`.
+        public_key: `${HYBRID_SUITE}:${VALID_HYBRID_PUBLIC_KEY.slice(0, 86)}`,
       },
     },
     {
@@ -262,14 +354,14 @@ test("rejects entry fields that do not match the registry entry schema", () => {
     },
   ]) {
     assert.throws(
-      () => parseRegistryEntry(makeFormat4Entry(overrides)),
+      () => parseRegistryEntry(makeFormat5Entry(overrides)),
       undefined,
       JSON.stringify(overrides).slice(0, 90),
     );
   }
 
   assert.equal(
-    parseRegistryEntry(makeFormat4Entry({ name: "example.xila.weather_app" }))
+    parseRegistryEntry(makeFormat5Entry({ name: "example.xila.weather_app" }))
       .name,
     "example.xila.weather_app",
   );
@@ -280,7 +372,7 @@ test("accepts only schema-valid package names", () => {
 
   // At least three components, each at most 63 characters.
   assert.equal(
-    parseRegistryEntry(makeFormat4Entry({ name: `dev.xila.${repeat(63)}` }))
+    parseRegistryEntry(makeFormat5Entry({ name: `dev.xila.${repeat(63)}` }))
       .name,
     `dev.xila.${repeat(63)}`,
   );
@@ -293,7 +385,7 @@ test("accepts only schema-valid package names", () => {
     `${repeat(63)}.${repeat(63)}.a`, // 129 bytes
   ]) {
     assert.throws(
-      () => parseRegistryEntry(makeFormat4Entry({ name })),
+      () => parseRegistryEntry(makeFormat5Entry({ name })),
       undefined,
       name.slice(0, 40),
     );
@@ -302,7 +394,7 @@ test("accepts only schema-valid package names", () => {
 
 test("enforces the schema license character set", () => {
   const withLicense = (license) =>
-    makeFormat4Entry({
+    makeFormat5Entry({
       metadata: {
         summary: "Clock and timer application.",
         license,
@@ -356,14 +448,14 @@ test("enforces the schema length limits on every entry field", () => {
   ];
   for (const overrides of rejected) {
     assert.throws(
-      () => parseRegistryEntry(makeFormat4Entry(overrides)),
+      () => parseRegistryEntry(makeFormat5Entry(overrides)),
       undefined,
       JSON.stringify(overrides).slice(0, 80),
     );
   }
 
   const accepted = parseRegistryEntry(
-    makeFormat4Entry({
+    makeFormat5Entry({
       name: `${repeat(63)}.${repeat(30)}.a`, // 96 bytes
       version: repeat(64),
       target: repeat(64),
@@ -612,11 +704,11 @@ test("sorts versions latest first and picks latest version for package cards", (
   assert.ok(compareVersions("1.0.0-rc.2", "1.0.0-rc.1") > 0);
 
   const grouped = groupPackages([
-    parseRegistryEntry(makeFormat4Entry({ version: "0.1.0" })),
-    parseRegistryEntry(makeFormat4Entry({ version: "0.10.0" })),
-    parseRegistryEntry(makeFormat4Entry({ version: "0.2.0" })),
+    parseRegistryEntry(makeFormat5Entry({ version: "0.1.0" })),
+    parseRegistryEntry(makeFormat5Entry({ version: "0.10.0" })),
+    parseRegistryEntry(makeFormat5Entry({ version: "0.2.0" })),
     parseRegistryEntry(
-      makeFormat4Entry({
+      makeFormat5Entry({
         name: "example.community.notes",
         target: "native",
         version: "1.0.0",
@@ -998,11 +1090,11 @@ test("fetches the entries of one catalog package at the catalog paths", async ()
       const fixtures = new Map([
         [
           "https://registry.example.org/packages/dev/xila/clock/0.2.0.json",
-          makeFormat4Entry({ version: "0.2.0" }),
+          makeFormat5Entry({ version: "0.2.0" }),
         ],
         [
           "https://registry.example.org/packages/dev/xila/clock/0.1.0.json",
-          makeFormat4Entry({ version: "0.1.0" }),
+          makeFormat5Entry({ version: "0.1.0" }),
         ],
       ]);
       return fixtureFetch(fixtures)(url);
@@ -1020,7 +1112,7 @@ test("fetches the entries of one catalog package at the catalog paths", async ()
     "0.2.0",
   ]);
   assert.deepEqual(result.skippedEntries, []);
-  assert.equal(result.entries[0].packageKey.publicKey, VALID_PUBLIC_KEY);
+  assert.equal(result.entries[0].packageKey.publicKey, VALID_HYBRID_PUBLIC_KEY);
 });
 
 test("skips failed or invalid entries of one package and reports them", async () => {
@@ -1032,7 +1124,7 @@ test("skips failed or invalid entries of one package and reports them", async ()
       new Map([
         [
           "https://registry.example.org/packages/dev/xila/clock/0.2.0.json",
-          makeFormat4Entry({ version: "0.2.0" }),
+          makeFormat5Entry({ version: "0.2.0" }),
         ],
         // 0.1.0 is missing: HTTP 404.
       ]),
@@ -1053,11 +1145,11 @@ test("skips failed or invalid entries of one package and reports them", async ()
       new Map([
         [
           "https://registry.example.org/packages/dev/xila/clock/0.2.0.json",
-          makeFormat4Entry({ version: "0.2.0" }),
+          makeFormat5Entry({ version: "0.2.0" }),
         ],
         [
           "https://registry.example.org/packages/dev/xila/clock/0.1.0.json",
-          makeFormat4Entry({ version: "0.1.0", name: "foo.bar" }),
+          makeFormat5Entry({ version: "0.1.0", name: "foo.bar" }),
         ],
       ]),
     ),
@@ -1098,7 +1190,7 @@ test("fails when no entry of the package can be loaded", async () => {
     /No registry entry could be loaded\. First failure: packages\/dev\/xila\/clock\/0\.2\.0\.json: Failed to parse the entry: /,
   );
 
-  // Format 2 entries are rejected: invalid registry data, not a fetch error.
+  // Format 4 entries are rejected: invalid registry data, not a fetch error.
   await assert.rejects(
     fetchPackageEntries({
       baseUrl: "https://registry.example.org",
@@ -1109,12 +1201,12 @@ test("fails when no entry of the package can be loaded", async () => {
         new Map([
           [
             "https://registry.example.org/packages/dev/xila/clock/0.2.0.json",
-            makeFormat4Entry({ format_version: 2 }),
+            makeFormat5Entry({ format_version: 4 }),
           ],
         ]),
       ),
     }),
-    /No registry entry could be loaded\. First failure: packages\/dev\/xila\/clock\/0\.2\.0\.json: Unsupported registry entry format version: 2\./,
+    /No registry entry could be loaded\. First failure: packages\/dev\/xila\/clock\/0\.2\.0\.json: Unsupported registry entry format version: 4\./,
   );
 
   await assert.rejects(
