@@ -68,7 +68,7 @@ The bootstrap runs these steps in order:
    - `/devices/standard_io/null` (`drivers_core::NullDevice`)
    - `/devices/compute/hasher` (`HashDevice`)
 7. If `network_enabled` is true, initialize the network manager without physical network interfaces or active HTTP clients.
-8. Create the `administrator` group (identifier 1000) and user. Use <Api path="testing::administrator_password" /> to get the random password shared by tests in the same process.
+8. Create the `sudo` group (identifier 27), then create the first account `administrator` with `authentication::user::create_first_user`, which gives it a private primary group and membership in the `sudo` group. Use <Api path="testing::administrator_password" /> to get the random password shared by tests in the same process.
 9. Set the default environment variables `Paths` = `/` and `Host` = `xila`.
 10. Open and return `Standard<'static>` streams bound to `/devices/standard_io/*`.
 
@@ -92,15 +92,15 @@ environment: Test environment {
   time: "/devices/time/clock (TimeDevice)" { class: component }
   null: "/devices/standard_io/null (NullDevice)" { class: component }
   hasher: "/devices/compute/hasher (HashDevice)" { class: component }
-  accounts: "Seeded accounts (/system/accounts/*)" { class: stored }
+  accounts: "sudo group and first account (/system/accounts/*)" { class: stored }
   streams: "Standard<'static> streams" { class: io }
 }
-init -> environment: "formats, mounts, seeds and opens"
+init -> environment: "formats, mounts, creates the account and opens"
 ```
 
 </div>
 
-The initializer formats an in-memory LittleFS instance and creates the default directory hierarchy. It mounts mock devices under `/devices/`, seeds the administrator account under `/system/accounts/`, and opens the standard streams.
+The initializer formats an in-memory LittleFS instance and creates the default directory hierarchy. It mounts mock devices under `/devices/`, creates the `sudo` group and the first `administrator` account under `/system/accounts/`, and opens the standard streams.
 
 ## Design choices and trade-offs
 

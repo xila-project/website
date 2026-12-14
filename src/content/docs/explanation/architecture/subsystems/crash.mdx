@@ -56,7 +56,7 @@ Record kinds (<Api path="crash::RecordKind" />) distinguish a kernel panic, a ke
 
 ### Storage under /system/crashes/
 
-Stored reports are files named `<sequence>-kernel.xcr` in `/system/crashes/` (`Path::SYSTEM_CRASHES`), oldest first by sequence number. The directory is restricted: root has all permissions, the `administrator` group has read and execute, and others have none. Report files are owned by root with read-write for root and read for the `administrator` group. A `.sequence` file keeps the last used identifier across a `clear`, so a reset in the middle of a clear cannot reuse a name.
+Stored reports are files named `<sequence>-kernel.xcr` in `/system/crashes/` (`Path::SYSTEM_CRASHES`), oldest first by sequence number. The directory is restricted: root has all permissions, the `sudo` group has read and execute, and others have none. Report files are owned by root with read-write for root and read for the `sudo` group. A `.sequence` file keeps the last used identifier across a `clear`, so a reset in the middle of a clear cannot reuse a name.
 
 Publication writes the complete report to `.pending` with exclusive creation, sets its ownership and permissions, and renames it to its final name. Rotation keeps the newest reports: at most 4 when the mounted storage is smaller than 1 MiB, at most 8 otherwise. Import refuses a record larger than the native record capacity and any record of kind `ApplicationCrash`, and skips import when the recorded consecutive crash count has reached the crash-loop limit.
 
@@ -112,4 +112,4 @@ The report can be binary or Base64; use `-` to read it from standard input. The 
 - [LittleFS](/explanation/architecture/libraries/little_fs/) - the persistent file system that holds `/system/crashes/`.
 - [Virtual file system](/explanation/architecture/subsystems/virtual_file_system/) - restricted directory permissions.
 - [Task](/explanation/architecture/subsystems/task/) - active task tracking during capture.
-- [Users](/explanation/architecture/subsystems/users/) - the `administrator` group reads the stored reports.
+- [Users](/explanation/architecture/subsystems/users/) - the `sudo` group reads the stored reports.

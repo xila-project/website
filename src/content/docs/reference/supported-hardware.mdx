@@ -110,7 +110,7 @@ This table lists the results that the repositories record. A result without a da
 
 ## Limits
 
-- The ESP32-P4 board and the ESP32-C6 QEMU board have no entropy source. The firmware skips the creation of the default account on a fresh file system. A fresh P4 board reaches the login prompt, but no account can sign in. The cause for the P4 is [esp-hal issue 5982](https://github.com/esp-rs/esp-hal/issues/5982).
+- The ESP32-P4 board and the ESP32-C6 QEMU board have no secure entropy source. The firmware writes no seed marker to a freshly formatted file system, so the first login cannot create an account. A fresh P4 board reaches the login prompt, but no account can sign in. The cause for the P4 is [esp-hal issue 5982](https://github.com/esp-rs/esp-hal/issues/5982).
 - The WT32-SC01 Plus microSD slot has no card-detect line. The firmware looks for a card once, at boot. The slot shares GPIO 38 with the RS-485 connector, so do not connect an RS-485 device while a card is in the slot.
 - The WT32-SC01 Plus has no Wi-Fi traffic result in the repositories. The HTTPS client does not verify server certificates ([Platforms issue 186](https://github.com/xila-project/platforms/issues/186)).
 - The default WT32-SC01 firmware has no Wi-Fi. Wi-Fi does not link with the default features on this chip: the code overflows the flash region and the main stack falls below its 40 KiB minimum. The Wi-Fi-only check build disables all default features, for example WebAssembly, the neural-network loader and the package installer ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
