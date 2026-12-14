@@ -49,7 +49,7 @@ The <Api path="authentication::group::Group" /> struct stores:
 
 ### Seed marker and first account
 
-The firmware writes the seed marker file only when it formats a fresh file system, and only on a board that declares a secure entropy source. Without an entropy source, first account creation is disabled. At boot, the <Api path="authentication::seed::initialize_seeded" /> helper processes the marker:
+The firmware writes the seed marker file only when it formats a fresh file system. On an ESP32 board, that format also requires a secure entropy source; without one, first account creation is disabled. At boot, the <Api path="authentication::seed::initialize_seeded" /> helper processes the marker:
 
 1. Check for the seed marker file at `SEED_PENDING_PATH` (`/system/accounts/.seed-pending`).
 2. Verify that the file contents match `SEED_PENDING_CONTENT` (`b"xila-seed-v1\n"`).

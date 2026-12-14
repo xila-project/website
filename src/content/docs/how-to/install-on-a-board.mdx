@@ -301,7 +301,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="seed-the-storage-wt32-sc01">Seed the storage</h3>
 
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On hardware with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
@@ -461,7 +461,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="seed-the-storage-wt32-sc01-plus">Seed the storage</h3>
 
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On hardware with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
