@@ -100,7 +100,7 @@ Platforms integrates Core subsystems with concrete drivers and Applications exec
 4. Mounts the root file system and initializes the virtual file system (VFS).
 5. Populates the default directory hierarchy and mounts device nodes under `/devices/`.
 6. Mounts static executables into `/applications/executables/`.
-7. Seeds initial user accounts through the authentication library.
+7. Creates the `sudo` group through the authentication library. The first login creates the first account.
 8. Launches the initial user interface shell.
 
 ## Design choices and trade-offs
