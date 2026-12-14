@@ -42,7 +42,7 @@ archive -> device: downloaded
 
 </div>
 
-The desktop tool builds the bundle and signs its manifest with the package key, then archives it as a package. A registry entry (format 5) is generated from the package, never written by hand. The entry pins the archive URL, SHA-256 and size, copies the display metadata from the signed manifest, and pins the one suite-tagged package key (for example `ed25519+slh-dsa-sha2-128s`, a hybrid post-quantum suite) and its generation that must sign the archive. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
+The desktop tool builds the bundle and signs its manifest with the package key, then archives it as a package. A registry entry (format 5) is generated from the package, never written by hand. The entry pins the archive URL, SHA-256 and size. It copies the display metadata from the signed manifest. It also pins the package key and its generation, which must sign the archive. The key carries its suite, for example `ed25519+slh-dsa-sha2-128s`, a hybrid post-quantum suite. The official registry accepts only hybrid package keys. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
 
 The following diagram shows the trust chain for a repository install.
 

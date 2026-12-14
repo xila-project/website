@@ -20,6 +20,7 @@ const TARGET_RE = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
 // 64-byte hybrid post-quantum key: 85 base64 characters and the padding `==`.
 const PACKAGE_KEY_RE =
   /^(?:ed25519:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=|ed25519\+slh-dsa-sha2-128s:[A-Za-z0-9+/]{85}[AQgw]==)$/;
+const KEY_SUITES = ["ed25519", "ed25519+slh-dsa-sha2-128s"];
 const KEY_SUITE_RE = /^(ed25519|ed25519\+slh-dsa-sha2-128s):([A-Za-z0-9+/=]+)$/;
 // package_manager `manifest::rotation::MAX_KEY_GENERATION`.
 const MAXIMUM_KEY_GENERATION = 33;
@@ -214,10 +215,26 @@ export function parseRegistryEntry(raw) {
     !Number.isInteger(raw.package_key.generation) ||
     raw.package_key.generation < 1 ||
     raw.package_key.generation > MAXIMUM_KEY_GENERATION ||
-    typeof raw.package_key.public_key !== "string" ||
-    !PACKAGE_KEY_RE.test(raw.package_key.public_key)
+    typeof raw.package_key.public_key !== "string"
   ) {
     throw new Error(`Registry entry ${raw.name} has an invalid package key.`);
+  }
+  const separator = raw.package_key.public_key.indexOf(":");
+  if (separator < 0) {
+    throw new Error(
+      `Registry entry ${raw.name} has a package key without a suite tag.`,
+    );
+  }
+  const suite = raw.package_key.public_key.slice(0, separator);
+  if (!KEY_SUITES.includes(suite)) {
+    throw new Error(
+      `Registry entry ${raw.name} has a package key with an unknown suite.`,
+    );
+  }
+  if (!PACKAGE_KEY_RE.test(raw.package_key.public_key)) {
+    throw new Error(
+      `Registry entry ${raw.name} has an invalid public key for the suite ${suite}.`,
+    );
   }
   const packageKey = parsePackageKey(raw.package_key.public_key);
 

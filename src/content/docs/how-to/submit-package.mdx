@@ -13,15 +13,35 @@ This guide shows how to submit a released package to the registry.
 - Generate one package key for your package identifier and sign the package with it. Retain the public key: the submission form asks for it. See [Package an application](/how-to/package-application/).
 
   ```sh
-  xila-package key generate ./weather.seed ./weather.pub
+  xila-package key generate --suite ed25519+slh-dsa-sha2-128s ./weather.seed ./weather.pub
   ```
+
+  The official registry requires hybrid package keys (package policy `hybrid-required`). Without `--suite`, `xila-package key generate` writes an `ed25519` key, which devices refuse for packages from this registry.
 
 - Publish the `.xpk` at an HTTPS release URL and install the <CodeReference repo="package_manager" path="crates/builder">desktop tool</CodeReference>.
 - For a manual submission or a key rotation, obtain a checkout of the [registry repository](https://github.com/xila-project/registry) and access to open a pull request.
 
 ## Steps
 
-1. Usually submit through the **Submit a package** issue form of the registry repository. Give the HTTPS URL of the released `.xpk` (at most 16 MiB), optionally its SHA-256 or the HTTPS URL of its `.sha256` file, and the suite-tagged form of the package public key: `<suite>:<base64 payload>`, the same text as a registry entry, for example `ed25519+slh-dsa-sha2-128s:` followed by the base64 of the 64 key bytes ([registry#50](https://github.com/xila-project/registry/pull/50)). The key file that `xila-package key generate` writes starts with one suite byte, so print the tagged text with the payload after that byte: `printf "ed25519+slh-dsa-sha2-128s:%s\n" "$(tail -c +2 weather.pub | base64 -w0)"`. A raw base64 key without a suite is refused. Confirm that you control that key. The submission workflow downloads the archive, checks the digest if you gave one, verifies the archive signature with your key, generates the format 5 entry, validates the registry, writes the result as a comment on the issue, and opens a pull request with the entry.
+1. Usually submit through the **Submit a package** issue form of the registry repository. In the form, give these values:
+   - the HTTPS URL of the released `.xpk` (at most 16 MiB);
+   - optionally, its SHA-256 or the HTTPS URL of its `.sha256` file;
+   - the package public key in its suite-tagged form, `<suite>:<base64 payload>`, the same text as in a registry entry.
+
+   The key file that `xila-package key generate` writes starts with one suite byte. Print the tagged text with the payload after that byte. The tag in the command must match the suite of the key:
+
+   ```sh
+   printf "ed25519+slh-dsa-sha2-128s:%s\n" "$(tail -c +2 weather.pub | base64 -w0)"
+   ```
+
+   The form refuses a raw base64 key without a suite. Confirm that you control the key.
+
+   The submission workflow then does these steps:
+   - It downloads the archive and checks the digest, if you gave one.
+   - It verifies the archive signature with your key.
+   - It generates the format 5 entry and validates the registry.
+   - It writes the result as a comment on the issue and opens a pull request with the entry.
+
 2. The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key.
 3. A later Wasm version merges automatically when the archive is signed with the current pinned package key and is a GitHub release asset of the source repository that the signed manifest names in `metadata.source`. Native executables and archives from other sources wait for a maintainer review. To correct a refused submission, edit the issue description; the workflow runs again.
 4. To submit by hand instead of the form, run in a host shell in the registry repository root:

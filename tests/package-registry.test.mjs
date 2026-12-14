@@ -126,7 +126,8 @@ test("parses a format 5 entry including its package key and metadata: null", () 
     publicKey: VALID_HYBRID_PUBLIC_KEY,
   });
 
-  // The classical suite stays valid in format 5.
+  // The format accepts the classical suite. A root with the package policy
+  // `hybrid-required` makes devices refuse such a key.
   const classical = parseRegistryEntry(
     makeFormat5Entry({
       package_key: { generation: 2, public_key: VALID_CLASSICAL_TAGGED_KEY },
@@ -241,6 +242,23 @@ test("rejects other entry format versions and unsafe registry entries", () => {
         },
       }),
     ),
+  );
+});
+
+test("names the cause of a rejected package key", () => {
+  const withKey = (public_key) =>
+    makeFormat5Entry({ package_key: { generation: 1, public_key } });
+  assert.throws(
+    () => parseRegistryEntry(withKey(VALID_HYBRID_PUBLIC_KEY)),
+    /has a package key without a suite tag\./,
+  );
+  assert.throws(
+    () => parseRegistryEntry(withKey(`ml-dsa-44:${VALID_HYBRID_PUBLIC_KEY}`)),
+    /has a package key with an unknown suite\./,
+  );
+  assert.throws(
+    () => parseRegistryEntry(withKey(`${HYBRID_SUITE}:${VALID_PUBLIC_KEY}`)),
+    /has an invalid public key for the suite ed25519\+slh-dsa-sha2-128s\./,
   );
 });
 

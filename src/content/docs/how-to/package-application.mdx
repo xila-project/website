@@ -12,7 +12,7 @@ This guide shows how to create a signed package with the desktop `xila-package` 
 
 - Install the <CodeReference repo="package_manager" path="crates/builder">package builder</CodeReference> and the toolchain for your project.
 - Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-a-project).
-- For a signed package, prepare a raw 32-byte Ed25519 private seed and its public key. Keep the seed outside the project.
+- For a signed package, generate a package key with `xila-package key generate --suite ed25519+slh-dsa-sha2-128s <seed> <public key>`. The official registry requires hybrid package keys. Keep the seed outside the project.
 
 ## Steps
 
