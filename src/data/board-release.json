@@ -1,15 +1,15 @@
 {
   "repository": "xila-project/platforms",
-  "tag": "development-2026-12-12-9e2ea00160",
+  "tag": "development-2026-12-14-c699a5e800",
   "sha256": {
-    "nano-33-ble-install.json": "2ae9f564a06e10a7e94ee4b34bd7f58c3be9a28052a8ef7341b6fd3a80644591",
-    "nano-33-ble-update.json": "8eed4d25758db95acbce871387b36075c0aecd4afcb52c996a71273a9d7b5616",
+    "nano-33-ble-install.json": "00160afa33815af5528d11d784172945aa8d42d27c7a9f5c5470b8c1abd8929c",
+    "nano-33-ble-update.json": "4fe45e76034b98bd557ae9583cdd75ee5d894e7b84493caad609e193ed2a1b2c",
     "nano-33-ble-layout.toml": "4831fb84e983c702e8a0d5c901cd7f3701d85f1c776168848f308246d4f49849",
-    "wt32-sc01-install.json": "fb0da0061ce83e2bf81135371eda66bcaca8431eb26a0e3e065a225ce650943a",
-    "wt32-sc01-update.json": "43e28d54ef4fa4af7ddb56fb2f0489e304d512ec90600c2b2d9bf6cc8521f16b",
+    "wt32-sc01-install.json": "98141f2f41082ea39a2dd94184ebad4c92b175257f46c19f3ca21b35e9bc8d53",
+    "wt32-sc01-update.json": "92f7e7ac895de13e1100a8c6d267b5199bd257d83c9bddcc3788455028fca7c5",
     "wt32-sc01-layout.toml": "9acaf19617fa5c825d522b9c3c5305f240387e081ea1d87a04333d49e029d765",
-    "wt32-sc01-plus-install.json": "527a242f8168bcdae37a8d58d6cb4360baff44e2012545ea6863062478007439",
-    "wt32-sc01-plus-update.json": "06495bf6b7a44db853dfd0581d024c4206b633cc02f74d3a222cd6294bcbc7ef",
+    "wt32-sc01-plus-install.json": "bb8b63824d32c70c6f0416b849327c7e7e1dc7f0c2f4320718d8890b4e443231",
+    "wt32-sc01-plus-update.json": "9297a2ce23d99a71d2d351fbb869aefcf4b093ba8b9127d75b02c04614a51c3a",
     "wt32-sc01-plus-layout.toml": "636de86cc540d5bacf33cf9985253d8540ebed175be7734aef10637583737309"
   }
 }
