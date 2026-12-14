@@ -72,8 +72,11 @@ async function withBoard({ userName, password, onOutput }, operation) {
       try {
         await board.enableTransfer(password, false);
       } catch {
-        error.message +=
-          " File transfer stays enabled on this board. Run `sudo transfer disable` in its shell to disable it.";
+        // The message of a `DOMException` is read only, so build a new error.
+        error = new Error(
+          `${error.message} File transfer stays enabled on this board. Run \`sudo transfer disable\` in its shell to disable it.`,
+          { cause: error },
+        );
       }
     }
     await board.logOut().catch(() => {});
