@@ -45,13 +45,32 @@ async function runPackage(board, programArguments) {
   }
 }
 
+// Letters, digits, `_` and `-`, in components separated by dots. The name
+// goes into a board path and an argument list.
+const packageName = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/;
+
+function checkName(name) {
+  if (name.length > 128 || !packageName.test(name)) {
+    throw new BoardError(`"${name}" is not a valid package identifier.`);
+  }
+}
+
+/**
+ * The installed version of `name`: `undefined` when the package is not
+ * installed, `""` when `package list` prints the name without a version (a
+ * package without an origin record).
+ */
 export async function installedVersion(board, name) {
   const lines = await runPackage(board, ["list"]);
-  return lines.map((line) => line.split("\t")).find(([id]) => id === name)?.[1];
+  const fields = lines
+    .map((line) => line.split("\t"))
+    .find(([id]) => id === name);
+  return fields && (fields[1] ?? "");
 }
 
 /** Install `entry`, or upgrade the installed version to it. */
 export async function installPackage(board, entry, archive, onProgress) {
+  checkName(entry.name);
   const installed = await installedVersion(board, entry.name);
   if (installed === entry.version) {
     return `${entry.name} ${entry.version} is already installed.`;
@@ -61,18 +80,24 @@ export async function installPackage(board, entry, archive, onProgress) {
   const suffix = crypto.randomUUID().slice(0, 8);
   const path = `/temporary/${entry.name}-${suffix}.xpk`;
   await board.writeFile(path, archive.bytes, archive.digest, onProgress);
+  const upgrade = installed !== undefined;
   try {
-    await runPackage(board, [installed ? "upgrade" : "install", path]);
-  } finally {
-    await board.request({ type: "remove", path });
+    await runPackage(board, [upgrade ? "upgrade" : "install", path]);
+  } catch (error) {
+    // Report the error of the package program, not of the clean-up.
+    await board.request({ type: "remove", path }).catch(() => {});
+    throw error;
   }
+  await board.request({ type: "remove", path });
+  if (!upgrade) return `Installed ${entry.name} ${entry.version}.`;
   return installed
     ? `Updated ${entry.name} from ${installed} to ${entry.version}.`
-    : `Installed ${entry.name} ${entry.version}.`;
+    : `Updated ${entry.name} to ${entry.version}.`;
 }
 
 export async function removePackage(board, name) {
-  if (!(await installedVersion(board, name))) {
+  checkName(name);
+  if ((await installedVersion(board, name)) === undefined) {
     return `${name} is not installed.`;
   }
   await runPackage(board, ["remove", name]);

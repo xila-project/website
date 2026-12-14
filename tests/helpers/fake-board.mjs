@@ -78,7 +78,10 @@ export function fakeBoard({
   function runPackage([action, target]) {
     if (action === "list") {
       for (const [name, version] of Object.entries(board.installed)) {
-        send(`${name}\t${version}\txila\r\n`);
+        // `package list` prints only the name of a package without an origin record.
+        send(
+          version === null ? `${name}\r\n` : `${name}\t${version}\txila\r\n`,
+        );
       }
     } else if (action === "remove") {
       delete board.installed[target];

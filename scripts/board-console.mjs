@@ -255,10 +255,13 @@ export class BoardConsole {
     await this.expect(["userName"], this.timeouts.probe);
   }
 
-  /** Stop a session after an error. The console can be in any state. */
-  async abort() {
+  /**
+   * Stop a session after an error. The console can be in any state. With
+   * `logOut: false`, the shell stays open for clean-up commands.
+   */
+  async abort({ logOut = true } = {}) {
     await this.write("\x03");
     await this.expect(["shell"], this.timeouts.probe);
-    await this.logOut();
+    if (logOut) await this.logOut();
   }
 }

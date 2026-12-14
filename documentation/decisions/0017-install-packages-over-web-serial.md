@@ -31,13 +31,13 @@ The page sends the file in chunks of 176 bytes, not 512. A frame is then 248 cha
 
 - RAM, flash memory and CPU time of the device: none in the website. The board image needs the `development_transfer` feature of Platforms, which Platforms measures.
 - Time: the chunk size costs transfer speed. An archive of 116 KB needs 660 exchanges.
-- Security and stability: the board verifies the signed chain before it installs, so the browser is not a trust anchor. The browser digest check only finds a damaged download early. The visitor gives the password of a `sudo` group member to the page, which is the authority that `package install` needs on any path.
+- Security and stability: the board verifies the signed chain of an archive before it installs it. The browser digest check only finds a damaged download early. The visitor gives the password of a `sudo` group member to the page, and the page gets a root session: it can write and read any file and run any program, for example `package install --allow-untrusted`. The verification on the board protects against a bad archive, not against a compromised page or website deployment. The visitor trusts the page as much as the board.
 - Maintainability: the protocol exists in Rust and in JavaScript. The frame vectors are generated once, so a change of the crate does not update them. A new protocol version makes the page refuse the board until this module follows.
 
 ## Alternatives that were rejected
 
 - A link to a tool on the computer, or a copy of the command: rejected in website#218. The visitor still types in a terminal.
-- A download by the board itself: it works today with `package install NAME`, and it needs the same network connection. The page adds it without a terminal for the archive that the visitor chose, and it works for a board that cannot reach the archive host.
+- A download by the board itself with `package install NAME`: kept as the terminal path, not used by the panel. It needs a terminal. The panel downloads the archive in the browser, so the board must reach the registry but not the archive host.
 - `package install --public-key` with the key from the page: rejected. It moves the trust from the board to the browser.
 
 ## Consequences

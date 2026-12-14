@@ -42,9 +42,9 @@ async function openTransport() {
 async function withBoard({ userName, password, onOutput }, operation) {
   const transport = await openTransport();
   const board = new BoardConsole(transport, { onOutput });
+  let enabledHere = false;
   try {
     await board.logIn(userName, password);
-    let enabledHere = false;
     try {
       await board.startTransfer(password);
     } catch (error) {
@@ -66,7 +66,17 @@ async function withBoard({ userName, password, onOutput }, operation) {
     await board.logOut();
     return result;
   } catch (error) {
-    await board.abort().catch(() => {});
+    await board.abort({ logOut: false }).catch(() => {});
+    if (enabledHere) {
+      // The page enabled the transfer, so it disables it again.
+      try {
+        await board.enableTransfer(password, false);
+      } catch {
+        error.message +=
+          " File transfer stays enabled on this board. Run `sudo transfer disable` in its shell to disable it.";
+      }
+    }
+    await board.logOut().catch(() => {});
     throw error;
   } finally {
     await transport.close().catch(() => {});
@@ -109,7 +119,7 @@ export function createBoardPanel(entry) {
     element(
       "p",
       "detail-note",
-      "Connect the board with USB and close other serial terminals. The board needs a network connection to check the archive against the registry.",
+      "Connect the board with USB and close other serial terminals. The board needs a network connection to check the archive against the registry. Today only the WT32-SC01 Plus development image can complete an installation.",
     ),
   );
 

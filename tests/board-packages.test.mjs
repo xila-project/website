@@ -60,6 +60,36 @@ test("upgrades an installed package and keeps an open session", async () => {
   assert.equal(board.state, "shell");
 });
 
+test("treats a listed package without a version as installed", async () => {
+  const { board, host } = await session({
+    loggedInAs: "tester",
+    installed: { "dev.xila.clock": null },
+  });
+  await host.startTransfer("secret");
+  assert.equal(
+    await installPackage(host, ENTRY, { bytes, digest }),
+    "Updated dev.xila.clock to 0.2.0.",
+  );
+  assert.match(
+    board.commands.at(-1),
+    /^package upgrade \/temporary\/dev\.xila/,
+  );
+  board.installed["dev.xila.clock"] = null;
+  assert.equal(
+    await removePackage(host, ENTRY.name),
+    "Removed dev.xila.clock. The board keeps its user data.",
+  );
+  await host.endTransfer();
+});
+
+test("refuses a package identifier that is not valid", async () => {
+  const { host } = await session({ loggedInAs: "tester" });
+  await assert.rejects(
+    removePackage(host, "../applications"),
+    /not a valid package identifier/,
+  );
+});
+
 test("leaves the session of another user", async () => {
   const { board } = await session({ loggedInAs: "other" });
   assert.equal(board.userName, "tester");
