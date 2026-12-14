@@ -58,11 +58,11 @@ The firmware writes the seed marker file only when it formats a fresh file syste
 5. Write the new group record to a temporary file (`.seed-group.tmp`), then rename the file to its final path.
 6. Delete `/system/accounts/.seed-pending`.
 
-An unmarked disk never authorizes account creation or password replacement during startup. Instead, the first login creates the first account. When <Api path="authentication::has_accounts" /> finds no account, the serial console prints `No account exists. Create an account.`. It then asks `User name: `, `New password: ` and `Confirm the new password: `. The graphical login shows the fields `User name`, `New password` and `Confirm the new password` with the button `Create account`. Both then call <Api path="authentication::user::create_first_user" />. The call refuses an empty password. It requires the `sudo` group. It creates the account with its own private primary group and membership in the `sudo` group. A second call returns `Error::AccountAlreadyExists`. On an image with an existing account, the console asks `User name: ` and `Password: `. The graphical login shows the field `Password` with the button `Login`.
+Startup never creates an account or replaces a password. On a disk with the marker, the first login creates the first account. Without the marker, no `sudo` group exists, and account creation fails. When <Api path="authentication::has_accounts" /> finds no account, the serial console prints `No account exists. Create an account.`. It then asks `User name: `, `New password: ` and `Confirm the new password: `. The graphical login shows the fields `User name`, `New password` and `Confirm the new password` with the button `Create account`. Both then call <Api path="authentication::user::create_first_user" />. The call refuses an empty password. It requires the `sudo` group. It creates the account with its own private primary group and membership in the `sudo` group. A second call returns `Error::AccountAlreadyExists`. On an image with an existing account, the console asks `User name: ` and `Password: `. The graphical login shows the field `Password` with the button `Login`.
 
 <Api path="authentication::user::set_first_password" /> and `PasswordNotSet`
-still support an account record without a password from before the first-account
-change.
+still set the password of an account record that has no password, such as a
+record from an earlier seeded image.
 
 ### Account helpers and runtime operations
 
