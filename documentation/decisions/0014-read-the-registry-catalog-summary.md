@@ -38,3 +38,13 @@ When the registry grows past 500 packages, the publication writes a top-level fi
 - https://github.com/xila-project/package_manager/blob/main/schemas/registry-catalog.schema.json.
 - https://github.com/xila-project/package_manager/blob/main/schemas/registry-entry.schema.json.
 - https://github.com/xila-project/registry/pull/42.
+
+## Update for registry entry format 5
+
+- Status: Accepted
+- Date: 2026-12-14
+- Source: Recorded (https://github.com/xila-project/registry/pull/50, https://github.com/xila-project/registry/issues/48, registry decision 0011)
+
+Registry pull request #50 moves the registry to entry format 5 in one change: `format_version` 5 and a suite-tagged `package_key.public_key` (`<suite>:<base64 payload>`, for example `ed25519+slh-dsa-sha2-128s`). The format 4 entries move to `history/format-4/` in the same publication, so no format 4 entry stays reachable at the `packages/` paths that the catalog names. The parser of `scripts/package-registry.mjs` now accepts only format 5 and rejects format 4 with the same unsupported-version error as any other format. The detail view shows the key suite next to the package key payload and the key generation.
+
+Keeping a format 4 path beside format 5 was rejected. The cutover serves one format at a time, so a second accepted format would read data that the registry no longer publishes at those paths. Before Xila 1.0 the project replaces old formats instead of carrying compatibility layers, as in the earlier removal of the format 1 path (website#173). The catalog summary stays format 1; the cutover changes only the entries.

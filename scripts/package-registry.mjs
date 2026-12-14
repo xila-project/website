@@ -5,7 +5,7 @@ export const CATALOG_FILE = "catalog.json";
 
 const SHA256_RE = /^[0-9a-f]{64}$/;
 // Patterns from package_manager `schemas/registry-entry.schema.json`
-// (format 4, the only format the registry serves). The package name needs at
+// (format 5, the only format the registry serves). The package name needs at
 // least three components, each at most 63 characters. The name and the
 // version go into the install command, so they must not hold spaces or shell
 // characters.
@@ -13,9 +13,14 @@ const PACKAGE_NAME_RE =
   /^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?){2,}$/;
 const PACKAGE_VERSION_RE = /^[A-Za-z0-9.+-]{1,64}$/;
 const TARGET_RE = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
-// Canonical base64 of a raw 32-byte Ed25519 public key: 42 characters, a
-// 43rd character whose two low bits are zero, and the padding `=`.
-const PUBLIC_KEY_RE = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
+// Suite-tagged package key of entry format 5: the suite name, a colon, and
+// the canonical base64 key payload. The `ed25519` suite holds a raw 32-byte
+// Ed25519 key: 42 base64 characters, a 43rd character whose two low bits are
+// zero, and the padding `=`. The `ed25519+slh-dsa-sha2-128s` suite holds the
+// 64-byte hybrid post-quantum key: 85 base64 characters and the padding `==`.
+const PACKAGE_KEY_RE =
+  /^(?:ed25519:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=|ed25519\+slh-dsa-sha2-128s:[A-Za-z0-9+/]{85}[AQgw]==)$/;
+const KEY_SUITE_RE = /^(ed25519|ed25519\+slh-dsa-sha2-128s):([A-Za-z0-9+/=]+)$/;
 // package_manager `manifest::rotation::MAX_KEY_GENERATION`.
 const MAXIMUM_KEY_GENERATION = 33;
 // SPDX license expression character set; it also excludes control characters.
@@ -104,14 +109,22 @@ function isValidEntryPath(path) {
 }
 
 /**
- * Parse and validate a registry entry payload (format version 4,
- * `package_key`), the only format the registry publishes.
+ * Split a suite-tagged package key into its suite and its base64 payload.
+ */
+function parsePackageKey(publicKey) {
+  const match = KEY_SUITE_RE.exec(publicKey);
+  return { suite: match[1], publicKey: match[2] };
+}
+
+/**
+ * Parse and validate a registry entry payload (format version 5,
+ * suite-tagged `package_key`), the only format the registry publishes.
  */
 export function parseRegistryEntry(raw) {
   if (!isRecord(raw)) {
     throw new Error("Registry entry must be a JSON object.");
   }
-  if (raw.format_version !== 4) {
+  if (raw.format_version !== 5) {
     throw new Error(
       `Unsupported registry entry format version: ${String(raw.format_version)}.`,
     );
@@ -202,10 +215,11 @@ export function parseRegistryEntry(raw) {
     raw.package_key.generation < 1 ||
     raw.package_key.generation > MAXIMUM_KEY_GENERATION ||
     typeof raw.package_key.public_key !== "string" ||
-    !PUBLIC_KEY_RE.test(raw.package_key.public_key)
+    !PACKAGE_KEY_RE.test(raw.package_key.public_key)
   ) {
     throw new Error(`Registry entry ${raw.name} has an invalid package key.`);
   }
+  const packageKey = parsePackageKey(raw.package_key.public_key);
 
   if (
     !isRecord(raw.archive) ||
@@ -228,7 +242,8 @@ export function parseRegistryEntry(raw) {
     metadata,
     packageKey: {
       generation: raw.package_key.generation,
-      publicKey: raw.package_key.public_key,
+      suite: packageKey.suite,
+      publicKey: packageKey.publicKey,
     },
     archive: {
       url: raw.archive.url,

@@ -10,7 +10,7 @@ Package management connects signed application files to registry metadata and in
 
 ## Context
 
-The [registry repository](https://github.com/xila-project/registry) holds format 4 registry entries and signed package key rotation records. Project releases host the packages. Published entries are immutable: a new release is a new entry. Xila's own applications are published in the `dev.xila` namespace (`packages/dev/xila/<name>/<version>.json`).
+The [registry repository](https://github.com/xila-project/registry) holds format 5 registry entries and signed package key rotation records. Project releases host the packages. Published entries are immutable: a new release is a new entry. Xila's own applications are published in the `dev.xila` namespace (`packages/dev/xila/<name>/<version>.json`).
 
 ## How it works
 
@@ -25,7 +25,7 @@ package_key: "Package key (one per package)" { class: key }
 tool: "Package tool" { class: component }
 bundle: "Bundle with signed manifest" { class: record }
 archive: "Package (.xpk)" { class: stored }
-entry: "Registry entry (format 4)" { class: record }
+entry: "Registry entry (format 5)" { class: record }
 repository_key: "Repository key" { class: key }
 registry: Registry { class: stored }
 device: "Device (verifies and installs)" { class: hardware }
@@ -42,7 +42,7 @@ archive -> device: downloaded
 
 </div>
 
-The desktop tool builds the bundle and signs its manifest with the package key, then archives it as a package. A registry entry (format 4) is generated from the package, never written by hand. The entry pins the archive URL, SHA-256 and size, copies the display metadata from the signed manifest, and pins the one package key and its generation that must sign the archive. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
+The desktop tool builds the bundle and signs its manifest with the package key, then archives it as a package. A registry entry (format 5) is generated from the package, never written by hand. The entry pins the archive URL, SHA-256 and size, copies the display metadata from the signed manifest, and pins the one suite-tagged package key (for example `ed25519+slh-dsa-sha2-128s`, a hybrid post-quantum suite) and its generation that must sign the archive. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
 
 The following diagram shows the trust chain for a repository install.
 
