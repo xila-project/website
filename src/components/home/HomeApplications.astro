@@ -54,13 +54,13 @@ const pillars = [
   },
   {
     title: "Check the publisher",
-    text: "Before it installs a package, the package command on the device checks the signature chain and the hash of each file.",
+    text: "Before it installs a package, the package command checks the manifest signature and the hash of each file. A registry install also checks the chain from the root key.",
     link: "Package management",
     href: "/explanation/package-management/",
   },
   {
     title: "Build on Rust",
-    text: "Xila keeps the kernel services apart from the board drivers and the applications.",
+    text: "Xila is written in Rust. It keeps the kernel services apart from the board drivers and the applications.",
     link: "Architecture",
     href: "/explanation/architecture/",
   },
