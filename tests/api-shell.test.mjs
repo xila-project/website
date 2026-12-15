@@ -38,7 +38,7 @@ test("adds the style sheets after rustdoc's and replaces the icons", () => {
     html.indexOf("/api/xila-shell/shell.css") >
       html.indexOf("/styles/api-colors.css"),
   );
-  assert.ok(html.includes("/fonts/montserrat.css"));
+  assert.ok(html.includes("/fonts/fonts.css"));
   assert.ok(!html.includes("static.files/favicon"));
   assert.ok(html.includes('href="/images/favicon.svg"'));
 });

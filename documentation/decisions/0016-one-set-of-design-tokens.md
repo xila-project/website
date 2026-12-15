@@ -1,6 +1,6 @@
 # 0016. Style every component with one set of design tokens
 
-- Status: Accepted
+- Status: Superseded by 0023
 - Date: 2026-12-07
 - Source: Recorded (https://github.com/xila-project/website/issues/208)
 - Crates: all

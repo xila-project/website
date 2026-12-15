@@ -8,7 +8,7 @@ files: the site stylesheet draws the labels with the Montserrat web font of
 Each file is a static instance of the variable font `public/fonts/Montserrat-normal.woff2`
 (or `Montserrat-italic.woff2` for the italic file), reduced to Basic Latin,
 Latin-1 and a few punctuation marks, without hinting and without kerning.
-The SIL Open Font License of `public/fonts/OFL.txt` applies.
+The SIL Open Font License of `public/fonts/OFL-Montserrat.txt` applies.
 
 Generate the files again with `fontTools` (Python):
 

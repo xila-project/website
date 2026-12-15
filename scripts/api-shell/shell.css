@@ -3,13 +3,14 @@
  * and typeface applied to rustdoc. Rustdoc sets `data-theme` on the root
  * element to "light", "dark" or "ayu".
  *
- * The neutral colours are those of starlight-theme-black (Tailwind neutral
- * scale). The colours of the item kinds (types, traits, functions, macros,
- * modules, constants, keywords, attributes) and of the syntax highlighting
- * come from the API palette that /styles/api-colors.css defines once for the
- * whole site: the Monokai colours in the dark theme, light variants of the
- * same hues in the light theme. The "ayu" theme keeps its own background and
- * borders, and takes the item colours of the dark palette.
+ * The neutral colours are the palette of the site (decision record 0023,
+ * src/styles/xila.css). The colours of the item kinds (types, traits,
+ * functions, macros, modules, constants, keywords, attributes) and of the
+ * syntax highlighting come from the API palette that /styles/api-colors.css
+ * defines once for the whole site: the Monokai colours in the dark theme,
+ * light variants of the same hues in the light theme. The "ayu" theme keeps
+ * its own background and borders, and takes the item colours of the dark
+ * palette.
  */
 
 :root {
@@ -18,21 +19,29 @@
 
 :root[data-theme="light"],
 :root:not([data-theme]) {
-  --xila-foreground: oklch(14.5% 0 0);
-  --xila-background: oklch(100% 0 0);
-  --xila-muted: oklch(97% 0 0);
-  --xila-hover: oklch(92.2% 0 0);
-  --xila-border: oklch(87% 0 0);
-  --xila-muted-foreground: oklch(55.6% 0 0);
+  --xila-foreground: #131415;
+  --xila-background: #ffffff;
+  --xila-muted: #f5f4f0;
+  --xila-hover: color-mix(
+    in oklab,
+    var(--xila-foreground) 8%,
+    var(--xila-muted)
+  );
+  --xila-border: color-mix(in oklab, var(--xila-foreground) 11%, #ffffff);
+  --xila-muted-foreground: #545658;
 }
 
 :root[data-theme="dark"] {
-  --xila-foreground: oklch(98.5% 0 0);
-  --xila-background: oklch(14.5% 0 0);
-  --xila-muted: oklch(20.5% 0 0);
-  --xila-hover: oklch(26.9% 0 0);
-  --xila-border: oklch(26.9% 0 0);
-  --xila-muted-foreground: oklch(70.8% 0 0);
+  --xila-foreground: #f7f7f5;
+  --xila-background: #101112;
+  --xila-muted: #1c1e20;
+  --xila-hover: color-mix(
+    in oklab,
+    var(--xila-foreground) 11%,
+    var(--xila-muted)
+  );
+  --xila-border: color-mix(in oklab, var(--xila-foreground) 11%, #101112);
+  --xila-muted-foreground: #b8b9bb;
 }
 
 :root[data-theme="ayu"] {

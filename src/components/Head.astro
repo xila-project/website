@@ -1,0 +1,12 @@
+---
+/*
+ * Starlight's head, in place of the theme's override. The theme adds preload
+ * links for Geist Sans and Geist Mono from a font provider. The site does not
+ * use Geist Sans, and it serves Geist Mono and Montserrat from
+ * public/fonts/ (decision record 0023): astro.config.mjs adds their style
+ * sheet and preload links to the head of every page.
+ */
+import Default from "@astrojs/starlight/components/Head.astro";
+---
+
+<Default />
