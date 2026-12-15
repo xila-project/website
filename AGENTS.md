@@ -89,6 +89,38 @@ Write every page in the style of ASD-STE100 Simplified Technical English. Apply 
 - Keep identifiers, commands, paths and API names exactly as they are.
 - Do not sacrifice technical accuracy or completeness for brevity.
 
+### Voice and humor
+
+The site has a voice of its own: dry, fast and sarcastic technical humor. A harmless joke reads as cringe, so a joke is dry, sometimes crude and never innocent. A joke must never cost the reader a mistake.
+
+Form:
+
+- Give the accurate technical fact first. Put the joke after it, in the same sentence structure. The joke never replaces or distorts the fact.
+- Keep sentences short, about 8 to 15 words, and end on a dry punchline.
+- Use these mechanisms: deadpan hyperbole for a technical event, false reassurance that cancels itself in the same sentence, a one-line verdict on a technology that is both an insult and a true fact, marketing taken literally and then priced or measured, a proverb as the ending, pop culture and gaming comparisons, and self-aware callbacks to the project itself.
+- Check every number and comparison in a joke, as for any other claim on the site.
+- The text around a joke still follows the writing style above.
+
+Targets:
+
+- Allowed: technologies, languages, frameworks, companies and their product decisions, the technical decisions of public figures, developer stereotypes, industry clichés and the project itself.
+- Not allowed: protected groups of people, private individuals, contributors and users. No slurs. Aim upward, never downward.
+
+Placement:
+
+| Humor allowed                                                               | Humor not allowed                                                        |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Home page, overview pages and about pages                                   | Numbered steps                                                           |
+| The 404 page and other error pages                                          | Tables of values                                                         |
+| The footer and empty states                                                 | The commands themselves                                                  |
+| The introduction sentence of any page                                       | Warnings and cautions                                                    |
+| A clearly marked side note                                                  | Metadata that search results show, such as the `description` frontmatter |
+| Example data, such as file names and sample text                            |                                                                          |
+| Comments in code examples and next to commands, when the shell accepts them |                                                                          |
+| Troubleshooting headings                                                    |                                                                          |
+
+`src/content/docs/404.md` is an example: the first sentence states what happened, the joke follows, and the page gives the reader a way back.
+
 ### Frontmatter
 
 Substantive pages under `src/content/docs/tutorials/`, `src/content/docs/how-to/`, `src/content/docs/reference/`, and `src/content/docs/explanation/` must use the matching `docType` value and a non-empty `description`. Section/index pages may omit `docType`.
