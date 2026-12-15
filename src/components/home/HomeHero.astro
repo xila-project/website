@@ -209,13 +209,7 @@ const milestones = [
 
         <div class="home-captures">
           {captures.map(({ id, label, alt }, index) => (
-            <div
-              id={`home-capture-${id}`}
-              role="tabpanel"
-              aria-labelledby={`home-tab-${id}`}
-              tabindex="0"
-              hidden={index > 0}
-            >
+            <div id={`home-capture-${id}`} hidden={index > 0}>
               <Screen
                 src={`/screens/${id}.webp`}
                 alt={alt}

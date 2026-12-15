@@ -79,3 +79,17 @@ test("the serial log excerpt holds no personal data", () => {
     "the launch grids need the same number of guests in each cycle",
   );
 });
+
+// Without JavaScript the tab lists of the home page are hidden. The shared
+// tab script (src/scripts/tabs.ts) gives each panel its role, its name and
+// its place in the focus order, so the markup must not (issue #276).
+test("the markup of the home page panels has no tab panel role", () => {
+  for (const name of ["HomeHero", "HomeApplications", "HomeStart"]) {
+    const source = fs.readFileSync(
+      new URL(`../src/components/home/${name}.astro`, import.meta.url),
+      "utf8",
+    );
+    // An attribute in the markup, not the CSS selector `[role="tabpanel"]`.
+    assert.doesNotMatch(source, /(?<!\[)role="tabpanel"/, name);
+  }
+});
