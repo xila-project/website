@@ -23,9 +23,10 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0017   | Install packages on a board from the catalog over Web Serial                | Accepted                                                  | 2026-12-14 |
 | 0018   | Offer the browser demonstration and the board flasher in one header menu    | Accepted, with the flasher destination superseded by 0019 | 2026-12-15 |
 | 0019   | Give the board flasher its own page                                         | Accepted                                                  | 2026-12-15 |
-| 0020   | Show the product and tested facts on the home page                          | Accepted                                                  | 2026-12-15 |
+| 0020   | Show the product and tested facts on the home page                          | Superseded by 0026                                        | 2026-12-15 |
 | 0021   | Limit documentation prose width                                             | Accepted                                                  | 2026-12-15 |
 | 0022   | Keep the recent assets of the previous deployment                           | Accepted                                                  | 2026-12-15 |
 | 0023   | Base the visual design on the "Signal paths" concept with one set of tokens | Accepted                                                  | 2026-12-15 |
 | 0024   | Restyle the header after the "Signal paths" concept                         | Accepted                                                  | 2026-12-15 |
 | 0025   | Show captures of the shell at an integer scale                              | Accepted                                                  | 2026-12-15 |
+| 0026   | Build the home page from the approved "Signal paths" prototype              | Accepted                                                  | 2026-12-15 |

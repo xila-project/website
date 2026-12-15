@@ -1,0 +1,121 @@
+/*
+ * Shared rules of the home page sections (decision record 0026): the page
+ * width, the labels, the actions and the two modes of the copy.
+ *
+ * Every section root has the class `not-content`, so the Markdown styles of
+ * Starlight do not apply to it.
+ */
+
+/*
+ * The home page sections use the whole width of the page: the content panel
+ * of the splash template loses its width limit and its side padding. The
+ * Markdown content that follows the sections keeps the width of the splash
+ * template.
+ */
+main:has(.home-hero) .content-panel {
+  padding: 0;
+}
+
+main:has(.home-hero) .sl-container {
+  max-width: none;
+}
+
+main:has(.home-hero) .sl-container > :not(.home-hero) {
+  max-width: 67.5rem;
+  margin-inline: auto;
+  padding-inline: var(--sl-content-pad-x);
+}
+
+.home-wrap {
+  --home-gutter: clamp(16px, 5.55vw, 80px);
+  width: min(100% - 2 * var(--home-gutter), 80rem);
+  margin-inline: auto;
+}
+
+/* A label above a heading: Geist Mono with a square of the signal colour. */
+.home-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted-foreground);
+  font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+}
+
+.home-kicker::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--xila-signal);
+}
+
+/* Actions: a solid ink button, an outlined button and a text link. */
+.home-button,
+.home-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.32;
+  text-decoration: none;
+}
+
+.home-button {
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--foreground);
+  border-radius: var(--xila-radius-control);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.home-button.secondary {
+  border-color: var(--muted-foreground);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.home-button:hover {
+  background: color-mix(in oklab, var(--foreground) 86%, var(--background));
+}
+
+.home-button.secondary:hover {
+  background: var(--xila-hover);
+}
+
+.home-line {
+  color: var(--foreground);
+}
+
+.home-line:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.home-line svg {
+  color: var(--xila-signal-text);
+}
+
+.home-button svg,
+.home-line svg {
+  flex: none;
+  transition: transform var(--xila-duration) var(--xila-ease);
+}
+
+:is(.home-button, .home-line):hover svg {
+  transform: translateX(3px);
+}
+
+:is(.home-button, .home-line):focus-visible {
+  outline: 3px solid var(--xila-signal-text);
+  outline-offset: 3px;
+}
+
+/* A control that needs the page script stays hidden without it. */
+:root:not([data-xila-script]) .home-script {
+  display: none;
+}
