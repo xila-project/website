@@ -1,0 +1,149 @@
+---
+/*
+ * The Datasheet mode switch of the header (decision record 0028). It hides
+ * the jokes and the artwork of the home page and keeps the specifications,
+ * the commands and the sources.
+ *
+ * The head script of astro.config.mjs sets `data-datasheet="on"` on the root
+ * element before the page is drawn, so the page and the switch show the
+ * stored mode at once. The switch needs a script, so it stays hidden
+ * without one. Without storage, the mode lasts until the page is left.
+ *
+ * The header has no room for the switch below 1100 pixels (68.75rem), so the
+ * home page places a second switch in its first screen. `placement` selects
+ * the widths at which each one shows.
+ */
+interface Props {
+  placement: "header" | "page";
+}
+
+const { placement } = Astro.props;
+---
+
+<button
+  type="button"
+  role="switch"
+  aria-checked="false"
+  class:list={["datasheet-switch", placement]}
+  data-datasheet-switch
+>
+  <span>Datasheet mode</span><span
+    class="datasheet-switch-track"
+    aria-hidden="true"></span>
+</button>
+<script is:inline>
+  document.currentScript.previousElementSibling.setAttribute(
+    "aria-checked",
+    String(document.documentElement.dataset.datasheet === "on"),
+  );
+</script>
+
+<style>
+  .datasheet-switch {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--xila-header-button);
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: var(--xila-radius-control);
+    background: none;
+    color: var(--foreground);
+    font: 500 var(--xila-text-small) / 1 var(--sl-font);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  :global(:root:not([data-xila-script])) .datasheet-switch {
+    display: none;
+  }
+
+  .datasheet-switch:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .datasheet-switch-track {
+    display: flex;
+    width: 40px;
+    height: 22px;
+    padding: 3px;
+    border: 1px solid var(--muted-foreground);
+    border-radius: 11px;
+  }
+
+  .datasheet-switch-track::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--foreground);
+    transition: transform var(--xila-duration) var(--xila-ease);
+  }
+
+  .datasheet-switch:hover .datasheet-switch-track {
+    box-shadow: 0 0 0 2px var(--border);
+  }
+
+  :global(:root[data-datasheet="on"]) .datasheet-switch-track {
+    border-color: var(--foreground);
+    background: var(--foreground);
+  }
+
+  :global(:root[data-datasheet="on"]) .datasheet-switch-track::before {
+    background: var(--background);
+    transform: translateX(18px);
+  }
+
+  .datasheet-switch.page {
+    padding-inline: 0;
+  }
+
+  @media (max-width: 68.74rem) {
+    .datasheet-switch.header {
+      display: none;
+    }
+  }
+
+  @media (min-width: 68.75rem) {
+    .datasheet-switch.page {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = "xila-datasheet";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>(
+    "[data-datasheet-switch]",
+  );
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const root = document.documentElement;
+      const on = root.dataset.datasheet !== "on";
+      // Keep the first visible section in place while the page changes.
+      const headerBottom =
+        document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+      const anchor = [...document.querySelectorAll("main section, footer")].find(
+        (element) => element.getBoundingClientRect().bottom > headerBottom + 1,
+      );
+      const anchorTop = anchor?.getBoundingClientRect().top;
+      if (on) root.dataset.datasheet = "on";
+      else delete root.dataset.datasheet;
+      // The home page has two switches, one for each range of widths.
+      for (const other of buttons)
+        other.setAttribute("aria-checked", String(on));
+      try {
+        if (on) localStorage.setItem(STORAGE_KEY, "on");
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Without storage, the mode lasts until the page is left.
+      }
+      if (anchor && anchorTop !== undefined && window.scrollY > 0)
+        window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
+    });
+  }
+</script>

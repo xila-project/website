@@ -9,6 +9,7 @@
  * reaches it.
  */
 import "../../styles/home.css";
+import DatasheetSwitch from "../DatasheetSwitch.astro";
 import Screen from "../Screen.astro";
 import XilaSymbol from "../XilaSymbol.astro";
 import Arrow from "./Arrow.astro";
@@ -40,6 +41,12 @@ const captures = [
   },
 ];
 
+const specifications = [
+  "WT32-SC01 and WT32-SC01 Plus",
+  "480 × 320 touch screen",
+  "WAMR classic",
+];
+
 const registry = await registrySummary();
 const [plusTest, classicTest] = STRESS_TESTS;
 const testMilestone = (test: (typeof STRESS_TESTS)[number]) =>
@@ -61,15 +68,25 @@ const milestones = [
   <div class="home-wrap home-hero-layout">
     <div class="home-hero-grid">
       <div class="home-hero-text">
-        <p class="home-kicker">
+        <p class="home-kicker home-pitch">
           Open-source operating system in Rust
         </p>
         <h1 id="_top" data-page-title>
-          Give your ESP32 a desk job<span class="home-period">.</span>
+          <span class="home-pitch"
+            >Give your ESP32 a desk job<span class="home-period">.</span></span
+          ><span class="home-technical">Xila for microcontrollers</span>
         </h1>
-        <p class="home-hero-lead">
+        <p class="home-hero-lead home-pitch">
           Xila runs WebAssembly applications on both WT32-SC01 boards. Try the
           desktop in this tab. No board required.
+        </p>
+        <p class="home-hero-specifications home-technical">
+          {specifications.map((item, index) => (
+            <>
+              {index > 0 && " · "}
+              <span>{item}</span>
+            </>
+          ))}
         </p>
         <div class="home-hero-actions">
           <a class="home-button" href={DEMONSTRATION_PAGE}>
@@ -79,12 +96,15 @@ const milestones = [
             Flash a board<Arrow />
           </a>
         </div>
-        <a class="home-line home-hero-source" href="https://github.com/xila-project/core">
-          Read the source<Arrow />
-        </a>
+        <div class="home-hero-source">
+          <a class="home-line" href="https://github.com/xila-project/core">
+            Read the source<Arrow />
+          </a>
+          <DatasheetSwitch placement="page" />
+        </div>
       </div>
 
-      <div class="home-hero-media">
+      <div class="home-hero-media home-pitch">
         <svg
           class="home-traces"
           aria-hidden="true"
@@ -159,9 +179,9 @@ const milestones = [
 
         {/*
          * Decide before the captures are parsed whether the boot animation
-         * plays: once per browser session, never under reduced motion.
-         * Without session storage it does not play. If the page script does
-         * not start it, the desk shows after 4 seconds.
+         * plays: once per browser session, never under reduced motion or in
+         * Datasheet mode. Without session storage it does not play. If the
+         * page script does not start it, the desk shows after 4 seconds.
          */}
         <script is:inline>
           (() => {
@@ -175,6 +195,7 @@ const milestones = [
             }
             if (
               play &&
+              root.dataset.datasheet !== "on" &&
               !matchMedia("(prefers-reduced-motion: reduce)").matches
             ) {
               root.dataset.bootsplash = "waiting";
@@ -233,7 +254,7 @@ const milestones = [
     </div>
 
     <div
-      class="home-ticker"
+      class="home-ticker home-pitch"
       role="region"
       aria-label="Project milestones"
     >
@@ -296,13 +317,23 @@ const milestones = [
     color: var(--xila-signal-text);
   }
 
-  .home-hero-lead {
+  .home-hero-lead,
+  .home-hero-specifications {
     max-width: 38ch;
     margin: 26px 0 0;
     color: var(--muted-foreground);
     font-size: clamp(18px, 1.44vw, 22px);
     line-height: 1.52;
     text-wrap: pretty;
+  }
+
+  .home-hero-specifications span {
+    white-space: nowrap;
+  }
+
+  .home-hero-specifications {
+    max-width: none;
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
   }
 
   .home-hero-actions {
@@ -313,6 +344,12 @@ const milestones = [
   }
 
   .home-hero-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    width: 100%;
     margin-top: auto;
   }
 
@@ -716,6 +753,45 @@ const milestones = [
     }
   }
 
+  /* Datasheet mode: the headline, the specifications and the actions only. */
+  :global(:root[data-datasheet="on"]) .home-hero-layout {
+    min-height: 0;
+    padding-block: 32px 36px;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-hero-text {
+    display: block;
+  }
+
+  :global(:root[data-datasheet="on"]) h1 {
+    max-width: none;
+    font-size: clamp(29px, 4vw, 48px);
+    letter-spacing: -0.035em;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-hero-specifications {
+    margin-top: 12px;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-hero-grid {
+    display: block;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-hero-actions {
+    display: inline-flex;
+    margin: 18px 12px 0 0;
+    vertical-align: middle;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-hero-actions :global(.home-button) {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-hero-source {
+    margin-top: 18px;
+  }
 </style>
 
 <script>

@@ -18,7 +18,8 @@ export function startHomeHero() {
   const hero = document.querySelector<HTMLElement>(".home-hero");
   if (!hero) return;
   const root = document.documentElement;
-  const canMove = () => !reducedMotion.matches;
+  const canMove = () =>
+    !reducedMotion.matches && root.dataset.datasheet !== "on";
 
   // The boot animation over the desk.
   const control = hero.querySelector<HTMLButtonElement>(
@@ -112,7 +113,10 @@ export function startHomeHero() {
     }, MILESTONE_INTERVAL);
   }
 
-  // Reduced motion stops the animation at once.
+  // Datasheet mode and reduced motion stop the animation at once.
+  new MutationObserver(() => {
+    if (!canMove()) stopBootsplash();
+  }).observe(root, { attributeFilter: ["data-datasheet"] });
   reducedMotion.addEventListener("change", () => {
     if (!canMove()) stopBootsplash();
   });

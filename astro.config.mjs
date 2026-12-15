@@ -151,10 +151,13 @@ export default defineConfig({
       sidebar,
       head: [
         // Runs before the page is drawn: marks that scripts run, so controls
-        // that need a script can show without a layout shift.
+        // that need a script can show, and applies the stored Datasheet mode
+        // (decision record 0028) without a layout shift. Storage can be
+        // unavailable, for example in a private window.
         {
           tag: "script",
-          content: 'document.documentElement.dataset.xilaScript=""',
+          content:
+            'document.documentElement.dataset.xilaScript="";try{if(localStorage.getItem("xila-datasheet")==="on")document.documentElement.dataset.datasheet="on"}catch{}',
         },
         // The two faces of the site (decision record 0023). The text face and
         // the code face are needed on every page, so they load first.
