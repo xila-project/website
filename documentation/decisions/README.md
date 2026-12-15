@@ -33,3 +33,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0027   | Play the boot animation of Xila on the home page                            | Accepted                                                  | 2026-12-15 |
 | 0028   | Offer a Datasheet mode on the home page                                     | Accepted                                                  | 2026-12-15 |
 | 0029   | Publish the hardware test record from one data file                         | Accepted                                                  | 2026-12-15 |
+| 0030   | Present the direction of the project to device makers                       | Accepted                                                  | 2026-12-15 |

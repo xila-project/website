@@ -12,8 +12,11 @@
 import { LinkButton } from "starlight-theme-black/components";
 import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
 import HomeApplications from "./home/HomeApplications.astro";
+import HomeComparison from "./home/HomeComparison.astro";
+import HomeDeviceMakers from "./home/HomeDeviceMakers.astro";
 import HomeHardware from "./home/HomeHardware.astro";
 import HomeHero from "./home/HomeHero.astro";
+import HomePackages from "./home/HomePackages.astro";
 import HomeTests from "./home/HomeTests.astro";
 
 const route = Astro.locals.starlightRoute;
@@ -36,6 +39,9 @@ if (hero && actions.length > 0) {
       <HomeHardware />
       <HomeTests />
       <HomeApplications />
+      <HomePackages />
+      <HomeComparison />
+      <HomeDeviceMakers />
     </>
   ) : (
     <div class="hero-copy">

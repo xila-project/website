@@ -1,0 +1,224 @@
+---
+/*
+ * The package verification section of the home page (decision record 0026):
+ * the size of a package signature, the trust chain from the root key to the
+ * file hashes, and what the installer verifies today and where it runs.
+ *
+ * The signature size is the hybrid suite `ed25519+slh-dsa-sha2-128s` of
+ * package_manager (`crates/verification/README.md`), which the registry
+ * requires for every key (`package_policy` of `root.json`).
+ */
+import Arrow from "./Arrow.astro";
+import { registrySummary } from "../../data/registry-summary";
+
+const registry = await registrySummary();
+
+const chain = [
+  {
+    title: "Root key",
+    text: "The device pins the root key. It verifies root.json, the signed list of repository keys.",
+  },
+  {
+    title: "Repository key",
+    text: "It signs the index and every registry entry.",
+  },
+  {
+    title: "Registry entry",
+    text: "It pins the archive URL, size and SHA-256 digest, and the package key.",
+  },
+  {
+    title: "Package key",
+    text: "The installer checks the signature of the manifest with the pinned package key.",
+  },
+  {
+    title: "Signed manifest",
+    text: "It lists the SHA-256 digest of each file.",
+  },
+  {
+    title: "File hashes",
+    text: "The installer checks each file against the manifest.",
+  },
+];
+---
+
+<section
+  class="home-section home-ink not-content"
+  aria-labelledby="home-packages-title"
+>
+  <div class="home-wrap home-section-layout">
+    <div class="home-packages-grid">
+      <div>
+        <p class="home-kicker">Package verification</p>
+        <h2 id="home-packages-title">
+          <span class="home-pitch">Even Clock needs a signature.</span><span
+            class="home-technical">Registry verification</span
+          >
+        </h2>
+        <p class="home-lead home-pitch">
+          The signature alone takes 7,921 bytes. That is a lot of paperwork to
+          tell the time.
+        </p>
+        <p class="home-technical">Signature size · 7,921 bytes</p>
+        <p class="home-suite">Ed25519 + SLH-DSA-SHA2-128s</p>
+        <a class="home-line" href="/packages/">
+          {
+            registry
+              ? `Browse ${registry.packageCount} signed packages`
+              : "Browse the signed packages"
+          }<Arrow />
+        </a>
+      </div>
+      <figure class="home-chain" aria-labelledby="home-chain-caption">
+        <figcaption id="home-chain-caption" class="sr-only">
+          Trust chain of an install from the registry
+        </figcaption>
+        <ol>
+          {
+            chain.map((step) => (
+              <li>
+                <strong>{step.title}</strong>
+                <p>{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </figure>
+    </div>
+    <p class="home-note">
+      So far, a board has run only the last two checks of this chain: the
+      package signature and the file hashes. On 9 December 2026, on a WT32-SC01
+      with Platforms 75cd32d, the package command installed a local archive with
+      a pinned hybrid key: the signature check took 183.6 ms (<a
+        href="https://github.com/xila-project/package_manager/issues/123"
+        >package_manager issue 123</a
+      >). The full chain runs in an install from the registry, which no board
+      has run yet, and the HTTPS client of the boards does not verify server
+      certificates yet (<a
+        href="https://github.com/xila-project/platforms/issues/186"
+        >Platforms issue 186</a
+      >).
+    </p>
+  </div>
+</section>
+
+<style>
+  .home-packages-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 32px 6vw;
+  }
+
+  .home-suite {
+    margin-top: 20px;
+    color: var(--xila-signal-text);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-suite + .home-line {
+    margin-top: 14px;
+  }
+
+  .home-chain {
+    margin: 0;
+    padding: 24px 32px;
+    border-radius: var(--xila-radius-large);
+    background: var(--muted);
+  }
+
+  /* A copper trace joins the six steps of the chain. */
+  .home-chain ol {
+    margin: 0;
+    padding: 0 0 0 9px;
+    list-style: none;
+  }
+
+  .home-chain li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 18px 36px;
+    border-left: 1px solid #8e8f91;
+  }
+
+  .home-chain li:last-child {
+    padding-bottom: 0;
+    border-color: transparent;
+  }
+
+  .home-chain li::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    background: var(--xila-signal);
+    outline: 6px solid var(--muted);
+  }
+
+  .home-chain strong {
+    color: var(--foreground);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .home-chain p {
+    margin-top: 4px;
+    line-height: 1.42;
+  }
+
+  .home-note {
+    max-width: none;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-note a {
+    color: var(--foreground);
+  }
+
+  @media (max-width: 1023px) {
+    .home-packages-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 719px) {
+    .home-chain {
+      padding: 24px 14px;
+    }
+
+    .home-chain li {
+      padding: 0 0 12px 22px;
+    }
+
+    .home-chain strong {
+      font-size: 18px;
+    }
+
+    .home-note {
+      font-size: var(--xila-text-label);
+    }
+  }
+
+  :global(:root[data-datasheet="on"]) .home-chain {
+    padding: 0;
+    background: none;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-chain li {
+    padding-bottom: 10px;
+  }
+
+  :global(:root[data-datasheet="on"]) .home-chain li::before {
+    background: var(--foreground);
+    outline-color: var(--background);
+  }
+
+  :global(:root[data-datasheet="on"]) .home-chain strong {
+    font-size: 17px;
+  }
+</style>
