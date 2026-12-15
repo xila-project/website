@@ -42,10 +42,20 @@ import ThemeSiteTitle from "starlight-theme-black/overrides/SiteTitle.astro";
     align-items: center;
   }
 
-  /* The theme otherwise removes the brand entirely below 1024px. */
+  /* The theme otherwise removes the brand entirely below 1024px. The brand
+     lockup is 26 pixels high on small screens and 32 pixels from 1024
+     pixels (decision record 0024). */
   .site-title-block :global(.site-title) {
     display: flex;
     flex-shrink: 0;
+  }
+
+  /* The theme limits the logo to a 32 pixel square. */
+  .site-title-block :global(.site-title img) {
+    width: auto;
+    max-width: none;
+    height: 1.625rem;
+    max-height: none;
   }
 
   @media (max-width: 1023px) {
@@ -54,21 +64,93 @@ import ThemeSiteTitle from "starlight-theme-black/overrides/SiteTitle.astro";
     }
   }
 
-  @media (max-width: 26rem) {
-    /* The trigger retains its screen-reader label beside the brand. */
-    .site-title-block :global(black-menu-button .label) {
-      display: none;
+  @media (max-width: 25rem) {
+    .site-title-block {
+      --sl-nav-gap: 0.5rem;
     }
   }
 
+  @media (max-width: 22rem) {
+    .site-title-block {
+      --sl-nav-gap: 0.25rem;
+    }
+  }
+
+  /* The menu button: a square icon button with a hairline
+     (--xila-header-button). The theme's text label is hidden; the button keeps its
+     screen-reader label. The focus ring is in src/styles/xila.css. */
+  .site-title-block :global(black-menu-button button) {
+    box-sizing: border-box;
+    justify-content: center;
+    width: var(--xila-header-button);
+    height: var(--xila-header-button);
+    /* Room for the focus ring inside the title wrapper, which clips. */
+    margin: 0 0.25rem 0 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
+  }
+
+  .site-title-block :global(black-menu-button button:hover) {
+    background-color: var(--xila-hover);
+  }
+
+  .site-title-block :global(black-menu-button .label) {
+    display: none;
+  }
+
+  /* The mobile menu sheet: section labels in the code face, links of 44
+     pixels separated by hairlines. */
+  .site-title-block :global(.mobile-nav-content) {
+    gap: 1.5rem;
+    padding: 1rem var(--sl-nav-pad-x) 2rem;
+  }
+
+  .site-title-block :global(.mobile-nav-section) {
+    gap: 0.25rem;
+  }
+
+  .site-title-block :global(.mobile-nav-label) {
+    color: var(--muted-foreground);
+    font-family: var(--sl-font-mono);
+    font-size: var(--xila-text-label);
+    font-weight: 400;
+  }
+
+  .site-title-block :global(.mobile-nav-links) {
+    gap: 0;
+  }
+
+  .site-title-block :global(.mobile-nav-links a) {
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
   /* The current item of the mobile menu: an underline, which does not rely
-     on colour. */
-  .site-title-block :global(.mobile-nav-links a[aria-current]) {
+     on colour, and a square of the signal colour. */
+  .site-title-block :global(.mobile-nav-links a[aria-current]),
+  .site-title-block :global(.mobile-nav-links a[data-active="true"]) {
     text-decoration: underline 2px;
     text-underline-offset: 0.3em;
   }
 
+  .site-title-block :global(.mobile-nav-links a[aria-current]::after),
+  .site-title-block :global(.mobile-nav-links a[data-active="true"]::after) {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--xila-signal);
+  }
+
   @media (min-width: 1024px) {
+    .site-title-block :global(.site-title img) {
+      height: 2rem;
+    }
+
     /* The theme's links are replaced by the header's centered navigation.
        Its mobile menu button is hidden by the theme at this width, but the
        element would still take a gap. */

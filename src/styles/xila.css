@@ -182,8 +182,51 @@ site-search > button > kbd > kbd,
   }
 }
 
+/*
+ * Header (decision record 0024): 56 pixels high on small screens and 72
+ * pixels from 1024 pixels, with a hairline under it.
+ */
+:root {
+  --sl-nav-height: 3.5rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --sl-nav-height: 4.5rem;
+  }
+}
+
+/*
+ * The side of the square icon buttons of the header (menu, search, social
+ * links, theme): 44 pixels for touch, 40 pixels below 400 pixels and 36
+ * pixels below 352 pixels, so that every button fits down to a width of 320
+ * pixels with a classic scroll bar, and 40 pixels from 1024 pixels.
+ */
+:root {
+  --xila-header-button: 2.75rem;
+}
+
+@media (max-width: 25rem) {
+  :root {
+    --xila-header-button: 2.5rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  :root {
+    --xila-header-button: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --xila-header-button: 2.5rem;
+  }
+}
+
 header.header {
   padding-inline: calc(var(--xila-frame-gutter) + var(--sl-nav-pad-x));
+  border-bottom: 1px solid var(--border);
 }
 
 .main-frame {

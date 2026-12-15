@@ -104,8 +104,10 @@ import Default from "@astrojs/starlight/components/Search.astro";
     }
     site-search > button[data-open-modal] {
       justify-content: center;
-      width: 2rem;
+      width: var(--xila-header-button);
+      height: var(--xila-header-button);
       padding: 0;
+      border-radius: var(--xila-radius-control);
       background-color: transparent;
       color: var(--foreground);
     }
@@ -148,9 +150,15 @@ import Default from "@astrojs/starlight/components/Search.astro";
     }
   }
 
-  /* Header button: show the magnifier and the shortcut keys. */
+  /* Header button: show the magnifier and the shortcut keys, in a field
+     with a hairline, 40 pixels high, without the theme's separator. */
   @media (min-width: 48rem) {
+    site-search::after {
+      display: none;
+    }
     site-search > button[data-open-modal] {
+      height: var(--xila-header-button);
+      border-radius: var(--xila-radius-control);
       gap: 0.5rem;
       border: 1px solid var(--border);
       background-color: transparent;

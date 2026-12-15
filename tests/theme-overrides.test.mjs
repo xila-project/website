@@ -41,3 +41,18 @@ test("the theme still renders the markup that gets the accessible name", () => {
       "src/components/PagefindIgnoreMarkdownActions.astro.",
   );
 });
+
+// The theme sets `all: unset` on the mobile menu button, which removes its
+// focus indicator (website#249). The header restyle keeps the focus rule of
+// xila.css, so a keyboard user still sees where the focus is.
+test("the mobile menu button keeps a visible focus ring", () => {
+  const css = fs.readFileSync(
+    new URL("../src/styles/xila.css", import.meta.url),
+    "utf8",
+  );
+  const rule = css.match(
+    /black-menu-button button:focus-visible\s*\{([^}]*)\}/,
+  );
+  assert.ok(rule, "xila.css has no focus rule for the mobile menu button.");
+  assert.match(rule[1], /outline:\s*2px solid var\(--foreground\)/);
+});
