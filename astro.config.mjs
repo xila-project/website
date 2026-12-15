@@ -77,9 +77,12 @@ export default defineConfig({
       title: "Xila",
       description: "An open-source operating system for embedded world",
       favicon: "/images/favicon.svg",
+      // The horizontal lockup of the brand: the symbol and the name in one
+      // reviewed drawing, in place of the symbol and a text title.
       logo: {
-        light: "./public/images/logo_light.svg",
-        dark: "./public/images/logo_dark.svg",
+        light: "./public/images/xila-horizontal-ink.svg",
+        dark: "./public/images/xila-horizontal-white.svg",
+        replacesTitle: true,
       },
       plugins: [
         starlightThemeBlack({

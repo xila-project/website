@@ -22,15 +22,9 @@
       width="24"
       height="24"
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      class="size-4.5"
-      ><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"
-      ></path><path d="M12 3l0 18"></path><path d="M12 9l4.65 -4.65"></path><path d="M12 14.3l7.37 -7.37"></path><path
-        d="M12 19.6l8.85 -8.85"></path></svg
+      aria-hidden="true"
+      ><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"
+      ></circle><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"></path></svg
     >
 
     <span class="sr-only">Toggle theme</span>
@@ -43,8 +37,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
+    width: var(--xila-header-button);
+    height: var(--xila-header-button);
     border-radius: var(--xila-radius-control);
     cursor: pointer;
     color: var(--foreground);
@@ -56,8 +50,8 @@
   }
   svg {
     flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
+    width: 1.25rem;
+    height: 1.25rem;
     pointer-events: none;
   }
 </style>
