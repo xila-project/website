@@ -11,7 +11,7 @@ pagefind: false
 hero: {}
 ---
 
-import { Card, CardGrid, TabItem, Tabs } from "@astrojs/starlight/components";
+import { CardGrid, TabItem, Tabs } from "@astrojs/starlight/components";
 import DemonstrationLanguages from "@/components/DemonstrationLanguages.astro";
 import IconLinkCard from "@/components/IconLinkCard.astro";
 
@@ -51,17 +51,6 @@ import IconLinkCard from "@/components/IconLinkCard.astro";
 
   </TabItem>
 </Tabs>
-
-## Why Xila
-
-<CardGrid>
-  <Card title="Signed packages" icon="padlock">
-    The registry at `registry.xila.dev` signs every package entry, and the
-    [package catalog](/packages/) lists them. Before the `package` command
-    installs a package, it verifies the signature chain from the root key to the
-    package key and the SHA-256 digest of each file.
-  </Card>
-</CardGrid>
 
 ## Explore the documentation
 

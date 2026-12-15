@@ -18,10 +18,11 @@ The home page has these sections, in this order:
 2. Tested hardware: one cell for each KiB of the 256 KiB of RAM of the Arduino Nano 33 BLE, and a table of the three tested boards.
 3. Hardware tests: the guest starts of the stress test of each WT32-SC01 board, a replay of the boot log of the WT32-SC01 Plus, and the method and firmware of the test (record 0029).
 4. Applications: a gallery of captures and four numbered reasons to build for Xila (P01 to P04).
-5. Package verification: the size of a package signature and the trust chain from the root key to the file hashes.
+5. Package verification: the size of a package signature, the trust chain from the root key to the file hashes, and what the installer verifies today and where it runs.
 6. Runtime comparison: one documented code loading path for Xila, Zephyr and Linux without a memory management unit, each with its primary source.
-7. Get started: tabs for the browser, a board, the three templates and the package installer, with the real commands.
-8. Footer: a closing call to the browser version and a directory of links, on every page.
+7. For device makers: the direction of the project, a status list with three labels and a contact address (record 0030).
+8. Get started: tabs for the browser, a board, the three templates and the package installer, with the real commands.
+9. Footer: a closing call to the browser version and a directory of links, on every page.
 
 The sections land one pull request at a time. Until a section lands, the earlier Markdown content of the page stays below the sections that exist.
 

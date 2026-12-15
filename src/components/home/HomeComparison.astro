@@ -1,0 +1,190 @@
+---
+/*
+ * The runtime comparison of the home page (decision record 0026): one
+ * documented code loading path for Xila, Zephyr and Linux without a memory
+ * management unit, each with its primary source. The joke stays in the
+ * introduction. The rows compare loading paths only: the sources give no
+ * comparable memory requirements.
+ */
+import Arrow from "./Arrow.astro";
+
+const rows = [
+  {
+    system: "Xila on the WT32-SC01 boards",
+    code: "WebAssembly guest",
+    path: "The WAMR classic interpreter runs a module from the file system.",
+    source: "Xila Wasm runtime",
+    href: "/reference/wasm-runtime/",
+  },
+  {
+    system: "Zephyr with LLEXT",
+    code: "ELF extension",
+    path: "Zephyr loads a precompiled ELF extension and links it with the main binary.",
+    source: "Zephyr documentation",
+    href: "https://docs.zephyrproject.org/latest/services/llext/index.html",
+  },
+  {
+    system: "Linux without an MMU",
+    code: "Executable started with execve()",
+    path: "The binary format driver maps the executable with the mmap() routines of the kernel.",
+    source: "Linux kernel documentation",
+    href: "https://docs.kernel.org/admin-guide/mm/nommu-mmap.html",
+  },
+];
+---
+
+<section class="home-section not-content" aria-labelledby="home-comparison-title">
+  <div class="home-wrap home-section-layout">
+    <div>
+      <p class="home-kicker">Runtime comparison</p>
+      <h2 id="home-comparison-title">
+        <span class="home-pitch">What happens when you load code?</span><span
+          class="home-technical">Code loading paths</span
+        >
+      </h2>
+      <p class="home-lead home-pitch">
+        We compared three ways to load code. Notice how well we do when we pick
+        the columns.
+      </p>
+    </div>
+    <table class="home-comparison">
+      <caption class="sr-only">One documented code loading path for each system</caption>
+      <thead>
+        <tr>
+          <th scope="col">System</th>
+          <th scope="col">Code</th>
+          <th scope="col">Loading path</th>
+          <th scope="col">Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.system}</th>
+              <td>{row.code}</td>
+              <td>{row.path}</td>
+              <td>
+                <a class="home-line" href={row.href}>
+                  {row.source}
+                  <Arrow />
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="home-note">
+      Each row describes one documented path. LLEXT means Linkable Loadable
+      Extensions. MMU means memory management unit. The sources give no
+      comparable memory requirements, so the table compares none.
+    </p>
+  </div>
+</section>
+
+<style>
+  h2 {
+    max-width: none;
+  }
+
+  .home-comparison {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+  }
+
+  .home-comparison :is(th, td) {
+    padding: 22px 16px 22px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .home-comparison thead th {
+    padding-block: 12px;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-comparison thead th:nth-child(3) {
+    width: 40%;
+  }
+
+  .home-comparison tr > :last-child {
+    width: 19%;
+    padding-right: 0;
+  }
+
+  .home-comparison tbody th {
+    color: var(--foreground);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .home-comparison td {
+    color: var(--muted-foreground);
+  }
+
+  .home-comparison td:nth-child(2) {
+    font: 400 var(--xila-text-small) / 1.6 var(--sl-font-mono);
+  }
+
+  .home-comparison .home-line {
+    min-height: 0;
+    font-size: var(--xila-text-small);
+  }
+
+  .home-note {
+    max-width: none;
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  @media (max-width: 1023px) {
+    .home-comparison {
+      table-layout: auto;
+    }
+  }
+
+  /* Below 720 pixels each system is a block. */
+  @media (max-width: 719px) {
+    .home-comparison,
+    .home-comparison tbody,
+    .home-comparison tr,
+    .home-comparison :is(th, td) {
+      display: block;
+      width: auto;
+    }
+
+    .home-comparison thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .home-comparison tr {
+      padding-block: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .home-comparison tr > :last-child {
+      width: auto;
+    }
+
+    .home-comparison :is(th, td) {
+      padding: 2px 0;
+      border: 0;
+    }
+
+    .home-comparison td:nth-child(2) {
+      color: var(--xila-signal-text);
+    }
+
+    .home-note {
+      font-size: var(--xila-text-label);
+    }
+  }
+</style>
