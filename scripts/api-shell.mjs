@@ -52,7 +52,7 @@ export function applyShellToPage(html) {
     .replace(
       "</head>",
       `<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">` +
-        `<link rel="stylesheet" href="/fonts/montserrat.css">` +
+        `<link rel="stylesheet" href="/fonts/fonts.css">` +
         `<link rel="stylesheet" href="/styles/api-colors.css">` +
         `<link rel="stylesheet" href="${assets}/shell.css"></head>`,
     );

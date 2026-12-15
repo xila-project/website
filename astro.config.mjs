@@ -147,10 +147,19 @@ export default defineConfig({
       },
       sidebar,
       head: [
-        {
+        // The two faces of the site (decision record 0023). The text face and
+        // the code face are needed on every page, so they load first.
+        { tag: "link", attrs: { rel: "stylesheet", href: "/fonts/fonts.css" } },
+        ...["Montserrat-normal", "GeistMono-normal"].map((name) => ({
           tag: "link",
-          attrs: { rel: "stylesheet", href: "/fonts/montserrat.css" },
-        },
+          attrs: {
+            rel: "preload",
+            href: `/fonts/${name}.woff2`,
+            as: "font",
+            type: "font/woff2",
+            crossorigin: "",
+          },
+        })),
         {
           tag: "link",
           attrs: { rel: "stylesheet", href: "/styles/api-colors.css" },
@@ -197,6 +206,8 @@ export default defineConfig({
         EditLink: "./src/components/EditLink.astro",
         Hero: "./src/components/Hero.astro",
         Footer: "./src/components/Footer.astro",
+        // Starlight's head without the Geist preloads of the theme.
+        Head: "./src/components/Head.astro",
         Header: "./src/components/Header.astro",
         LastUpdated: "./src/components/LastUpdated.astro",
         PageSidebar: "./src/components/PageSidebar.astro",
