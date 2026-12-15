@@ -1,0 +1,259 @@
+---
+/*
+ * The tested hardware section of the home page (decision record 0026): one
+ * cell for each KiB of RAM of the Arduino Nano 33 BLE, and the
+ * specifications of the three boards that a maintainer tested. The values
+ * come from src/data/hardware.ts.
+ */
+import Arrow from "./Arrow.astro";
+import { NANO_33_BLE, TESTED_BOARDS } from "../../data/hardware";
+
+/*
+ * 256 cells in 8 rows of 32. A 1 marks a cell of the signal colour: together
+ * they draw the digits "256", each on a grid of 5 by 7 cells.
+ */
+const PATTERN = [
+  "00000000000000000000000000000000",
+  "00000001110001111100001100000000",
+  "00000010001001000000010000000000",
+  "00000000001001111000100000000000",
+  "00000000010000000100111100000000",
+  "00000000100000000100100010000000",
+  "00000001000001000100100010000000",
+  "00000011111000111000011100000000",
+];
+
+const cells = PATTERN.flatMap((row, y) =>
+  [...row].map((mark, x) => ({ x: 2 + x * 20, y: 2 + y * 24, mark })),
+);
+
+const columns = [
+  ["Processor", "processor"],
+  ["Flash", "flash"],
+  ["LittleFS storage", "storage"],
+  ["Interface", "interface"],
+] as const;
+---
+
+<section
+  class="home-section home-ink not-content"
+  aria-labelledby="home-hardware-title"
+>
+  <div class="home-wrap home-section-layout">
+    <div class="home-pair">
+      <div>
+        <p class="home-kicker">Tested hardware</p>
+        <h2 id="home-hardware-title">
+          <span class="home-pitch">A shell in {NANO_33_BLE.ram} of RAM.</span
+          ><span class="home-technical">Board specifications</span>
+        </h2>
+        <p class="home-lead home-pitch">
+          The {NANO_33_BLE.name} boots to a USB login prompt. Finally, an Arduino
+          with trust issues.
+        </p>
+        <p>
+          <span class="home-pitch"
+            >The firmware of both WT32-SC01 boards starts the boot animation shown
+            above.</span
+          ><span class="home-technical"
+            >{NANO_33_BLE.name} · {NANO_33_BLE.ram} RAM · USB login.</span
+          > The Nano keeps files in flash. It has no display and no WebAssembly runtime.
+        </p>
+        <a class="home-line" href="/reference/supported-hardware/">
+          Check board support<Arrow />
+        </a>
+      </div>
+      <svg
+        class="home-memory home-pitch"
+        role="img"
+        aria-label={`256 cells represent the ${NANO_33_BLE.ram} of RAM of the ${NANO_33_BLE.name}, one cell for each KiB.`}
+        viewBox="0 0 640 190"
+      >
+        {
+          cells.map((cell) => (
+            <rect
+              class:list={{ mark: cell.mark === "1" }}
+              x={cell.x}
+              y={cell.y}
+              width="16"
+              height="19"
+              rx="2"
+            />
+          ))
+        }
+      </svg>
+    </div>
+    <!--
+      The explicit roles keep the table semantics below 720 pixels, where the
+      table elements change their display.
+    -->
+    <table class="home-boards" role="table">
+      <caption class="sr-only">Tested hardware</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">Board</th>
+          {
+            columns.map(([title]) => (
+              <th scope="col" role="columnheader">
+                {title}
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {
+          TESTED_BOARDS.map((board) => (
+            <tr role="row">
+              <th scope="row" role="rowheader">
+                {board.name}
+              </th>
+              {columns.map(([title, key]) => (
+                <td role="cell">
+                  <span class="home-boards-label">{title} </span>
+                  {board[key]}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .home-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 24px;
+  }
+
+  .home-pair > div {
+    max-width: 536px;
+  }
+
+  .home-pair p + p,
+  .home-pair p + .home-line {
+    margin-top: 14px;
+  }
+
+  .home-memory {
+    width: 100%;
+    height: auto;
+    fill: #38393a;
+  }
+
+  .home-memory .mark {
+    fill: var(--xila-signal);
+  }
+
+  .home-boards {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .home-boards :is(th, td) {
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .home-boards thead th {
+    padding-block: 12px;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-boards tbody th {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .home-boards td {
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-boards tr > :last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+
+  .home-boards-label {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .home-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-pair > div {
+      max-width: none;
+    }
+
+    .home-memory {
+      max-width: 560px;
+    }
+
+    .home-boards tbody th {
+      font-size: 16px;
+    }
+  }
+
+  /* Below 720 pixels each board is a block of label and value pairs. */
+  @media (max-width: 719px) {
+    .home-boards,
+    .home-boards tbody {
+      display: block;
+    }
+
+    .home-boards thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .home-boards tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      padding-block: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .home-boards :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+
+    .home-boards tbody th {
+      grid-column: 1 / -1;
+      margin-bottom: 4px;
+    }
+
+    .home-boards tr > :last-child {
+      text-align: left;
+    }
+
+    .home-boards-label {
+      display: block;
+      color: var(--muted-foreground);
+    }
+  }
+
+  :global(:root[data-datasheet="on"]) .home-boards :is(th, td) {
+    padding-block: 10px;
+  }
+
+  @media (max-width: 719px) {
+    :global(:root[data-datasheet="on"]) .home-boards :is(th, td) {
+      padding-block: 0;
+    }
+  }
+</style>
