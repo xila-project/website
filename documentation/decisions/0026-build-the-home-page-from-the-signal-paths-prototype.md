@@ -38,6 +38,12 @@ Rules for the first screen:
 - Text, arrows and focus rings in the signal colour use `--xila-signal-text`, a darker copper: `#AC3010` on light grounds (6.59:1 on the page, 5.99:1 on `--muted`) and `#FF8059` on dark grounds (7.64:1 and 6.76:1). `--xila-signal` stays for marks and traces, as record 0023 requires.
 - The headline is larger than `--xila-text-display`: 40 to 88 pixels, as in the prototype. It is the only text of that size.
 
+Rules for the applications section:
+
+- The gallery shows four captures of `public/screens/` (Story Writer, Activity, Clock, Serpent) in tabs, labelled "Browser captures". The tab icons are 48 pixel parts of `desk.webp`, which the first screen already loads, so the gallery adds no icon files.
+- Below 1024 pixels the gallery comes before the four reasons, and below 720 pixels it reaches the edges of the screen. It then covers about a quarter of the section at 390 pixels, which the design gate of the prototype asked for.
+- Each reason (P01 to P04) starts on the left edge of the column: the number, the heading, one sentence and a link to the page that gives the details. The sentences say what Xila does today. They do not claim isolation or security beyond what the linked pages document.
+
 ## Impact on the design priorities
 
 - RAM, flash memory, CPU time: no impact on the devices.
