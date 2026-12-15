@@ -36,3 +36,17 @@ The tool links back to the guide for command-line flashing and serial console lo
 
 - [0015. Flash boards from release files that the build copies](0015-flash-boards-from-copied-release-files.md)
 - [0018. Offer the browser demonstration and the board flasher in one header menu](0018-demonstration-menu-in-the-header.md)
+
+## Update for the "Signal paths" restyle
+
+- Status: Accepted
+- Date: 2026-12-15
+- Source: Recorded (https://github.com/xila-project/website/issues/263)
+
+The page keeps its three sections and `scripts/board-flasher.mjs` does not change. The look follows record 0023.
+
+- **Board choice.** The board tabs look like cards with a square mark, filled for the selected board. They stay Starlight tabs with the `board` sync key, so the choice stays synchronized with the board tabs of the installation guide.
+- **Board facts.** Each board shows its processor, flash, RAM (when known) and interface from `src/data/hardware.ts`, the data file of record 0029, so this page and the page Supported hardware show the same values.
+- **Option panels.** Install and Update firmware are two panels with the button at the bottom. The Install button stays red (pull request #254), and the caution stays above it. The Update button uses the ink colour of the page.
+- **Release console.** The tag, the commit, the image files and the SHA-256 check are in a console that stays dark in both themes, as the screen frames of record 0025. On wide screens it takes a column of its own.
+- **Next steps.** "Start Xila" is a numbered list of three steps. The first two show a capture of the shell at its real pixels next to the text, with the caption "Browser version", because the captures come from the browser version (`public/screens/README.md`). The package installation step carries the label Experimental.

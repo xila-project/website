@@ -3,10 +3,17 @@ import { Aside } from "@astrojs/starlight/components";
 import {
   BOARDS,
   LOCAL_TAG,
+  boardFileNames,
   manifestFileName,
   readStagedRelease,
 } from "../../scripts/board-release.mjs";
 import { boardFileUrl } from "../../scripts/board-flasher.mjs";
+import {
+  NANO_33_BLE,
+  WT32_SC01,
+  WT32_SC01_PLUS,
+  type TestedBoard,
+} from "../data/hardware";
 
 const { board } = Astro.props;
 const description = BOARDS[board];
@@ -32,76 +39,139 @@ const options = [
   },
 ];
 const base = import.meta.env.BASE_URL;
+
+// The facts of the selected board come from the data file of the tested
+// hardware (decision record 0029), so this page and the page Supported
+// hardware show the same values.
+const specifications: Record<string, TestedBoard> = {
+  "nano-33-ble": NANO_33_BLE,
+  "wt32-sc01": WT32_SC01,
+  "wt32-sc01-plus": WT32_SC01_PLUS,
+};
+const specification = specifications[board];
+// The images that the flasher writes: the manifests and the layout only
+// describe them.
+const images = boardFileNames(board).filter((name: string) =>
+  /\.(bin|img)$/.test(name),
+);
+const releaseUrl =
+  release && release.tag !== LOCAL_TAG
+    ? `https://github.com/${release.repository}/releases/tag/${release.tag}`
+    : undefined;
 ---
 
 {available ? (
   <div class="board-flasher not-content" data-board-flasher>
-    {options.map((option) => {
-      const titleId = `flasher-${board}-${option.variant}`;
-      return (
-        <section
-          class="flasher-option"
-          data-variant={option.variant}
-          aria-labelledby={titleId}
-        >
-          <h3 class="flasher-title" id={titleId}>
-            {option.label}
-          </h3>
-          <p>{option.summary}</p>
-          {option.variant === "update" && description.bootloader && (
-            <p>
-              Use Install first if your board has a different partition table.
-            </p>
-          )}
-          {option.variant === "install" && (
-            <Aside type="caution">
-              Install permanently deletes the user accounts, configurations,
-              applications and files of the board. Back up files you want to
-              keep before you install.
-            </Aside>
-          )}
-          <div
-            class="flasher-slot"
-            data-manifest={boardFileUrl(
-              manifestFileName(board, option.variant),
-              base,
+    {specification && (
+      <dl class="flasher-board">
+        <div>
+          <dt>Processor</dt>
+          <dd>{specification.processor}</dd>
+        </div>
+        <div>
+          <dt>Flash</dt>
+          <dd>{specification.flash}</dd>
+        </div>
+        {specification.ram && (
+          <div>
+            <dt>RAM</dt>
+            <dd>{specification.ram}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Interface</dt>
+          <dd>{specification.interface}</dd>
+        </div>
+      </dl>
+    )}
+    <div class="flasher-options">
+      {options.map((option) => {
+        const titleId = `flasher-${board}-${option.variant}`;
+        return (
+          <section
+            class="flasher-option"
+            data-variant={option.variant}
+            aria-labelledby={titleId}
+          >
+            <h3 class="flasher-title" id={titleId}>
+              {option.label}
+            </h3>
+            <p>{option.summary}</p>
+            {option.variant === "update" && description.bootloader && (
+              <p>
+                Use Install first if your board has a different partition
+                table.
+              </p>
             )}
-            data-label={option.label}
-          />
-        </section>
-      );
-    })}
+            {option.variant === "install" && (
+              <Aside type="caution">
+                Install permanently deletes the user accounts, configurations,
+                applications and files of the board. Back up files you want to
+                keep before you install.
+              </Aside>
+            )}
+            <div
+              class="flasher-slot"
+              data-manifest={boardFileUrl(
+                manifestFileName(board, option.variant),
+                base,
+              )}
+              data-label={option.label}
+            />
+          </section>
+        );
+      })}
+    </div>
     <p
       class="flasher-hint"
       role="status"
       aria-live="polite"
       data-flasher-hint
     />
-    {release.tag === LOCAL_TAG ? (
-      <p class="flasher-release">
-        Files: local files staged with XILA_BOARD_RELEASE_DIRECTORY, not a
-        release.
-      </p>
-    ) : release.development ? (
-      <p class="flasher-release flasher-development">
-        <strong>Development build {release.tag}</strong> (Platforms commit{" "}
-        <code>{release.commit}</code> of main, published by the development
-        release workflow). It is not a release: its behavior may change.
-      </p>
-    ) : (
-      <p class="flasher-release">
-        Files:{" "}
-        <a
-          href={`https://github.com/${release.repository}/releases/tag/${release.tag}`}
-        >
-          Platforms release {release.tag}
-        </a>
-        .
-      </p>
-    )}
-    <p class="flasher-release">
-      The flasher checks the SHA-256 digest of each file before it writes.
-    </p>
+    <div class="flasher-files">
+      <section class="flasher-console" aria-label="Release files">
+        <dl>
+          <div>
+            <dt>tag</dt>
+            <dd>
+              {releaseUrl ? (
+                <a href={releaseUrl}>{release.tag}</a>
+              ) : (
+                "local files"
+              )}
+            </dd>
+          </div>
+          {release.commit && (
+            <div>
+              <dt>from</dt>
+              <dd>
+                {release.repository}, commit {release.commit} of main
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt>files</dt>
+            <dd>{images.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>check</dt>
+            <dd>SHA-256 of each file, before it writes</dd>
+          </div>
+        </dl>
+      </section>
+      {release.tag === LOCAL_TAG ? (
+        <p class="flasher-release">
+          Files: local files staged with XILA_BOARD_RELEASE_DIRECTORY, not a
+          release.
+        </p>
+      ) : release.development ? (
+        <p class="flasher-release">
+          <strong>Development build.</strong> The development release workflow
+          published it from the main branch of Platforms. It is not a release:
+          its behavior may change.
+        </p>
+      ) : null}
+    </div>
     <noscript>
       <p>
         The flasher needs JavaScript. Use the command-line method linked above.
@@ -165,20 +235,59 @@ const base = import.meta.env.BASE_URL;
 </script>}
 
 <style>
+  /*
+   * The flasher in the "Signal paths" look (decision record 0023): the facts
+   * of the board, two option panels, and the release files in a console
+   * that stays dark in both themes, as the screen frames do (record 0025).
+   */
   .board-flasher {
     display: grid;
     gap: 1rem;
-    margin-block: 1rem;
-    /* The theme tokens of its primary button: the accent of this theme is a border grey. */
-    --nanoflash-button-background: var(--primary, var(--sl-color-text-accent));
-    --nanoflash-button-color: var(--primary-foreground, var(--sl-color-bg));
-    --nanoflash-progress-color: var(--primary, var(--sl-color-text-accent));
+    margin-block: 1.25rem 0;
+    /* The buttons of nanoflash take the ink colour of the page. */
+    --nanoflash-button-background: var(--foreground);
+    --nanoflash-button-color: var(--background);
+    --nanoflash-progress-color: var(--xila-signal);
   }
+
+  .flasher-board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+  }
+
+  .flasher-board > div {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  .flasher-board dt {
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .flasher-board dd {
+    margin: 0;
+    color: var(--foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .flasher-options {
+    display: grid;
+    gap: 1rem;
+  }
+
   .flasher-option {
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.5rem;
-    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+    background: var(--background);
   }
+
   /* Install erases the accounts and files of the board, so its button uses the
      theme's red-high token. The red-high token on the background colour
      reaches a contrast of at least 4.5:1 in the light and dark themes. */
@@ -186,45 +295,127 @@ const base = import.meta.env.BASE_URL;
     --nanoflash-button-background: var(--sl-color-red-high);
     --nanoflash-button-color: var(--background);
   }
+
   .flasher-option > p,
   .flasher-option > h3,
   .flasher-option > :global(.starlight-aside) {
     margin-block: 0 0.75rem;
   }
-  .flasher-option > h3.flasher-title {
-    font-weight: 600;
-    font-size: var(--sl-text-lg);
+
+  .flasher-option > p {
+    color: var(--muted-foreground);
+    line-height: 1.55;
   }
+
+  .flasher-option > h3.flasher-title {
+    color: var(--foreground);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* The button sits at the bottom of each panel, at the same height. */
   .flasher-slot {
     min-height: 2.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
   }
-  .board-flasher > p {
+
+  .board-flasher > p,
+  .flasher-files > p {
     margin: 0;
   }
+
+  .flasher-files {
+    display: grid;
+    gap: 0.75rem;
+  }
+
   .flasher-hint:empty {
     display: none;
   }
+
   .flasher-hint {
-    color: var(--sl-color-text-accent);
+    padding: 0.75rem 1rem;
+    border-inline-start: 3px solid var(--xila-signal);
+    background: var(--muted);
+    color: var(--foreground);
     font-weight: 600;
   }
+
+  .flasher-console {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #2e3031;
+    border-radius: var(--xila-radius-large);
+    background: #151617;
+    color: #f7f7f5;
+  }
+
+  .flasher-console dl {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    font: 400 var(--xila-text-label) / 1.6 var(--sl-font-mono);
+  }
+
+  .flasher-console dl > div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+
+  .flasher-console dt {
+    color: #b8b9bb;
+  }
+
+  .flasher-console dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .flasher-console a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: #ff7044;
+    text-underline-offset: 0.2em;
+  }
+
+  .flasher-console a:focus-visible {
+    outline: 2px solid #f7f7f5;
+    outline-offset: 2px;
+  }
+
   .flasher-release {
-    color: var(--sl-color-gray-2);
-    font-size: var(--sl-text-sm);
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.55;
   }
-  .flasher-development {
-    color: var(--sl-color-text);
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.5rem;
-    padding: 0.5rem 0.75rem;
+
+  .flasher-release strong {
+    color: var(--foreground);
   }
-  @media (min-width: 50rem) {
-    .board-flasher {
+
+  @media (min-width: 44rem) {
+    .flasher-options {
       grid-template-columns: 1fr 1fr;
     }
-    .flasher-hint,
-    .flasher-release {
-      grid-column: 1 / -1;
+  }
+
+  /* The release files take a column of their own on wide screens. */
+  @media (min-width: 72rem) {
+    .board-flasher {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+      column-gap: 1.5rem;
+    }
+
+    .flasher-board,
+    .flasher-options,
+    .flasher-hint {
+      grid-column: 1;
+    }
+
+    .flasher-files {
+      grid-column: 2;
+      grid-row: 1 / span 3;
     }
   }
 </style>

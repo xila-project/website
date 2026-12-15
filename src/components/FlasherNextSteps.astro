@@ -1,0 +1,154 @@
+---
+/*
+ * The steps after the flasher wrote a board: create the first account, open
+ * a shell, install more applications. The captures come from the browser
+ * version (public/screens/README.md), so each one says so.
+ */
+import Screen from "./Screen.astro";
+---
+
+<!-- The wrapper keeps the list out of the 72ch prose width of record 0021. -->
+<div class="not-content">
+<ol class="flasher-next" role="list">
+  <li class="flasher-next-step">
+    <h3>Create the first account</h3>
+    <p>
+      On a board with a screen, enter a user name and password, confirm the
+      password and choose <strong>Create account</strong>. After an update, log
+      in with your existing account.
+    </p>
+    <p>
+      For the Arduino Nano 33 BLE,{" "}
+      <a href="/how-to/install-on-a-board/#open-the-console-and-log-in-nano-33-ble"
+        >create an account and log in through the serial console</a
+      >.
+    </p>
+    <Screen
+      src="/screens/login.webp"
+      alt="The login card of Xila when no account exists yet."
+      maximumScale={1}
+    >
+      Browser version, 480 × 320 pixels.
+    </Screen>
+  </li>
+  <li class="flasher-next-step">
+    <h3>Open a shell</h3>
+    <p>
+      Open the application drawer and select <strong>Terminal</strong> to open a
+      shell.
+    </p>
+    <Screen
+      src="/screens/desk.webp"
+      alt="The desk of Xila with twelve application shortcuts, Terminal among them."
+      maximumScale={1}
+    >
+      Browser version, 480 × 320 pixels.
+    </Screen>
+  </li>
+  <li class="flasher-next-step">
+    <h3>
+      Install more applications <span class="flasher-status">Experimental</span>
+    </h3>
+    <p>
+      On a WT32-SC01 Plus with a network connection, the development build can
+      install packages. Open a package in the{" "}
+      <a href="/packages/">package catalog</a> and use the <strong
+        >Install on a connected board</strong
+      > panel. This works only with the development build for now.
+    </p>
+  </li>
+</ol>
+</div>
+
+<style>
+  .flasher-next {
+    display: grid;
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: flasher-step;
+  }
+
+  .flasher-next-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+    counter-increment: flasher-step;
+  }
+
+  /* The step number, in the measured-value face. */
+  .flasher-next-step::before {
+    content: counter(flasher-step, decimal-leading-zero);
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .flasher-next-step h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--foreground);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .flasher-next-step p {
+    margin: 0;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+  }
+
+  .flasher-next-step a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .flasher-next-step :global(.screen) {
+    margin-top: 0.5rem;
+  }
+
+  .flasher-status {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-small);
+    background: var(--muted);
+    color: var(--foreground);
+    font: 400 0.75rem / 1.5 var(--sl-font-mono);
+  }
+
+  /*
+   * On wide screens each capture sits at the right of its step at its real
+   * pixels: a column of three steps would scale the captures by a fraction
+   * (decision record 0025).
+   */
+  @media (min-width: 64rem) {
+    .flasher-next-step {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 0.75rem;
+      align-content: start;
+      column-gap: 2rem;
+    }
+
+    .flasher-next-step > :not(:global(.screen)) {
+      grid-column: 1;
+    }
+
+    /* The capture and the frame chrome of the Screen component: a fixed
+       column, because the component measures its own width. */
+    .flasher-next-step :global(.screen) {
+      grid-column: 2;
+      grid-row: 1 / span 5;
+      width: calc(480px + 28px);
+      margin-top: 0;
+    }
+  }
+</style>
