@@ -1,6 +1,6 @@
 ---
 title: An open-source operating system for microcontrollers
-description: Xila is an open-source operating system in Rust for microcontrollers. It is tested on ESP32, ESP32-S3 and nRF52840 boards and runs WebAssembly applications.
+description: Xila is an open-source operating system in Rust for microcontrollers. It is tested on ESP32, ESP32-S3 and nRF52840 boards. On the ESP32 boards it runs WebAssembly applications.
 template: splash
 editUrl: false
 lastUpdated: false
@@ -88,14 +88,17 @@ The facts below come from [Supported hardware](/reference/supported-hardware/), 
   <Card title="Three boards tested on hardware" icon="approve-check">
     The WT32-SC01 (ESP32) and the WT32-SC01 Plus (ESP32-S3) use Xtensa cores.
     The Arduino Nano 33 BLE (nRF52840) uses an ARM Cortex-M4. Continuous
-    integration also builds the ESP32-P4 (RISC-V) firmware and boots ESP32-S3
-    and ESP32-C6 (RISC-V) images in QEMU.
+    integration also builds the ESP32-P4 (RISC-V) firmware. It boots an ESP32-S3
+    (Xtensa) image and an ESP32-C6 (RISC-V) image in QEMU.
   </Card>
   <Card title="WebAssembly applications" icon="seti:wasm">
     Applications are `wasm32-wasip1` guests that Xila loads from its file
     system. The WT32-SC01 boards run them with the WAMR classic interpreter. In
-    a stress test of about 10 minutes, 72 of 72 guest starts kept running on the
-    WT32-SC01 Plus, and 56 of 56 on the WT32-SC01.
+    a test of about 10 minutes on each board, with repeated reboots, every
+    started application kept running: 72 starts on the WT32-SC01 Plus and 56 on
+    the WT32-SC01. The [test
+    record](/reference/supported-hardware/#hardware-test-record) lists the
+    exceptions.
   </Card>
   <Card title="Signed packages" icon="padlock">
     The registry at `registry.xila.dev` signs every package entry, and the
