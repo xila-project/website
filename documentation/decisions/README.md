@@ -35,3 +35,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0029   | Publish the hardware test record from one data file                         | Accepted                                                  | 2026-12-15 |
 | 0030   | Present the direction of the project to device makers                       | Accepted                                                  | 2026-12-15 |
 | 0031   | Restyle the documentation pages after the "Signal paths" concept            | Accepted                                                  | 2026-12-15 |
+| 0032   | Limit the page weight to 256 KiB                                            | Accepted                                                  | 2026-12-15 |

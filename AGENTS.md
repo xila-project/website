@@ -27,6 +27,7 @@ Read `documentation/decisions/` before you change a design that a record covers,
 | `docs/templates/`               | Local authoring templates; never published directly                        |
 | `astro.config.mjs`              | Astro and Starlight configuration                                          |
 | `scripts/check-docs.mjs`        | Documentation metadata, link, anchor, and Core source-path validation      |
+| `scripts/page-weight.mjs`       | Page weight budget of the built site (decision record 0032)                |
 | `.github/workflows/`            | Pull-request checks and GitHub Pages deployment                            |
 | `package.json`                  | Local development, formatting, build, preview, and validation commands     |
 
@@ -231,7 +232,7 @@ Before completing a documentation or site change:
 4. Review the final diff for lost facts, unresolved placeholders, accidental broad formatting, and unrelated changes.
 5. Check the affected navigation and reader journey when pages or links changed.
 
-`npm run check` runs formatting validation, an Astro production build with Starlight search generation, and `scripts/check-docs.mjs`.
+`npm run check` runs formatting validation, an Astro production build with Starlight search generation, `scripts/check-docs.mjs` and `scripts/page-weight.mjs`. The page weight check fails when a built page transfers more than 256 KiB (decision record 0032).
 
 The documentation validator checks:
 
