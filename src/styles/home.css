@@ -7,11 +7,13 @@
  */
 
 /*
- * The home page sections use the whole width of the page: the content panel
- * of the splash template loses its width limit and its side padding. The
+ * The home page sections use the whole width of the page: the main pane and
+ * the content panel of the splash template lose their width limit and their
+ * side padding. The
  * Markdown content that follows the sections keeps the width of the splash
  * template.
  */
+.main-pane:has(.home-hero),
 main:has(.home-hero) .content-panel {
   padding: 0;
 }
@@ -20,16 +22,97 @@ main:has(.home-hero) .sl-container {
   max-width: none;
 }
 
-main:has(.home-hero) .sl-container > :not(.home-hero) {
+main:has(.home-hero) .sl-container > :not(.home-section) {
   max-width: 67.5rem;
   margin-inline: auto;
   padding-inline: var(--sl-content-pad-x);
+}
+
+main:has(.home-hero) .sl-container > .home-section + :not(.home-section) {
+  padding-top: 3rem;
 }
 
 .home-wrap {
   --home-gutter: clamp(16px, 5.55vw, 80px);
   width: min(100% - 2 * var(--home-gutter), 80rem);
   margin-inline: auto;
+}
+
+/*
+ * A section after the first screen: a heading, a lead paragraph in the
+ * foreground colour, and body text in the muted colour.
+ */
+.home-section {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.home-section-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-block: clamp(74px, 7.2vw, 104px) clamp(50px, 4.4vw, 64px);
+}
+
+.home-section h2 {
+  max-width: 22ch;
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(31px, 4.1vw, 62px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+
+.home-section p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.home-section .home-lead {
+  max-width: 63ch;
+  margin-top: 22px;
+  color: var(--foreground);
+  font-size: clamp(16px, 1.44vw, 22px);
+  line-height: 1.52;
+}
+
+.home-section .home-lead + p {
+  margin-top: 18px;
+}
+
+/* A dark section in both colour themes. Datasheet mode keeps the page colours. */
+:root:not([data-datasheet="on"]) .home-ink {
+  --background: #151617;
+  --foreground: #f7f7f5;
+  --muted: #252628;
+  --muted-foreground: #c7c9cb;
+  --border: color-mix(in oklab, var(--foreground) 23%, var(--background));
+  --xila-signal: #ff7044;
+  --xila-signal-text: #ff8059;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"]:not([data-datasheet="on"]) .home-ink {
+  --background: #08090a;
+}
+
+/* Datasheet mode: smaller spaces and headings without the display tracking. */
+:root[data-datasheet="on"] .home-section-layout {
+  padding-block: 48px;
+}
+
+:root[data-datasheet="on"] .home-section h2 {
+  max-width: none;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.035em;
+}
+
+:root[data-datasheet="on"] .home-section .home-technical:not(h2 *) {
+  max-width: none;
 }
 
 /* A label above a heading: Geist Mono with a square of the signal colour. */

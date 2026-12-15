@@ -54,20 +54,7 @@ import IconLinkCard from "@/components/IconLinkCard.astro";
 
 ## Why Xila
 
-The facts below come from [Supported hardware](/reference/supported-hardware/), which gives the test record of each board.
-
 <CardGrid>
-  <Card title="256 KiB of RAM" icon="rocket">
-    The Arduino Nano 33 BLE has an nRF52840 with 256 KiB of RAM and 1 MiB of
-    flash. On this board, Xila boots to the command-line shell, with a
-    persistent file system, user login and GPIO devices.
-  </Card>
-  <Card title="Three boards tested on hardware" icon="approve-check">
-    The WT32-SC01 (ESP32) and the WT32-SC01 Plus (ESP32-S3) use Xtensa cores.
-    The Arduino Nano 33 BLE (nRF52840) uses an ARM Cortex-M4. Continuous
-    integration also builds the ESP32-P4 (RISC-V) firmware. It boots an ESP32-S3
-    (Xtensa) image and an ESP32-C6 (RISC-V) image in QEMU.
-  </Card>
   <Card title="WebAssembly applications" icon="seti:wasm">
     Applications are `wasm32-wasip1` guests that Xila loads from its file
     system. The WT32-SC01 boards run them with the WAMR classic interpreter. In

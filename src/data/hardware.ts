@@ -3,7 +3,8 @@
  * results (decision record 0026). The home page reads these values. Each
  * value comes from the page Supported hardware
  * (src/content/docs/reference/supported-hardware.mdx), which cites the
- * Platforms sources. Change both in the same pull request.
+ * Platforms sources. A test (tests/home-page.test.mjs) checks that the two
+ * agree. Change both in the same pull request.
  */
 
 export interface TestedBoard {
@@ -11,6 +12,11 @@ export interface TestedBoard {
   /** Short name for narrow places, such as the milestone line. */
   shortName: string;
   processor: string;
+  flash: string;
+  /** Size of the LittleFS `storage` partition in the internal flash. */
+  storage: string;
+  /** How a person uses the board after boot. */
+  interface: string;
   ram?: string;
 }
 
@@ -18,6 +24,9 @@ export const NANO_33_BLE: TestedBoard = {
   name: "Arduino Nano 33 BLE",
   shortName: "Nano 33 BLE",
   processor: "nRF52840",
+  flash: "1 MiB",
+  storage: "512 KiB",
+  interface: "USB console",
   ram: "256 KiB",
 };
 
@@ -25,13 +34,21 @@ export const WT32_SC01: TestedBoard = {
   name: "WT32-SC01",
   shortName: "WT32-SC01",
   processor: "ESP32",
+  flash: "4 MiB",
+  storage: "832 KiB",
+  interface: "480 × 320 touch",
 };
 
 export const WT32_SC01_PLUS: TestedBoard = {
   name: "WT32-SC01 Plus",
   shortName: "WT32-SC01 Plus",
   processor: "ESP32-S3",
+  flash: "16 MiB",
+  storage: "11.94 MiB",
+  interface: "480 × 320 touch",
 };
+
+export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
 
 /**
  * A logged-in stress test with repeated reboots: the guest applications that

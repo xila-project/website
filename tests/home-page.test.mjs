@@ -7,7 +7,11 @@ import {
   armState,
   squareOpacity,
 } from "../src/scripts/bootsplash.ts";
-import { NANO_33_BLE, STRESS_TESTS } from "../src/data/hardware.ts";
+import {
+  NANO_33_BLE,
+  STRESS_TESTS,
+  TESTED_BOARDS,
+} from "../src/data/hardware.ts";
 
 // Decision record 0027: the web port follows the timeline module of Core.
 test("the boot animation keeps the timing of Core", () => {
@@ -51,5 +55,28 @@ test("the hardware data matches Supported hardware", () => {
       );
     assert.ok(row?.includes(record), `${result.board.name}: ${record}`);
     assert.ok(row?.includes(numbers), `${result.board.name}: ${numbers}`);
+  }
+});
+
+test("the board specifications match Supported hardware", () => {
+  const rows = fs
+    .readFileSync(
+      new URL(
+        "../src/content/docs/reference/supported-hardware.mdx",
+        import.meta.url,
+      ),
+      "utf8",
+    )
+    .split("\n")
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+  for (const board of TESTED_BOARDS) {
+    const boardRows = rows.filter((row) => row[1] === board.name);
+    const target = boardRows.find((row) => row.includes("Tested on hardware"));
+    assert.ok(target?.[2].startsWith(board.processor), board.processor);
+    assert.equal(target?.[3], board.flash, `${board.name}: flash`);
+    assert.ok(
+      boardRows.some((row) => row[3] === board.storage),
+      `${board.name}: ${board.storage}`,
+    );
   }
 });
