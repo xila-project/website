@@ -670,8 +670,8 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
 /*
  * Asides: a 3-pixel rule on the start side, no frame. Notes and tips put
  * the rule in the signal colour on paper. Cautions and dangers keep their
- * tinted background, title colour and icon, so a warning never looks like
- * a note.
+ * tinted background, title colour and icon, and their rule takes the
+ * title colour, so a warning never looks like a note.
  */
 .sl-markdown-content .starlight-aside {
   border: 0;
@@ -681,6 +681,14 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
 
 .sl-markdown-content :is(.starlight-aside--note, .starlight-aside--tip) {
   --aside-border: var(--xila-signal);
+}
+
+.sl-markdown-content .starlight-aside--caution {
+  --aside-border: var(--sl-color-orange-high);
+}
+
+.sl-markdown-content .starlight-aside--danger {
+  --aside-border: var(--sl-color-red-high);
 }
 
 /*
