@@ -67,6 +67,15 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 /*
  * Colours. The light theme is ink on white with warm paper surfaces. The
  * dark theme is warm near-black. The grays are mixes of the text and the page
