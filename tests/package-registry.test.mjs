@@ -9,6 +9,7 @@ import {
   fetchPackageEntries,
   fetchRegistryCatalog,
   filterCatalogPackages,
+  formatBinarySize,
   formatBytes,
   groupPackages,
   mapWithConcurrency,
@@ -776,6 +777,9 @@ test("builds exact on-device package install commands", () => {
 test("formats byte sizes and URL state helpers", () => {
   assert.equal(formatBytes(512), "512 B");
   assert.equal(formatBytes(99840), "97.5 KiB (99,840 B)");
+  assert.equal(formatBinarySize(512), "512 B");
+  assert.equal(formatBinarySize(95744), "93.5 KiB");
+  assert.equal(formatBinarySize(3 * 1024 * 1024), "3.0 MiB");
 
   assert.deepEqual(
     readCatalogUrlState("?package=dev.xila.clock&version=0.1.0", ""),

@@ -597,9 +597,10 @@ export function buildInstallCommand(name, version = "", isLatest = true) {
 }
 
 /**
- * Format an archive size in bytes for catalog display.
+ * Format a size in bytes with a binary unit and one decimal, for example
+ * `93.5 KiB`.
  */
-export function formatBytes(bytes) {
+export function formatBinarySize(bytes) {
   if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KiB", "MiB", "GiB"];
@@ -609,7 +610,17 @@ export function formatBytes(bytes) {
     value /= 1024;
     unitIndex += 1;
   }
-  return `${value.toFixed(1)} ${units[unitIndex]} (${bytes.toLocaleString("en-US")} B)`;
+  return `${value.toFixed(1)} ${units[unitIndex]}`;
+}
+
+/**
+ * Format an archive size in bytes for catalog display, with the exact
+ * number of bytes.
+ */
+export function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+  if (bytes < 1024) return `${bytes} B`;
+  return `${formatBinarySize(bytes)} (${bytes.toLocaleString("en-US")} B)`;
 }
 
 /**
