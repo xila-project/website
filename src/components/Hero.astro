@@ -5,6 +5,9 @@
  *
  * The theme's hero reads the current route, so it is given a copy of the
  * route entry without actions; the shared content entry is not modified.
+ *
+ * On the home page, the hero shows a screenshot of the graphical shell
+ * (decision record 0020).
  */
 import { LinkButton } from "starlight-theme-black/components";
 import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
@@ -37,33 +40,20 @@ if (hero && actions.length > 0) {
     )}
   </div>
   {isHome && (
-    <div class="hero-brand" aria-hidden="true">
-      <div class="hero-orbits">
-        <span class="orbit orbit-inner">
-          <i />
-        </span>
-        <span class="orbit orbit-outer">
-          <i />
-          <i />
-        </span>
-        <span class="orbit-crosshair" />
-      </div>
-      <svg
-        class="hero-logo"
-        viewBox="0 0 64 64"
-        width="256"
-        height="256"
-        focusable="false"
-      >
-        <g fill="currentColor" transform="scale(0.1036504388948272)">
-          <rect class="logo-center" height="118.02" rx="4.4" ry="4.4" width="118.02" x="249.72" y="249.72"/>
-          <path class="logo-arm logo-arm-bottom-right" d="M374.18,403.63h-36.85v66.01c0,6.66,2.65,13.05,7.36,17.76l122.69,122.69c4.71,4.71,11.1,7.36,17.76,7.36h107.18c13.87,0,25.12-11.25,25.12-25.12v-107.21c0-6.66-2.65-13.05-7.36-17.76l-122.67-122.67c-4.71-4.71-11.1-7.36-17.76-7.36h-66.01v36.85c0,16.2-13.25,29.45-29.45,29.45Z" />
-          <path class="logo-arm logo-arm-top-right" d="M403.63,243.27v36.85h66.01c6.66,0,13.05-2.65,17.76-7.36l122.69-122.69c4.71-4.71,7.36-11.1,7.36-17.76V25.14c0-13.87-11.25-25.12-25.12-25.12h-107.21c-6.66,0-13.05,2.65-17.76,7.36l-122.67,122.67c-4.71,4.71-7.36,11.1-7.36,17.76v66.01h36.85c16.2,0,29.45,13.25,29.45,29.45Z" />
-          <path class="logo-arm logo-arm-top-left" d="M243.27,213.82h36.85v-66.01c0-6.66-2.65-13.05-7.36-17.76L150.08,7.36c-4.71-4.71-11.1-7.36-17.76-7.36H25.14C11.26,0,.02,11.25.02,25.12v107.21c0,6.66,2.65,13.05,7.36,17.76l122.67,122.67c4.71,4.71,11.1,7.36,17.76,7.36h66.01v-36.85c0-16.2,13.25-29.45,29.45-29.45Z" />
-          <path class="logo-arm logo-arm-bottom-left" d="M213.82,374.18v-36.85h-66.01c-6.66,0-13.05,2.65-17.76,7.36L7.36,467.38c-4.71,4.71-7.36,11.1-7.36,17.76v107.18c0,13.87,11.25,25.12,25.12,25.12h107.21c6.66,0,13.05-2.65,17.76-7.36l122.67-122.67c4.71-4.71,7.36-11.1,7.36-17.76v-66.01h-36.85c-16.2,0-29.45-13.25-29.45-29.45Z" />
-        </g>
-      </svg>
-    </div>
+    <figure class="hero-screen">
+      <img
+        src="/screenshots/graphical-shell-desk.webp"
+        width="480"
+        height="320"
+        alt="The Xila graphical shell: a desk with the icons of Activity, Calculator, Clock, Digits, File manager, Pixel Painter, Serpent, Settings, Story Writer, Synth, Terminal and Text Editor."
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption>
+        The graphical shell in the browser demonstration, at 480 x 320 pixels,
+        the display size of the WT32-SC01 boards.
+      </figcaption>
+    </figure>
   )}
   {isHome && (
     <a class="hero-scroll" href="#get-started">
@@ -73,19 +63,6 @@ if (hero && actions.length > 0) {
 </div>
 
 <style>
-  /*
-   * The orbit rings around the home logo are wider than the viewport on
-   * medium screens, which scrolls the page horizontally. Clip them at the
-   * page root: it spans the whole window at every width, so the rings are
-   * cut at the viewport edge, where nothing is visible anyway, while the
-   * dotted hero background keeps reaching the side gutters on wide screens.
-   * Clipping the body does not remove the scrollable overflow: the viewport
-   * takes its overflow from the body and stays scrollable.
-   */
-  :global(body:has(.homepage-hero) .page) {
-    overflow-x: clip;
-  }
-
   .homepage-hero {
     position: relative;
     isolation: isolate;
@@ -126,156 +103,29 @@ if (hero && actions.length > 0) {
     padding-top: 0;
   }
 
-  .hero-brand {
-    position: relative;
-    display: grid;
-    place-items: center;
-    order: -1;
-    width: 4.5rem;
-    flex-shrink: 0;
+  /*
+   * The image holds the pixels that the shell draws. The shell has one dark
+   * theme, so the border token separates it from the page in both themes.
+   */
+  .hero-screen {
+    width: 100%;
+    max-width: 30rem;
+    margin: 0;
   }
 
-  .hero-logo {
-    position: relative;
+  .hero-screen img {
     display: block;
     width: 100%;
     height: auto;
-    color: var(--foreground);
-    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
   }
 
-  /*
-   * Same motion as the device boot splash: the centre appears, then each arm
-   * slides in along its diagonal, clockwise from the top left. The entry plays
-   * once. Then the arms ripple outward in turn, as the splash does while
-   * loading, once per `--ripple-period`. The animation does not depend on
-   * hover.
-   *
-   * Both animations change `transform` and `opacity`, so they must not
-   * overlap: the last entry ends at 990 ms (510 + 480), before the first
-   * ripple at 1500 ms.
-   */
-  .logo-center,
-  .logo-arm {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .logo-center {
-    animation: logo-center-in 300ms ease-out backwards;
-  }
-
-  .logo-arm {
-    --out-x: 1;
-    --out-y: 1;
-    /* One ripple of 780 ms in each period: the 13% stop of the keyframes. */
-    --ripple-period: 6s;
-    animation:
-      logo-arm-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
-      logo-arm-ripple var(--ripple-period) ease-in-out infinite;
-  }
-
-  /* Entry delays are 120 ms apart. First ripple delays are 200 ms apart. */
-  .logo-arm-top-left {
-    --out-x: -1;
-    --out-y: -1;
-    animation-delay: 150ms, 1500ms;
-  }
-
-  .logo-arm-top-right {
-    --out-y: -1;
-    animation-delay: 270ms, 1700ms;
-  }
-
-  .logo-arm-bottom-right {
-    animation-delay: 390ms, 1900ms;
-  }
-
-  .logo-arm-bottom-left {
-    --out-x: -1;
-    animation-delay: 510ms, 2100ms;
-  }
-
-  @keyframes logo-center-in {
-    from {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-  }
-
-  @keyframes logo-arm-in {
-    from {
-      opacity: 0;
-      /* User units of the brand path (about a fifth of an arm). */
-      transform: translate(calc(var(--out-x) * 70px), calc(var(--out-y) * 70px));
-    }
-  }
-
-  /* The ripple takes the first 13% of the period (780 ms of 6 s). */
-  @keyframes logo-arm-ripple {
-    0%,
-    13%,
-    100% {
-      opacity: 1;
-      transform: translate(0, 0);
-    }
-
-    6.5% {
-      opacity: 0.7;
-      transform: translate(calc(var(--out-x) * 22px), calc(var(--out-y) * 22px));
-    }
-  }
-
-  .hero-orbits {
-    position: absolute;
-    inset: -65%;
-    pointer-events: none;
-    color: var(--foreground);
-  }
-
-  .orbit {
-    position: absolute;
-    inset: 0;
-    border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-    border-radius: 50%;
-    animation: orbit-turn 90s linear infinite;
-  }
-
-  .orbit-inner {
-    inset: 14%;
-    animation-duration: 65s;
-    animation-direction: reverse;
-  }
-
-  .orbit-outer {
-    border-style: dashed;
-  }
-
-  .orbit i {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    background: currentColor;
-    opacity: 0.45;
-    transform: translate(-50%, -50%);
-  }
-
-  .orbit i + i {
-    left: 100%;
-    width: 0.3rem;
-    height: 0.3rem;
-  }
-
-  .orbit-crosshair {
-    position: absolute;
-    inset: -8%;
-    opacity: 0.09;
-    background:
-      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
-      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
-    transform: rotate(45deg);
+  .hero-screen figcaption {
+    margin-top: calc(var(--spacing) * 3);
+    color: var(--muted-foreground);
+    font-size: var(--sl-text-xs);
+    text-align: center;
   }
 
   .hero-scroll {
@@ -295,40 +145,17 @@ if (hero && actions.length > 0) {
     color: var(--foreground);
   }
 
-  @keyframes orbit-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .orbit,
-    .logo-center,
-    .logo-arm {
-      animation: none;
-    }
-  }
-
-  @media (max-width: 1023px) {
-    .hero-orbits {
-      inset: -45%;
-    }
-  }
-
   @media (min-width: 1024px) {
     .homepage-hero {
       display: grid;
-      grid-template-columns: minmax(0, 40rem) minmax(12rem, 1fr);
+      grid-template-columns: minmax(0, 40rem) minmax(20rem, 30rem);
       align-items: center;
       gap: clamp(2rem, 5vw, 5rem);
       padding-block: 5rem 7rem;
     }
 
-    .hero-brand {
-      order: 0;
-      justify-self: center;
-      width: clamp(12rem, 20vw, 16rem);
-      margin-bottom: 0;
+    .hero-screen figcaption {
+      text-align: start;
     }
   }
 

@@ -1,6 +1,6 @@
 ---
-title: An open source OS for the embedded world
-description: An open-source operating system for the embedded world.
+title: An open-source operating system for microcontrollers
+description: Xila is an open-source operating system in Rust for microcontrollers. It is tested on ESP32, ESP32-S3 and nRF52840 boards. On the ESP32 boards it runs WebAssembly applications.
 template: splash
 editUrl: false
 lastUpdated: false
@@ -10,17 +10,20 @@ hero:
   announcement:
     text: Run Calculator in your browser
     link: /tutorials/browser/
-  title: An open source OS for the embedded world
-  tagline: "Embedded, Rust, and WebAssembly: a modular, portable system for devices and developers."
+  title: An open-source operating system for microcontrollers
+  tagline: "Xila boots to a login shell on the Arduino Nano 33 BLE, which has 256 KiB of RAM. On the WT32-SC01 boards, it runs a graphical shell and WebAssembly applications."
   actions:
-    - text: Try Xila
+    - text: Try in the browser
       link: /demonstration/
       icon: right-arrow
       variant: primary
+    - text: Flash a board
+      link: /board-flasher/
+      variant: secondary
     - text: Documentation
       link: /documentation/
       icon: open-book
-      variant: secondary
+      variant: minimal
     - text: GitHub
       link: https://github.com/xila-project
       icon: github
@@ -74,22 +77,34 @@ import IconLinkCard from "@/components/IconLinkCard.astro";
 
 ## Why Xila
 
+The facts below come from [Supported hardware](/reference/supported-hardware/), which gives the test record of each board.
+
 <CardGrid>
-  <Card title="Lightweight" icon="rocket">
-    Designed for resource-constrained hardware with predictable memory bounds,
-    small binary sizes, and a `no_std` kernel foundation.
+  <Card title="256 KiB of RAM" icon="rocket">
+    The Arduino Nano 33 BLE has an nRF52840 with 256 KiB of RAM and 1 MiB of
+    flash. On this board, Xila boots to the command-line shell, with a
+    persistent file system, user login and GPIO devices.
   </Card>
-  <Card title="Safe" icon="approve-check">
-    Built with Rust's memory safety guarantees, typed device interfaces, and
-    isolated task boundaries.
+  <Card title="Three boards tested on hardware" icon="approve-check">
+    The WT32-SC01 (ESP32) and the WT32-SC01 Plus (ESP32-S3) use Xtensa cores.
+    The Arduino Nano 33 BLE (nRF52840) uses an ARM Cortex-M4. Continuous
+    integration also builds the ESP32-P4 (RISC-V) firmware. It boots an ESP32-S3
+    (Xtensa) image and an ESP32-C6 (RISC-V) image in QEMU.
   </Card>
-  <Card title="Portable" icon="laptop">
-    Provides uniform virtual file system, task, and device abstractions across
-    desktop Linux, web browsers, and bare-metal ARM microcontrollers.
+  <Card title="WebAssembly applications" icon="seti:wasm">
+    Applications are `wasm32-wasip1` guests that Xila loads from its file
+    system. The WT32-SC01 boards run them with the WAMR classic interpreter. In
+    a test of about 10 minutes on each board, with repeated reboots, every
+    started application kept running: 72 starts on the WT32-SC01 Plus and 56 on
+    the WT32-SC01. The [test
+    record](/reference/supported-hardware/#hardware-test-record) lists the
+    exceptions.
   </Card>
-  <Card title="Modular" icon="puzzle">
-    Executes sandboxed WebAssembly (Wasm) guest applications in isolated engine
-    environments (WAMR classic or Wasmi, per target).
+  <Card title="Signed packages" icon="padlock">
+    The registry at `registry.xila.dev` signs every package entry, and the
+    [package catalog](/packages/) lists them. Before the `package` command
+    installs a package, it verifies the signature chain from the root key to the
+    package key and the SHA-256 digest of each file.
   </Card>
 </CardGrid>
 
