@@ -243,6 +243,13 @@ const initial = DEMONSTRATION_LOCALES.find(
     overflow: hidden;
   }
 
+  /* The theme reserves the space of a scrollbar on every page. This page
+     cannot scroll, so the reserved space would leave a gap at the right of
+     the frame. */
+  :global(html:has(.demonstration)) {
+    scrollbar-gutter: auto;
+  }
+
   /* The title stays available to assistive technology. */
   :global(body:has(.demonstration) .page-title) {
     position: absolute;
