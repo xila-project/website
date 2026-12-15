@@ -16,7 +16,7 @@ The home page has these sections, in this order:
 
 1. First screen: the label "Open-source operating system in Rust", the headline, one sentence about the WT32-SC01 boards, three actions (the browser demonstration, the board flasher and the Core source), the captures of the shell in four tabs (Desk, Calculator, Terminal, Story Writer) on paper with copper traces, and a line of milestones with a pause button (added in the motion pull request).
 2. Tested hardware: one cell for each KiB of the 256 KiB of RAM of the Arduino Nano 33 BLE, and a table of the three tested boards.
-3. Hardware tests: the guest starts of the stress test of each WT32-SC01 board, and a replay of the boot log of the WT32-SC01 Plus.
+3. Hardware tests: the guest starts of the stress test of each WT32-SC01 board, a replay of the boot log of the WT32-SC01 Plus, and the method and firmware of the test (record 0029).
 4. Applications: a gallery of captures and four numbered reasons to build for Xila (P01 to P04).
 5. Package verification: the size of a package signature and the trust chain from the root key to the file hashes.
 6. Runtime comparison: one documented code loading path for Xila, Zephyr and Linux without a memory management unit, each with its primary source.
@@ -43,7 +43,7 @@ Rules for the first screen:
 - RAM, flash memory, CPU time: no impact on the devices.
 - Page weight: the first screen loads one capture of 5,862 bytes. The other three captures load when their tab opens. The home page transferred 136.7 KiB with gzip at 1440 pixels on 15 December 2026, under the budget of 256 KiB of issue #263.
 - Security and stability: the build reads the registry over HTTPS with the validated parser. A registry failure does not stop the build.
-- Maintainability: one data file holds the board numbers of the home page. A test (`tests/home-page.test.mjs`) checks that they match Supported hardware.
+- Maintainability: one data file holds the board numbers of the home page and of Supported hardware (record 0029).
 
 ## Alternatives that were rejected
 
@@ -54,7 +54,7 @@ Rules for the first screen:
 
 ## Consequences
 
-- When Supported hardware changes a number that `src/data/hardware.ts` holds, change both in the same pull request.
+- `src/data/hardware.ts` holds the board numbers of the home page and of Supported hardware (record 0029).
 - When the shell changes its look, capture `public/screens/` again (record 0025) and check the alternative texts of `HomeHero.astro`.
 
 ## References
