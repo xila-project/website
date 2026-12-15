@@ -56,13 +56,11 @@ const hasCaption = Astro.slots.has("default");
       decoding="async"
     />
   </div>
-  {
-    hasCaption && (
-      <figcaption>
-        <slot />
-      </figcaption>
-    )
-  }
+  {hasCaption && (
+    <figcaption>
+      <slot />
+    </figcaption>
+  )}
 </figure>
 
 <style>
@@ -126,11 +124,13 @@ const hasCaption = Astro.slots.has("default");
    * than the capture.
    */
   @media (min-width: 64rem) {
-    .screen img {
-      image-rendering: pixelated;
-    }
-
     @supports (width: round(down, 100cqi, 1px)) {
+      @container (min-width: 508px) {
+        .screen img {
+          image-rendering: pixelated;
+        }
+      }
+
       .screen img {
         width: clamp(
           min(var(--screen-width), 100cqi - var(--screen-chrome)),

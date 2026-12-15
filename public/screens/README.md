@@ -14,9 +14,9 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `desk.webp`         | First page of the desk, twelve application shortcuts                          |
 | `desk-page-2.webp`  | Second page of the desk, Tile Merge and Weather                               |
 | `login.webp`        | Login card when no account exists yet                                         |
-| `calculator.webp`   | Calculator with the result of 256 x 1024, 262144                              |
+| `calculator.webp`   | Calculator showing 262144                                                     |
 | `story-writer.webp` | Story Writer after a story from the prompt "Once upon a time"                 |
-| `terminal.webp`     | Terminal after `ls /devices`                                                  |
+| `terminal.webp`     | Terminal listing the entries of `/devices`                                    |
 | `activity.webp`     | Activity with the uptime, the tasks, the memory in use and the processor load |
 | `clock.webp`        | Clock with the time and the date in UTC                                       |
 | `serpent.webp`      | Serpent before the start of a game                                            |
