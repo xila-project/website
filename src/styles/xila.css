@@ -301,6 +301,59 @@ header.header {
   text-decoration: none;
 }
 
+/*
+ * A link card looks like an icon link card (IconLinkCard.astro): the icon on
+ * a tile, the text, and an arrow that is centred on the card. The tile is the
+ * ::after element. The icon is the ::before element, which
+ * scripts/generate-page-icons.mjs draws in the same grid cell. Starlight
+ * renders the arrow as the last child of the card.
+ */
+.sl-markdown-content .sl-link-card {
+  height: 100%;
+  box-sizing: border-box;
+  align-items: start;
+  gap: 1rem;
+}
+
+.sl-markdown-content .sl-link-card::after {
+  content: "";
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: var(--xila-radius-control);
+  background-color: var(--sl-color-gray-6);
+  pointer-events: none;
+}
+
+.sl-markdown-content .sl-link-card > .stack {
+  grid-column: 2;
+  grid-row: 1;
+  gap: 0.25rem;
+}
+
+.sl-markdown-content .sl-link-card .description {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: var(--muted-foreground);
+}
+
+.sl-markdown-content .sl-link-card > svg {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--muted-foreground);
+  transition: transform 0.15s;
+}
+
+.sl-markdown-content .sl-link-card:hover > svg {
+  color: var(--foreground);
+  transform: translateX(2px);
+}
+
 .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
   + ul
   > li
