@@ -59,7 +59,7 @@ test("the built page puts the caution before the Install slot", (t) => {
   // Each option section is labelled by its own heading.
   const labels = [
     ...html.matchAll(
-      /<section class="flasher-option" aria-labelledby="([^"]+)"/g,
+      /<section class="flasher-option" data-variant="[a-z]+" aria-labelledby="([^"]+)"/g,
     ),
   ].map((match) => match[1]);
   assert.equal(labels.length, 6);
