@@ -8,13 +8,13 @@
 
 ## Context
 
-The header sends visitors who want to try Xila on a board to a section of a guide that also covers building firmware and using a serial terminal. Record 0018 kept the flasher in that guide. This record supersedes the destination and current item rules for the flasher in 0018.
+The header sends visitors who want to try Xila on a board to a section of a guide that also covers building firmware and using a serial terminal. Record 0018 kept the flasher in that guide. This record supersedes the destination and current item rules for the flasher in 0018. Record 0015 stays in force. Its flasher now lives on this page.
 
 ## Decision
 
-Move the browser flasher to `/board-flasher/`. The page puts board selection and flash actions before first boot and a link to the package catalog. The guide keeps the command-line method and console steps. Its `#flash-from-the-browser` section links to the tool.
+Move the browser flasher to `/board-flasher/`. The page has three sections: board selection with the flash actions, first boot, and a link to the package catalog. The guide keeps the command-line method and console steps. Its `#flash-from-the-browser` section links to the tool.
 
-Both headers link directly to the new page. The path is separate from `/demonstration/`, so the header marks one current entry on each page. The mobile menu uses the same path check for the flasher as for its other entries.
+The desktop and mobile menus link directly to the new page. The path is separate from `/demonstration/`, so the header marks one current entry on each page. The mobile menu uses the same path check for the flasher as for its other entries.
 
 ## Impact on the design priorities
 

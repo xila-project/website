@@ -31,7 +31,7 @@ const HINTS = {
   "image-source":
     "The page could not read a file of the release. Check the network connection, reload the page and try again.",
   "verification-failed":
-    "The board does not hold what the flasher wrote. Try again. If the error returns, use the command-line steps.",
+    "The board does not hold what the flasher wrote. Try again. If the error returns, use the command-line method linked above.",
   "module-broken": "The flasher stopped. Reload the page and try again.",
 };
 
