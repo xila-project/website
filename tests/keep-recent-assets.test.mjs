@@ -140,9 +140,20 @@ for (const [name, text] of [
     const current = createBuild(t);
     writeAsset(previous, "page.OLD.js");
     fs.writeFileSync(path.join(previous, MANIFEST_NAME), text);
+    // Capture the warning, so that it does not become a GitHub Actions
+    // annotation of the test run.
+    const log = t.mock.method(console, "log", () => {});
 
     assert.deepEqual(keepRecentFiles(previous, current, NOW), ["page.OLD.js"]);
     assert.deepEqual(readManifest(current), { "page.OLD.js": NOW });
+    assert.deepEqual(
+      log.mock.calls.map((call) => call.arguments),
+      [
+        [
+          `::warning::${MANIFEST_NAME} of the previous deployment is not valid.`,
+        ],
+      ],
+    );
   });
 }
 
