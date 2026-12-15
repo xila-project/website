@@ -1,8 +1,22 @@
 ---
 import { Icon } from "@astrojs/starlight/components";
+import { packageIcons } from "../data/package-icons";
+import { registryArchiveSizes } from "../data/registry-summary";
+
+// The list reads the catalog summary in the browser (decision record 0014).
+// The summary has no archive size, so the build adds the size of the latest
+// version of each package, and the date of that build.
+const archiveSizes = await registryArchiveSizes();
+const buildDate = new Date().toISOString().slice(0, 10);
 ---
 
-<div class="package-catalog not-content" data-package-catalog>
+<div
+  class="package-catalog not-content"
+  data-package-catalog
+  data-archive-sizes={JSON.stringify(archiveSizes)}
+  data-package-icons={JSON.stringify(packageIcons)}
+  data-build-date={buildDate}
+>
   <p class="catalog-intro">
     Live metadata from{" "}
     <a
@@ -68,6 +82,7 @@ import { Icon } from "@astrojs/starlight/components";
     </div>
 
     <p class="catalog-shared-fields" data-shared-fields hidden></p>
+    <p class="catalog-shared-fields" data-size-note hidden></p>
 
     <div class="catalog-loading" data-loading-state>
       <div class="skeleton-card" aria-hidden="true"></div>
@@ -92,8 +107,9 @@ import { Icon } from "@astrojs/starlight/components";
     </details>
 
     <div class="catalog-empty" data-empty-state hidden>
+      <p class="catalog-empty-title" data-empty-title>No match</p>
       <p data-empty-message>
-        No packages match the current search and filter selection.
+        No package matches the search and the filters.
       </p>
       <button
         type="button"
@@ -108,6 +124,31 @@ import { Icon } from "@astrojs/starlight/components";
   </section>
 
   <section class="catalog-detail-view" data-detail-view hidden></section>
+
+  <p class="sr-only" aria-live="polite" data-copy-status></p>
+  <template data-copy-icons>
+    <svg
+      class="copy-icon"
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      ><rect
+        x="6.5"
+        y="6.5"
+        width="10"
+        height="10"
+        rx="1"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"></rect><path
+        d="M13.5 4.5v-1h-10v10h1"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"></path></svg
+    >
+    <Icon name="approve-check" size="1rem" class="copied-icon" />
+  </template>
 </div>
 
 <script>
@@ -118,6 +159,7 @@ import { Icon } from "@astrojs/starlight/components";
     fetchPackageEntries,
     fetchRegistryCatalog,
     filterCatalogPackages,
+    formatBinarySize,
     formatBytes,
     groupPackages,
     readCatalogUrlState,
@@ -161,6 +203,12 @@ import { Icon } from "@astrojs/starlight/components";
     const emptyMessage = root.querySelector<HTMLElement>(
       "[data-empty-message]",
     );
+    const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
+    const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
+    const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
+    const copyIcons = root.querySelector<HTMLTemplateElement>(
+      "[data-copy-icons]",
+    );
     const emptyClearButton = root.querySelector<HTMLButtonElement>(
       "[data-empty-clear-button]",
     );
@@ -188,6 +236,10 @@ import { Icon } from "@astrojs/starlight/components";
       !retryButton ||
       !emptyState ||
       !emptyMessage ||
+      !emptyTitle ||
+      !sizeNote ||
+      !copyStatus ||
+      !copyIcons ||
       !emptyClearButton ||
       !grid ||
       !sharedNote ||
@@ -197,6 +249,15 @@ import { Icon } from "@astrojs/starlight/components";
     ) {
       continue;
     }
+
+    // Data that the build adds to the page: the archive size of the latest
+    // version of each package at the build, and the desk icon of each
+    // package (src/data/package-icons.ts).
+    const archiveSizes: Record<string, { version: string; size: number }> =
+      JSON.parse(root.dataset.archiveSizes || "{}");
+    const packageIcons: Record<string, { text: string; color: string }> =
+      JSON.parse(root.dataset.packageIcons || "{}");
+    const buildDate = root.dataset.buildDate ?? "";
 
     let catalog: RegistryCatalog | null = null;
     let packageEntries: { name: string; data: PackageEntries } | null = null;
@@ -233,6 +294,49 @@ import { Icon } from "@astrojs/starlight/components";
         button.textContent = original;
         delete button.dataset.copied;
       }, 1800);
+    };
+
+    // Copy from an icon button: the icon changes and a live region reports
+    // the result, because the button has no visible text.
+    const copyFromIconButton = async (
+      text: string,
+      button: HTMLButtonElement,
+    ) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.dataset.copied = "true";
+        copyStatus.textContent = "The install command is copied.";
+      } catch {
+        copyStatus.textContent =
+          "The copy failed. Select the command and copy it.";
+      }
+      window.setTimeout(() => {
+        delete button.dataset.copied;
+        copyStatus.textContent = "";
+      }, 1800);
+    };
+
+    // The latest version of a package has a size only when the build read
+    // the same version. A package that changed after the build has no bar.
+    const latestSize = (pkg: CatalogPackage) => {
+      const known = archiveSizes[pkg.name];
+      return known?.version === pkg.latestVersion ? known.size : undefined;
+    };
+
+    // The icon that the desk shows for the package, or a neutral icon with
+    // the first two letters of the last part of the identifier.
+    const createPackageIcon = (name: string) => {
+      const known = packageIcons[name];
+      const lastPart = name.slice(name.lastIndexOf(".") + 1);
+      const icon = createElement(
+        "span",
+        known ? "package-icon" : "package-icon is-neutral",
+        known?.text ??
+          lastPart.charAt(0).toUpperCase() + lastPart.slice(1, 2),
+      );
+      icon.setAttribute("aria-hidden", "true");
+      if (known) icon.style.setProperty("--package-icon-color", known.color);
+      return icon;
     };
 
     const populateSelect = (
@@ -311,18 +415,12 @@ import { Icon } from "@astrojs/starlight/components";
             packages.every((pkg) => value(pkg) === value(packages[0])),
           );
 
-    const createPackageCard = (
+    const followLink = (
+      link: HTMLAnchorElement,
       pkg: CatalogPackage,
-      sharedFields: typeof cardFields,
     ) => {
-      const card = createElement("article", "package-card");
-
-      const header = createElement("div", "package-card-header");
-      const titleGroup = createElement("div", "package-card-titles");
-      const titleLink = createElement("a", "package-card-title", pkg.name);
-      titleLink.href = buildCatalogUrl(window.location.pathname, pkg.name);
-      titleLink.dataset.packageName = pkg.name;
-      titleLink.addEventListener("click", (event) => {
+      link.href = buildCatalogUrl(window.location.pathname, pkg.name);
+      link.addEventListener("click", (event) => {
         if (
           event.metaKey ||
           event.ctrlKey ||
@@ -335,15 +433,20 @@ import { Icon } from "@astrojs/starlight/components";
         event.preventDefault();
         navigateTo(pkg.name, pkg.latestVersion, true);
       });
+    };
 
-      titleGroup.append(titleLink);
+    const createPackageCard = (
+      pkg: CatalogPackage,
+      sharedFields: typeof cardFields,
+      largestSize: number,
+    ) => {
+      const card = createElement("article", "package-card");
 
-      const versionBadge = createElement(
-        "span",
-        "package-badge",
-        `v${pkg.latestVersion}`,
-      );
-      header.append(titleGroup, versionBadge);
+      const header = createElement("div", "package-card-header");
+      const titleLink = createElement("a", "package-card-title", pkg.name);
+      titleLink.dataset.packageName = pkg.name;
+      followLink(titleLink, pkg);
+      header.append(createPackageIcon(pkg.name), titleLink);
 
       const summary = createElement(
         "p",
@@ -351,55 +454,71 @@ import { Icon } from "@astrojs/starlight/components";
         pkg.summary ?? "No summary published for this package.",
       );
 
-      const meta = createElement("dl", "package-meta-list");
-      const addMetaItem = (label: string, value: string) => {
-        const group = createElement("div", "package-meta-item");
-        group.append(
-          createElement("dt", "xila-label", label),
-          createElement("dd", undefined, value),
+      // Chips: the latest version, the license, the fields that differ
+      // between the packages, and the number of versions.
+      const chips = createElement("ul", "package-chips");
+      const addChip = (label: string, value: string) => {
+        const chip = createElement("li", "package-chip");
+        chip.append(
+          createElement("span", "sr-only", `${label}: `),
+          document.createTextNode(value),
         );
-        meta.append(group);
+        chips.append(chip);
       };
+      addChip("Latest version", `v${pkg.latestVersion}`);
+      if (pkg.license) addChip("License", pkg.license);
       for (const field of cardFields) {
         if (!sharedFields.includes(field)) {
-          addMetaItem(field.label, field.value(pkg));
+          addChip(field.label, field.value(pkg));
         }
       }
       if (pkg.versions.length > 1) {
-        addMetaItem("Versions", `${pkg.versions.length} published`);
+        addChip("Versions", `${pkg.versions.length} versions`);
+      }
+
+      card.append(header, summary, chips);
+
+      // The bar is the archive size relative to the largest archive of the
+      // list. The text gives the value, so the bar is hidden from assistive
+      // technology.
+      const size = latestSize(pkg);
+      if (size !== undefined && largestSize > 0) {
+        const sizeRow = createElement("p", "package-size");
+        const bar = createElement("span", "package-size-bar");
+        bar.setAttribute("aria-hidden", "true");
+        const fill = createElement("span");
+        fill.style.width = `${Math.max(1, (size / largestSize) * 100)}%`;
+        bar.append(fill);
+        const value = createElement("span", "package-size-value");
+        value.append(
+          createElement("span", "sr-only", "Archive size: "),
+          document.createTextNode(formatBinarySize(size)),
+        );
+        sizeRow.append(bar, value);
+        card.append(sizeRow);
       }
 
       const footer = createElement("div", "package-card-footer");
-      const command = createElement(
-        "code",
-        "package-card-command",
-        buildInstallCommand(pkg.name, pkg.latestVersion, true),
+      const commandText = buildInstallCommand(pkg.name, pkg.latestVersion, true);
+      const command = createElement("div", "package-command");
+      const copyButton = createElement("button", "package-copy");
+      copyButton.type = "button";
+      copyButton.setAttribute(
+        "aria-label",
+        `Copy the install command of ${pkg.name}`,
       );
-      const inspectLink = createElement(
-        "a",
-        "package-card-action",
-        "Details →",
+      copyButton.append(copyIcons.content.cloneNode(true));
+      copyButton.addEventListener("click", () =>
+        copyFromIconButton(commandText, copyButton),
       );
-      inspectLink.href = titleLink.href;
-      inspectLink.addEventListener("click", (event) => {
-        if (
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey ||
-          event.button !== 0
-        ) {
-          return;
-        }
-        event.preventDefault();
-        navigateTo(pkg.name, pkg.latestVersion, true);
-      });
-
+      command.append(
+        createElement("code", undefined, commandText),
+        copyButton,
+      );
+      const inspectLink = createElement("a", "package-card-action", "Details");
+      inspectLink.setAttribute("aria-label", `Details of ${pkg.name}`);
+      followLink(inspectLink, pkg);
       footer.append(command, inspectLink);
-      card.append(header, summary);
-      if (meta.children.length > 0) {
-        card.append(meta);
-      }
       card.append(footer);
       return card;
     };
@@ -435,11 +554,19 @@ import { Icon } from "@astrojs/starlight/components";
         grid.replaceChildren();
         sharedNote.hidden = true;
         sharedNote.textContent = "";
+        sizeNote.hidden = true;
         emptyState.hidden = false;
+        // The fact comes first and the joke after it (AGENTS.md, Voice and
+        // humor: empty states allow humor).
+        emptyTitle.textContent =
+          totalCount === 0 ? "Empty registry" : "No match";
         emptyMessage.textContent =
           totalCount === 0
-            ? "The registry does not list any package yet."
-            : "No packages match the current search and filter selection.";
+            ? "The registry lists no package yet. Zero packages: no bloat, no bugs, no point."
+            : `No package matches the search and the filters. ${totalCount} ${
+                totalCount === 1 ? "package" : "packages"
+              }, and none is the one you want: a true app store experience.`;
+        emptyClearButton.hidden = totalCount === 0;
         return;
       }
 
@@ -453,8 +580,25 @@ import { Icon } from "@astrojs/starlight/components";
           : `Same for every package: ${sharedFields
               .map(({ label, value }) => `${label} ${value(catalog.packages[0])}`)
               .join(", ")}.`;
+      // One scale for every card: the largest archive of the whole catalog,
+      // so a bar does not change when a filter hides other packages.
+      let largest: CatalogPackage | undefined;
+      let largestSize = 0;
+      for (const pkg of catalog.packages) {
+        const size = latestSize(pkg);
+        if (size !== undefined && size > largestSize) {
+          largest = pkg;
+          largestSize = size;
+        }
+      }
+      sizeNote.hidden = !largest;
+      sizeNote.textContent = largest
+        ? `Each bar shows the archive size of the latest version, relative to the largest archive: ${largest.name}, ${formatBinarySize(largestSize)}. The website build of ${buildDate} read the sizes.`
+        : "";
       grid.replaceChildren(
-        ...visible.map((pkg) => createPackageCard(pkg, sharedFields)),
+        ...visible.map((pkg) =>
+          createPackageCard(pkg, sharedFields, largestSize),
+        ),
       );
     };
 
@@ -643,11 +787,12 @@ import { Icon } from "@astrojs/starlight/components";
 
       const header = createElement("div", "detail-header");
       const titleWrap = createElement("div", "detail-title-wrap");
+      const titleRow = createElement("div", "detail-title-row");
       const title = createElement("h2", "detail-title", pkg.name);
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
-      const idBadge = createElement("code", "package-id", pkg.name);
-      titleWrap.append(title, idBadge);
+      titleRow.append(createPackageIcon(pkg.name), title);
+      titleWrap.append(titleRow);
 
       const versionPill = createElement(
         "span",
@@ -985,6 +1130,11 @@ import { Icon } from "@astrojs/starlight/components";
 </script>
 
 <style>
+  /*
+   * The catalog in the "Signal paths" look (decision record 0023): white and
+   * paper surfaces, hairlines, Geist Mono for measured values, and the
+   * signal colour only for the size bars, never for text.
+   */
   .package-catalog {
     display: flex;
     flex-direction: column;
@@ -994,9 +1144,10 @@ import { Icon } from "@astrojs/starlight/components";
   }
 
   .catalog-intro {
+    max-width: 72ch;
     margin: 0;
     color: var(--muted-foreground);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.6;
   }
 
@@ -1015,7 +1166,7 @@ import { Icon } from "@astrojs/starlight/components";
   .catalog-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    gap: 1rem;
   }
 
   @media (min-width: 44rem) {
@@ -1030,10 +1181,9 @@ import { Icon } from "@astrojs/starlight/components";
   .control-field {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 0.5rem;
     min-width: 0;
   }
-
 
   .search-input-wrap {
     position: relative;
@@ -1043,7 +1193,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .search-icon {
     position: absolute;
-    inset-inline-start: 0.75rem;
+    inset-inline-start: 0.875rem;
     color: var(--muted-foreground);
     pointer-events: none;
   }
@@ -1052,18 +1202,24 @@ import { Icon } from "@astrojs/starlight/components";
   .package-catalog select {
     width: 100%;
     min-width: 0;
-    height: 2.5rem;
-    padding: 0 0.75rem;
+    height: 2.75rem;
+    padding: 0 0.875rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-control);
     background-color: var(--background);
     color: var(--foreground);
     font: inherit;
-    font-size: var(--sl-text-sm);
+    font-size: 1rem;
+    transition: border-color var(--xila-duration) var(--xila-ease);
+  }
+
+  .package-catalog input[type="search"]:hover,
+  .package-catalog select:hover {
+    border-color: var(--muted-foreground);
   }
 
   .package-catalog input[type="search"] {
-    padding-inline-start: 2.25rem;
+    padding-inline-start: 2.5rem;
   }
 
   .package-catalog input[type="search"]::placeholder {
@@ -1086,67 +1242,73 @@ import { Icon } from "@astrojs/starlight/components";
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--border);
-  }
-
-  .catalog-shared-fields {
-    margin: 0;
-    font-size: var(--sl-text-sm);
-    color: var(--muted-foreground);
   }
 
   .catalog-count {
     margin: 0;
-    font-size: var(--sl-text-sm);
-    color: var(--muted-foreground);
+    color: var(--foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
-  .catalog-button-primary,
-  .catalog-button-secondary,
-  .catalog-button-ghost {
+  .catalog-shared-fields {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.5;
+  }
+
+  .catalog-shared-fields + .catalog-shared-fields {
+    margin-top: -0.75rem;
+  }
+
+  .package-catalog :global(.catalog-button-primary),
+  .package-catalog :global(.catalog-button-secondary),
+  .package-catalog :global(.catalog-button-ghost) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    min-height: 2.125rem;
+    min-height: 2.25rem;
     padding: 0.375rem 0.875rem;
     border-radius: var(--xila-radius-control);
     font: inherit;
-    font-size: var(--sl-text-xs);
+    font-size: var(--xila-text-small);
     font-weight: 500;
     cursor: pointer;
     transition:
-      background-color 0.15s,
-      border-color 0.15s;
+      background-color var(--xila-duration) var(--xila-ease),
+      border-color var(--xila-duration) var(--xila-ease),
+      color var(--xila-duration) var(--xila-ease);
   }
 
-  .catalog-button-primary {
-    border: 1px solid var(--primary);
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+  .package-catalog :global(.catalog-button-primary) {
+    border: 1px solid var(--foreground);
+    background-color: var(--foreground);
+    color: var(--background);
   }
 
-  .catalog-button-secondary {
+  .package-catalog :global(.catalog-button-secondary) {
     border: 1px solid var(--border);
-    background-color: var(--muted);
+    background-color: var(--background);
     color: var(--foreground);
   }
 
-  .catalog-button-secondary:hover {
-    background-color: var(--xila-hover);
-    border-color: var(--muted-foreground);
+  .package-catalog :global(.catalog-button-secondary:hover) {
+    border-color: var(--foreground);
   }
 
-  .catalog-button-ghost {
-    border: 1px solid var(--border);
+  .package-catalog :global(.catalog-button-ghost) {
+    border: 1px solid transparent;
     background-color: transparent;
     color: var(--muted-foreground);
   }
 
-  .catalog-button-ghost:hover {
+  .package-catalog :global(.catalog-button-ghost:hover) {
     color: var(--foreground);
-    border-color: var(--muted-foreground);
+    border-color: var(--border);
   }
 
   .catalog-loading,
@@ -1164,7 +1326,7 @@ import { Icon } from "@astrojs/starlight/components";
   }
 
   .skeleton-card {
-    height: 11.5rem;
+    height: 15rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
     background-color: var(--muted);
@@ -1208,7 +1370,7 @@ import { Icon } from "@astrojs/starlight/components";
     border-radius: var(--xila-radius-large);
     background-color: var(--sl-color-orange-low);
     color: var(--sl-color-orange-high);
-    font-size: var(--sl-text-sm);
+    font-size: var(--xila-text-small);
   }
 
   .catalog-warning summary {
@@ -1230,7 +1392,7 @@ import { Icon } from "@astrojs/starlight/components";
 
   .alert-copy p {
     margin: 0;
-    font-size: var(--sl-text-sm);
+    font-size: var(--xila-text-small);
     overflow-wrap: anywhere;
   }
 
@@ -1239,54 +1401,85 @@ import { Icon } from "@astrojs/starlight/components";
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 2rem 1.25rem;
-    border: 1px solid var(--border);
+    padding: 2.5rem clamp(1.25rem, 4vw, 2.5rem);
+    border: 1px dashed
+      color-mix(in oklab, var(--foreground) 24%, var(--background));
     border-radius: var(--xila-radius-large);
-    background-color: var(--card);
+    background-color: var(--muted);
     color: var(--muted-foreground);
   }
 
   .catalog-empty p {
+    max-width: 60ch;
     margin: 0;
+    line-height: 1.6;
   }
 
+  .catalog-empty .catalog-empty-title {
+    color: var(--foreground);
+    font-size: var(--xila-text-title);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Package cards. The script creates them, so the rules are global. */
   .package-catalog :global(.package-card) {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 1rem;
     min-width: 0;
-    padding: 1.25rem;
+    padding: 1.5rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
-    background-color: var(--card);
-    color: var(--card-foreground);
+    background-color: var(--background);
+    color: var(--foreground);
     container-type: inline-size;
-    transition: border-color 0.15s;
+    transition: border-color var(--xila-duration) var(--xila-ease);
   }
 
   .package-catalog :global(.package-card:hover) {
     border-color: var(--muted-foreground);
   }
 
-  .package-catalog :global(.package-card-header) {
+  .package-catalog :global(.package-card-header),
+  .package-catalog :global(.detail-title-row) {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .package-catalog :global(.package-card-titles) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    align-items: center;
+    gap: 0.875rem;
     min-width: 0;
   }
 
+  /*
+   * The icon of the desk: the two characters of the shortcut in white on its
+   * colour, as the graphical shell draws them. It is decoration: the name
+   * is next to it.
+   */
+  .package-catalog :global(.package-icon) {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 10px;
+    background-color: var(--package-icon-color);
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .package-catalog :global(.package-icon.is-neutral) {
+    background-color: var(--muted);
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
   .package-catalog :global(.package-card-title) {
-    font-size: var(--sl-text-base);
+    min-width: 0;
+    color: var(--foreground);
+    font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.35;
-    color: var(--foreground);
     text-decoration: none;
     overflow-wrap: anywhere;
   }
@@ -1296,13 +1489,29 @@ import { Icon } from "@astrojs/starlight/components";
     text-underline-offset: 0.2em;
   }
 
-  .package-catalog :global(.package-id) {
-    font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-2xs);
+  .package-catalog :global(.package-summary) {
+    margin: 0;
     color: var(--muted-foreground);
-    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
 
+  .package-catalog :global(.package-summary.is-missing) {
+    font-style: italic;
+  }
+
+  .package-catalog :global(.package-chips),
+  .package-catalog :global(.capability-list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .package-catalog :global(.package-chip),
+  .package-catalog :global(.capability-chip),
   .package-catalog :global(.package-badge) {
     flex-shrink: 0;
     padding: 0.125rem 0.5rem;
@@ -1311,96 +1520,126 @@ import { Icon } from "@astrojs/starlight/components";
     background-color: var(--muted);
     color: var(--foreground);
     font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-2xs);
-    font-weight: 500;
-  }
-
-  .package-catalog :global(.package-summary) {
-    margin: 0;
-    font-size: var(--sl-text-sm);
+    font-size: 0.75rem;
     line-height: 1.5;
+  }
+
+  /* The size bar: a hairline track and a signal fill, with the value. */
+  .package-catalog :global(.package-size) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: auto 0 0;
+  }
+
+  .package-catalog :global(.package-size-bar) {
+    flex: 1;
+    height: 4px;
+    background-color: var(--border);
+  }
+
+  .package-catalog :global(.package-size-bar > span) {
+    display: block;
+    height: 100%;
+    background-color: var(--xila-signal);
+  }
+
+  .package-catalog :global(.package-size-value) {
+    flex: none;
+    min-width: 5.5rem;
     color: var(--foreground);
-  }
-
-  .package-catalog :global(.package-summary.is-missing) {
-    color: var(--muted-foreground);
-    font-style: italic;
-  }
-
-  .package-catalog :global(.package-meta-list) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: 0.5rem 0.75rem;
-    margin: 0;
-  }
-
-  .package-catalog :global(.package-meta-item) {
-    min-width: 0;
-  }
-
-
-  .package-catalog :global(.package-meta-item dd) {
-    margin: 0.125rem 0 0;
-    font-size: var(--sl-text-xs);
-    color: var(--foreground);
-    overflow-wrap: anywhere;
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+    text-align: end;
   }
 
   .package-catalog :global(.package-card-footer) {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.625rem;
-    margin-top: auto;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--border);
+    gap: 0.75rem;
   }
 
-  .package-catalog :global(.package-card-command) {
+  .package-catalog :global(.package-command) {
+    display: flex;
     flex: 1 1 auto;
+    align-items: center;
     min-width: 0;
-    padding: 0.375rem 0.625rem;
     border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
+    border-radius: var(--xila-radius-control);
     background-color: var(--code-background);
+  }
+
+  .package-catalog :global(.package-command code) {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    overflow-x: auto;
     color: var(--foreground);
     font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-2xs);
-    overflow-x: auto;
+    font-size: 0.75rem;
     white-space: nowrap;
+  }
+
+  .package-catalog :global(.package-copy) {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    border-radius: 0 var(--xila-radius-control) var(--xila-radius-control) 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color var(--xila-duration) var(--xila-ease);
+  }
+
+  .package-catalog :global(.package-copy:hover) {
+    color: var(--foreground);
+  }
+
+  .package-catalog :global(.package-copy .copied-icon),
+  .package-catalog :global(.package-copy[data-copied] .copy-icon) {
+    display: none;
+  }
+
+  .package-catalog :global(.package-copy[data-copied] .copied-icon) {
+    display: block;
   }
 
   .package-catalog :global(.package-card-action) {
     flex-shrink: 0;
-    font-size: var(--sl-text-xs);
-    font-weight: 600;
     color: var(--foreground);
-    text-decoration: none;
+    font-size: var(--xila-text-small);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 0.25em;
   }
 
-  /* On a narrow card the command and the link do not fit on one line for
-     every package name. Stack them on every card so that the link sits at
-     the same place on each card. */
-  @container (max-width: 28rem) {
+  .package-catalog :global(.package-card-action:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  /* On a narrow card the command takes the whole width, so that the name
+     of the package stays visible. */
+  /* A container query cannot change the card itself, so a media query
+     reduces its padding on phones. */
+  @media (max-width: 30rem) {
+    .package-catalog :global(.package-card) {
+      padding: 1.25rem;
+    }
+  }
+
+  @container (max-width: 26rem) {
     .package-catalog :global(.package-card-footer) {
       flex-direction: column;
       align-items: stretch;
-      justify-content: flex-start;
-    }
-
-    .package-catalog :global(.package-card-command) {
-      flex: 0 0 auto;
     }
 
     .package-catalog :global(.package-card-action) {
       align-self: flex-start;
     }
-  }
-
-  .package-catalog :global(.package-card-action:hover) {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
 
   /* Detail view */
@@ -1415,9 +1654,8 @@ import { Icon } from "@astrojs/starlight/components";
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    font-size: var(--sl-text-sm);
-    font-weight: 500;
     color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
     text-decoration: none;
   }
 
@@ -1436,26 +1674,27 @@ import { Icon } from "@astrojs/starlight/components";
   }
 
   .package-catalog :global(.detail-title-wrap) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
     min-width: 0;
   }
 
   .package-catalog :global(.detail-title) {
     margin: 0;
-    font-size: var(--sl-text-2xl);
+    padding: 0;
+    border: 0;
+    color: var(--foreground);
+    font-size: var(--xila-text-title);
     font-weight: 600;
     line-height: 1.2;
-    color: var(--foreground);
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
 
   .package-catalog :global(.detail-summary) {
+    max-width: 72ch;
     margin: 0;
-    font-size: var(--sl-text-base);
-    line-height: 1.6;
     color: var(--foreground);
+    font-size: var(--xila-text-lead);
+    line-height: 1.55;
   }
 
   .package-catalog :global(.detail-metadata-missing) {
@@ -1467,7 +1706,7 @@ import { Icon } from "@astrojs/starlight/components";
     border-radius: var(--xila-radius-large);
     background-color: var(--muted);
     color: var(--muted-foreground);
-    font-size: var(--sl-text-sm);
+    font-size: var(--xila-text-small);
   }
 
   .package-catalog :global(.detail-metadata-missing strong) {
@@ -1478,19 +1717,18 @@ import { Icon } from "@astrojs/starlight/components";
   .package-catalog :global(.detail-panel) {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 1rem;
     min-width: 0;
-    padding: 1.25rem;
+    padding: 1.5rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
-    background-color: var(--card);
+    background-color: var(--background);
   }
 
   .package-catalog :global(.detail-panel h3) {
     margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--foreground);
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
   .package-catalog :global(.board-form) {
@@ -1511,13 +1749,14 @@ import { Icon } from "@astrojs/starlight/components";
   .package-catalog :global(.board-field input) {
     padding: 0.4rem 0.6rem;
     border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--card);
+    border-radius: var(--xila-radius-control);
+    background-color: var(--background);
     color: var(--foreground);
   }
 
   .package-catalog :global(.board-panel progress) {
     width: 100%;
+    accent-color: var(--xila-signal);
   }
 
   .package-catalog :global(.board-log) {
@@ -1535,7 +1774,7 @@ import { Icon } from "@astrojs/starlight/components";
     gap: 0.75rem;
     padding: 0.75rem 0.875rem;
     border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
+    border-radius: var(--xila-radius-large);
     background-color: var(--code-background);
   }
 
@@ -1544,17 +1783,18 @@ import { Icon } from "@astrojs/starlight/components";
     min-width: 0;
     margin: 0;
     overflow-x: auto;
-    font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-sm);
-    line-height: 1.5;
     color: var(--foreground);
+    font-family: var(--sl-font-mono);
+    font-size: var(--xila-text-small);
+    line-height: 1.5;
   }
 
   .package-catalog :global(.detail-note) {
+    max-width: 72ch;
     margin: 0;
-    font-size: var(--sl-text-xs);
-    line-height: 1.5;
     color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.55;
   }
 
   .package-catalog :global(.detail-spec-grid) {
@@ -1567,7 +1807,7 @@ import { Icon } from "@astrojs/starlight/components";
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
-    padding-block: 0.625rem;
+    padding-block: 0.75rem;
     border-top: 1px solid var(--border);
   }
 
@@ -1589,16 +1829,15 @@ import { Icon } from "@astrojs/starlight/components";
   }
 
   .package-catalog :global(.detail-spec-row dt) {
-    font-size: var(--sl-text-xs);
-    font-weight: 500;
     color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.6 var(--sl-font-mono);
   }
 
   .package-catalog :global(.detail-spec-row dd) {
     margin: 0;
     min-width: 0;
-    font-size: var(--sl-text-sm);
     color: var(--foreground);
+    font-size: var(--xila-text-small);
     overflow-wrap: anywhere;
   }
 
@@ -1609,24 +1848,6 @@ import { Icon } from "@astrojs/starlight/components";
     overflow-wrap: anywhere;
   }
 
-  .package-catalog :global(.capability-list) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .package-catalog :global(.capability-chip) {
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
-    background-color: var(--muted);
-    font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-2xs);
-  }
-
   .package-catalog :global(.sha-wrap) {
     display: flex;
     flex-wrap: wrap;
@@ -1635,18 +1856,12 @@ import { Icon } from "@astrojs/starlight/components";
     min-width: 0;
   }
 
-  .package-catalog :global(.sha-code) {
-    font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-2xs);
-    word-break: break-all;
+  .package-catalog :global(:is(.sha-code, .package-key-code)) {
     color: var(--foreground);
-  }
-
-  .package-catalog :global(.package-key-code) {
     font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-2xs);
+    font-size: 0.75rem;
     overflow-wrap: anywhere;
-    color: var(--foreground);
+    word-break: break-all;
   }
 
   .package-catalog :global(.version-list) {
@@ -1662,7 +1877,7 @@ import { Icon } from "@astrojs/starlight/components";
     justify-content: space-between;
     gap: 0.5rem 1rem;
     width: 100%;
-    padding: 0.625rem 0.875rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-control);
     background-color: var(--background);
@@ -1670,30 +1885,34 @@ import { Icon } from "@astrojs/starlight/components";
     font: inherit;
     text-align: start;
     cursor: pointer;
-    transition:
-      background-color 0.15s,
-      border-color 0.15s;
+    transition: border-color var(--xila-duration) var(--xila-ease);
   }
 
   .package-catalog :global(.version-item:hover) {
-    background-color: var(--muted);
     border-color: var(--muted-foreground);
   }
 
+  /* The selected version: a signal mark at the start, as a selected tab. */
   .package-catalog :global(.version-item.is-active) {
-    background-color: var(--muted);
     border-color: var(--foreground);
+    box-shadow: inset 3px 0 0 var(--xila-signal);
   }
 
   .package-catalog :global(.version-number) {
     font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-sm);
-    font-weight: 600;
+    font-size: var(--xila-text-small);
   }
 
   .package-catalog :global(.version-meta) {
-    font-size: var(--sl-text-xs);
     color: var(--muted-foreground);
+    font: 400 0.75rem / 1.5 var(--sl-font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .package-catalog *,
+    .package-catalog :global(*) {
+      transition: none !important;
+    }
   }
 
   [hidden] {
