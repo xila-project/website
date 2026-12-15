@@ -23,13 +23,14 @@ The check reads the build output (`dist`). It runs no browser and needs no netwo
   - stylesheets (`<link rel="stylesheet">`), except print stylesheets (`media="print"`);
   - preloaded files and the icon (`<link rel="preload">`, `modulepreload`, `icon`);
   - scripts (`<script src>`), and the modules that they import with a static `import` or `export ... from`, recursively;
-  - images (`<img src>`), lazy images included. For a `srcset`, the candidate with the largest descriptor;
+  - images (`<img src>`), lazy images included. For a `srcset`, the candidate with the largest descriptor. The `src` fallback counts as well;
   - files that a counted stylesheet references with `url()` or `@import`. Every `@font-face` of a counted stylesheet counts, used or not.
 - **Each file counts once per page,** even when several tags reference it.
 - **Size:** the gzip size (Node.js `zlib`, default level) of `.html`, `.css`, `.js`, `.mjs`, `.json`, `.svg` and `.wasm` files. On 15 December 2026 GitHub Pages sent HTML, CSS, JavaScript, SVG and WebAssembly files of the site with `Content-Encoding: gzip`, and fonts without compression. The check assumes the same for `.mjs` and `.json`. Other files (fonts, raster images) count at their size on disk.
 - **Not counted:**
   - inline scripts, styles and `data:` URLs, which are part of the HTML;
   - frames (`<iframe>`), which are separate documents;
+  - media elements (`<source>`, `<video poster>`, `<audio>`). No page uses them today. The check reads tags with regular expressions, not with an HTML parser, so it can count a tag that is inside an inline script or a malformed comment. These cases can only add to the measure;
   - files on other origins, which the build does not contain. The check lists them. Today this is the analytics script of `s.anneraud.fr`;
   - files that a script loads only after a user action or when an element scrolls into view: dynamic `import()`, `fetch()` and `new URL()`. This excludes the search interface and its index (loaded when the visitor opens the search), the browser demonstration runtime (loaded in a frame from `platforms.xila.dev`), and the nanoflash modules of the board flasher (loaded when the install panel is on screen).
 
@@ -58,7 +59,7 @@ Build of website `main` at `10f5422`, without the API reference:
 
 Every page shares about 107 KiB: the main stylesheet (33.2 KiB), Montserrat normal and italic (29.9 and 31.3 KiB), Geist Mono (9.6 KiB) and the two logos (1.7 KiB each).
 
-Some files that the rules exclude are large. The board flasher loads one nanoflash WebAssembly module when its install panel is on screen: 236 to 255 KiB with gzip (650 to 710 KiB on disk). The page then transfers about 390 KiB, more than the budget. This is accepted: writing the firmware is the function of the page, and a visitor who does not reach the install panel does not load the module. The search interface adds 95 KiB of script on disk before its index.
+Some files that the rules exclude are large. The board flasher loads one nanoflash WebAssembly module when its install panel is on screen: 231 to 249 KiB with gzip (650 to 692 KiB on disk). The page then transfers about 390 KiB, more than the budget. This is accepted: writing the firmware is the function of the page, and a visitor who does not reach the install panel does not load the module. The search interface adds 95 KiB of script on disk before its index.
 
 ## Consequences
 
