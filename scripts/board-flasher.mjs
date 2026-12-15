@@ -3,7 +3,7 @@
 // package. This module only maps its error kinds to a next step for the user.
 
 export const UNSUPPORTED_MESSAGE =
-  "This browser cannot use Web Serial. Use Chrome, Edge or Opera on a computer, or follow the command-line steps below.";
+  "This browser cannot use Web Serial. Use Chrome, Edge or Opera on a computer, or use the command-line method linked above.";
 
 export const BOOTLOADER_NOTE =
   "The board restarts in its bootloader. The browser then asks for the port a second time: select the board again.";
@@ -31,7 +31,7 @@ const HINTS = {
   "image-source":
     "The page could not read a file of the release. Check the network connection, reload the page and try again.",
   "verification-failed":
-    "The board does not hold what the flasher wrote. Try again. If the error returns, use the command-line steps.",
+    "The board does not hold what the flasher wrote. Try again. If the error returns, use the command-line method linked above.",
   "module-broken": "The flasher stopped. Reload the page and try again.",
 };
 

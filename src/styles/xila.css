@@ -378,6 +378,12 @@ starlight-tabs [role="tablist"] {
   border-bottom: 2px solid transparent;
 }
 
+/* Keep all board choices visible on narrow screens. */
+.board-flasher-selection [role="tablist"] {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
 /* Since Starlight 0.43 the tab anchors carry no class, so the theme's
    `.sl-markdown-content a:not([class])` underline applies to them. */
 starlight-tabs .tab > [role="tab"] {

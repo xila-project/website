@@ -9,7 +9,8 @@ import { releaseFixture } from "./helpers/board-release-fixture.mjs";
 import { createDirectory } from "./helpers/rustdoc-fixture.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const PAGE = path.join(
+const PAGE = path.join(ROOT, "dist", "board-flasher", "index.html");
+const GUIDE = path.join(
   ROOT,
   "dist",
   "how-to",
@@ -20,7 +21,7 @@ const ASTRO = path.join(ROOT, "node_modules", "astro", "bin", "astro.mjs");
 
 /**
  * Runs the board staging and the production build, like `npm run docs:build`,
- * and returns the HTML of the "Install Xila on a board" page.
+ * and returns the HTML of the board flasher page.
  */
 function buildPage(environment = {}) {
   const env = { ...process.env, ...environment };
@@ -68,6 +69,14 @@ test("the built page puts the caution before the Install slot", (t) => {
   const note = html.indexOf("second USB device");
   assert.ok(note > 0, "the Nano second-port note is rendered");
   assert.ok(note < html.indexOf("data-board-flasher"));
+
+  const guide = fs.readFileSync(GUIDE, "utf8");
+  assert.match(guide, /id="flash-from-the-browser"/);
+  assert.match(guide, /href="\/board-flasher\/">board flasher<\/a>/);
+  assert.doesNotMatch(
+    guide,
+    /data-board-flasher|<script[^>]*src="[^"]*BoardFlasher[^"]*\.js"/,
+  );
 });
 
 test("without a pinned tag the built page shows the note and no flasher script", (t) => {

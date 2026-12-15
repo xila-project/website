@@ -13,6 +13,8 @@ import starlightThemeBlack from "starlight-theme-black";
 import sitemap from "@astrojs/sitemap";
 import astroD2 from "astro-d2";
 import { sidebar } from "./scripts/sidebar.mjs";
+import { BOARD_FLASHER_PAGE } from "./src/data/demonstration-entries.ts";
+import { DEMONSTRATION_PAGE } from "./src/data/demonstration-locales.ts";
 
 const site = "https://www.xila.dev";
 
@@ -100,21 +102,13 @@ export default defineConfig({
             { label: "Packages", link: "/packages/", attrs: headerLink },
             {
               label: "Demonstration",
-              link: "/demonstration/",
+              link: DEMONSTRATION_PAGE,
               attrs: headerLink,
             },
-            // The theme passes each link to getRelativeLocaleUrl, which
-            // appends a slash after a fragment and so breaks the anchor.
-            // SiteTitle.astro adds the fragment of data-fragment instead.
-            // The entry marks nothing: the page belongs to the how-to guides.
             {
               label: "Demonstration on a board",
-              link: "/how-to/install-on-a-board/",
-              attrs: {
-                ...headerLink,
-                "data-header-section": "",
-                "data-fragment": "flash-from-the-browser",
-              },
+              link: BOARD_FLASHER_PAGE,
+              attrs: headerLink,
             },
           ],
         }),
