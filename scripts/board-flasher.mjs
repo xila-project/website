@@ -3,7 +3,7 @@
 // package. This module only maps its error kinds to a next step for the user.
 
 export const UNSUPPORTED_MESSAGE =
-  "This browser cannot use Web Serial. Use Chrome, Edge or Opera on a computer, or follow the command-line steps below.";
+  "This browser cannot use Web Serial. Use Chrome, Edge or Opera on a computer, or use the command-line method linked above.";
 
 export const BOOTLOADER_NOTE =
   "The board restarts in its bootloader. The browser then asks for the port a second time: select the board again.";

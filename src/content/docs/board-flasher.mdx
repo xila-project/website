@@ -1,0 +1,53 @@
+---
+title: "Flash Xila on a board"
+description: "Install or update Xila from your browser without building the firmware."
+template: splash
+editUrl: false
+lastUpdated: false
+showMarkdownActions: false
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import BoardFlasher from "@/components/BoardFlasher.astro";
+import TabDeepLink from "@/components/TabDeepLink.astro";
+
+## Choose your board
+
+Use Chrome, Edge or Opera on a computer, or use the [command-line method](/how-to/install-on-a-board/#before-you-build-the-firmware).
+
+Select your board and connect it with a USB data cable. Choose **Install** or **Update firmware**, then select the board's port. Keep it connected until the flasher shows `Done:`.
+
+<div className="board-flasher-selection">
+<Tabs syncKey="board">
+  <TabItem label="Arduino Nano 33 BLE">
+
+    The Arduino appears as a second USB device when it enters its bootloader. Choose **Select the board in bootloader mode**, then select its port.
+
+    <BoardFlasher board="nano-33-ble" />
+
+  </TabItem>
+  <TabItem label="WT32-SC01">
+
+    <BoardFlasher board="wt32-sc01" />
+
+  </TabItem>
+  <TabItem label="WT32-SC01 Plus">
+
+    <BoardFlasher board="wt32-sc01-plus" />
+
+  </TabItem>
+</Tabs>
+</div>
+
+## Start Xila
+
+1. On a board with a screen, enter a user name and password, confirm the password and choose **Create account**. If you updated the firmware, log in with your existing account.
+2. Open the application drawer and select **Terminal** to open a shell.
+
+For the Arduino Nano 33 BLE, [create an account and log in through the serial console](/how-to/install-on-a-board/#open-the-console-and-log-in-nano-33-ble).
+
+## Install more applications
+
+On a WT32-SC01 Plus with a network connection, open a package in the [package catalog](/packages/) and use the **Install on a connected board** panel.
+
+<TabDeepLink />

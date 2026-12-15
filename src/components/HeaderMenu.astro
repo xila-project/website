@@ -1,9 +1,7 @@
 ---
 /*
  * A menu of the site header: a button that opens a list of links, each with a
- * short description. "Documentation" and "Demonstration" use it. An item
- * `href` can end with a fragment. An item with a fragment leads to a section
- * of a page that another part of the site owns, so it marks nothing.
+ * short description. "Documentation" and "Demonstration" use it.
  * When the visitor is on the page of an item, or below it, the trigger has
  * aria-current="true" and the item has aria-current ("page" on the page of the
  * item itself, "true" below it).
@@ -30,9 +28,7 @@ const { label, listLabel, items, class: className } = Astro.props;
 
 const entries = items.map((item) => ({
   ...item,
-  state: item.href.includes("#")
-    ? undefined
-    : navigationState(Astro.url.pathname, item.href),
+  state: navigationState(Astro.url.pathname, item.href),
 }));
 const inside = entries.some(({ state }) => state);
 ---
@@ -43,16 +39,14 @@ const inside = entries.some(({ state }) => state);
     <Icon name="down-caret" size="1rem" class="caret" />
   </summary>
   <ul role="list" aria-label={listLabel}>
-    {
-      entries.map(({ label, description, href, state }) => (
-        <li>
-          <a href={href} aria-current={state}>
-            <span class="label">{label}</span>
-            <span class="description">{description}</span>
-          </a>
-        </li>
-      ))
-    }
+    {entries.map(({ label, description, href, state }) => (
+      <li>
+        <a href={href} aria-current={state}>
+          <span class="label">{label}</span>
+          <span class="description">{description}</span>
+        </a>
+      </li>
+    ))}
   </ul>
 </details>
 

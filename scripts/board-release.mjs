@@ -4,10 +4,9 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Copies the board files of one pinned Platforms pre-release into
-// public/boards/, so that the flasher on the "Install Xila on a board"
-// page reads them from the same origin as the page. The browser cannot read
-// a GitHub release download: the download redirects to another host and
-// neither response sends `Access-Control-Allow-Origin`.
+// public/boards/, so that the board flasher reads them from the same origin
+// as the page. A GitHub release download redirects to another host. Neither
+// response sends `Access-Control-Allow-Origin`, so the browser cannot read it.
 //
 // The pin is src/data/board-release.json: the repository, one tag,
 // `development-<YYYY-MM-DD>-<short commit>` before the first Xila release,
@@ -17,8 +16,8 @@ import { pathToFileURL } from "node:url";
 // checks each image against the SHA-256 digest of the manifests and each
 // manifest or layout file against the digest of the pin, so a replaced
 // release asset fails the build. Any failure stops the build. Without a
-// pinned tag, the script removes the staged files and the page shows the
-// command-line steps only.
+// pinned tag, the script removes the staged files and the flasher points to
+// the command-line method.
 
 export const BOARDS = {
   "nano-33-ble": { name: "Arduino Nano 33 BLE", bootloader: false },
