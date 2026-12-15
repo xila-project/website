@@ -433,6 +433,8 @@ import { Icon } from "@astrojs/starlight/components";
       if (visible.length === 0) {
         grid.hidden = true;
         grid.replaceChildren();
+        sharedNote.hidden = true;
+        sharedNote.textContent = "";
         emptyState.hidden = false;
         emptyMessage.textContent =
           totalCount === 0
