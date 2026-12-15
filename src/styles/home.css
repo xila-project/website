@@ -84,6 +84,26 @@ main:has(.home-hero) .sl-container > .home-section + :not(.home-section) {
   margin-top: 18px;
 }
 
+/* A heading on the left and a link on the right. */
+.home-spread {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.home-spread > .home-line {
+  flex: none;
+}
+
+@media (max-width: 1023px) {
+  .home-spread {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
 /* A dark section in both colour themes. Datasheet mode keeps the page colours. */
 :root:not([data-datasheet="on"]) .home-ink {
   --background: #151617;

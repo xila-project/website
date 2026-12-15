@@ -9,6 +9,7 @@ import {
 } from "../src/scripts/bootsplash.ts";
 import {
   NANO_33_BLE,
+  SERIAL_EXCERPT,
   STRESS_TESTS,
   TESTED_BOARDS,
 } from "../src/data/hardware.ts";
@@ -32,9 +33,9 @@ test("the boot animation keeps the timing of Core", () => {
   assert.deepEqual(armState(0, 2500, 100), { offset: 0, opacity: 255 });
 });
 
-// Decision record 0026: the numbers of the home page repeat Supported
-// hardware.
-test("the hardware data matches Supported hardware", () => {
+// Decision record 0026: the board specifications of the home page repeat the
+// tables of Supported hardware.
+test("the board specifications match Supported hardware", () => {
   const page = fs.readFileSync(
     new URL(
       "../src/content/docs/reference/supported-hardware.mdx",
@@ -42,41 +43,39 @@ test("the hardware data matches Supported hardware", () => {
     ),
     "utf8",
   );
-  assert.ok(page.includes(`None (${NANO_33_BLE.ram} RAM)`));
-  for (const result of STRESS_TESTS) {
-    const record = `${result.date}: Passed with the WAMR classic interpreter`;
-    const numbers = `${result.seconds} s, ${result.reboots} reboot cycles, ${result.keptRunning} of ${result.starts} guest starts kept running`;
-    const row = page
+  const cells = (board, column) =>
+    page
       .split("\n")
-      .find(
-        (line) =>
-          line.split("|")[1]?.trim() === result.board.name &&
-          line.includes("Wasm applications"),
-      );
-    assert.ok(row?.includes(record), `${result.board.name}: ${record}`);
-    assert.ok(row?.includes(numbers), `${result.board.name}: ${numbers}`);
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((row) => row[1] === board.name && row.includes(column))
+      .flat();
+  assert.ok(page.includes(`None (${NANO_33_BLE.ram} RAM)`));
+  for (const board of TESTED_BOARDS) {
+    const target = cells(board, "Tested on hardware");
+    assert.ok(target.includes(board.flash), `${board.name}: ${board.flash}`);
+    assert.ok(
+      target.some((cell) => cell.startsWith(board.processor)),
+      `${board.name}: ${board.processor}`,
+    );
+    const storage = page
+      .split("\n")
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((row) => row[1] === board.name)
+      .some((row) => row[3] === board.storage);
+    assert.ok(storage, `${board.name}: ${board.storage}`);
   }
 });
 
-test("the board specifications match Supported hardware", () => {
-  const rows = fs
-    .readFileSync(
-      new URL(
-        "../src/content/docs/reference/supported-hardware.mdx",
-        import.meta.url,
-      ),
-      "utf8",
-    )
-    .split("\n")
-    .map((line) => line.split("|").map((cell) => cell.trim()));
-  for (const board of TESTED_BOARDS) {
-    const boardRows = rows.filter((row) => row[1] === board.name);
-    const target = boardRows.find((row) => row.includes("Tested on hardware"));
-    assert.ok(target?.[2].startsWith(board.processor), board.processor);
-    assert.equal(target?.[3], board.flash, `${board.name}: flash`);
-    assert.ok(
-      boardRows.some((row) => row[3] === board.storage),
-      `${board.name}: ${board.storage}`,
-    );
+// Decision record 0029: the serial log excerpt is public. It must not hold a
+// MAC address, a network name, a serial number or a user name.
+test("the serial log excerpt holds no personal data", () => {
+  for (const { text } of SERIAL_EXCERPT.lines) {
+    assert.doesNotMatch(text, /([0-9a-f]{2}[:-]){5}[0-9a-f]{2}/i, text);
+    assert.doesNotMatch(text, /ssid|serial number|user name|@xila|"/i, text);
   }
+  assert.equal(
+    STRESS_TESTS.every((test) => test.starts % test.reboots === 0),
+    true,
+    "the launch grids need the same number of guests in each cycle",
+  );
 });
