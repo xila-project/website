@@ -12,19 +12,17 @@ import { pathToFileURL } from "node:url";
 // replaces the whole site, so those files are gone and the page loads without
 // its stylesheet and scripts.
 //
-// This script copies the files of `_astro/` from the artifact of the last
-// successful deployment into the new build, unless the new build has a file
-// with the same name. A copied file keeps its modification time, which is the
-// time of the build that made it. A file older than the maximum age is not
-// copied, so a file that no page uses leaves the site after one hour. Two
-// deployments within ten minutes also work: the previous artifact holds the
-// files that it copied from the one before.
+// This script copies missing `_astro/` files from the last successful
+// deployment. The manifest records when each copied file was first absent
+// from a build. Later deployments keep that time and drop the file after
+// one hour.
 //
 // The copy is best effort. If the artifact is missing or expired, the script
 // reports a warning and the deployment goes on without the old files.
 
 export const ASSET_DIRECTORY = "_astro";
 export const MAXIMUM_AGE_MINUTES = 60;
+export const MANIFEST_NAME = "kept-assets.json";
 const WORKFLOW_FILE = "deploy.yml";
 const ARTIFACT_NAME = "github-pages";
 const ARTIFACT_TAR = "artifact.tar";
@@ -38,31 +36,42 @@ function* walkFiles(directory) {
 }
 
 /**
- * Copies the files of `previousDirectory` that are not in `currentDirectory`
- * and that are not older than `maximumAgeMinutes` at `now`. Returns the
- * relative paths of the copied files.
+ * Copies missing assets from the previous build and records their removal
+ * times in the new manifest. Returns the relative paths of the copied files.
  */
 export function keepRecentFiles(
-  previousDirectory,
-  currentDirectory,
+  previousBuild,
+  currentBuild,
   now = Date.now(),
   maximumAgeMinutes = MAXIMUM_AGE_MINUTES,
 ) {
-  const copied = [];
-  if (!fs.existsSync(previousDirectory)) return copied;
+  const previousDirectory = path.join(previousBuild, ASSET_DIRECTORY);
+  const currentDirectory = path.join(currentBuild, ASSET_DIRECTORY);
+  const previousManifestPath = path.join(previousBuild, MANIFEST_NAME);
+  const previousManifest = fs.existsSync(previousManifestPath)
+    ? JSON.parse(fs.readFileSync(previousManifestPath, "utf8"))
+    : {};
+  const manifest = Object.create(null);
   const oldest = now - maximumAgeMinutes * 60_000;
-  for (const source of walkFiles(previousDirectory)) {
-    const relative = path.relative(previousDirectory, source);
-    const target = path.join(currentDirectory, relative);
-    if (fs.existsSync(target)) continue;
-    const { mtime } = fs.statSync(source);
-    if (mtime.getTime() < oldest) continue;
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(source, target);
-    fs.utimesSync(target, mtime, mtime);
-    copied.push(relative);
+  if (fs.existsSync(previousDirectory)) {
+    for (const source of walkFiles(previousDirectory)) {
+      const relative = path.relative(previousDirectory, source);
+      const target = path.join(currentDirectory, relative);
+      if (fs.existsSync(target)) continue;
+      const removalTime = Object.hasOwn(previousManifest, relative)
+        ? previousManifest[relative]
+        : now;
+      if (removalTime < oldest) continue;
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(source, target);
+      manifest[relative] = removalTime;
+    }
   }
-  return copied;
+  fs.writeFileSync(
+    path.join(currentBuild, MANIFEST_NAME),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+  );
+  return Object.keys(manifest);
 }
 
 function runGitHub(argumentsList) {
@@ -72,7 +81,7 @@ function runGitHub(argumentsList) {
   }).trim();
 }
 
-/** Downloads the artifact of the last successful deployment and extracts `_astro/`. */
+/** Downloads the last successful deployment's assets and optional manifest. */
 function fetchPreviousAssets(workDirectory) {
   const runIdentifier = runGitHub([
     "run",
@@ -103,14 +112,15 @@ function fetchPreviousAssets(workDirectory) {
   ]);
   const extractDirectory = path.join(workDirectory, "previous");
   fs.mkdirSync(extractDirectory, { recursive: true });
-  execFileSync("tar", [
-    "-xf",
-    path.join(downloadDirectory, ARTIFACT_TAR),
-    "-C",
-    extractDirectory,
-    `./${ASSET_DIRECTORY}`,
-  ]);
-  return path.join(extractDirectory, ASSET_DIRECTORY);
+  const archive = path.join(downloadDirectory, ARTIFACT_TAR);
+  const entries = execFileSync("tar", ["-tf", archive, "--exclude=./*/*"], {
+    encoding: "utf8",
+  }).split("\n");
+  const members = [`./${ASSET_DIRECTORY}`];
+  if (entries.includes(`./${MANIFEST_NAME}`))
+    members.push(`./${MANIFEST_NAME}`);
+  execFileSync("tar", ["-xf", archive, "-C", extractDirectory, ...members]);
+  return extractDirectory;
 }
 
 function main() {
@@ -122,8 +132,8 @@ function main() {
     path.join(process.env.RUNNER_TEMP ?? os.tmpdir(), "keep-assets-"),
   );
   try {
-    const previousDirectory = fetchPreviousAssets(workDirectory);
-    const copied = keepRecentFiles(previousDirectory, currentDirectory);
+    const previousBuild = fetchPreviousAssets(workDirectory);
+    const copied = keepRecentFiles(previousBuild, buildDirectory);
     console.log(
       `Kept ${copied.length} files of the previous deployment in ${ASSET_DIRECTORY}/.`,
     );

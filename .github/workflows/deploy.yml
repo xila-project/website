@@ -6,12 +6,6 @@ on:
 
   workflow_dispatch:
 
-permissions:
-  actions: read
-  contents: read
-  pages: write
-  id-token: write
-
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
@@ -23,6 +17,11 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
     env:
       MISE_ENV: ci
       CARGO_TERM_COLOR: always
@@ -78,14 +77,17 @@ jobs:
       # deployment, that HTML can still name the hashed files of the previous
       # build. Without them, the page loads without its stylesheet and scripts.
       - name: "Publish | Keep recent assets of the previous deployment"
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: mise exec -- node scripts/keep-recent-assets.mjs dist
       - name: "Publish | Upload Pages artifact"
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           include-hidden-files: true
+          retention-days: 90
 
   deploy:
     environment:
@@ -95,6 +97,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     name: Deploy
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - name: "Publish | Deploy Pages"
         id: deployment

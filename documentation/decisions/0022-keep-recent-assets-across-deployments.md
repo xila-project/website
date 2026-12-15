@@ -4,7 +4,7 @@
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/259)
 - Crates: none
-- Review trigger: GitHub Pages lets a site set its cache headers, or the site moves to another host
+- Review trigger: GitHub Pages lets a site set its cache headers, the site moves to another host, or a gap of more than 90 days between deployments prevents the workflow from recovering the previous assets
 
 ## Context
 
@@ -12,13 +12,15 @@ GitHub Pages sends `Cache-Control: max-age=600` with every page. A browser can k
 
 ## Decision
 
-Before the upload, the deployment workflow runs `scripts/keep-recent-assets.mjs`. The script downloads the artifact of the last successful deployment and copies its `_astro/` files into the new build. It copies a file only when the new build has no file with the same name and the file is less than 60 minutes old. A copied file keeps the modification time of the build that made it. The previous artifact holds the files that it copied, so two deployments within 10 minutes also work. The step is best effort: when the artifact is missing or expired, it reports a warning and the deployment goes on.
+Before the upload, the deployment workflow runs `scripts/keep-recent-assets.mjs`. The script downloads the artifact of the last successful deployment. It copies `_astro/` files that the new build does not contain. For each file that the previous build produced, it records the current time as the removal time in `dist/kept-assets.json`. If the previous manifest already records a removal time for a file, the script keeps that time and copies the file only while the removal time is at most 60 minutes old. If the previous artifact has no manifest, the script treats all its files as files from that build.
+
+The workflow retains the Pages artifact for 90 days. After a gap of more than 90 days between deployments, the previous artifact expires. When the artifact is missing or expired, the step reports a warning and the deployment continues.
 
 ## Impact on the design priorities
 
 - RAM, flash memory and CPU time: no effect on devices.
-- Security and stability: the workflow gets the `actions: read` permission to list runs and download an artifact. A missing or expired artifact never stops a deployment.
-- Maintainability: one script of about 100 lines and its test. The step took 6.5 seconds on a developer machine, most of it the download of the 23 MB artifact.
+- Security and stability: the build job uses the `actions: read` permission to list runs and download an artifact. A missing or expired artifact never stops a deployment.
+- Maintainability: one script, its tests and a manifest in the Pages artifact.
 
 ## Alternatives that were rejected
 
@@ -28,9 +30,8 @@ Before the upload, the deployment workflow runs `scripts/keep-recent-assets.mjs`
 
 ## Consequences
 
-- The site can hold the `_astro/` files of the builds of the last 60 minutes. A file that two builds share is not copied.
+- A file leaves the site on the first deployment more than one hour after the deployment that replaced it. Cached pages can still load their assets across multiple deployments during that hour.
 - The `static.files` of the Rust API pages under `/api/` are not covered. Their names change only with the rustdoc version.
-- The 1 day retention of the Pages artifact is enough: the script only needs the last deployment.
 
 ## References
 
