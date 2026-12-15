@@ -17,6 +17,7 @@ import { BOARD_FLASHER_PAGE } from "./src/data/demonstration-entries.ts";
 import { DEMONSTRATION_PAGE } from "./src/data/demonstration-locales.ts";
 
 const site = "https://www.xila.dev";
+const shareImage = `${site}/images/xila-social-1280x640.png`;
 
 // Documentation pages that moved to another URL. Each old URL has a custom
 // redirect page (src/pages/... rendering src/components/LegacyRedirect.astro)
@@ -155,6 +156,34 @@ export default defineConfig({
             defer: true,
             src: "https://s.anneraud.fr/script.js",
             "data-website-id": "6fc0fbb0-ef68-4fd0-bf13-6a48ef2b68e6",
+          },
+        },
+        // Share preview for every Starlight page. Social sites need an absolute URL.
+        // Starlight already sets twitter:card to summary_large_image.
+        ...[
+          { property: "og:image", content: shareImage },
+          { property: "og:image:width", content: "1280" },
+          { property: "og:image:height", content: "640" },
+          { property: "og:image:alt", content: "The Xila logo and name" },
+          { name: "twitter:image", content: shareImage },
+          { name: "twitter:image:alt", content: "The Xila logo and name" },
+        ].map((attrs) => ({ tag: "meta", attrs })),
+        // Brand white and black (brand/source/identity.json), one for each
+        // colour scheme of the visitor's system.
+        {
+          tag: "meta",
+          attrs: {
+            name: "theme-color",
+            content: "#FFFFFF",
+            media: "(prefers-color-scheme: light)",
+          },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            name: "theme-color",
+            content: "#000000",
+            media: "(prefers-color-scheme: dark)",
           },
         },
       ],
