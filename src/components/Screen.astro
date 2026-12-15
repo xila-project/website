@@ -8,7 +8,9 @@
  * size, or smaller with smooth scaling when the column is narrower.
  *
  * The dark frame is the same in both themes, because the graphical shell has
- * one dark theme. Put an optional caption in the default slot.
+ * one dark theme. Put an optional caption in the default slot, and an
+ * optional layer over the capture, for example a boot animation, in the
+ * `overlay` slot.
  */
 interface Props {
   /** Public path of the capture, for example `/screens/desk.webp`. */
@@ -39,6 +41,7 @@ if (!Number.isInteger(maximumScale) || maximumScale < 1) {
 }
 
 const hasCaption = Astro.slots.has("default");
+const hasOverlay = Astro.slots.has("overlay");
 ---
 
 <figure
@@ -55,6 +58,11 @@ const hasCaption = Astro.slots.has("default");
       fetchpriority={priority ? "high" : undefined}
       decoding="async"
     />
+    {hasOverlay && (
+      <div class="screen-overlay">
+        <slot name="overlay" />
+      </div>
+    )}
   </div>
   {hasCaption && (
     <figcaption>
@@ -80,6 +88,7 @@ const hasCaption = Astro.slots.has("default");
   }
 
   .screen-frame {
+    position: relative;
     padding: 12px;
     border: 2px solid #2e3031;
     border-radius: 16px;
@@ -98,6 +107,13 @@ const hasCaption = Astro.slots.has("default");
     height: auto;
   }
 
+  /* The overlay covers the capture exactly, inside the padding. */
+  .screen-overlay {
+    position: absolute;
+    inset: 12px;
+    overflow: hidden;
+  }
+
   .screen figcaption {
     max-width: 100%;
     margin-top: 1rem;
@@ -114,6 +130,10 @@ const hasCaption = Astro.slots.has("default");
     .screen-frame {
       padding: 6px;
       border-radius: 10px;
+    }
+
+    .screen-overlay {
+      inset: 6px;
     }
   }
 
