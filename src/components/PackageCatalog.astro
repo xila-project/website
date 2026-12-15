@@ -67,6 +67,8 @@ import { Icon } from "@astrojs/starlight/components";
       </button>
     </div>
 
+    <p class="catalog-shared-fields" data-shared-fields hidden></p>
+
     <div class="catalog-loading" data-loading-state>
       <div class="skeleton-card" aria-hidden="true"></div>
       <div class="skeleton-card" aria-hidden="true"></div>
@@ -163,6 +165,7 @@ import { Icon } from "@astrojs/starlight/components";
       "[data-empty-clear-button]",
     );
     const grid = root.querySelector<HTMLElement>("[data-package-grid]");
+    const sharedNote = root.querySelector<HTMLElement>("[data-shared-fields]");
     const skippedState = root.querySelector<HTMLDetailsElement>(
       "[data-skipped-state]",
     );
@@ -187,6 +190,7 @@ import { Icon } from "@astrojs/starlight/components";
       !emptyMessage ||
       !emptyClearButton ||
       !grid ||
+      !sharedNote ||
       !skippedState ||
       !skippedSummary ||
       !skippedList
@@ -280,7 +284,37 @@ import { Icon } from "@astrojs/starlight/components";
       }
     };
 
-    const createPackageCard = (pkg: CatalogPackage) => {
+    // Most registries give every package the same namespace, target and
+    // compatibility. A card shows such a field only when its value differs
+    // between the packages of the catalog. The detail view always shows every
+    // field. With one package nothing can differ, so its card shows every
+    // field.
+    const cardFields = [
+      {
+        label: "Namespace",
+        value: (pkg: CatalogPackage) => pkg.namespace,
+      },
+      {
+        label: "Target",
+        value: (pkg: CatalogPackage) => pkg.targets.join(", "),
+      },
+      {
+        label: "Compatibility",
+        value: (pkg: CatalogPackage) => `Xila >= ${pkg.xilaVersion}`,
+      },
+    ];
+
+    const sharedCardFields = (packages: CatalogPackage[]) =>
+      packages.length < 2
+        ? []
+        : cardFields.filter(({ value }) =>
+            packages.every((pkg) => value(pkg) === value(packages[0])),
+          );
+
+    const createPackageCard = (
+      pkg: CatalogPackage,
+      sharedFields: typeof cardFields,
+    ) => {
       const card = createElement("article", "package-card");
 
       const header = createElement("div", "package-card-header");
@@ -326,9 +360,11 @@ import { Icon } from "@astrojs/starlight/components";
         );
         meta.append(group);
       };
-      addMetaItem("Namespace", pkg.namespace);
-      addMetaItem("Target", pkg.targets.join(", "));
-      addMetaItem("Compatibility", `Xila >= ${pkg.xilaVersion}`);
+      for (const field of cardFields) {
+        if (!sharedFields.includes(field)) {
+          addMetaItem(field.label, field.value(pkg));
+        }
+      }
       if (pkg.versions.length > 1) {
         addMetaItem("Versions", `${pkg.versions.length} published`);
       }
@@ -360,7 +396,11 @@ import { Icon } from "@astrojs/starlight/components";
       });
 
       footer.append(command, inspectLink);
-      card.append(header, summary, meta, footer);
+      card.append(header, summary);
+      if (meta.children.length > 0) {
+        card.append(meta);
+      }
+      card.append(footer);
       return card;
     };
 
@@ -403,7 +443,17 @@ import { Icon } from "@astrojs/starlight/components";
 
       emptyState.hidden = true;
       grid.hidden = false;
-      grid.replaceChildren(...visible.map((pkg) => createPackageCard(pkg)));
+      const sharedFields = sharedCardFields(catalog.packages);
+      sharedNote.hidden = sharedFields.length === 0;
+      sharedNote.textContent =
+        sharedFields.length === 0
+          ? ""
+          : `Same for every package: ${sharedFields
+              .map(({ label, value }) => `${label} ${value(catalog.packages[0])}`)
+              .join(", ")}.`;
+      grid.replaceChildren(
+        ...visible.map((pkg) => createPackageCard(pkg, sharedFields)),
+      );
     };
 
     const appendBackButton = () => {
@@ -1038,6 +1088,12 @@ import { Icon } from "@astrojs/starlight/components";
     border-bottom: 1px solid var(--border);
   }
 
+  .catalog-shared-fields {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--muted-foreground);
+  }
+
   .catalog-count {
     margin: 0;
     font-size: var(--sl-text-sm);
@@ -1202,6 +1258,7 @@ import { Icon } from "@astrojs/starlight/components";
     border-radius: var(--xila-radius-large);
     background-color: var(--card);
     color: var(--card-foreground);
+    container-type: inline-size;
     transition: border-color 0.15s;
   }
 
@@ -1318,6 +1375,25 @@ import { Icon } from "@astrojs/starlight/components";
     font-weight: 600;
     color: var(--foreground);
     text-decoration: none;
+  }
+
+  /* On a narrow card the command and the link do not fit on one line for
+     every package name. Stack them on every card so that the link sits at
+     the same place on each card. */
+  @container (max-width: 28rem) {
+    .package-catalog :global(.package-card-footer) {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .package-catalog :global(.package-card-command) {
+      flex: 0 0 auto;
+    }
+
+    .package-catalog :global(.package-card-action) {
+      align-self: flex-start;
+    }
   }
 
   .package-catalog :global(.package-card-action:hover) {
