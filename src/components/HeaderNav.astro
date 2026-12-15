@@ -1,7 +1,7 @@
 ---
 /*
  * The desktop navigation of the header: the "Documentation" menu, the
- * "Packages" link and the "Demonstration" link. Header.astro places it in
+ * "Packages" link and the "Demonstration" menu. Header.astro places it in
  * the middle column of the header grid, so it stays centered on the page.
  * Below 1024px it is hidden; the mobile menu keeps the flat `navLinks` of
  * astro.config.mjs.
@@ -9,29 +9,28 @@
  * The current item is marked with aria-current and an underline, computed
  * in src/data/navigation-state.ts.
  */
-import DocsMenu from "./DocsMenu.astro";
-import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+import HeaderMenu from "./HeaderMenu.astro";
+import { DEMONSTRATION_ENTRIES } from "../data/demonstration-entries";
+import { DOCUMENTATION_SECTIONS } from "../data/documentation-sections";
 import { navigationState } from "../data/navigation-state";
 
 const packagesState = navigationState(Astro.url.pathname, "/packages/");
-const demonstrationState = navigationState(
-  Astro.url.pathname,
-  DEMONSTRATION_PAGE,
-);
 ---
 
 <nav class="header-nav" aria-label="Site">
-  <DocsMenu />
+  <HeaderMenu
+    label="Documentation"
+    listLabel="Documentation sections"
+    items={DOCUMENTATION_SECTIONS}
+  />
   <a class="header-link" href="/packages/" aria-current={packagesState}>
     Packages
   </a>
-  <a
-    class="header-link"
-    href={DEMONSTRATION_PAGE}
-    aria-current={demonstrationState}
-  >
-    Demonstration
-  </a>
+  <HeaderMenu
+    label="Demonstration"
+    listLabel="Ways to try Xila"
+    items={DEMONSTRATION_ENTRIES}
+  />
 </nav>
 
 <style>

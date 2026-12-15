@@ -1,35 +1,47 @@
 ---
 /*
- * The "Documentation" header menu: the documentation overview and one entry
- * for each documentation section. When the visitor is on the overview or
- * inside one of the sections, the trigger has aria-current="true" and the
- * matching item has aria-current ("page" on the overview page of the item).
+ * A menu of the site header: a button that opens a list of links, each with a
+ * short description. "Documentation" and "Demonstration" use it. An item
+ * `href` can end with a fragment; only its path is compared with the page.
+ * When the visitor is on the page of an item, or below it, the trigger has
+ * aria-current="true" and the item has aria-current ("page" on the page of the
+ * item itself, "true" below it).
  */
 import { Icon } from "@astrojs/starlight/components";
-import { DOCUMENTATION_SECTIONS } from "../data/documentation-sections";
 import { navigationState } from "../data/navigation-state";
 
+interface Item {
+  label: string;
+  description: string;
+  href: string;
+}
+
 interface Props {
+  /** The text of the trigger. */
+  label: string;
+  /** The accessible name of the list of links. */
+  listLabel: string;
+  items: Item[];
   class?: string;
 }
 
-const { class: className } = Astro.props;
+const { label, listLabel, items, class: className } = Astro.props;
 
-const sections = DOCUMENTATION_SECTIONS.map((section) => ({
-  ...section,
-  state: navigationState(Astro.url.pathname, section.href),
+const entries = items.map((item) => ({
+  ...item,
+  state: navigationState(Astro.url.pathname, item.href.split("#")[0]),
 }));
-const inside = sections.some(({ state }) => state);
+const inside = entries.some(({ state }) => state);
 ---
 
-<details class:list={["docs-menu", className]}>
+<details class:list={["header-menu", className]}>
   <summary aria-current={inside ? "true" : undefined}>
-    Documentation
+    {label}
     <Icon name="down-caret" size="1rem" class="caret" />
   </summary>
-  <ul role="list" aria-label="Documentation sections">
+  <ul role="list" aria-label={listLabel}>
     {
-      sections.map(({ label, description, href, state }) => (
+      entries.map(({ label, description, href, state }) => (
         <li>
           <a href={href} aria-current={state}>
             <span class="label">{label}</span>
@@ -45,7 +57,7 @@ const inside = sections.some(({ state }) => state);
   // Browsers expose the open state of the details element as the expanded
   // state of its summary, also without scripts. ARIA in HTML does not allow
   // aria-expanded on summary, so the script does not set it.
-  const MENU = ".docs-menu";
+  const MENU = ".header-menu";
 
   function close(menu: HTMLDetailsElement, restoreFocus = false) {
     menu.open = false;
@@ -82,7 +94,7 @@ const inside = sections.some(({ state }) => state);
 </script>
 
 <style>
-  .docs-menu {
+  .header-menu {
     position: relative;
     display: inline-block;
     font-size: var(--sl-text-sm);
@@ -108,7 +120,7 @@ const inside = sections.some(({ state }) => state);
   }
 
   summary:hover,
-  .docs-menu[open] > summary {
+  .header-menu[open] > summary {
     background-color: var(--xila-hover);
   }
 
@@ -129,7 +141,7 @@ const inside = sections.some(({ state }) => state);
     transition: transform 0.15s;
   }
 
-  .docs-menu[open] .caret {
+  .header-menu[open] .caret {
     transform: rotate(180deg);
   }
 

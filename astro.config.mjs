@@ -103,6 +103,14 @@ export default defineConfig({
               link: "/demonstration/",
               attrs: headerLink,
             },
+            // No fragment: the theme passes each link to getRelativeLocaleUrl,
+            // which appends a slash after it and so breaks the anchor. The
+            // page starts with the section "Flash from the browser".
+            {
+              label: "Demonstration on a board",
+              link: "/how-to/install-on-a-board/",
+              attrs: headerLink,
+            },
           ],
         }),
       ],
