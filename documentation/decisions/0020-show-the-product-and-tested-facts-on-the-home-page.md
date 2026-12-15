@@ -1,6 +1,6 @@
 # 0020. Show the product and tested facts on the home page
 
-- Status: Accepted
+- Status: Superseded by [0026](0026-build-the-home-page-from-the-signal-paths-prototype.md)
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/239)
 - Crates: none
