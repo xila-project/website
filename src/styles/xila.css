@@ -1,45 +1,111 @@
 /*
  * Xila adjustments on top of starlight-theme-black, which provides the
- * black-and-white palette and the layout.
+ * layout and the components.
  */
 
 /*
- * Design tokens on top of the theme's colours and --radius (website#208).
- * Use them in every component instead of one-off values:
- * - colours: the theme variables only (--foreground, --muted-foreground,
- *   --border, --muted, --code-background, --accent), plus --xila-hover;
- * - spacing: multiples of the theme's --spacing (0.25rem), with 0.125rem
- *   half steps for tight insets;
- * - type: Starlight's --sl-text-* scale; uppercase labels use .xila-label;
- * - weights: 400 text, 600 headings and titles, 700 emphasis (brand), and
- *   500 for controls and labels, as the theme does;
- * - radii: the scale below.
+ * Design tokens (decision record 0023, which supersedes 0016). Use them in
+ * every component instead of one-off values:
+ * - colours: the theme variables, which the blocks below set to the Xila
+ *   palette (--background, --foreground, --muted, --muted-foreground,
+ *   --border, --code-background, --accent), plus --xila-hover and
+ *   --xila-signal;
+ * - spacing: multiples of the theme's --spacing (0.25rem, 4 pixels), with
+ *   0.125rem half steps for tight insets;
+ * - type: Starlight's --sl-text-* scale in documentation, and the
+ *   --xila-text-* scale below on the home page and in the header;
+ * - weights: 400 text, 500 controls and labels, 600 headings and titles,
+ *   700 emphasis;
+ * - radii: the scale below;
+ * - motion: --xila-duration and --xila-ease.
  */
 :root {
-  /* Xila's typeface instead of the theme's Geist. */
+  /* Montserrat for words, Geist Mono for code and measured values. */
   --sl-font: "Montserrat", Arial, Helvetica, sans-serif;
+  --sl-font-mono:
+    "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /*
-   * Map the Starlight defaults to the theme's neutral text and page colours.
-   */
+  /* Map the Starlight defaults to the page colours. */
   --sl-color-white: var(--foreground);
   --sl-color-black: var(--background);
 
   /* One hover and current-item background for every control. */
   --xila-hover: color-mix(in oklab, var(--accent) 80%, transparent);
 
-  /* Radius scale around the theme's --radius (0.625rem, menus and frames). */
-  --xila-radius-small: calc(var(--radius) - 4px); /* chips, keys, badges */
-  --xila-radius-control: calc(var(--radius) - 2px); /* buttons, inputs, items */
-  --xila-radius-large: calc(var(--radius) + 0.25rem); /* cards, panels, code */
+  /*
+   * The signal colour marks a state or a quantity: a selected tab, the
+   * current item, a trace, a size bar. In the light theme its contrast is
+   * 3.89:1 on the page and 3.54:1 on --muted, so it is never the colour of
+   * text there.
+   */
+  --xila-signal: #e64b20;
+
+  /* Radii: square corners with a small round. */
+  --radius: 6px; /* menus and frames (theme variable) */
+  --xila-radius-small: 4px; /* chips, keys, badges */
+  --xila-radius-control: 4px; /* buttons, inputs, items */
+  --xila-radius-large: 8px; /* cards, panels, code */
+
+  /* Display type: the home page, the header and section titles. */
+  --xila-text-display: clamp(38px, 3.24vw + 25.4px, 72px);
+  --xila-text-section: clamp(30px, 1.72vw + 23.3px, 48px);
+  --xila-text-title: 24px;
+  --xila-text-lead: 18px;
+  --xila-text-small: 14px;
+  --xila-text-label: 13px;
+  --xila-tracking-display: -0.042em;
+
+  /* Motion: short and calm. Every motion stops under reduced motion. */
+  --xila-duration: 180ms;
+  --xila-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --xila-text-title: 28px;
+    --xila-text-lead: 20px;
+  }
 }
 
 /*
- * The theme's light muted text (--gray-4) has a contrast of 4.35:1 on the
- * muted surfaces (cards, code). This mix reaches 5.2:1 there (WCAG AA).
+ * Colours. The light theme is ink on white with warm paper surfaces. The
+ * dark theme is warm near-black. The grays are mixes of the text and the page
+ * colour at the lightness of the theme's neutral scale, so they keep the
+ * warm tint. Contrast of the text colours (WCAG): --foreground 18.44:1 and
+ * --muted-foreground 7.37:1 on the light page, 6.70:1 on its surfaces;
+ * 17.62:1 and 9.63:1 on the dark page, 8.52:1 on its surfaces.
  */
 :root[data-theme="light"] {
-  --muted-foreground: color-mix(in oklab, var(--gray-4) 75%, var(--gray-3));
+  --background: #ffffff;
+  --foreground: #131415;
+  --gray-1: color-mix(in oklab, var(--foreground) 98%, var(--background));
+  --gray-2: color-mix(in oklab, var(--foreground) 90%, var(--background));
+  --gray-3: color-mix(in oklab, var(--foreground) 78%, var(--background));
+  --gray-4: color-mix(in oklab, var(--foreground) 55%, var(--background));
+  --gray-5: color-mix(in oklab, var(--foreground) 36%, var(--background));
+  --gray-6: color-mix(in oklab, var(--foreground) 16%, var(--background));
+  --gray-7: #f5f4f0;
+  --muted-foreground: #545658;
+  --border: color-mix(in oklab, var(--foreground) 11%, var(--background));
+  --selection: var(--foreground);
+  --selection-foreground: var(--background);
+}
+
+:root[data-theme="dark"] {
+  --xila-signal: #ff7044;
+  --background: #101112;
+  --foreground: #f7f7f5;
+  --gray-1: var(--foreground);
+  --gray-2: color-mix(in oklab, var(--foreground) 87%, var(--background));
+  --gray-3: color-mix(in oklab, var(--foreground) 66%, var(--background));
+  --gray-4: color-mix(in oklab, var(--foreground) 47%, var(--background));
+  --gray-5: color-mix(in oklab, var(--foreground) 24%, var(--background));
+  --gray-6: color-mix(in oklab, var(--foreground) 11%, var(--background));
+  --gray-7: #1c1e20;
+  --muted-foreground: #b8b9bb;
+  --border: color-mix(in oklab, var(--foreground) 11%, var(--background));
+  --selection: var(--foreground);
+  --selection-foreground: var(--background);
 }
 
 /* Headings: the brand heading weight (SemiBold 600); the theme uses 500. */
@@ -152,7 +218,7 @@ header.header {
 }
 
 .right-sidebar-panel starlight-toc a[aria-current="true"] {
-  border-inline-start-color: var(--foreground);
+  border-inline-start-color: var(--xila-signal);
   color: var(--foreground);
 }
 
@@ -481,6 +547,7 @@ starlight-tabs .tab > [role="tab"]:focus-visible {
 }
 
 starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+  --sl-tab-color-border: var(--xila-signal);
   color: var(--foreground);
   font-weight: 600;
 }

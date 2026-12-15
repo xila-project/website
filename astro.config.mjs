@@ -182,8 +182,8 @@ export default defineConfig({
           { name: "twitter:image", content: shareImage },
           { name: "twitter:image:alt", content: "The Xila logo and name" },
         ].map((attrs) => ({ tag: "meta", attrs })),
-        // Brand white and black (brand/source/identity.json), one for each
-        // colour scheme of the visitor's system.
+        // The page background of each theme (decision record 0023), one for
+        // each colour scheme of the visitor's system.
         {
           tag: "meta",
           attrs: {
@@ -196,7 +196,7 @@ export default defineConfig({
           tag: "meta",
           attrs: {
             name: "theme-color",
-            content: "#000000",
+            content: "#101112",
             media: "(prefers-color-scheme: dark)",
           },
         },
