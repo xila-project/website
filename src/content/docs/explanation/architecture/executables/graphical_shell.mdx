@@ -6,6 +6,7 @@ description: "Graphical session shell managing user login, desktop layout, the a
 
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
+import Screen from "@/components/Screen.astro";
 
 The graphical shell executable (<CodeReference repo="applications" path="executables/shell/graphical"><code>graphical_shell</code> crate</CodeReference>) manages the interactive desktop session in Xila. It handles user login, the screen layout and status indicators, shortcut discovery from application bundles, and application launching.
 
@@ -35,6 +36,14 @@ When Xila boots into a graphical environment, the runtime starts the graphical s
    - Restores user-specific theme and palette preferences from `/users/<username>/configuration/graphics/appearance.json`.
    - Destroys the login view and activates the desktop (`Desk`) and home (`Home`) views.
 
+<Screen
+  src="/screens/login.webp"
+  alt="The login card of the graphical shell with the fields User name, New password and Confirm the new password, and the Create account button."
+>
+  The login card when no account exists yet, in the browser demonstration at 480
+  x 320 pixels.
+</Screen>
+
 ### Desktop layout and status bar
 
 The shell layout maintains persistent interface elements around the primary window workspace:
@@ -42,6 +51,13 @@ The shell layout maintains persistent interface elements around the primary wind
 - **Top status bar**: Displays a digital clock formatted via `DateTimeFormatter` (`%H:%M`), an active network interface indicator, and an optional battery level icon.
 - **Application dock**: Sits along the bottom edge of the screen. It has a main launcher button and one icon per open window.
 - **Window management menu**: Clicking a dock icon brings that window to the front. Secondary actions minimize, maximize, or close the window.
+
+<Screen
+  src="/screens/desk.webp"
+  alt="The desk of the graphical shell: the status bar with the time and the battery level, and twelve application shortcuts, Activity, Calculator, Clock, Digits, File manager, Pixel Painter, Serpent, Settings, Story Writer, Synth, Terminal and Text Editor."
+>
+  The first page of the desk in the browser demonstration, at 480 x 320 pixels.
+</Screen>
 
 ### Shortcut discovery and launcher integration
 
