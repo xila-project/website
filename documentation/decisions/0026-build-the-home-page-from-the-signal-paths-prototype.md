@@ -22,7 +22,7 @@ The home page has these sections, in this order:
 6. Runtime comparison: one documented code loading path for Xila, Zephyr and Linux without a memory management unit, each with its primary source.
 7. For device makers: the direction of the project, a status list with three labels and a contact address (record 0030).
 8. Get started: tabs for the browser, a board, the three templates and the package installer, with the real commands.
-9. Footer: a closing call to the browser version and a directory of links, on every page.
+9. Footer: a closing call to the browser version, a directory of links and the credits. Only the directory and the credits show on the other pages.
 
 The sections landed one pull request at a time (#268 to #275). The earlier Markdown content of the page left with the last of them.
 
@@ -49,13 +49,14 @@ Rules for the get started section and the footer:
 
 - Get started has six routes in tabs: Browser, Board, Rust / Wasm, Native Rust, Native C and Package. Each route gives its requirements, one action and the real steps or commands. The commands are those of the README files of the three templates and of the `package` installer. A route that no board has run says so.
 - The tabs sit on the section ground with a line under them, not on a band of their own. The design gate of the prototype found that band. Without a script, every route shows, one under the other.
-- The footer of every page (`src/components/Footer.astro`) has a closing call to the browser version, a contact line for device makers (record 0030), a directory of links with a contributor path ("Contribute a Core change", "Submit a package" and the source on GitHub), and the credits. On the home page it uses the whole width on the dark ground. On the other pages it stays in the content column. Pagefind does not index it, so it does not repeat in the search results.
+- The tab script (`src/scripts/tabs.ts`) gives each panel the `tabpanel` role, its name and `tabindex="0"`. The markup of Get started and of the gallery does not set them, so without a script a screen reader finds plain content, not tab panels without tabs.
+- The footer of every page (`src/components/Footer.astro`) has a directory of links and the credits. The directory has a contributor path ("Contribute a Core change", "Submit a package" and the source on GitHub) and a "Contact" link to `mailto:contact@xila.dev`. On the home page the footer starts with a closing call to the browser version and a contact line for device makers (record 0030), and uses the whole width on the dark ground. The other pages show only the directory and the credits in the content column: a documentation reader needs no second pitch at the end of each page. Pagefind does not index the footer, so it does not repeat in the search results.
 - The home page has no Markdown content. The empty Markdown and edit link elements of Starlight are hidden on the home page, and the sections touch each other.
 
 ## Impact on the design priorities
 
 - RAM, flash memory, CPU time: no impact on the devices.
-- Page weight: the first screen loads one capture of 5,862 bytes. The other three captures load when their tab opens. The home page transferred 136.7 KiB with gzip at 1440 pixels on 15 December 2026, under the budget of 256 KiB of issue #263.
+- Page weight: the first screen loads one capture of 5,862 bytes. The other three captures load when their tab opens. The complete home page transferred 144.8 KiB with gzip at 1440 pixels on 15 December 2026 (22 requests, measured with the gzipped bodies after a scroll to the end of the page), under the budget of 256 KiB of issue #263.
 - Security and stability: the build reads the registry over HTTPS with the validated parser. A registry failure does not stop the build.
 - Maintainability: one data file holds the board numbers of the home page and of Supported hardware (record 0029).
 
@@ -73,6 +74,6 @@ Rules for the get started section and the footer:
 
 ## References
 
-- `src/components/home/HomeHero.astro`, `src/styles/home.css`, `src/data/hardware.ts`, `src/data/registry-summary.ts`, `src/scripts/home-hero.ts`, `src/scripts/tabs.ts`.
+- `src/components/home/HomeHero.astro`, `src/components/home/HomeHardware.astro`, `src/components/home/HomeTests.astro`, `src/components/home/HomeApplications.astro`, `src/components/home/HomePackages.astro`, `src/components/home/HomeComparison.astro`, `src/components/home/HomeDeviceMakers.astro`, `src/components/home/HomeStart.astro`, `src/components/home/Arrow.astro`, `src/components/Footer.astro`, `src/styles/home.css`, `src/data/hardware.ts`, `src/data/registry-summary.ts`, `src/scripts/home-hero.ts`, `src/scripts/tabs.ts`.
 - [0020. Show the product and tested facts on the home page](0020-show-the-product-and-tested-facts-on-the-home-page.md), superseded by this record.
 - https://github.com/xila-project/website/issues/263.
