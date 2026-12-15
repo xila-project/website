@@ -1,7 +1,8 @@
 ---
 /*
  * The first screen of the home page (decision record 0026): the headline,
- * three actions and the captures of the shell in tabs.
+ * three actions, the captures of the shell in tabs with the boot animation
+ * (decision record 0027), and a line of milestones.
  *
  * Hero.astro renders this component in place of the theme's hero on the home
  * page. The heading has the id of Starlight's page title, so the skip link
@@ -9,9 +10,12 @@
  */
 import "../../styles/home.css";
 import Screen from "../Screen.astro";
+import XilaSymbol from "../XilaSymbol.astro";
 import Arrow from "./Arrow.astro";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
+import { NANO_33_BLE, STRESS_TESTS } from "../../data/hardware";
+import { registrySummary } from "../../data/registry-summary";
 
 const captures = [
   {
@@ -35,6 +39,22 @@ const captures = [
     alt: "Story Writer writes a story from the prompt Once upon a time.",
   },
 ];
+
+const registry = await registrySummary();
+const [plusTest, classicTest] = STRESS_TESTS;
+const testMilestone = (test: (typeof STRESS_TESTS)[number]) =>
+  `${test.board.shortName} · ${test.keptRunning}/${test.starts} guest starts`;
+
+// The facts come from Supported hardware, the Story Writer README of the
+// Applications repository and Browser storage (decision record 0026).
+const milestones = [
+  registry && `${registry.packageCount} signed packages`,
+  testMilestone(plusTest),
+  `${NANO_33_BLE.shortName} · ${NANO_33_BLE.ram} RAM`,
+  "Story Writer · 260,000-parameter model in the browser",
+  testMilestone(classicTest),
+  "Browser disk · 16 MiB",
+].filter(Boolean);
 ---
 
 <section class="home-hero not-content" aria-labelledby="_top">
@@ -127,8 +147,44 @@ const captures = [
 
         <div class="home-scope">
           <span>Browser captures</span>
+          <button
+            type="button"
+            class="home-control home-script"
+            data-bootsplash-control
+          >
+            Replay boot animation
+          </button>
           <span class="home-scope-size">480 × 320</span>
         </div>
+
+        {/*
+         * Decide before the captures are parsed whether the boot animation
+         * plays: once per browser session, never under reduced motion.
+         * Without session storage it does not play. If the page script does
+         * not start it, the desk shows after 4 seconds.
+         */}
+        <script is:inline>
+          (() => {
+            const root = document.documentElement;
+            let play = false;
+            try {
+              play = sessionStorage.getItem("xila-bootsplash") === null;
+              sessionStorage.setItem("xila-bootsplash", "shown");
+            } catch {
+              play = false;
+            }
+            if (
+              play &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+              root.dataset.bootsplash = "waiting";
+              setTimeout(() => {
+                if (root.dataset.bootsplash === "waiting")
+                  delete root.dataset.bootsplash;
+              }, 4000);
+            }
+          })();
+        </script>
 
         <div class="home-captures">
           {captures.map(({ id, label, alt }, index) => (
@@ -144,7 +200,13 @@ const captures = [
                 alt={alt}
                 maximumScale={1}
                 priority={index === 0}
-              />
+              >
+                {index === 0 && (
+                  <div slot="overlay" class="home-bootsplash" aria-hidden="true">
+                    <XilaSymbol />
+                  </div>
+                )}
+              </Screen>
             </div>
           ))}
         </div>
@@ -168,6 +230,27 @@ const captures = [
           ))}
         </div>
       </div>
+    </div>
+
+    <div
+      class="home-ticker"
+      role="region"
+      aria-label="Project milestones"
+    >
+      <button
+        type="button"
+        class="home-ticker-pause home-script"
+        aria-label="Pause milestones"
+        aria-pressed="false"
+        title="Pause or resume milestones"
+      >
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"
+          ><path class="home-ticker-pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"></path><path
+            class="home-ticker-play-icon"
+            d="M4 2v12l10-6Z"></path></svg
+        >
+      </button>
+      <ul>{milestones.map((milestone) => <li>{milestone}</li>)}</ul>
     </div>
   </div>
 </section>
@@ -279,14 +362,34 @@ const captures = [
     stroke-width: 2.1;
   }
 
+  :global(:root[data-bootsplash]) .home-traces path.signal {
+    animation: home-trace-light 1.1s ease-out 2;
+  }
+
+  @keyframes home-trace-light {
+    from {
+      stroke-dasharray: 20 500;
+      stroke-dashoffset: 20;
+    }
+    to {
+      stroke-dasharray: 20 500;
+      stroke-dashoffset: -330;
+    }
+  }
+
   .home-scope {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     min-height: 44px;
     color: var(--foreground);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-scope :global(.home-control) {
+    font-size: inherit;
   }
 
   .home-scope > * {
@@ -302,6 +405,32 @@ const captures = [
 
   .home-captures :global(.screen) {
     margin: 0;
+  }
+
+  /* The boot animation over the desk: the symbol on the black of the shell. */
+  .home-bootsplash {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: #090a0b;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--xila-duration) var(--xila-ease);
+  }
+
+  .home-bootsplash :global(svg) {
+    width: 30%;
+    overflow: visible;
+  }
+
+  :global(:root[data-bootsplash]) .home-bootsplash {
+    opacity: 1;
+    transition: none;
+  }
+
+  :global(:root[data-bootsplash="waiting"]) .home-bootsplash :global(g > *) {
+    opacity: 0;
   }
 
   .home-selector {
@@ -340,9 +469,112 @@ const captures = [
   }
 
   [role="tab"]:focus-visible,
-  [role="tabpanel"]:focus-visible {
+  [role="tabpanel"]:focus-visible,
+  .home-ticker-pause:focus-visible {
     outline: 3px solid var(--xila-signal-text);
     outline-offset: 3px;
+  }
+
+  /* The milestones: three at a time from 1024 pixels, then two, then one. */
+  .home-ticker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 8px;
+    border-block: 1px solid var(--border);
+  }
+
+  .home-ticker-pause {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--xila-radius-control);
+    background: none;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .home-ticker-pause:hover {
+    background: var(--xila-hover);
+  }
+
+  .home-ticker-play-icon,
+  .home-ticker-pause[aria-pressed="true"] .home-ticker-pause-icon {
+    display: none;
+  }
+
+  .home-ticker-pause[aria-pressed="true"] .home-ticker-play-icon {
+    display: inline;
+  }
+
+  .home-ticker ul {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 10px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-ticker li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .home-ticker li::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background: var(--xila-signal);
+  }
+
+  /*
+   * With the page script, the line shows the first items and the script
+   * moves the first item to the end. Under reduced motion, the line shows
+   * every item and does not move.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-xila-script]) .home-ticker ul {
+      flex-wrap: nowrap;
+    }
+
+    :global(:root[data-xila-script]) .home-ticker li:nth-child(n + 4) {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      :global(:root[data-xila-script]) .home-ticker li:nth-child(n + 3) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 719px) {
+      :global(:root[data-xila-script]) .home-ticker li:nth-child(n + 2) {
+        display: none;
+      }
+
+      :global(:root[data-xila-script]) .home-ticker ul {
+        justify-content: flex-start;
+        padding-left: 8px;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-ticker-pause,
+    [data-bootsplash-control] {
+      display: none;
+    }
   }
 
   @media (min-width: 1024px) and (max-width: 1199px) {
@@ -454,6 +686,14 @@ const captures = [
       inset-inline: 4px;
     }
 
+    .home-ticker {
+      gap: 0;
+      padding: 0;
+    }
+
+    .home-ticker ul {
+      font-size: var(--xila-text-label);
+    }
   }
 
   @media (max-width: 365px) {

@@ -8,7 +8,7 @@
 
 ## Context
 
-Record 0020 put a screenshot of the shell and four cards of facts on the home page. Issue #263 replaces the look of the site with concept B ("Signal paths", record 0023) and the proof sections of concept A. A version 2 prototype of the home page combined both. The maintainer approved it on 15 December 2026 with these choices: the headline "Give your ESP32 a desk job.", the boot animation of Xila once per browser session, a redacted serial log excerpt on the hardware test record as the source of the boot log on the home page, the comparison of code loading paths, and registry numbers that refresh at each website build.
+Record 0020 put a screenshot of the shell and four cards of facts on the home page. Issue #263 replaces the look of the site with concept B ("Signal paths", record 0023) and the proof sections of concept A. A version 2 prototype of the home page combined both. The maintainer approved it on 15 December 2026 with these choices: the headline "Give your ESP32 a desk job.", the boot animation once per browser session (record 0027), a redacted serial log excerpt on the hardware test record as the source of the boot log on the home page, the comparison of code loading paths, and registry numbers that refresh at each website build.
 
 ## Decision
 
@@ -31,28 +31,34 @@ Rules for the first screen:
 - The home page sections use the full width of the page, with a content width of at most 80rem (1280 pixels) and a side margin from 16 to 80 pixels. Each section root has the class `not-content`. The shared rules are in `src/styles/home.css`.
 - The captures are the files of `public/screens/` in the `Screen` component (record 0025), at scale 1. The alternative text describes these captures. The prototype used other captures without a known revision; their text was not kept.
 - "Try it in your browser" opens the demonstration page of the site (record 0011), not the hosted runtime directly. "Flash a board" opens the board flasher (record 0019).
-- Without a script, the tabs are hidden and the desk shows. An inline script in the head of every page (`astro.config.mjs`) marks the root element with `data-xila-script` before the page is drawn, so controls that need a script cause no layout shift.
+- Every number of the milestones comes from a file: the test results and the RAM of the Nano from `src/data/hardware.ts` (which repeats Supported hardware), the 260,000 parameters of Story Writer from `executables/story_writer/README.md` of Applications `5b9b64b`, and the 16 MiB browser disk from Browser storage.
+- The package count comes from `src/data/registry-summary.ts`. It reads `catalog.json` of the registry once per build, with the parser of the package catalog (record 0014). If the registry cannot be read, the build prints a warning and the page leaves the number out. The count is as new as the last deployment.
+- The milestones show three items from 1024 pixels, two from 720 pixels and one below. Every 4.6 seconds the first item moves to the end. The line stops while the pointer or the focus is in it, while the tab is hidden, and after the pause button. Under reduced motion it shows every item and does not move.
+- Without a script, the milestone line shows every item, the tabs and the pause button are hidden, and the desk shows. An inline script in the head of every page (`astro.config.mjs`) marks the root element with `data-xila-script` before the page is drawn, so controls that need a script cause no layout shift.
 - Text, arrows and focus rings in the signal colour use `--xila-signal-text`, a darker copper: `#AC3010` on light grounds (6.59:1 on the page, 5.99:1 on `--muted`) and `#FF8059` on dark grounds (7.64:1 and 6.76:1). `--xila-signal` stays for marks and traces, as record 0023 requires.
 - The headline is larger than `--xila-text-display`: 40 to 88 pixels, as in the prototype. It is the only text of that size.
 
 ## Impact on the design priorities
 
 - RAM, flash memory, CPU time: no impact on the devices.
-- Page weight: the first screen loads one capture of 5,862 bytes. The other three captures load when their tab opens. The home page transferred 134.3 KiB with gzip at 1440 pixels on 15 December 2026, under the budget of 256 KiB of issue #263.
-- Security and stability: no impact.
-- Maintainability: the home page sections share one style sheet and one tab script.
+- Page weight: the first screen loads one capture of 5,862 bytes. The other three captures load when their tab opens. The home page transferred 136.7 KiB with gzip at 1440 pixels on 15 December 2026, under the budget of 256 KiB of issue #263.
+- Security and stability: the build reads the registry over HTTPS with the validated parser. A registry failure does not stop the build.
+- Maintainability: one data file holds the board numbers of the home page. A test (`tests/home-page.test.mjs`) checks that they match Supported hardware.
 
 ## Alternatives that were rejected
 
 - The cards of record 0020: rejected. They gave numbers without the product and no reason to try it.
+- A package count fixed in the source: rejected by the maintainer. It becomes wrong at the next publication.
+- A failed build when the registry is down: rejected. A registry outage must not stop a documentation fix.
 - The hosted runtime as the target of "Try it in your browser": rejected. The header menu already leads to the demonstration page of the site.
 
 ## Consequences
 
+- When Supported hardware changes a number that `src/data/hardware.ts` holds, change both in the same pull request.
 - When the shell changes its look, capture `public/screens/` again (record 0025) and check the alternative texts of `HomeHero.astro`.
 
 ## References
 
-- `src/components/home/HomeHero.astro`, `src/styles/home.css`, `src/scripts/home-hero.ts`, `src/scripts/tabs.ts`.
+- `src/components/home/HomeHero.astro`, `src/styles/home.css`, `src/data/hardware.ts`, `src/data/registry-summary.ts`, `src/scripts/home-hero.ts`, `src/scripts/tabs.ts`.
 - [0020. Show the product and tested facts on the home page](0020-show-the-product-and-tested-facts-on-the-home-page.md), superseded by this record.
 - https://github.com/xila-project/website/issues/263.
