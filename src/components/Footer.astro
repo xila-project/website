@@ -1,40 +1,273 @@
 ---
+/*
+ * The footer of every page (decision record 0026): a closing call to the
+ * browser version, a contact line for device makers (decision record 0030),
+ * a directory of links, and the credits.
+ *
+ * On the home page the footer uses the whole width, like the sections above
+ * it. On the other pages it stays in the content column. Datasheet mode
+ * (decision record 0028) hides the joke on every page.
+ */
 import Default from "@astrojs/starlight/components/Footer.astro";
+import "../styles/home.css";
+import Arrow from "./home/Arrow.astro";
+import { BOARD_FLASHER_PAGE } from "../data/demonstration-entries";
+import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+
+const isHome = Astro.url.pathname === "/";
+const CONTACT = "contact@xila.dev";
+
+const directory = [
+  {
+    title: "Run Xila",
+    links: [
+      { label: "Browser version", href: DEMONSTRATION_PAGE },
+      { label: "Board flasher", href: BOARD_FLASHER_PAGE },
+      { label: "Supported hardware", href: "/reference/supported-hardware/" },
+    ],
+  },
+  {
+    title: "Develop",
+    links: [
+      { label: "Tutorials", href: "/tutorials/" },
+      { label: "How-to guides", href: "/how-to/" },
+      { label: "Reference", href: "/reference/" },
+    ],
+  },
+  {
+    title: "Contribute",
+    links: [
+      { label: "Contribute a Core change", href: "/how-to/contribute-core/" },
+      { label: "Submit a package", href: "/how-to/submit-package/" },
+      { label: "Source on GitHub", href: "https://github.com/xila-project" },
+    ],
+  },
+  {
+    title: "Community",
+    links: [
+      { label: "Matrix", href: "https://matrix.to/#/#xila:anneraud.fr" },
+      { label: "Packages", href: "/packages/" },
+      { label: CONTACT, href: `mailto:${CONTACT}` },
+    ],
+  },
+];
 ---
 
 <Default />
-<p class="xila-footer">
-  <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
-  <span aria-hidden="true">·</span>
-  <span>
-    Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
-  </span>
-  <span aria-hidden="true">·</span>
-  <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>
-  <span aria-hidden="true">·</span>
-  <a href="/legal-notice/">Legal notice</a>
-  <span aria-hidden="true">·</span>
-  {new Date().getFullYear()}
-</p>
+<footer
+  class:list={["xila-closing", "not-content", { "home-section home-ink": isHome }]}
+  data-pagefind-ignore
+>
+  <div class:list={{ "home-wrap": isHome }}>
+    <div class="xila-closing-call">
+      <p class="home-kicker">Browser version / 16 MiB disk</p>
+      <h2>
+        <span class="home-pitch">Your browser can run Xila.</span><span
+          class="home-technical">Browser runtime</span
+        >
+      </h2>
+      <p class="xila-closing-lead home-pitch">
+        It is already running a website about an operating system. Cut out the
+        middleman.
+      </p>
+      <a class="home-button xila-closing-button" href={DEMONSTRATION_PAGE}>
+        Try it in your browser<Arrow />
+      </a>
+      <p class="xila-closing-contact">
+        Device makers: if your firmware team maintains customer-specific builds
+        or complex field updates, tell us how you handle them today at <a
+          href={`mailto:${CONTACT}`}>{CONTACT}</a
+        >.
+      </p>
+    </div>
+    <nav class="xila-directory" aria-label="Site directory">
+      {
+        directory.map((group) => (
+          <div>
+            <h3>{group.title}</h3>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+    <p class="xila-footer">
+      <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
+      <span aria-hidden="true">·</span>
+      <span>
+        Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
+      </span>
+      <span aria-hidden="true">·</span>
+      <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>
+      <span aria-hidden="true">·</span>
+      <a href="/legal-notice/">Legal notice</a>
+      <span aria-hidden="true">·</span>
+      {new Date().getFullYear()}
+    </p>
+  </div>
+</footer>
 
 <style>
+  .xila-closing {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--foreground);
+  }
+
+  .xila-closing.home-section {
+    margin-top: 0;
+    padding-block: clamp(74px, 7.2vw, 104px) 32px;
+    border-top: 0;
+    background: var(--background);
+  }
+
+  .xila-closing h2 {
+    margin: 0;
+    color: var(--foreground);
+    font-size: clamp(30px, 3vw, 44px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+  }
+
+  .xila-closing.home-section h2 {
+    font-size: clamp(40px, 6vw, 92px);
+    letter-spacing: -0.052em;
+  }
+
+  .xila-closing-lead {
+    max-width: 63ch;
+    margin: 18px 0 0;
+    color: var(--foreground);
+    font-size: 16px;
+    line-height: 1.52;
+  }
+
+  .xila-closing.home-section .xila-closing-lead {
+    font-size: clamp(16px, 1.44vw, 22px);
+  }
+
+  .xila-closing-button {
+    margin-top: 28px;
+  }
+
+  .xila-closing.home-section .xila-closing-button {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 40px;
+    padding: 24px 32px;
+    font-size: clamp(20px, 2.3vw, 32px);
+  }
+
+  .xila-closing-contact {
+    max-width: 72ch;
+    margin: 24px 0 0;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.6;
+  }
+
+  .xila-closing a:not(.home-button) {
+    color: var(--foreground);
+  }
+
+  .xila-directory {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+
+  .xila-directory h3 {
+    margin: 0 0 8px;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+  }
+
+  .xila-directory ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .xila-directory li {
+    margin: 0;
+  }
+
+  .xila-directory a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .xila-directory a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   .xila-footer {
+    max-width: none;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem;
-    margin-top: 3rem;
+    margin: 32px 0 0;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
     font-size: var(--sl-text-xs);
     color: var(--muted-foreground);
   }
-  .xila-footer a {
+
+  .xila-closing .xila-footer a {
     color: inherit;
     text-decoration: none;
   }
-  .xila-footer a:hover {
+
+  .xila-closing .xila-footer a:hover {
     color: var(--foreground);
     text-decoration: underline;
+  }
+
+  .xila-closing a:focus-visible {
+    outline: 3px solid var(--xila-signal-text);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 719px) {
+    .xila-directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .xila-closing.home-section .xila-closing-button {
+      padding: 18px 20px;
+    }
+  }
+
+  :global(:root[data-datasheet="on"]) .xila-closing h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    letter-spacing: -0.035em;
+  }
+
+  :global(:root[data-datasheet="on"]) .xila-closing.home-section {
+    padding-top: 48px;
+  }
+
+  :global(:root[data-datasheet="on"])
+    .xila-closing.home-section
+    .xila-closing-button {
+    width: auto;
+    margin-top: 18px;
+    padding: 0.625rem 1.25rem;
+    font-size: 15px;
   }
 </style>

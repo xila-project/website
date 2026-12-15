@@ -28,8 +28,17 @@ main:has(.home-hero) .sl-container > :not(.home-section) {
   padding-inline: var(--sl-content-pad-x);
 }
 
-main:has(.home-hero) .sl-container > .home-section + :not(.home-section) {
-  padding-top: 3rem;
+/*
+ * The sections touch each other: Starlight puts a margin between the
+ * children of the container. The home page has no Markdown content and no
+ * edit link, so their empty elements are hidden.
+ */
+main:has(.home-hero) .sl-container > .home-section {
+  margin-top: 0;
+}
+
+main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
+  display: none;
 }
 
 .home-wrap {

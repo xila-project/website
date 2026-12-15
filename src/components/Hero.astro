@@ -17,6 +17,7 @@ import HomeDeviceMakers from "./home/HomeDeviceMakers.astro";
 import HomeHardware from "./home/HomeHardware.astro";
 import HomeHero from "./home/HomeHero.astro";
 import HomePackages from "./home/HomePackages.astro";
+import HomeStart from "./home/HomeStart.astro";
 import HomeTests from "./home/HomeTests.astro";
 
 const route = Astro.locals.starlightRoute;
@@ -42,6 +43,7 @@ if (hero && actions.length > 0) {
       <HomePackages />
       <HomeComparison />
       <HomeDeviceMakers />
+      <HomeStart />
     </>
   ) : (
     <div class="hero-copy">

@@ -24,7 +24,7 @@ The home page has these sections, in this order:
 8. Get started: tabs for the browser, a board, the three templates and the package installer, with the real commands.
 9. Footer: a closing call to the browser version and a directory of links, on every page.
 
-The sections land one pull request at a time. Until a section lands, the earlier Markdown content of the page stays below the sections that exist.
+The sections landed one pull request at a time (#268 to #275). The earlier Markdown content of the page left with the last of them.
 
 Rules for the first screen:
 
@@ -44,6 +44,13 @@ Rules for the applications section:
 - The gallery shows four captures of `public/screens/` (Story Writer, Activity, Clock, Serpent) in tabs, labelled "Browser captures". The tab icons are 48 pixel parts of `desk.webp`, which the first screen already loads, so the gallery adds no icon files.
 - Below 1024 pixels the gallery comes before the four reasons, and below 720 pixels it reaches the edges of the screen. It then covers about a quarter of the section at 390 pixels, which the design gate of the prototype asked for.
 - Each reason (P01 to P04) starts on the left edge of the column: the number, the heading, one sentence and a link to the page that gives the details. The sentences say what Xila does today. They do not claim isolation or security beyond what the linked pages document.
+
+Rules for the get started section and the footer:
+
+- Get started has six routes in tabs: Browser, Board, Rust / Wasm, Native Rust, Native C and Package. Each route gives its requirements, one action and the real steps or commands. The commands are those of the README files of the three templates and of the `package` installer. A route that no board has run says so.
+- The tabs sit on the section ground with a line under them, not on a band of their own. The design gate of the prototype found that band. Without a script, every route shows, one under the other.
+- The footer of every page (`src/components/Footer.astro`) has a closing call to the browser version, a contact line for device makers (record 0030), a directory of links with a contributor path ("Contribute a Core change", "Submit a package" and the source on GitHub), and the credits. On the home page it uses the whole width on the dark ground. On the other pages it stays in the content column. Pagefind does not index it, so it does not repeat in the search results.
+- The home page has no Markdown content. The empty Markdown and edit link elements of Starlight are hidden on the home page, and the sections touch each other.
 
 ## Impact on the design priorities
 
