@@ -30,3 +30,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0024   | Restyle the header after the "Signal paths" concept                         | Accepted                                                  | 2026-12-15 |
 | 0025   | Show captures of the shell at an integer scale                              | Accepted                                                  | 2026-12-15 |
 | 0026   | Build the home page from the approved "Signal paths" prototype              | Accepted                                                  | 2026-12-15 |
+| 0027   | Play the boot animation of Xila on the home page                            | Accepted                                                  | 2026-12-15 |
