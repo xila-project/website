@@ -1,0 +1,143 @@
+---
+/*
+ * Shows a capture of a Xila display at its real pixels (decision record 0025).
+ *
+ * From a viewport width of 64rem (1024 pixels), the capture is shown at the
+ * largest integer scale that fits the column, up to `maximumScale`, with
+ * nearest-neighbour scaling. Below 1024 pixels, the capture is shown at its
+ * size, or smaller with smooth scaling when the column is narrower.
+ *
+ * The dark frame is the same in both themes, because the graphical shell has
+ * one dark theme. Put an optional caption in the default slot.
+ */
+interface Props {
+  /** Public path of the capture, for example `/screens/desk.webp`. */
+  src: string;
+  alt: string;
+  /** Size of the capture in pixels. The default is the WT32-SC01 display. */
+  width?: number;
+  height?: number;
+  /** Largest integer scale. */
+  maximumScale?: number;
+  /** Load the capture first: use it for a capture in the first screen. */
+  priority?: boolean;
+}
+
+const {
+  src,
+  alt,
+  width = 480,
+  height = 320,
+  maximumScale = 2,
+  priority = false,
+} = Astro.props;
+
+if (!Number.isInteger(maximumScale) || maximumScale < 1) {
+  throw new Error(
+    `Screen ${src}: maximumScale must be a positive integer, not ${maximumScale}.`,
+  );
+}
+
+const hasCaption = Astro.slots.has("default");
+---
+
+<figure
+  class="screen"
+  style={`--screen-width: ${width}px; --screen-maximum-scale: ${maximumScale};`}
+>
+  <div class="screen-frame">
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : undefined}
+      decoding="async"
+    />
+  </div>
+  {
+    hasCaption && (
+      <figcaption>
+        <slot />
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  /*
+   * The frame copies the bezel of the Signal paths concept (decision record
+   * 0023). `--screen-chrome` is the padding and the border of the frame on
+   * both sides, so `100cqi - var(--screen-chrome)` is the room for the
+   * capture.
+   */
+  .screen {
+    --screen-chrome: 28px;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-inline: 0;
+  }
+
+  .screen-frame {
+    padding: 12px;
+    border: 2px solid #2e3031;
+    border-radius: 16px;
+    outline: 1px solid #090a0a;
+    background: #0a0a0c;
+    box-shadow:
+      0 2px 0 #656564,
+      0 6px 6px #0001,
+      0 18px 26px -12px #0005;
+  }
+
+  .screen img {
+    display: block;
+    width: min(var(--screen-width), 100cqi - var(--screen-chrome));
+    max-width: none;
+    height: auto;
+  }
+
+  .screen figcaption {
+    max-width: 100%;
+    margin-top: 1rem;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    text-align: center;
+  }
+
+  @media (max-width: 39.99rem) {
+    .screen {
+      --screen-chrome: 16px;
+    }
+
+    .screen-frame {
+      padding: 6px;
+      border-radius: 10px;
+    }
+  }
+
+  /*
+   * `round(down, room, width)` is the largest multiple of the capture width
+   * that fits the room. The clamp keeps at least one capture width when the
+   * room allows it, and shrinks the capture only when the column is narrower
+   * than the capture.
+   */
+  @media (min-width: 64rem) {
+    .screen img {
+      image-rendering: pixelated;
+    }
+
+    @supports (width: round(down, 100cqi, 1px)) {
+      .screen img {
+        width: clamp(
+          min(var(--screen-width), 100cqi - var(--screen-chrome)),
+          round(down, 100cqi - var(--screen-chrome), var(--screen-width)),
+          var(--screen-width) * var(--screen-maximum-scale)
+        );
+      }
+    }
+  }
+</style>
