@@ -128,6 +128,22 @@ main:has(.home-hero) .sl-container > :not(.home-hero) {
   cursor: pointer;
 }
 
+/*
+ * The two modes of the copy (decision record 0028). `home-pitch` holds the
+ * jokes and the artwork, `home-technical` its replacement in Datasheet mode.
+ */
+.home-technical {
+  display: none;
+}
+
+:root[data-datasheet="on"] .home-pitch {
+  display: none;
+}
+
+:root[data-datasheet="on"] .home-technical {
+  display: revert;
+}
+
 /* A control that needs the page script stays hidden without it. */
 :root:not([data-xila-script]) .home-script {
   display: none;
