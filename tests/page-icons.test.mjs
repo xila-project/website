@@ -61,3 +61,23 @@ test("an icon that marks two unrelated pages fails the icon rules", () => {
     /rocket.*one icon for one meaning/,
   );
 });
+
+test("a declared shared icon that marks one page fails the icon rules", () => {
+  assert.deepEqual(
+    iconRuleErrors(
+      { "/how-to/a/": "rocket" },
+      { rocket: { subject: "launching applications", hrefs: ["/how-to/a/"] } },
+    ),
+    ['shared icon "rocket" must mark at least two pages'],
+  );
+});
+
+test("a declared shared icon with a blank subject fails the icon rules", () => {
+  assert.deepEqual(
+    iconRuleErrors(
+      { "/how-to/a/": "rocket", "/how-to/b/": "rocket" },
+      { rocket: { subject: " ", hrefs: ["/how-to/a/", "/how-to/b/"] } },
+    ),
+    ['shared icon "rocket" must have a subject'],
+  );
+});

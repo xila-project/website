@@ -98,7 +98,7 @@ ${linkCard}::before {
   z-index: 1;
   width: 1.25rem;
   height: 1.25rem;
-  margin: 0.5625rem;
+  margin: calc(0.5rem + 1px);
   color: var(--foreground);
   pointer-events: none;
 }

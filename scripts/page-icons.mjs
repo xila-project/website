@@ -21,36 +21,36 @@ export const links = {
   "/tutorials/first-application/": "rocket",
 
   "/how-to/install-on-a-board/": "download",
-  "/how-to/control-gpio-pins/": "random",
+  "/how-to/control-gpio-pins/": "analytics",
   "/how-to/setup-development/": "laptop",
   "/how-to/integrate-host/": "puzzle",
   "/how-to/build-guest/": "add-document",
   "/how-to/add-shortcut/": "star",
   "/how-to/run-guest/": "mobile-android",
   "/how-to/package-application/": "padlock",
-  "/how-to/submit-package/": "external",
+  "/how-to/submit-package/": "approve-check-circle",
   "/how-to/run-xila-with-docker/": "cloud-download",
   "/how-to/contribute-core/": "code-branch",
   "/how-to/manage-browser-disks/": "database",
   "/how-to/write-documentation/": "pencil",
 
   "/api/": "notes",
-  "/reference/api/": "link-alt",
+  "/reference/api/": "notes",
   "/reference/supported-hardware/": "list-format",
   "/reference/host/": "puzzle",
   "/reference/guest/": "mobile-android",
   "/reference/shell/": "forward-slash",
   "/reference/package-format/": "document",
-  "/reference/development-commands/": "forward-slash",
+  "/reference/development-commands/": "laptop",
   "/reference/wasm-runtime/": "server",
-  "/reference/headless-runtime/": "desktop",
-  "/reference/graphics-bindings/": "sun",
+  "/reference/headless-runtime/": "cloud-download",
+  "/reference/graphics-bindings/": "pen",
 
   "/explanation/architecture/components/": "magnifier",
   "/explanation/architecture/guest-applications/": "mobile-android",
   "/explanation/development-environments/": "laptop",
   "/explanation/browser-storage/": "database",
-  "/explanation/package-management/": "link",
+  "/explanation/package-management/": "padlock",
 };
 
 export const groups = {
@@ -58,7 +58,7 @@ export const groups = {
   "/explanation/architecture/subsystems/": "setting",
   "/explanation/architecture/libraries/": "notes",
   "/explanation/architecture/drivers/": "list-format",
-  "/explanation/architecture/executables/": "comment-alt",
+  "/explanation/architecture/executables/": "mobile-android",
 };
 
 export const pages = { ...links, ...groups };
@@ -66,34 +66,31 @@ export const pages = { ...links, ...groups };
 // The outline icons of Starlight that the sidebar may use.
 export const outlineIcons = new Set([
   "add-document",
+  "analytics",
+  "approve-check-circle",
   "bars",
   "cloud-download",
   "code-branch",
-  "comment-alt",
   "database",
   "desktop",
   "document",
   "download",
-  "external",
   "forward-slash",
   "information",
   "laptop",
-  "link",
-  "link-alt",
   "list-format",
   "magnifier",
   "mobile-android",
   "notes",
   "open-book",
   "padlock",
+  "pen",
   "pencil",
   "puzzle",
-  "random",
   "rocket",
   "server",
   "setting",
   "star",
-  "sun",
   "window",
 ]);
 
@@ -104,25 +101,23 @@ export const sharedIcons = {
     hrefs: ["/how-to/integrate-host/", "/reference/host/"],
   },
   "mobile-android": {
-    subject: "guest applications",
+    subject: "applications",
     hrefs: [
       "/how-to/run-guest/",
       "/reference/guest/",
       "/explanation/architecture/guest-applications/",
+      "/explanation/architecture/executables/",
     ],
   },
-  "forward-slash": {
-    subject: "commands",
-    hrefs: ["/reference/shell/", "/reference/development-commands/"],
-  },
-  desktop: {
-    subject: "the native runtime",
-    hrefs: ["/tutorials/native/", "/reference/headless-runtime/"],
+  "cloud-download": {
+    subject: "the headless runtime",
+    hrefs: ["/how-to/run-xila-with-docker/", "/reference/headless-runtime/"],
   },
   laptop: {
     subject: "the development environment",
     hrefs: [
       "/how-to/setup-development/",
+      "/reference/development-commands/",
       "/explanation/development-environments/",
     ],
   },
@@ -131,8 +126,12 @@ export const sharedIcons = {
     hrefs: ["/how-to/manage-browser-disks/", "/explanation/browser-storage/"],
   },
   notes: {
-    subject: "libraries and their API",
-    hrefs: ["/api/", "/explanation/architecture/libraries/"],
+    subject: "Rust libraries and their API documentation",
+    hrefs: ["/api/", "/reference/api/", "/explanation/architecture/libraries/"],
+  },
+  padlock: {
+    subject: "package signing and verification",
+    hrefs: ["/how-to/package-application/", "/explanation/package-management/"],
   },
   "list-format": {
     subject: "hardware",
@@ -201,6 +200,14 @@ export function iconRuleErrors(iconMap = pages, shared = sharedIcons) {
       errors.push(
         `icon "${icon}" marks ${hrefs.join(", ")}; use one icon for one meaning or declare the shared subject in sharedIcons`,
       );
+    }
+  }
+  for (const [icon, { subject }] of Object.entries(shared)) {
+    if ((pagesByIcon.get(icon)?.length ?? 0) < 2) {
+      errors.push(`shared icon "${icon}" must mark at least two pages`);
+    }
+    if (!subject?.trim()) {
+      errors.push(`shared icon "${icon}" must have a subject`);
     }
   }
   return errors;

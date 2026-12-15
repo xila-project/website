@@ -292,6 +292,7 @@ header.header {
 }
 
 .sl-markdown-content .card .title,
+.sl-markdown-content .sl-link-card .title,
 .icon-link-card .title {
   display: flex;
   margin: 0;
@@ -319,8 +320,8 @@ header.header {
   content: "";
   grid-area: 1 / 1;
   box-sizing: border-box;
-  width: 2.375rem;
-  height: 2.375rem;
+  width: calc(1.25rem + 1rem + 2px);
+  height: calc(1.25rem + 1rem + 2px);
   border: 1px solid var(--sl-color-hairline-light);
   border-radius: var(--xila-radius-control);
   background-color: var(--sl-color-gray-6);
@@ -334,7 +335,7 @@ header.header {
 }
 
 .sl-markdown-content .sl-link-card .description {
-  font-size: 0.875rem;
+  font-size: var(--sl-text-sm);
   line-height: 1.5rem;
   color: var(--muted-foreground);
 }
