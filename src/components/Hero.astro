@@ -183,9 +183,12 @@ if (hero && actions.length > 0) {
     }
   }
 
-  /* Matches the theme's left-aligned hero from its desktop breakpoint. */
+  /*
+   * Matches the left-aligned hero text of the home page from the desktop
+   * breakpoint. A hero without media, such as the 404 page, stays centred.
+   */
   @media (min-width: 1024px) {
-    .hero-actions {
+    .homepage-hero .hero-actions {
       justify-content: flex-start;
     }
   }
