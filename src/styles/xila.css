@@ -549,8 +549,10 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
   display: none;
 }
 
+/* The mobile Menu button of the theme resets its outline with `all: unset`. */
 .sl-link-button:focus-visible,
-starlight-theme-black-select button:focus-visible {
+starlight-theme-black-select button:focus-visible,
+black-menu-button button:focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
   box-shadow: none;
