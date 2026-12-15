@@ -59,6 +59,21 @@ function attribute(tag, name) {
   return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
 }
 
+// The HTML without its comments. A scan, not a replacement, so that a
+// comment that a removal would join from two parts cannot remain.
+function withoutComments(html) {
+  let result = "";
+  let position = 0;
+  for (;;) {
+    const start = html.indexOf("<!--", position);
+    if (start < 0) return result + html.slice(position);
+    result += html.slice(position, start);
+    const end = html.indexOf("-->", start + 4);
+    if (end < 0) return result;
+    position = end + 3;
+  }
+}
+
 /**
  * The resources that the HTML of a page loads without a user action:
  * stylesheets (except print stylesheets), preloaded files, the icon,
@@ -67,8 +82,8 @@ function attribute(tag, name) {
  */
 export function htmlResources(html) {
   const found = [];
-  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, "");
-  for (const [tag] of withoutComments.matchAll(/<link\b[^>]*>/gi)) {
+  const content = withoutComments(html);
+  for (const [tag] of content.matchAll(/<link\b[^>]*>/gi)) {
     const relation = (attribute(tag, "rel") ?? "").toLowerCase().split(/\s+/);
     const href = attribute(tag, "href");
     if (!href) continue;
@@ -84,7 +99,7 @@ export function htmlResources(html) {
       found.push(href);
     }
   }
-  for (const [tag] of withoutComments.matchAll(/<(script|img)\b[^>]*>/gi)) {
+  for (const [tag] of content.matchAll(/<(script|img)\b[^>]*>/gi)) {
     const source = attribute(tag, "src");
     if (source) found.push(source);
     // Count the largest candidate of a source set: the measure is an upper
