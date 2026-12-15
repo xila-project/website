@@ -158,7 +158,7 @@ export default defineConfig({
             "data-website-id": "6fc0fbb0-ef68-4fd0-bf13-6a48ef2b68e6",
           },
         },
-        // Share preview for every page. Social sites need an absolute URL.
+        // Share preview for every Starlight page. Social sites need an absolute URL.
         // Starlight already sets twitter:card to summary_large_image.
         ...[
           { property: "og:image", content: shareImage },

@@ -6,13 +6,13 @@ Imported revision: `a9e95e72a1eca6d9b2d0f577095f4aebba721f14` (Monogram, identit
 
 Logo design by [Martin Legand](https://www.behance.net/martinlegand).
 
-| File                       | Use                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------ |
-| `logo_light.svg`           | Black symbol for light backgrounds                                                   |
-| `logo_dark.svg`            | White symbol for dark backgrounds                                                    |
-| `logo_dark.png`            | White raster compatibility export                                                    |
-| `favicon.svg`              | Ink symbol on a light tile, visible in either browser theme                          |
-| `xila-social-1280x640.png` | Share preview (`og:image`, `twitter:image`) of every page, set in `astro.config.mjs` |
+| File                       | Use                                                                                            |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `logo_light.svg`           | Black symbol for light backgrounds                                                             |
+| `logo_dark.svg`            | White symbol for dark backgrounds                                                              |
+| `logo_dark.png`            | White raster compatibility export                                                              |
+| `favicon.svg`              | Ink symbol on a light tile, visible in either browser theme                                    |
+| `xila-social-1280x640.png` | Share preview (`og:image`, `twitter:image`) of every Starlight page, set in `astro.config.mjs` |
 
 These are local deployment copies. Preserve their public paths: external README files also reference them. Original artwork is archived with provenance in the brand repository.
 
