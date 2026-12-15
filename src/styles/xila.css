@@ -381,6 +381,15 @@ header.header {
   position: relative;
 }
 
+/* Reserve space outside the code scroll area for the copy button and badge. */
+.expressive-code .frame pre:has(~ .copy) {
+  border-inline-end: 4.5rem solid var(--code-background);
+}
+
+.expressive-code .frame:has(> .copy) pre .ec-line .code {
+  padding-inline-end: var(--ec-codePadInl);
+}
+
 .expressive-code .frame pre[data-language]::after {
   content: attr(data-language);
   position: absolute;
@@ -413,6 +422,10 @@ header.header {
 }
 
 @media (hover: none) {
+  .expressive-code .frame pre:has(~ .copy) {
+    border-inline-end-width: 3.5rem;
+  }
+
   .expressive-code .frame pre::after {
     display: none;
   }
@@ -459,6 +472,7 @@ starlight-tabs .tab > [role="tab"] {
   font-weight: 400;
   line-height: var(--sl-line-height-headings);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 starlight-tabs .tab > [role="tab"]:focus-visible {
@@ -469,6 +483,19 @@ starlight-tabs .tab > [role="tab"]:focus-visible {
 starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   color: var(--foreground);
   font-weight: 600;
+}
+
+@media (width < 48rem) {
+  starlight-tabs [role="tablist"] {
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 0.25rem 0.5rem;
+  }
+
+  starlight-tabs .tab > [role="tab"] {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
 }
 
 starlight-tabs .tablist-wrapper ~ [role="tabpanel"] {
@@ -504,6 +531,11 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
   border-radius: var(--xila-radius-large);
 }
 
+/* Keep screen-reader link labels inside Starlight's scrollable tables. */
+.sl-markdown-content table {
+  position: relative;
+}
+
 /* Home page: keep the logo a mark, not a poster, and the feature cards mono. */
 .hero {
   padding-block: 3rem 0;
@@ -515,6 +547,13 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
  */
 .hero:not([data-has-image]) .hero-image {
   display: none;
+}
+
+.sl-link-button:focus-visible,
+starlight-theme-black-select button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 @media (min-width: 1024px) {
