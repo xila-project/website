@@ -151,14 +151,25 @@ site-search > button > kbd > kbd,
  * Uppercase labels: one style for every label of the site, including the
  * table of contents heading and the language badge of code blocks.
  */
-.xila-label,
-.right-sidebar-panel starlight-toc h2,
-.expressive-code .frame pre[data-language]::after {
+.xila-label {
   color: var(--muted-foreground);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/*
+ * Mono labels of the "Signal paths" documentation (decision record 0031):
+ * the table of contents heading, the language badge of code blocks and the
+ * tabs use Geist Mono at the label size, in sentence case.
+ */
+.right-sidebar-panel starlight-toc h2,
+.expressive-code .frame pre[data-language]::after {
+  color: var(--muted-foreground);
+  font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /*
@@ -507,6 +518,17 @@ header.header {
   position: relative;
 }
 
+/* Code blocks sit on paper with a hairline, as the cards of the site. */
+.sl-markdown-content .expressive-code .frame {
+  border: 1px solid var(--border);
+  border-radius: var(--xila-radius-large);
+  box-shadow: none;
+}
+
+.sl-markdown-content .expressive-code .frame pre {
+  border: 0;
+}
+
 /* Reserve space outside the code scroll area for the copy button and badge. */
 .expressive-code .frame pre:has(~ .copy) {
   border-inline-end: 4.5rem solid var(--code-background);
@@ -521,12 +543,6 @@ header.header {
   position: absolute;
   top: 0.625rem;
   right: 0.75rem;
-  padding: 0.125rem 0.375rem;
-  border: 1px solid var(--border);
-  border-radius: var(--xila-radius-small);
-  background-color: var(--muted);
-  font-family: var(--sl-font);
-  line-height: 1rem;
   pointer-events: none;
   transition: opacity 0.15s;
 }
@@ -594,9 +610,8 @@ starlight-tabs .tab > [role="tab"] {
   background: none;
   box-shadow: 0 2px 0 var(--sl-tab-color-border);
   color: var(--muted-foreground);
-  font-size: inherit;
-  font-weight: 400;
-  line-height: var(--sl-line-height-headings);
+  font: 400 var(--xila-text-small) / var(--sl-line-height-headings)
+    var(--sl-font-mono);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -609,7 +624,6 @@ starlight-tabs .tab > [role="tab"]:focus-visible {
 starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   --sl-tab-color-border: var(--xila-signal);
   color: var(--foreground);
-  font-weight: 600;
 }
 
 @media (width < 48rem) {
@@ -653,9 +667,39 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
   --aside-content: var(--muted-foreground);
 }
 
-/* Asides use the card radius. */
+/*
+ * Asides: a 3-pixel rule on the start side, no frame. Notes and tips put
+ * the rule in the signal colour on paper. Cautions and dangers keep their
+ * tinted background, title colour and icon, so a warning never looks like
+ * a note.
+ */
 .sl-markdown-content .starlight-aside {
-  border-radius: var(--xila-radius-large);
+  border: 0;
+  border-inline-start: 3px solid var(--aside-border);
+  border-radius: 0 var(--xila-radius-small) var(--xila-radius-small) 0;
+}
+
+.sl-markdown-content :is(.starlight-aside--note, .starlight-aside--tip) {
+  --aside-border: var(--xila-signal);
+}
+
+/*
+ * Prose lists: square markers for unordered lists and Geist Mono numbers
+ * for steps. Lists of cards ("Related documentation", "Next steps") set
+ * their own list style.
+ */
+.sl-markdown-content ul:not(.not-content *) {
+  list-style-type: square;
+}
+
+.sl-markdown-content ul:not(.not-content *) > li::marker {
+  color: var(--muted-foreground);
+}
+
+.sl-markdown-content ol:not(.not-content *) > li::marker {
+  color: var(--muted-foreground);
+  font-family: var(--sl-font-mono);
+  font-size: var(--xila-text-small);
 }
 
 /* Keep screen-reader link labels inside Starlight's scrollable tables. */
