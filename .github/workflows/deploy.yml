@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -73,6 +74,13 @@ jobs:
         env:
           XILA_STRICT_API_LINKS: "1"
         run: mise exec -- npm run check
+      # GitHub Pages caches the HTML of a page for 10 minutes. After a
+      # deployment, that HTML can still name the hashed files of the previous
+      # build. Without them, the page loads without its stylesheet and scripts.
+      - name: "Publish | Keep recent assets of the previous deployment"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mise exec -- node scripts/keep-recent-assets.mjs dist
       - name: "Publish | Upload Pages artifact"
         uses: actions/upload-pages-artifact@v5
         with:
