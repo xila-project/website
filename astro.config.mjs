@@ -86,6 +86,11 @@ export default defineConfig({
           // Honour `collapsed` on sidebar groups; without it every nested
           // Architecture group is always expanded.
           sidebar: { useDropdowns: true },
+          // Remove two entries of the "Copy page" menu. They are of no use to
+          // a reader of the documentation.
+          docs: {
+            showMarkdownActions: { agents: { v0: false, scira: false } },
+          },
           // The theme renders a flat list. On desktop, HeaderNav.astro
           // replaces it with its own header items. The mobile menu keeps this
           // list, and SiteTitle.astro marks the current item in it: the
