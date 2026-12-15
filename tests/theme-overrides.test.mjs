@@ -24,3 +24,20 @@ test("the style overrides use the reviewed theme base stylesheet", () => {
       "against src/styles/xila.css, then update REVIEWED_SHA256.",
   );
 });
+
+// PagefindIgnoreMarkdownActions.astro names the dropdown button by
+// replacing this exact markup of the theme.
+test("the theme still renders the markup that gets the accessible name", () => {
+  const markup = fs.readFileSync(
+    new URL(
+      "../node_modules/starlight-theme-black/components/MarkdownActions.astro",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.ok(
+    markup.includes('<button class="markdown-actions-trigger"'),
+    "The theme changed the markup of the page actions dropdown. Update " +
+      "src/components/PagefindIgnoreMarkdownActions.astro.",
+  );
+});
