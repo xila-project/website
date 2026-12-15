@@ -9,6 +9,7 @@
  * the head script marks the root element before the page is drawn, so the
  * routes after the first stay hidden without a layout shift.
  */
+import { Code } from "@astrojs/starlight/components";
 import Arrow from "./Arrow.astro";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
@@ -157,17 +158,11 @@ const routes: Route[] = [
               </ol>
             )}
             {route.commands && (
-              <div class="home-command">
-                <pre><code>{route.commands.join("\n")}</code></pre>
-                <button
-                  type="button"
-                  class="home-control home-script"
-                  data-copy-commands
-                >
-                  Copy commands
-                </button>
-                <span class="home-command-status" role="status" />
-              </div>
+              <Code
+                code={route.commands.join("\n")}
+                lang="sh"
+                frame="terminal"
+              />
             )}
           </div>
         ))
@@ -249,47 +244,13 @@ const routes: Route[] = [
     margin-top: 12px;
   }
 
-  /* The commands stay dark in both colour themes, like a terminal. */
-  .home-command {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 4px 12px;
-    padding: 20px;
-    border: 1px solid #494b4e;
+  /* The terminal frame sits on the section ground with a hairline, like the
+     code blocks of the documentation pages (the section is not Markdown
+     content, so their rule does not apply here). */
+  .home-start :global(.expressive-code .frame) {
+    border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
-    background: #121416;
-    color: #fafaf8;
-  }
-
-  .home-command pre {
-    grid-column: 1 / -1;
-    margin: 0 0 8px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: 400 13px / 1.64 var(--sl-font-mono);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .home-command code {
-    padding: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-  }
-
-  .home-command .home-control {
-    justify-self: start;
-    color: #ff9979;
-    font-size: var(--xila-text-small);
-  }
-
-  .home-command-status {
-    color: #c3c4c6;
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+    box-shadow: none;
   }
 
   @media (max-width: 1023px) {
@@ -313,14 +274,6 @@ const routes: Route[] = [
     .home-start-panel .home-button {
       width: 100%;
       margin-top: 18px;
-    }
-
-    .home-command {
-      padding: 16px 14px;
-    }
-
-    .home-command pre {
-      font-size: 12px;
     }
   }
 
@@ -346,21 +299,5 @@ const routes: Route[] = [
       panel.classList.remove("home-start-later");
     }
     connectTabs(tablist);
-  }
-
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    "[data-copy-commands]",
-  )) {
-    const command = button.closest(".home-command");
-    const status = command?.querySelector(".home-command-status");
-    button.addEventListener("click", async () => {
-      const text = command?.querySelector("code")?.textContent ?? "";
-      try {
-        await navigator.clipboard.writeText(text);
-        if (status) status.textContent = "Copied.";
-      } catch {
-        if (status) status.textContent = "Copy failed. Select the text instead.";
-      }
-    });
   }
 </script>
