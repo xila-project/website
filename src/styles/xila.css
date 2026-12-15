@@ -79,7 +79,7 @@ site-search > button > kbd > kbd,
 }
 
 /*
- * Layout: a wider text column than the theme's 40rem, and on very wide
+ * Layout: a wider content column than the theme's 40rem, and on very wide
  * screens the whole page (header contents, sidebar, content, table of
  * contents) is capped and centered so the header lines up with the page.
  * Percentages on fixed elements resolve against the viewport.
@@ -92,6 +92,13 @@ site-search > button > kbd > kbd,
 
 [data-has-sidebar][data-has-toc] .main-pane {
   max-width: var(--sl-content-width);
+}
+
+/* Lists that contain wide blocks need the full column for those blocks. */
+.sl-markdown-content > p,
+.sl-markdown-content > :is(ul, ol):not(:has(.expressive-code, .diagram, table)),
+.sl-markdown-content > :is(ul, ol) > li > p {
+  max-width: 72ch;
 }
 
 @media (min-width: 48rem) {
@@ -243,6 +250,7 @@ header.header {
  */
 .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps)) + ul {
   display: grid;
+  max-width: none;
   gap: 1rem;
   padding: 0;
   list-style: none;
@@ -429,7 +437,15 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
   border-radius: var(--xila-radius-large);
 }
 
-/* Asides: the card radius, not the theme's larger one. */
+/* Notes and tips use the neutral palette. */
+.sl-markdown-content :is(.starlight-aside--note, .starlight-aside--tip) {
+  --aside-background: var(--muted);
+  --aside-border: var(--border);
+  --aside-title: var(--foreground);
+  --aside-content: var(--muted-foreground);
+}
+
+/* Asides use the card radius. */
 .sl-markdown-content .starlight-aside {
   border-radius: var(--xila-radius-large);
 }
