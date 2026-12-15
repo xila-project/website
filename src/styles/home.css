@@ -120,6 +120,11 @@ main:has(.home-hero) .sl-container > .home-section + :not(.home-section) {
   --background: #08090a;
 }
 
+/* A section on the paper colour. Datasheet mode keeps the page colour. */
+:root:not([data-datasheet="on"]) .home-paper {
+  background: var(--muted);
+}
+
 /* Datasheet mode: smaller spaces and headings without the display tracking. */
 :root[data-datasheet="on"] .home-section-layout {
   padding-block: 48px;
