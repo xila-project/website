@@ -84,16 +84,23 @@ ${list([...selectorsFor("sidebar"), `${linkCard}::before`, `${related}::before`]
   mask: no-repeat center / contain;
 }
 
-/* Link cards: the icon sits in its own column before the title. */
+/*
+ * Link cards: the icon sits in its own column before the title. It sits on
+ * the tile that the ::after rule of src/styles/xila.css draws, in the same
+ * grid cell, like the icon of an icon link card.
+ */
 ${linkCard} {
   grid-template-columns: auto 1fr auto;
 }
 
 ${linkCard}::before {
+  grid-area: 1 / 1;
+  z-index: 1;
   width: 1.25rem;
   height: 1.25rem;
-  margin-top: 0.125rem;
+  margin: calc(0.5rem + 1px);
   color: var(--foreground);
+  pointer-events: none;
 }
 
 /* Related cards: the icon leads the title line. */
