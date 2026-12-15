@@ -24,3 +24,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0018   | Offer the browser demonstration and the board flasher in one header menu | Accepted, with the flasher destination superseded by 0019 | 2026-12-15 |
 | 0019   | Give the board flasher its own page                                      | Accepted                                                  | 2026-12-15 |
 | 0020   | Show the product and tested facts on the home page                       | Accepted                                                  | 2026-12-15 |
+| 0021   | Limit documentation prose width                                          | Accepted                                                  | 2026-12-15 |
