@@ -2,8 +2,8 @@
 /*
  * Renders its slot with the theme's "Copy page" actions marked
  * data-pagefind-ignore to keep their labels out of search excerpts.
- * Starlight runs Pagefind without exclude selectors. Name the dropdown
- * button in the theme's PageTitle markup.
+ * Starlight runs Pagefind without exclude selectors. Also give the
+ * dropdown button an accessible name.
  */
 const html = await Astro.slots.render("default");
 const marked = html
