@@ -36,6 +36,29 @@ function* walkFiles(directory) {
 }
 
 /**
+ * Reads the manifest of the previous build. A missing or malformed manifest
+ * gives an empty object, so that every kept file gets a new removal time.
+ */
+function readManifest(manifestPath) {
+  if (!fs.existsSync(manifestPath)) return {};
+  try {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    if (
+      manifest !== null &&
+      typeof manifest === "object" &&
+      !Array.isArray(manifest)
+    )
+      return manifest;
+  } catch {
+    // Reported below.
+  }
+  console.log(
+    `::warning::${MANIFEST_NAME} of the previous deployment is not valid.`,
+  );
+  return {};
+}
+
+/**
  * Copies missing assets from the previous build and records their removal
  * times in the new manifest. Returns the relative paths of the copied files.
  */
@@ -47,10 +70,9 @@ export function keepRecentFiles(
 ) {
   const previousDirectory = path.join(previousBuild, ASSET_DIRECTORY);
   const currentDirectory = path.join(currentBuild, ASSET_DIRECTORY);
-  const previousManifestPath = path.join(previousBuild, MANIFEST_NAME);
-  const previousManifest = fs.existsSync(previousManifestPath)
-    ? JSON.parse(fs.readFileSync(previousManifestPath, "utf8"))
-    : {};
+  const previousManifest = readManifest(
+    path.join(previousBuild, MANIFEST_NAME),
+  );
   const manifest = Object.create(null);
   const oldest = now - maximumAgeMinutes * 60_000;
   if (fs.existsSync(previousDirectory)) {
@@ -58,9 +80,10 @@ export function keepRecentFiles(
       const relative = path.relative(previousDirectory, source);
       const target = path.join(currentDirectory, relative);
       if (fs.existsSync(target)) continue;
-      const removalTime = Object.hasOwn(previousManifest, relative)
+      const recorded = Object.hasOwn(previousManifest, relative)
         ? previousManifest[relative]
-        : now;
+        : undefined;
+      const removalTime = Number.isFinite(recorded) ? recorded : now;
       if (removalTime < oldest) continue;
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(source, target);

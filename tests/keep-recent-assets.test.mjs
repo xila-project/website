@@ -35,7 +35,7 @@ function readManifest(build) {
   return JSON.parse(fs.readFileSync(path.join(build, MANIFEST_NAME), "utf8"));
 }
 
-test("keeps a previous build asset even when the build is older than one hour", (t) => {
+test("records the build time as the removal time of a newly removed asset", (t) => {
   const previous = createBuild(t);
   const current = createBuild(t);
   fs.writeFileSync(path.join(previous, MANIFEST_NAME), "{}");
@@ -127,5 +127,46 @@ test("keeps nothing when the previous asset directory does not exist", (t) => {
     keepRecentFiles(path.join(current, "missing"), current, NOW),
     [],
   );
+  assert.deepEqual(readManifest(current), {});
+});
+
+for (const [name, text] of [
+  ["malformed JSON", "{"],
+  ["null", "null"],
+  ["an array", "[]"],
+]) {
+  test(`treats a manifest that holds ${name} as empty`, (t) => {
+    const previous = createBuild(t);
+    const current = createBuild(t);
+    writeAsset(previous, "page.OLD.js");
+    fs.writeFileSync(path.join(previous, MANIFEST_NAME), text);
+
+    assert.deepEqual(keepRecentFiles(previous, current, NOW), ["page.OLD.js"]);
+    assert.deepEqual(readManifest(current), { "page.OLD.js": NOW });
+  });
+}
+
+test("replaces a removal time that is not a number", (t) => {
+  const previous = createBuild(t);
+  const current = createBuild(t);
+  writeAsset(previous, "page.OLD.js");
+  fs.writeFileSync(
+    path.join(previous, MANIFEST_NAME),
+    JSON.stringify({ "page.OLD.js": "x" }),
+  );
+
+  assert.deepEqual(keepRecentFiles(previous, current, NOW), ["page.OLD.js"]);
+  assert.deepEqual(readManifest(current), { "page.OLD.js": NOW });
+});
+
+test("ignores a manifest entry without a file in the previous build", (t) => {
+  const previous = createBuild(t);
+  const current = createBuild(t);
+  fs.writeFileSync(
+    path.join(previous, MANIFEST_NAME),
+    JSON.stringify({ "missing.css": NOW }),
+  );
+
+  assert.deepEqual(keepRecentFiles(previous, current, NOW), []);
   assert.deepEqual(readManifest(current), {});
 });
