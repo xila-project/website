@@ -2,7 +2,8 @@
 /*
  * A menu of the site header: a button that opens a list of links, each with a
  * short description. "Documentation" and "Demonstration" use it. An item
- * `href` can end with a fragment; only its path is compared with the page.
+ * `href` can end with a fragment. An item with a fragment leads to a section
+ * of a page that another part of the site owns, so it marks nothing.
  * When the visitor is on the page of an item, or below it, the trigger has
  * aria-current="true" and the item has aria-current ("page" on the page of the
  * item itself, "true" below it).
@@ -29,7 +30,9 @@ const { label, listLabel, items, class: className } = Astro.props;
 
 const entries = items.map((item) => ({
   ...item,
-  state: navigationState(Astro.url.pathname, item.href.split("#")[0]),
+  state: item.href.includes("#")
+    ? undefined
+    : navigationState(Astro.url.pathname, item.href),
 }));
 const inside = entries.some(({ state }) => state);
 ---

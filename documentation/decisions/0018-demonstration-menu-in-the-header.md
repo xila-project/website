@@ -8,7 +8,7 @@
 
 ## Context
 
-Record 0011 made the header entry "Demonstration" a link to `/demonstration/`. Since then the site has a second way to try Xila. The browser flasher writes a release to a board. It sits in the section "Flash from the browser" of the page "Install Xila on a board" (record 0015). The header did not lead to it.
+Record 0011 made the header entry "Demonstration" a link to `/demonstration/`. Since then the site has a second way to try Xila. The browser flasher writes a release to a board. It sits in the section "Flash from the browser" of the page "Install Xila on a board" (record 0015). The header did not lead to it. This record replaces that consequence of record 0011 for the desktop header. The rest of 0011 stays in force.
 
 ## Decision
 
@@ -17,9 +17,9 @@ On desktop, the header entry "Demonstration" is a menu with two entries:
 - "In the browser" links to `/demonstration/`, the page of record 0011.
 - "On a board" links to `/how-to/install-on-a-board/#flash-from-the-browser`.
 
-The menu uses the same component as the "Documentation" menu, `src/components/HeaderMenu.astro`. Both menus open and close in the same way. The trigger has `aria-current="true"` when the visitor is on one of the two pages. Each entry has `aria-current="page"` on its own page. The comparison uses the path, not the fragment, because a server cannot know the fragment of a visit. On the page "Install Xila on a board", the entry "On a board" is therefore marked for the whole page, also when the visitor reads the command-line method.
+The menu uses the same component as the "Documentation" menu, `src/components/HeaderMenu.astro`. Both menus open and close in the same way. The trigger has `aria-current="true"` when the visitor is on one of the two pages. "In the browser" has `aria-current="page"` on its own page. "On a board" marks nothing: it leads to a section of a how-to guide, and a server cannot know the fragment of a visit. On the page "Install Xila on a board", only the "Documentation" menu is marked, so a screen reader announces one current location.
 
-The mobile menu keeps its flat list. It has the two entries "Demonstration" and "Demonstration on a board". The script of `SiteTitle.astro` marks them from the path of each link. The second entry links to the page "Install Xila on a board" without the fragment. The theme passes each link of `navLinks` to `getRelativeLocaleUrl`, which appends a slash after the fragment and so breaks it. The first section of the page is "Flash from the browser", so the visitor sees it below the introduction.
+The mobile menu keeps its flat list. It has the two entries "Demonstration" and "Demonstration on a board". The script of `SiteTitle.astro` marks "Demonstration" from the path of its link, and marks nothing for the second entry. The theme passes each link of `navLinks` to `getRelativeLocaleUrl`, which appends a slash after a fragment and so breaks it. The second entry therefore links to the page "Install Xila on a board" without the fragment, and the script adds the fragment `flash-from-the-browser` from its `data-fragment` attribute. Without scripts, the link opens the top of the page, where the first section is "Flash from the browser".
 
 ## Impact on the design priorities
 
@@ -39,7 +39,7 @@ The mobile menu keeps its flat list. It has the two entries "Demonstration" and 
 
 - A change of the heading "Flash from the browser" changes its anchor. The link check of `scripts/check-docs.mjs` finds the broken anchor in the menu, because the menu is part of every rendered page.
 - The label of the mobile entry names the destination, because the flat list has no group.
-- The mobile entry does not scroll to the flasher. It does if the theme keeps the fragment of a link.
+- The mobile entry scrolls to the flasher only when scripts run. Remove the `data-fragment` attribute if the theme keeps the fragment of a link.
 
 ## References
 

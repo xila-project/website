@@ -29,6 +29,8 @@ import ThemeSiteTitle from "starlight-theme-black/overrides/SiteTitle.astro";
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     ".mobile-nav a[data-header-link]",
   )) {
+    if (link.dataset.fragment) link.hash = link.dataset.fragment;
+    if (link.dataset.headerSection !== undefined) continue;
     const url = new URL(link.href);
     if (url.origin !== location.origin) continue;
     const state = navigationState(pathname, url.pathname);
