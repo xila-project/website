@@ -14,7 +14,7 @@ Record 0020 put a screenshot of the shell and four cards of facts on the home pa
 
 The home page has these sections, in this order:
 
-1. First screen: the label "Open-source operating system in Rust", the headline, one sentence about the WT32-SC01 boards, three actions (the browser demonstration, the board flasher and the Core source), the captures of the shell in four tabs (Desk, Calculator, Terminal, Story Writer) on paper with copper traces, and a line of milestones with a pause button.
+1. First screen: the label "Open-source operating system in Rust", the headline, one sentence about the WT32-SC01 boards, three actions (the browser demonstration, the board flasher and the Core source), the captures of the shell in four tabs (Desk, Calculator, Terminal, Story Writer) on paper with copper traces, and a line of milestones with a pause button (added in the motion pull request).
 2. Tested hardware: one cell for each KiB of the 256 KiB of RAM of the Arduino Nano 33 BLE, and a table of the three tested boards.
 3. Hardware tests: the guest starts of the stress test of each WT32-SC01 board, and a replay of the boot log of the WT32-SC01 Plus.
 4. Applications: a gallery of captures and four numbered reasons to build for Xila (P01 to P04).
