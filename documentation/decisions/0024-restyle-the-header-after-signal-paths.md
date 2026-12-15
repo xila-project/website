@@ -16,7 +16,7 @@ Record 0023 makes concept B ("Signal paths") the visual base of the site. Concep
 - The header is 56 pixels high on small screens and 72 pixels from 1024 pixels, with a hairline under it.
 - The navigation items have no background. A bar of 2 pixels under the text shows the hover state (hairline colour) and the current item (text colour). The current item also has `aria-current`, so the state does not rely on colour.
 - The menu panels open at the hairline under the header. The current entry has a background and a square of the signal colour.
-- The search, the social links, the theme switch and the menu button are square icon buttons without separators. Their side is `--xila-header-button`: 44 pixels for touch, 40 pixels below 400 pixels, 36 pixels below 352 pixels, and 40 pixels from 1024 pixels. All buttons fit down to a width of 320 pixels.
+- The search, the social links, the theme switch and the menu button are square icon buttons without separators. Their side is `--xila-header-button`: 44 pixels for touch, 40 pixels below 400 pixels, 36 pixels below 352 pixels, and 40 pixels from 1024 pixels. All buttons fit down to a width of 320 pixels. On phones 360 to 399 pixels wide, each button is 40 pixels. This exceeds the 24 pixel minimum target size in WCAG 2.2 AA.
 - The menu button stays beside the logo, where the theme renders it. Concept B puts it on the right. Moving it would make the focus order differ from the visual order, or would need a copy of the theme's menu script.
 - The mobile menu sheet has section labels in Geist Mono, links of 44 pixels separated by hairlines, and the current item underlined with a square of the signal colour.
 - Every motion of the header lasts `--xila-duration` and stops under reduced motion.

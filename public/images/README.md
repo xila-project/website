@@ -18,6 +18,8 @@ Logo design by [Martin Legand](https://www.behance.net/martinlegand).
 
 These are local deployment copies. Preserve their public paths: external README files also reference them. Original artwork is archived with provenance in the brand repository.
 
+The only change to either horizontal lockup is a hyphen in its `<title>` in place of the source em dash.
+
 To update them, run the following from the website repository root with a checkout of the reviewed brand revision. The historical brand sync script targets the former VitePress layout; Astro publishes these files from `public/images/`:
 
 ```sh
