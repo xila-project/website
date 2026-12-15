@@ -1,0 +1,485 @@
+---
+/*
+ * The first screen of the home page (decision record 0026): the headline,
+ * three actions and the captures of the shell in tabs.
+ *
+ * Hero.astro renders this component in place of the theme's hero on the home
+ * page. The heading has the id of Starlight's page title, so the skip link
+ * reaches it.
+ */
+import "../../styles/home.css";
+import Screen from "../Screen.astro";
+import Arrow from "./Arrow.astro";
+import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
+import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
+
+const captures = [
+  {
+    id: "desk",
+    label: "Desk",
+    alt: "The Xila desk with twelve application shortcuts, among them File manager, Story Writer and Terminal.",
+  },
+  {
+    id: "calculator",
+    label: "Calculator",
+    alt: "Calculator shows 262144, the number of bytes in 256 KiB.",
+  },
+  {
+    id: "terminal",
+    label: "Terminal",
+    alt: "Terminal lists the entries of the devices directory.",
+  },
+  {
+    id: "story-writer",
+    label: "Story Writer",
+    alt: "Story Writer writes a story from the prompt Once upon a time.",
+  },
+];
+---
+
+<section class="home-hero not-content" aria-labelledby="_top">
+  <div class="home-wrap home-hero-layout">
+    <div class="home-hero-grid">
+      <div class="home-hero-text">
+        <p class="home-kicker">
+          Open-source operating system in Rust
+        </p>
+        <h1 id="_top" data-page-title>
+          Give your ESP32 a desk job<span class="home-period">.</span>
+        </h1>
+        <p class="home-hero-lead">
+          Xila runs WebAssembly applications on both WT32-SC01 boards. Try the
+          desktop in this tab. No board required.
+        </p>
+        <div class="home-hero-actions">
+          <a class="home-button" href={DEMONSTRATION_PAGE}>
+            Try it in your browser<Arrow />
+          </a>
+          <a class="home-button secondary" href={BOARD_FLASHER_PAGE}>
+            Flash a board<Arrow />
+          </a>
+        </div>
+        <a class="home-line home-hero-source" href="https://github.com/xila-project/core">
+          Read the source<Arrow />
+        </a>
+      </div>
+
+      <div class="home-hero-media">
+        <svg
+          class="home-traces"
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 628 716"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          <g transform="translate(63 52)">
+            <path d="M28 164V105l35-35V12"></path><circle cx="63" cy="12" r="3"></circle>
+            <path d="M45 164V108l30-30V19"></path><circle cx="75" cy="19" r="3"></circle>
+            <path class="signal" d="M62 164V111l25-25V26"></path><circle class="signal" cx="87" cy="26" r="4"></circle>
+            <path d="M79 164V114l20-20V33"></path><circle cx="99" cy="33" r="3"></circle>
+            <path d="M96 164V117l15-15V40"></path><circle cx="111" cy="40" r="3"></circle>
+            <path d="M113 164V120l10-10V47"></path><circle cx="123" cy="47" r="3"></circle>
+            <path d="M130 164V123l5-5V54"></path><circle cx="135" cy="54" r="3"></circle>
+            <path d="M147 164V12"></path><circle cx="147" cy="12" r="3"></circle>
+          </g>
+          <g transform="translate(565 52) scale(-1 1)">
+            <path d="M28 164V105l35-35V25"></path><circle cx="63" cy="25" r="3"></circle>
+            <path d="M45 164V108l30-30V32"></path><circle cx="75" cy="32" r="3"></circle>
+            <path d="M62 164V111l25-25V39"></path><circle cx="87" cy="39" r="3"></circle>
+            <path d="M79 164V114l20-20V46"></path><circle cx="99" cy="46" r="3"></circle>
+            <path d="M96 164V117l15-15V53"></path><circle cx="111" cy="53" r="3"></circle>
+            <path d="M113 164V120l10-10V60"></path><circle cx="123" cy="60" r="3"></circle>
+            <path d="M130 164V123l5-5V18"></path><circle cx="135" cy="18" r="3"></circle>
+            <path d="M147 164V25"></path><circle cx="147" cy="25" r="3"></circle>
+          </g>
+          <g transform="translate(63 664) scale(1 -1)">
+            <path d="M28 164V105l35-35V51"></path><circle cx="63" cy="51" r="3"></circle>
+            <path d="M45 164V108l30-30V58"></path><circle cx="75" cy="58" r="3"></circle>
+            <path d="M62 164V111l25-25V16"></path><circle cx="87" cy="16" r="3"></circle>
+            <path d="M79 164V114l20-20V23"></path><circle cx="99" cy="23" r="3"></circle>
+            <path d="M96 164V117l15-15V30"></path><circle cx="111" cy="30" r="3"></circle>
+            <path d="M113 164V120l10-10V37"></path><circle cx="123" cy="37" r="3"></circle>
+            <path d="M130 164V123l5-5V44"></path><circle cx="135" cy="44" r="3"></circle>
+            <path d="M147 164V51"></path><circle cx="147" cy="51" r="3"></circle>
+          </g>
+          <g transform="translate(565 664) scale(-1 -1)">
+            <path d="M28 164V105l35-35V38"></path><circle cx="63" cy="38" r="3"></circle>
+            <path d="M45 164V108l30-30V45"></path><circle cx="75" cy="45" r="3"></circle>
+            <path d="M62 164V111l25-25V52"></path><circle cx="87" cy="52" r="3"></circle>
+            <path d="M79 164V114l20-20V59"></path><circle cx="99" cy="59" r="3"></circle>
+            <path d="M96 164V117l15-15V17"></path><circle cx="111" cy="17" r="3"></circle>
+            <path d="M113 164V120l10-10V24"></path><circle cx="123" cy="24" r="3"></circle>
+            <path class="signal" d="M130 164V123l5-5V31"></path><circle class="signal" cx="135" cy="31" r="4"></circle>
+            <path d="M147 164V38"></path><circle cx="147" cy="38" r="3"></circle>
+          </g>
+          <path d="M318 198v-83l-24-24V0m38 196v-91l-22-22V0m-6 202v-80l-26-26V0M304 532v80l-26 26v78m40-192v83l-24 24v85m38-196v91l-22 22v83"></path>
+          <path class="signal" d="M318 198v-83l-24-24V0M318 524v83l-24 24v85"></path>
+          <g id="home-trace-edge">
+            <path d="M0 255h28l16 16H92"></path><path d="M0 279h38l16 16H92"></path>
+            <path d="M0 303h48l16 16H92"></path><path d="M0 327h28l16 16H92"></path>
+            <path d="M0 351h38l16 16H92"></path><path d="M0 375h48l16 16H92"></path>
+            <path d="M0 399h28l16 16H92"></path><path d="M0 423h38l16 16H92"></path>
+            <path d="M0 447h48l16 16H92"></path>
+          </g>
+          <use href="#home-trace-edge" transform="translate(628 716) rotate(180)"></use>
+        </svg>
+
+        <div class="home-scope">
+          <span>Browser captures</span>
+          <span class="home-scope-size">480 × 320</span>
+        </div>
+
+        <div class="home-captures">
+          {captures.map(({ id, label, alt }, index) => (
+            <div
+              id={`home-capture-${id}`}
+              role="tabpanel"
+              aria-labelledby={`home-tab-${id}`}
+              tabindex="0"
+              hidden={index > 0}
+            >
+              <Screen
+                src={`/screens/${id}.webp`}
+                alt={alt}
+                maximumScale={1}
+                priority={index === 0}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div
+          class="home-selector home-script"
+          role="tablist"
+          aria-label="Browser captures"
+        >
+          {captures.map(({ id, label }, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`home-tab-${id}`}
+              aria-controls={`home-capture-${id}`}
+              aria-selected={index === 0 ? "true" : "false"}
+              tabindex={index === 0 ? 0 : -1}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-hero-layout {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 5svh, 56px);
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding-block: clamp(24px, 5svh, 64px) 24px;
+  }
+
+  .home-hero-grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .home-hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .home-hero-text .home-kicker {
+    margin-bottom: 30px;
+  }
+
+  h1 {
+    max-width: 12ch;
+    margin: 0;
+    color: var(--foreground);
+    font-size: clamp(40px, 6.1vw, 88px);
+    font-weight: 600;
+    line-height: 1.015;
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  .home-period {
+    color: var(--xila-signal-text);
+  }
+
+  .home-hero-lead {
+    max-width: 38ch;
+    margin: 26px 0 0;
+    color: var(--muted-foreground);
+    font-size: clamp(18px, 1.44vw, 22px);
+    line-height: 1.52;
+    text-wrap: pretty;
+  }
+
+  .home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 32px 0 16px;
+  }
+
+  .home-hero-source {
+    margin-top: auto;
+  }
+
+  /* The captures on paper with a dot grid and copper traces. */
+  .home-hero-media {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    min-height: 540px;
+    padding: 8px 18px 14px;
+    overflow: hidden;
+    border-radius: var(--xila-radius-large);
+    background: var(--muted)
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--home-wire) 68%, transparent) 0.8px,
+        transparent 1px
+      )
+      center / 16px 16px;
+    --home-wire: #b9b8b2;
+  }
+
+  :global(:root[data-theme="dark"]) .home-hero-media {
+    --home-wire: #515456;
+  }
+
+  .home-traces {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--home-wire);
+    stroke-width: 1.35;
+  }
+
+  .home-traces circle {
+    fill: var(--muted);
+    stroke-width: 2;
+  }
+
+  .home-traces .signal {
+    stroke: var(--xila-signal);
+    stroke-width: 2.1;
+  }
+
+  .home-scope {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    color: var(--foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .home-scope > * {
+    padding: 2px 6px;
+    background: var(--muted);
+    white-space: nowrap;
+  }
+
+  .home-captures {
+    align-self: center;
+    width: min(508px, 100%);
+  }
+
+  .home-captures :global(.screen) {
+    margin: 0;
+  }
+
+  .home-selector {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--muted);
+  }
+
+  [role="tab"] {
+    position: relative;
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 0;
+    background: none;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  [role="tab"]:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+
+  [role="tab"]:is(:hover, [aria-selected="true"]) {
+    color: var(--foreground);
+  }
+
+  [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 10px 0;
+    height: 3px;
+    background: var(--xila-signal);
+  }
+
+  [role="tab"]:focus-visible,
+  [role="tabpanel"]:focus-visible {
+    outline: 3px solid var(--xila-signal-text);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .home-hero-grid {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .home-hero-layout {
+      min-height: 0;
+      gap: 12px;
+      padding-block: 18px 14px;
+    }
+
+    .home-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    h1 {
+      max-width: 18ch;
+      font-size: clamp(36px, 8vw, 64px);
+    }
+
+    .home-hero-text .home-kicker {
+      margin-bottom: 18px;
+    }
+
+    .home-hero-lead {
+      max-width: 54ch;
+      margin-top: 18px;
+    }
+
+    .home-hero-actions {
+      margin: 18px 0 4px;
+    }
+
+    .home-hero-media {
+      min-height: 0;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .home-hero-layout {
+      gap: 8px;
+      padding-block: 12px 8px;
+    }
+
+    .home-hero-grid {
+      gap: 14px;
+    }
+
+    h1 {
+      max-width: 14ch;
+      font-size: clamp(36px, 11.45vw, 62px);
+      line-height: 1.04;
+    }
+
+    .home-hero-text .home-kicker {
+      margin-bottom: 12px;
+      font-size: var(--xila-text-label);
+    }
+
+    .home-hero-lead {
+      margin-top: 12px;
+      font-size: 16px;
+      line-height: 1.48;
+    }
+
+    .home-hero-actions {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .home-hero-actions :global(.home-button) {
+      min-height: 46px;
+    }
+
+    .home-hero-media {
+      padding: 4px 4px 6px;
+    }
+
+    .home-scope {
+      font-size: 12px;
+    }
+
+    .home-scope-size {
+      display: none;
+    }
+
+    .home-selector {
+      gap: 0;
+      justify-content: space-evenly;
+      width: 100%;
+      padding: 0;
+    }
+
+    [role="tab"] {
+      padding-inline: 4px;
+      font-size: var(--xila-text-label);
+      letter-spacing: -0.03em;
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      inset-inline: 4px;
+    }
+
+  }
+
+  @media (max-width: 365px) {
+    .home-selector {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    [role="tab"] {
+      padding-inline: 3px;
+      font-size: 12px;
+    }
+
+    .home-scope {
+      letter-spacing: -0.03em;
+    }
+
+    .home-scope > * {
+      padding-inline: 3px;
+    }
+  }
+
+</style>
+
+<script>
+  import { startHomeHero } from "../../scripts/home-hero";
+
+  startHomeHero();
+</script>

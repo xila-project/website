@@ -40,6 +40,13 @@
    */
   --xila-signal: #e64b20;
 
+  /*
+   * A darker copper of the signal colour for text, arrows and focus rings on
+   * the home page (decision record 0026): 6.59:1 on the light page and 5.99:1
+   * on --muted; 7.64:1 on the dark page and 6.76:1 on --muted.
+   */
+  --xila-signal-text: #ac3010;
+
   /* Radii: square corners with a small round. */
   --radius: 6px; /* menus and frames (theme variable) */
   --xila-radius-small: 4px; /* chips, keys, badges */
@@ -102,6 +109,7 @@
 
 :root[data-theme="dark"] {
   --xila-signal: #ff7044;
+  --xila-signal-text: #ff8059;
   --background: #101112;
   --foreground: #f7f7f5;
   --gray-1: var(--foreground);
