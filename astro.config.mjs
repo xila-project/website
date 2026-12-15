@@ -103,6 +103,19 @@ export default defineConfig({
               link: "/demonstration/",
               attrs: headerLink,
             },
+            // The theme passes each link to getRelativeLocaleUrl, which
+            // appends a slash after a fragment and so breaks the anchor.
+            // SiteTitle.astro adds the fragment of data-fragment instead.
+            // The entry marks nothing: the page belongs to the how-to guides.
+            {
+              label: "Demonstration on a board",
+              link: "/how-to/install-on-a-board/",
+              attrs: {
+                ...headerLink,
+                "data-header-section": "",
+                "data-fragment": "flash-from-the-browser",
+              },
+            },
           ],
         }),
       ],
