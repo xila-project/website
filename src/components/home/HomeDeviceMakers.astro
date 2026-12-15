@@ -5,7 +5,8 @@
  *
  * Each status item was checked against the repositories at the revisions in
  * REVISIONS, and links to its source. Move an item only after you check it
- * again, and update REVISIONS and CHECKED_ON at the same time.
+ * again, and update REVISIONS and CHECKED_ON at the same time. Text between
+ * backticks in an item shows as code.
  */
 import Arrow from "./Arrow.astro";
 
@@ -24,7 +25,7 @@ const status = [
     label: "Implemented",
     items: [
       {
-        text: "Signed packages and the trust chain from the root key to the hash of each file, verified by the package command on the device.",
+        text: "Package signature and SHA-256 file checks by the `package` command, run on a WT32-SC01 with a local archive and a pinned key (9 December 2026).",
         source: { label: "Package management", href: "/explanation/package-management/" },
       },
       {
@@ -36,7 +37,7 @@ const status = [
         source: { label: "Hardware test record", href: "/reference/supported-hardware/#hardware-test-record" },
       },
       {
-        text: "A hardware test record that gives the board, the firmware commit and the method of each result.",
+        text: "A hardware test record that gives the board, the firmware commit and the method of each stress test.",
         source: { label: "Supported hardware", href: "/reference/supported-hardware/" },
       },
     ],
@@ -45,7 +46,7 @@ const status = [
     label: "Experimental",
     items: [
       {
-        text: "Installs from the live registry over HTTPS. The code exists, but no board has run one: Supported hardware records no Wi-Fi traffic. A local archive also needs a network connection to reach its registry entry.",
+        text: "Installs from the live registry over HTTPS, with the checks of the root key, the repository key and the registry entry. The code exists, but no board has run one: Supported hardware records no Wi-Fi traffic. A local archive without `--public-key` also needs a network connection to reach its registry entry.",
         source: issue("Applications", 516),
       },
       {
@@ -87,7 +88,7 @@ const status = [
       <div>
         <p class="home-kicker">For device makers</p>
         <h2 id="home-device-makers-title">
-          Update and isolate applications independently of the base firmware
+          Change applications without reflashing the base firmware
         </h2>
       </div>
       <div>
@@ -102,8 +103,8 @@ const status = [
           this is useful and where it is not.
         </p>
         <p class="home-pitch">
-          Rebuilding the whole firmware to move one button is a hobby, not a
-          release process.
+          Reflashing 16 MiB to move one button is a workout, not a release
+          process.
         </p>
       </div>
     </div>
@@ -119,7 +120,13 @@ const status = [
               <ul>
                 {group.items.map((item) => (
                   <li>
-                    <p>{item.text}</p>
+                    <p>
+                      {item.text
+                        .split("`")
+                        .map((part, index) =>
+                          index % 2 ? <code>{part}</code> : part,
+                        )}
+                    </p>
                     <a href={item.source.href}>{item.source.label}</a>
                   </li>
                 ))}

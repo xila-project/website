@@ -12,7 +12,7 @@ The home page speaks to developers with humor and the desktop (record 0026). The
 
 ## Decision
 
-- A section "For device makers" follows the runtime comparison. It presents the direction of the project, "Update and isolate applications independently of the base firmware", and says in the first sentence that this is a direction and not a finished product. It states the problem (a new firmware image for each customization or application change is expensive) and the mechanism under study (a WebAssembly application layer between product logic and a stable device platform).
+- A section "For device makers" follows the runtime comparison. It presents the direction of the project, "Change applications without reflashing the base firmware", and says in the first sentence that this is a direction and not a finished product. It states the problem (a new firmware image for each customization or application change is expensive) and the mechanism under study (a WebAssembly application layer between product logic and a stable device platform).
 - A status list gives each item one of three labels: Implemented, Experimental or Planned. Each item links to its source, an issue or a page of the site. The list names the date of the check and the revisions of the repositories (`src/components/home/HomeDeviceMakers.astro`). The status items have no jokes. The section allows one dry line, which Datasheet mode hides.
 - The contact path for device makers is `mailto:contact@xila.dev`, which the maintainer chose on 15 December 2026. GitHub and Matrix stay the paths for the community and for contributors.
 - These messaging rules apply to the whole home page:
@@ -26,8 +26,8 @@ The home page speaks to developers with humor and the desktop (record 0026). The
 
 Checked on 15 December 2026 against Platforms `0accdb4`, Applications `5b9b64b`, package_manager `5c3c191` and registry `dd09146`.
 
-- Implemented: signed packages and the trust chain, checked by the `package` command on the device; the package format and the installer (a WT32-SC01 installed a local archive with a pinned hybrid key on 9 December 2026, package_manager#123); WebAssembly applications from the file system (stress tests of 13 December 2026); the hardware test record.
-- Experimental: installs from the live registry (no board has run one, Supported hardware records no Wi-Fi traffic, applications#516); hybrid signature checks on the WT32-SC01 Plus (on by default, not measured on the board, package_manager#145).
+- Implemented: the package signature and SHA-256 file checks of the `package` command, run on a WT32-SC01 with a local archive and a pinned key on 9 December 2026; the package format and the installer (a WT32-SC01 installed a local archive with a pinned hybrid key on 9 December 2026, package_manager#123); WebAssembly applications from the file system (stress tests of 13 December 2026); the hardware test record.
+- Experimental: installs from the live registry, with the checks of the root key, the repository key and the registry entry (no board has run one, Supported hardware records no Wi-Fi traffic, applications#516); hybrid signature checks on the WT32-SC01 Plus (on by default, not measured on the board, package_manager#145).
 - Planned: verification of HTTPS server certificates (platforms#186); RAM and flash measurements for each target (workspace#20); firmware updates over the air with rollback on the WT32-SC01 Plus (platforms#349); capability-style file system handles (core#576, in design).
 - Not listed: rollback of an application update. No issue tracks it on 15 December 2026, so the list does not announce it.
 

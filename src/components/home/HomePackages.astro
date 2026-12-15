@@ -85,14 +85,15 @@ const chain = [
       </figure>
     </div>
     <p class="home-note">
-      The package command runs on the device and checks this chain before an
-      install from a repository. On 9 December 2026, on a WT32-SC01 with
-      Platforms 75cd32d, it installed a local archive with a pinned hybrid key:
-      the signature check took 183.6 ms (<a
+      So far, a board has run only the last two checks of this chain: the
+      package signature and the file hashes. On 9 December 2026, on a WT32-SC01
+      with Platforms 75cd32d, the package command installed a local archive with
+      a pinned hybrid key: the signature check took 183.6 ms (<a
         href="https://github.com/xila-project/package_manager/issues/123"
         >package_manager issue 123</a
-      >). No install from the live registry has run on a board yet, and the
-      HTTPS client of the boards does not verify server certificates yet (<a
+      >). The full chain runs in an install from the registry, which no board
+      has run yet, and the HTTPS client of the boards does not verify server
+      certificates yet (<a
         href="https://github.com/xila-project/platforms/issues/186"
         >Platforms issue 186</a
       >).
