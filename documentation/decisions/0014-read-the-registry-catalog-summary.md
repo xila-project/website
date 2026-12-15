@@ -4,7 +4,7 @@
 - Date: 2026-12-01
 - Source: Recorded (https://github.com/xila-project/package_manager/issues/109, https://github.com/xila-project/website/pull/198)
 - Crates: all
-- Review trigger: the registry catalog schema or the registry entry format changes, or the registry stops publishing `catalog.json`
+- Review trigger: the registry catalog schema or the registry entry format changes, or the registry stops publishing `catalog.json`, or the catalog summary publishes the archive size
 
 ## Context
 

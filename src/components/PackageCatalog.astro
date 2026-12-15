@@ -17,7 +17,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
   data-package-icons={JSON.stringify(packageIcons)}
   data-build-date={buildDate}
 >
-  <p class="catalog-kicker">Live from the registry</p>
   <p class="catalog-intro">
     Live metadata from{" "}
     <a
@@ -1144,23 +1143,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--foreground);
   }
 
-  .catalog-kicker {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0 0 -0.75rem;
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-
-  .catalog-kicker::before {
-    content: "";
-    flex: none;
-    width: 8px;
-    height: 8px;
-    background: var(--xila-signal);
-  }
-
   .catalog-intro {
     max-width: 72ch;
     margin: 0;
@@ -1547,7 +1529,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin: 0;
+    margin: auto 0 0;
   }
 
   .package-catalog :global(.package-size-bar) {
@@ -1574,7 +1556,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-top: auto;
   }
 
   .package-catalog :global(.package-command) {
