@@ -10,17 +10,17 @@ import { NANO_33_BLE, TESTED_BOARDS } from "../../data/hardware";
 
 /*
  * 256 cells in 8 rows of 32. A 1 marks a cell of the signal colour: together
- * they draw the digits "256".
+ * they draw the digits "256", each on a grid of 5 by 7 cells.
  */
 const PATTERN = [
   "00000000000000000000000000000000",
-  "00000001111001111100011100000000",
-  "00000000000101000000100000000000",
-  "00000000000101111001000000000000",
-  "00000000111000000101111000000000",
-  "00000001000000000101000100000000",
-  "00000001000001000101000100000000",
-  "00000001111100111000111000000000",
+  "00000001110001111100001100000000",
+  "00000010001001000000010000000000",
+  "00000000001001111000100000000000",
+  "00000000010000000100111100000000",
+  "00000000100000000100100010000000",
+  "00000001000001000100100010000000",
+  "00000011111000111000011100000000",
 ];
 
 const cells = PATTERN.flatMap((row, y) =>
@@ -48,12 +48,13 @@ const columns = [
           ><span class="home-technical">Board specifications</span>
         </h2>
         <p class="home-lead home-pitch">
-          The {NANO_33_BLE.name} boots to a USB login prompt. You can finally forget
-          a password on an Arduino.
+          The {NANO_33_BLE.name} boots to a USB login prompt. Finally, an Arduino
+          with trust issues.
         </p>
         <p>
           <span class="home-pitch"
-            >Both WT32-SC01 boards play the boot animation shown above.</span
+            >The firmware of both WT32-SC01 boards starts the boot animation shown
+            above.</span
           ><span class="home-technical"
             >{NANO_33_BLE.name} · {NANO_33_BLE.ram} RAM · USB login.</span
           > The Nano keeps files in flash. It has no display and no WebAssembly runtime.
@@ -82,24 +83,34 @@ const columns = [
         }
       </svg>
     </div>
-    <table class="home-boards">
+    <!--
+      The explicit roles keep the table semantics below 720 pixels, where the
+      table elements change their display.
+    -->
+    <table class="home-boards" role="table">
       <caption class="sr-only">Tested hardware</caption>
-      <thead>
-        <tr>
-          <th scope="col">Board</th>
-          {columns.map(([title]) => <th scope="col">{title}</th>)}
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">Board</th>
+          {
+            columns.map(([title]) => (
+              <th scope="col" role="columnheader">
+                {title}
+              </th>
+            ))
+          }
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {
           TESTED_BOARDS.map((board) => (
-            <tr>
-              <th scope="row">{board.name}</th>
+            <tr role="row">
+              <th scope="row" role="rowheader">
+                {board.name}
+              </th>
               {columns.map(([title, key]) => (
-                <td>
-                  <span class="home-boards-label" aria-hidden="true">
-                    {title}
-                  </span>
+                <td role="cell">
+                  <span class="home-boards-label">{title} </span>
                   {board[key]}
                 </td>
               ))}
