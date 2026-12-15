@@ -27,3 +27,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0021   | Limit documentation prose width                                             | Accepted                                                  | 2026-12-15 |
 | 0022   | Keep the recent assets of the previous deployment                           | Accepted                                                  | 2026-12-15 |
 | 0023   | Base the visual design on the "Signal paths" concept with one set of tokens | Accepted                                                  | 2026-12-15 |
+| 0024   | Restyle the header after the "Signal paths" concept                         | Accepted                                                  | 2026-12-15 |
