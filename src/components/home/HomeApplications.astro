@@ -113,9 +113,6 @@ const pillars = [
           captures.map(({ id, alt }, index) => (
             <div
               id={`home-gallery-${id}`}
-              role="tabpanel"
-              aria-labelledby={`home-gallery-tab-${id}`}
-              tabindex="0"
               hidden={index > 0}
             >
               <Screen

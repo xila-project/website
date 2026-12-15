@@ -1,0 +1,366 @@
+---
+/*
+ * The get started section of the home page (decision record 0026): six
+ * routes in tabs, each with its requirements, an action, and the real steps
+ * or commands. The commands come from the README files of the templates and
+ * of the package installer.
+ *
+ * Without a script, every route shows, one under the other. With a script,
+ * the head script marks the root element before the page is drawn, so the
+ * routes after the first stay hidden without a layout shift.
+ */
+import Arrow from "./Arrow.astro";
+import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
+import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
+
+interface Route {
+  id: string;
+  tab: string;
+  title: string;
+  text: string;
+  action: string;
+  href: string;
+  steps?: string[];
+  commands?: string[];
+}
+
+const routes: Route[] = [
+  {
+    id: "browser",
+    tab: "Browser",
+    title: "Run Calculator",
+    text: "Use a browser with Web Locks and the Origin Private File System. By default, reloading or closing the tab discards the changes of the 16 MiB disk.",
+    action: "Try it in your browser",
+    href: DEMONSTRATION_PAGE,
+    steps: [
+      "Open the browser version.",
+      "On a fresh disk, fill User name, New password and Confirm the new password.",
+      "Choose Create account.",
+      "Open the application drawer and select Calculator.",
+    ],
+  },
+  {
+    id: "board",
+    tab: "Board",
+    title: "Flash a board",
+    text: "Use Chrome, Edge or Opera on a computer. Install deletes the accounts and files of the board, so back up your files first. Update firmware keeps them.",
+    action: "Open the board flasher",
+    href: BOARD_FLASHER_PAGE,
+    steps: [
+      "Select your board in the flasher.",
+      "Connect it with a USB data cable.",
+      "Choose Install or Update firmware, then select the port of the board.",
+      "Keep the board connected until the flasher shows Done:",
+    ],
+  },
+  {
+    id: "wasm",
+    tab: "Rust / Wasm",
+    title: "Build a WebAssembly package",
+    text: "Clone the Rust WebAssembly template. With Rustup, Cargo and Git installed, run these commands in the template directory. The package is unsigned: install it with --allow-untrusted.",
+    action: "Open the WebAssembly template",
+    href: "https://github.com/xila-project/wasm_application_template",
+    commands: [
+      "cargo install --locked --git https://github.com/xila-project/package_manager xila-package-builder",
+      "xila-package build .",
+    ],
+  },
+  {
+    id: "native-rust",
+    tab: "Native Rust",
+    title: "Build a native Rust executable",
+    text: "Clone the native Rust template on an x86-64 Linux host with Git, Rustup, mise and Python 3. Review the mise configuration before you trust it, then run these commands in the template directory.",
+    action: "Open the native Rust template",
+    href: "https://github.com/xila-project/native_rust_application_template",
+    commands: ["mise trust", "mise run build", "mise run check"],
+  },
+  {
+    id: "native-c",
+    tab: "Native C",
+    title: "Build a native C executable",
+    text: "Clone the native C template on a Linux host. Review the mise configuration before you trust it, then run these commands in the template directory.",
+    action: "Open the native C template",
+    href: "https://github.com/xila-project/native_c_application_template",
+    commands: [
+      "mise trust",
+      "mise run sdk:build",
+      "mise run build",
+      "mise run check",
+    ],
+  },
+  {
+    id: "package",
+    tab: "Package",
+    title: "Install Clock from the registry",
+    text: "Use the Xila shell with a network connection and sudo access. No board has run an install from the live registry yet.",
+    action: "Read the installer guide",
+    href: "https://github.com/xila-project/applications/tree/main/executables/package",
+    commands: ["package list", "sudo package install dev.xila.clock"],
+  },
+];
+---
+
+<section class="home-section not-content" aria-labelledby="home-start-title">
+  <div class="home-wrap home-section-layout">
+    <div>
+      <p class="home-kicker">Get started</p>
+      <h2 id="home-start-title">
+        <span class="home-pitch">Your first boot can skip the board.</span><span
+          class="home-technical">Setup and build commands</span
+        >
+      </h2>
+      <p class="home-lead home-pitch">
+        Xila runs in a browser. Your charge-only cable can keep its little
+        secret.
+      </p>
+    </div>
+    <div class="home-start">
+      <div
+        class="home-start-tabs home-script"
+        role="tablist"
+        aria-label="Ways to start"
+      >
+        {
+          routes.map(({ id, tab }, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`home-start-tab-${id}`}
+              aria-controls={`home-start-${id}`}
+              aria-selected={index === 0 ? "true" : "false"}
+              tabindex={index === 0 ? 0 : -1}
+            >
+              {tab}
+            </button>
+          ))
+        }
+      </div>
+      {
+        routes.map((route, index) => (
+          <div
+            id={`home-start-${route.id}`}
+            class:list={["home-start-panel", { "home-start-later": index > 0 }]}
+          >
+            <div>
+              <h3>{route.title}</h3>
+              <p>{route.text}</p>
+              <a class="home-button" href={route.href}>
+                {route.action}
+                <Arrow />
+              </a>
+            </div>
+            {route.steps && (
+              <ol>
+                {route.steps.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+            )}
+            {route.commands && (
+              <div class="home-command">
+                <pre><code>{route.commands.join("\n")}</code></pre>
+                <button
+                  type="button"
+                  class="home-control home-script"
+                  data-copy-commands
+                >
+                  Copy commands
+                </button>
+                <span class="home-command-status" role="status" />
+              </div>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The tabs sit on the section ground, with a line under them. */
+  .home-start-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  [role="tab"] {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: var(--muted-foreground);
+    font: 500 var(--xila-text-small) / 1 var(--sl-font);
+    cursor: pointer;
+  }
+
+  [role="tab"]:hover {
+    color: var(--foreground);
+  }
+
+  [role="tab"][aria-selected="true"] {
+    color: var(--foreground);
+    box-shadow: inset 0 -2px var(--xila-signal);
+  }
+
+  [role="tab"]:focus-visible,
+  [role="tabpanel"]:focus-visible {
+    outline: 3px solid var(--xila-signal-text);
+    outline-offset: 2px;
+  }
+
+  .home-start-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px 6vw;
+    padding-top: 40px;
+  }
+
+  :global(:root[data-xila-script]) .home-start-later,
+  .home-start-panel[hidden] {
+    display: none;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--foreground);
+    font-size: clamp(18px, 1.52vw, 22px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .home-start-panel p {
+    margin-top: 8px;
+  }
+
+  .home-start-panel .home-button {
+    margin-top: 28px;
+  }
+
+  .home-start-panel ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--foreground);
+  }
+
+  .home-start-panel li + li {
+    margin-top: 12px;
+  }
+
+  /* The commands stay dark in both colour themes, like a terminal. */
+  .home-command {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 20px;
+    border: 1px solid #494b4e;
+    border-radius: var(--xila-radius-large);
+    background: #121416;
+    color: #fafaf8;
+  }
+
+  .home-command pre {
+    grid-column: 1 / -1;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 400 13px / 1.64 var(--sl-font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .home-command code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .home-command .home-control {
+    justify-self: start;
+    color: #ff9979;
+    font-size: var(--xila-text-small);
+  }
+
+  .home-command-status {
+    color: #c3c4c6;
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  @media (max-width: 1023px) {
+    .home-start-panel {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 28px;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .home-start-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    [role="tab"] {
+      padding: 0 4px;
+      font-size: var(--xila-text-label);
+    }
+
+    .home-start-panel .home-button {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .home-command {
+      padding: 16px 14px;
+    }
+
+    .home-command pre {
+      font-size: 12px;
+    }
+  }
+
+  /* Without a script, each route keeps a gap above it. */
+  :global(:root:not([data-xila-script])) .home-start-panel + .home-start-panel {
+    margin-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+
+<script>
+  import { connectTabs } from "../../scripts/tabs";
+
+  const start = document.querySelector<HTMLElement>(".home-start");
+  const tablist = start?.querySelector<HTMLElement>('[role="tablist"]');
+  if (start && tablist) {
+    // The tabs now control the panels: the head script class is no longer
+    // needed.
+    for (const panel of start.querySelectorAll<HTMLElement>(
+      ".home-start-later",
+    )) {
+      panel.hidden = true;
+      panel.classList.remove("home-start-later");
+    }
+    connectTabs(tablist);
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-copy-commands]",
+  )) {
+    const command = button.closest(".home-command");
+    const status = command?.querySelector(".home-command-status");
+    button.addEventListener("click", async () => {
+      const text = command?.querySelector("code")?.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+        if (status) status.textContent = "Copied.";
+      } catch {
+        if (status) status.textContent = "Copy failed. Select the text instead.";
+      }
+    });
+  }
+</script>
