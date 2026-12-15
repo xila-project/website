@@ -57,6 +57,8 @@ export const TESTED_FIRMWARE = {
   /** Head commit of Platforms pull request 443, merged on 2026-12-13. */
   commit: "ef5aaf01ebb85ad485f8d5416bb0ce6649797dde",
   pullRequest: 443,
+  /** The commit on Platforms `main` that merged pull request 443. */
+  mergeCommit: "5aca6433d40722c835dcc76fa3d929bccb81a4b3",
   engine: "WAMR classic interpreter",
 };
 

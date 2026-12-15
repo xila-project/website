@@ -104,9 +104,10 @@ const pullRequestUrl = `https://github.com/xila-project/platforms/pull/${TESTED_
       time, uses the shell and reboots. The firmware is Platforms <a
         href={firmwareUrl}>{commit}</a
       > (<a href={pullRequestUrl}>pull request {TESTED_FIRMWARE.pullRequest}</a
-      >) with the {TESTED_FIRMWARE.engine}, on a fresh storage partition. On the
-      Plus, the count leaves out Tile Merge, which failed to start. Synth had
-      audio underruns.
+      >, merged as {TESTED_FIRMWARE.mergeCommit.slice(0, 8)}) with the {
+        TESTED_FIRMWARE.engine
+      }, on a fresh storage partition. On the Plus, the count leaves out Tile
+      Merge, which failed to start. Synth had audio underruns.
     </p>
   </div>
 </section>
