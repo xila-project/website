@@ -1,10 +1,10 @@
 ---
 title: "Build and package your first application"
 docType: tutorial
-description: "Create a graphical Wasm application from the template, package it as a signed .xpk file, install it in the Xila desktop, and prepare it for the registry."
+description: "Create a graphical Wasm application from the template, package it as a signed .xpk file, run it in the browser or the native Xila desktop, and prepare it for the registry."
 ---
 
-In this tutorial, you create a graphical WebAssembly (Wasm) application from the Xila template, package it as a signed `.xpk` file, and install it in the Xila desktop on your computer. The application has one window, one label and one button. Electron ships a whole web browser to do this. At the end, you have a running application, a signed package and the steps to publish it in the Xila registry.
+In this tutorial, you create a graphical WebAssembly (Wasm) application from the Xila template, package it as a signed `.xpk` file, and run it in Xila. You can try the Wasm file in the browser and install the signed package in the native Xila desktop. The application has one window, one label and one button. Electron ships a whole web browser to do this. At the end, you have a running application, a signed package and the steps to publish it in the Xila registry.
 
 The diagram shows how the project becomes a running application and a registry entry.
 
@@ -14,11 +14,15 @@ The diagram shows how the project becomes a running application and a registry e
 direction: down
 
 project: "Your Rust project" { class: component }
+guest: "hello-xila.wasm" { class: stored }
+browser: "Xila browser demonstration" { class: component }
 archive: "HelloXila.xpk" { class: stored }
 image: "Xila disk image" { class: stored }
 desktop: "Xila desktop on your computer" { class: component }
 entry: "Registry entry" { class: record }
 
+project -> guest: cargo build
+guest -> browser: application upload
 project -> archive: xila-package build
 archive -> image: xila-fs-image
 image -> desktop: package install
@@ -27,11 +31,11 @@ archive -> entry: release and submission
 
 </div>
 
-The package builder compiles the project and creates the signed archive. A disk image carries the archive into the native Xila runtime, where the `package` command installs it. The registry lists the released archive.
+Build the Wasm file to try the application in the browser. The package builder creates the signed archive for installation. A disk image carries the archive into the native Xila runtime, where the `package` command installs it. The registry lists the released archive.
 
 ## Before you begin
 
-- An x86-64 Linux computer with an active Wayland or X11 session. The package steps use `apt`, so use a Debian-based distribution, for example Debian or Ubuntu.
+- A Debian-based Linux distribution, for example Debian or Ubuntu, for the commands in this tutorial. For the native runtime, use an x86-64 computer with an active Wayland or X11 session. For the browser path, use a browser on a computer with a keyboard.
 - [Git](https://git-scm.com/) and [Rustup](https://www.rust-lang.org/tools/install). Rustup reads the `rust-toolchain.toml` file of the template. It installs Rust 1.100.0 and the `wasm32-wasip1` target.
 - A C compiler and `libclang`, to build the graphics functions of your application. Install them with `sudo apt-get install build-essential libclang-dev`.
 - [mise](https://mise.jdx.dev/) and [Node.js](https://nodejs.org/) 24 with npm, to build the Xila runtime.
@@ -96,6 +100,23 @@ This tutorial builds a Wasm application. The Xila project also has a [Rust nativ
 
 The application checks the graphics interface, creates the window, the label and the button, and then waits for window events. A click on the button updates the label. A close request ends the application.
 
+## Run the application in the browser
+
+1. In a host shell in the project directory, build the Wasm application:
+
+   ```sh
+   cargo build --release --target wasm32-wasip1
+   ```
+
+   Cargo creates `target/wasm32-wasip1/release/hello-xila.wasm`.
+
+2. Open the [Xila browser demonstration](https://platforms.xila.dev/). Create an account on a fresh disk or log in to an existing account.
+3. Open the Help panel with the arrow on the left. Click **Choose application file**, or drop `hello-xila.wasm` in the drop area. The file limit is 4 MiB.
+4. Confirm developer mode for this file. Xila displays a warning because it cannot verify the Wasm file.
+5. Close the Help panel with the arrow. In **Hello Xila**, click **Deploy to production**. The label changes from `Button presses: 0` to `Button presses: 1`.
+
+The browser removes the temporary upload when the application ends. The default memory disk discards all changes on reload. Turn on **Keep my files between visits** before you log in if you want to keep accounts, installed packages and other disk changes.
+
 ## Build and sign the package
 
 1. In the project directory, install the `xila-package` tool:
@@ -136,7 +157,7 @@ The application checks the graphics interface, creates the window, the label and
 
 ## Build the Xila runtime
 
-The native runtime is Xila as a program on your computer. It opens the Xila desktop in a window. The browser demonstration cannot load your files, and the headless runtime image has no display.
+The native runtime is Xila as a program on your computer. It opens the Xila desktop in a window. Use this path to install your package with the public key you just created.
 
 1. In a host shell, in the directory that contains `hello-xila`, clone the [Platforms repository](https://github.com/xila-project/platforms) and enter it:
 
@@ -233,11 +254,11 @@ The steps of this stage, except the command that prints the public key, were not
 
 4. Open the [Submit a package](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) issue form of the registry. Give the HTTPS address of the released `.xpk` file and the public key text, and confirm that you control the key.
 
-The **Package submission** workflow of the registry downloads the archive and checks its signature, hashes and metadata. It writes the result as a comment on the issue and opens a pull request with the registry entry. For an identifier in `io.github.<account>` that you submit from that GitHub account, the workflow also creates the namespace of your account. A maintainer reviews the first submission of a new publisher. To submit a pull request without the form, see [Submit a package](/how-to/submit-package/).
+The **Package submission** workflow of the registry downloads the archive and checks its signature, hashes and metadata. It writes the result as a comment on the issue and opens a pull request with the registry entry. For an identifier in `io.github.<account>` that you submit from that GitHub account, the workflow also creates the namespace of your account. A maintainer reviews the first submission of a new publisher. After the registry lists your package, you can also choose its `.xpk` file in the browser demonstration from an administrator account. Xila installs it after verification against the registry and opens the application. To submit a pull request without the form, see [Submit a package](/how-to/submit-package/).
 
 ## Check your result
 
-You created the project `hello-xila` from the template and built the signed package `target/HelloXila.xpk`. Xila installed it, and its window counts your clicks. Your public key verifies the package.
+You created the project `hello-xila` from the template and built the signed package `target/HelloXila.xpk`. The application's window counts your clicks. Your public key verifies the signed package.
 
 Your signing keys stay in `../hello-xila-keys`, seen from the project directory. Keep them if you want to publish new versions.
 
