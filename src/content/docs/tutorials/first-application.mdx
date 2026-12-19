@@ -112,7 +112,7 @@ The application checks the graphics interface, creates the window, the label and
 
 2. Open the [Xila browser demonstration](https://platforms.xila.dev/). Create an account on a fresh disk or log in to an existing account.
 3. Open the Help panel with the arrow on the left. Click **Choose application file**, or drop `hello-xila.wasm` in the drop area. The file limit is 4 MiB.
-4. Confirm developer mode for this file. Xila displays a warning because it cannot verify the Wasm file.
+4. Select **Run in developer mode** to confirm for this file. Xila displays a warning because it cannot verify the Wasm file.
 5. Close the Help panel with the arrow. In **Hello Xila**, click **Deploy to production**. The label changes from `Button presses: 0` to `Button presses: 1`.
 
 The browser removes the temporary upload when the application ends. The default memory disk discards all changes on reload. Turn on **Keep my files between visits** before you log in if you want to keep accounts, installed packages and other disk changes.
@@ -254,7 +254,7 @@ The steps of this stage, except the command that prints the public key, were not
 
 4. Open the [Submit a package](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) issue form of the registry. Give the HTTPS address of the released `.xpk` file and the public key text, and confirm that you control the key.
 
-The **Package submission** workflow of the registry downloads the archive and checks its signature, hashes and metadata. It writes the result as a comment on the issue and opens a pull request with the registry entry. For an identifier in `io.github.<account>` that you submit from that GitHub account, the workflow also creates the namespace of your account. A maintainer reviews the first submission of a new publisher. After the registry lists your package, you can also choose its `.xpk` file in the browser demonstration from an administrator account. Xila installs it after verification against the registry and opens the application. To submit a pull request without the form, see [Submit a package](/how-to/submit-package/).
+The **Package submission** workflow of the registry downloads the archive and checks its signature, hashes and metadata. It writes the result as a comment on the issue and opens a pull request with the registry entry. For an identifier in `io.github.<account>` that you submit from that GitHub account, the workflow also creates the namespace of your account. A maintainer reviews the first submission of a new publisher. After the registry lists your package, you can also choose its `.xpk` file in the browser demonstration from an administrator account. Xila installs it after verification against the registry and opens the application. On a saved disk, a second upload of an already-installed package fails: the installer refuses to replace it and the status line shows the reason. To try again, use a fresh disk or a new package version. To submit a pull request without the form, see [Submit a package](/how-to/submit-package/).
 
 ## Check your result
 
