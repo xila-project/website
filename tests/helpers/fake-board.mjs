@@ -140,7 +140,7 @@ export function fakeBoard({
         prompt();
       } else {
         board.state = "userName";
-        send("\r\nAuthentication failed: Invalid credentials\r\nUser name: ");
+        send("\r\nAuthentication failed: Invalid password\r\nUser name: ");
       }
     } else if (board.state === "sudo") {
       if (text === password) {

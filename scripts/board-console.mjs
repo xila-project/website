@@ -184,7 +184,8 @@ export class BoardConsole {
     await this.write(`${password}\r`);
     const found = await this.require(["shell", "userName", "newAccount"]);
     if (found.name !== "shell") {
-      const reply = readable(found.before);
+      // The shell does not echo a password, but never show one if it does.
+      const reply = readable(found.before).replaceAll(password, "…");
       throw new BoardError(
         `The board refused the user name or the password.${reply ? ` The board answered: ${reply}` : ""}`,
       );

@@ -99,7 +99,7 @@ test("leaves the session of another user", async () => {
 test("reports a refused password", async () => {
   await assert.rejects(
     session({}, "tester", "wrong"),
-    /refused the user name or the password\. The board answered: Authentication failed: Invalid credentials/,
+    /refused the user name or the password\. The board answered: Authentication failed: Invalid password/,
   );
 });
 
