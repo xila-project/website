@@ -39,5 +39,6 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0033   | Select the flasher target by architecture, chip and board                   | Accepted                                                  | 2026-12-20 |
 | 0034   | Show application updates on the home page                                   | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
+| 0038   | Start the documentation with a browser exercise                             | Proposed                                                  | 2026-12-20 |
 | 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |

@@ -1,81 +1,63 @@
 ---
 title: "Xila documentation"
-description: "Find a learning path, a task guide, an exact reference, or an explanation of Xila's design."
+description: "Run Xila in your browser, install it on a board or build your first WebAssembly or native application."
+next:
+  label: Run Calculator in the browser
+  link: /tutorials/browser/
 ---
 
-import { CardGrid, LinkCard } from "@astrojs/starlight/components";
-import IconLinkCard from "@/components/IconLinkCard.astro";
+import { Steps } from "@astrojs/starlight/components";
+import DocumentationPaths from "@/components/DocumentationPaths.astro";
 
-Start with a guided first run, complete a task, look up an interface, or explore how the system fits together.
-
-<CardGrid>
-  <IconLinkCard
-    title="Tutorials"
-    href="/tutorials/"
-    icon="rocket"
-    description="Run Xila for the first time."
-  />
-  <IconLinkCard
-    title="How-to guides"
-    href="/how-to/"
-    icon="setting"
-    description="Set up tooling, flash hardware, or build an application."
-  />
-  <IconLinkCard
-    title="Reference"
-    href="/reference/"
-    icon="open-book"
-    description="Look up commands, features, limits, or APIs."
-  />
-  <IconLinkCard
-    title="Explanation"
-    href="/explanation/"
-    icon="puzzle"
-    description="Understand architecture and design choices."
-  />
-</CardGrid>
-
-## First experience
-
-<CardGrid>
-  <LinkCard
-    title="Run Xila natively"
-    href="/tutorials/native/"
-    description="Create a reference disk image and run the native Xila desktop on Linux."
-  />
-  <LinkCard
-    title="Run Calculator in the browser"
-    href="/tutorials/browser/"
-    description="Open the hosted browser runtime at platforms.xila.dev, log in and evaluate an expression in Calculator."
-  />
-  <LinkCard
-    title="Build and package your first application"
-    href="/tutorials/first-application/"
-    description="Create a Wasm application from the template, run it in Xila, and package it as a signed .xpk file."
-  />
-</CardGrid>
+<DocumentationPaths />
 
 ## Try Xila
 
-- [Run Calculator in the browser](/tutorials/browser/)
-- [Run Xila natively](/tutorials/native/)
-- [Run Xila with Docker](/how-to/run-xila-with-docker/)
+Open **Activity** on the Xila desktop. Use a desktop browser with a keyboard and an internet connection.
+
+<Steps>
+
+1. Start the <a href="/demonstration/" target="_blank">browser demonstration in a new tab</a>. Enter a user name and type a password twice. Select **Create account**. If the disk already has an account, log in.
+
+2. If **Set up your device** opens, select **Skip** for each setting until the desktop appears. Open **Terminal**. In the Xila terminal, list the executables from any directory.
+
+   ```text wrap
+   ls /applications/executables
+   ```
+
+3. Find `activity` in the list. Run it from the same terminal.
+
+   ```text wrap
+   /applications/executables/activity
+   ```
+
+   The **System activity** window shows the uptime, task count and memory use. Select **250 ms** to see the memory chart update more often.
+
+</Steps>
+
+By default, you lose your changes when you reload or close the tab. To keep your files between visits, [use a saved disk](/how-to/manage-browser-disks/).
+
+[Run Calculator in the browser](/tutorials/browser/) or start Xila on your computer with the [Linux desktop](/tutorials/native/) or [Docker](/how-to/run-xila-with-docker/).
 
 ## Run Xila on a board
 
-- [Install Xila on a board](/how-to/install-on-a-board/)
+[Check your board](/reference/supported-hardware/) for display, storage and driver support. Back up your files before you flash the firmware.
+
+- [Flash a release from the browser](/board-flasher/)
+- [Build the firmware and log in](/how-to/install-on-a-board/)
 - [Control GPIO pins](/how-to/control-gpio-pins/)
-- [Supported hardware](/reference/supported-hardware/)
-- [Shell commands](/reference/shell/)
 
 ## Build applications
 
-- [Build and package your first application](/tutorials/first-application/)
+**WebAssembly** applications run in a sandbox. [Build and sign your first application](/tutorials/first-application/) or use the [guest API](/reference/guest/) to extend an existing one.
+
 - [Build a guest application](/how-to/build-guest/)
 - [Run a guest application](/how-to/run-guest/)
+- [Add a launcher shortcut](/how-to/add-shortcut/)
 - [Package an application](/how-to/package-application/)
 - [Submit a package](/how-to/submit-package/)
-- [Guest API](/reference/guest/)
+
+**Native** applications share memory with Xila. [Build a trusted executable in Rust or C](/how-to/build-native/) and learn how the [native loader](/explanation/architecture/libraries/abi/) starts it.
 
 ## Develop Xila
 
@@ -87,4 +69,11 @@ Start with a guided first run, complete a task, look up an interface, or explore
 
 ## Find a component
 
-Use the [component map](/explanation/architecture/components/) to find subsystems, libraries, drivers, and executables. Use [Supported hardware](/reference/supported-hardware/) to find the features and the test status of each board. The [About page](/about/) describes the project organization, repositories, and licenses.
+Trace an operation in the [architecture schematic](/explanation/architecture/schematic/) or find a subsystem, library, driver or executable in the [component map](/explanation/architecture/components/). See [About Xila](/about/) for repositories and licenses.
+
+## Browse the documentation
+
+- [Tutorials for your first run or build](/tutorials/)
+- [How-to guides for specific tasks](/how-to/)
+- [Reference for commands, interfaces and limits](/reference/)
+- [Explanation of how Xila works](/explanation/)

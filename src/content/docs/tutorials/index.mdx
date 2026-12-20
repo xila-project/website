@@ -5,24 +5,24 @@ description: "Learn Xila through guided native and browser examples with observa
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-These tutorials guide your first run of Xila. Follow one supported path from start to finish and observe the result at each stage.
+Start in the browser without installing software. Use the Linux tutorials to run Xila locally or build your own application.
 
 <CardGrid>
+  <LinkCard
+    title="Run Calculator in the browser"
+    href="/tutorials/browser/"
+    description="Create an account and run a WebAssembly guest on the Xila desktop."
+  />
   <LinkCard
     title="Run Xila natively"
     href="/tutorials/native/"
     description="Create a reference disk image and run the native Xila desktop on Linux."
   />
   <LinkCard
-    title="Run Calculator in the browser"
-    href="/tutorials/browser/"
-    description="Open the hosted browser runtime at platforms.xila.dev, log in and evaluate an expression in Calculator."
-  />
-  <LinkCard
     title="Build and package your first application"
     href="/tutorials/first-application/"
-    description="Create a Wasm application from the template, run it in Xila, and package it as a signed .xpk file."
+    description="Build a WebAssembly application in Rust, sign the package and install it on the Xila desktop."
   />
 </CardGrid>
 
-To complete a specific task instead of following a guided path, see the [how-to guides](/how-to/).
+The [how-to guides](/how-to/) also show how to [install Xila on a board](/how-to/install-on-a-board/) and [build a native application in Rust or C](/how-to/build-native/).

@@ -39,7 +39,7 @@ The package builder compiles the project and creates the signed archive. A disk 
 - A GitHub account and the [GitHub CLI](https://cli.github.com/), for the last stage only.
 
 :::note
-This tutorial builds a Wasm application. The Xila project also has a [Rust native template](https://github.com/xila-project/native_rust_application_template) and a [C native template](https://github.com/xila-project/native_c_application_template). No released Xila build runs native executables yet. See [Platforms issue 115](https://github.com/xila-project/platforms/issues/115).
+This tutorial builds a WebAssembly guest. To build a trusted executable for a specific processor, see [Build a native application](/how-to/build-native/).
 :::
 
 ## Create the project
@@ -136,7 +136,7 @@ The application checks the graphics interface, creates the window, the label and
 
 ## Build the Xila runtime
 
-The native runtime is Xila as a program on your computer. It opens the Xila desktop in a window. The browser demonstration cannot load your files, and the headless runtime image has no display.
+The native runtime is Xila as a program on your computer. It opens the Xila desktop in a window. Use this runtime to install your unpublished package with your own public key. The browser demonstration checks uploaded packages against a registry. The headless runtime has no display.
 
 1. In a host shell, in the directory that contains `hello-xila`, clone the [Platforms repository](https://github.com/xila-project/platforms) and enter it:
 
@@ -188,7 +188,7 @@ The native runtime is Xila as a program on your computer. It opens the Xila desk
 
 Do these steps inside the Xila window. Drag with the left mouse button held.
 
-1. On the login screen, fill **User name**, **New password** and **Confirm the new password**, then click **Create account**. The account gets membership in the `sudo` group, and the desktop opens.
+1. On the login screen, fill **User name**, **New password** and **Confirm the new password**, then click **Create account**. The account belongs to the `sudo` group. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
 2. On the desktop, click **Terminal**.
 3. In the Terminal, install your package:
 

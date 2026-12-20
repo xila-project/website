@@ -1,41 +1,39 @@
 ---
 title: "Run Calculator in the browser"
 docType: tutorial
-description: "Open the hosted browser runtime at platforms.xila.dev, log in and evaluate an expression in Calculator."
+description: "Open the Xila desktop in your browser and run Calculator, a WebAssembly guest application."
 ---
 
 import DemonstrationLanguages from "@/components/DemonstrationLanguages.astro";
 
-In this tutorial, you run Xila in a web browser with the hosted demonstration at platforms.xila.dev. A guest application is a WebAssembly program that runs inside Xila. At the end, you have an Xila desktop in your browser with the Calculator guest application open.
+Run Calculator on the Xila desktop without installing software. Calculator is a guest application, a WebAssembly program that runs inside Xila.
 
 ## Before you begin
 
-- A modern web browser that supports the Origin Private File System (OPFS) and the Web Locks API, for example Chromium, Chrome, or Firefox.
-- An internet connection to reach `https://platforms.xila.dev/`.
+Use a desktop browser with a keyboard and an internet connection. To save a disk between visits, your browser must support the Origin Private File System (OPFS) and the Web Locks API.
 
 ## Open the hosted demonstration
 
-1. In your web browser, navigate to the [Platforms hosted demonstration](https://platforms.xila.dev/). <DemonstrationLanguages />
+Start the <a href="/demonstration/" target="_blank">browser demonstration in a new tab</a>. <DemonstrationLanguages />
 
-The page loads the Xila runtime canvas and shows the login screen.
+Wait for the login screen. If the frame does not load, [open Xila in full screen](https://platforms.xila.dev/).
 
-2. By default, the tab starts from the current seed image and keeps its changes in memory. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how a seed image is built and imported into a live disk. To keep files between visits, turn on **Keep my files between visits** in the Xila Help panel. The panel then lets you create, select, or remove a saved disk in OPFS.
+The default disk starts from a [seed image](/tutorials/native/#create-a-reference-disk-image). Reloading or closing the tab discards your changes. To keep them, [set up a saved disk](/how-to/manage-browser-disks/) before you create an account.
 
 ## Log in and launch Calculator
 
-1. The tab starts from the seed image, so the disk has no account yet. On the login screen, fill **User name**, **New password** and **Confirm the new password**, then click **Create account**. The account gets membership in the `sudo` group, and its session starts. On a saved disk that already has an account, fill **User name** and **Password**, then click **Login** instead.
-2. The login screen closes, and the Xila desktop appears with the dock.
-3. Click the button with a 3 × 3 grid of squares on the dock to open the application drawer.
-4. Click the **Calculator** icon. The Calculator application opens in a window on the canvas.
-5. Click `1`, `+`, `2`, and `=`. The Calculator display updates to show `3`.
-6. Click the close button in the top-right corner of the Calculator window. The window closes cleanly.
+1. On a new disk, fill in **User name**, **New password** and **Confirm the new password**. Select **Create account**. The first account belongs to the `sudo` group. If the disk already has an account, enter your user name and password and select **Login**.
+2. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
+3. Select **Calculator** on the desktop.
+4. Select `1`, `+`, `2` and `=`.
 
 ## Check your result
 
-The browser canvas shows the Xila desktop. Calculator opens, responds to clicks, and evaluates arithmetic expressions. With the default memory disk, changes stay in the tab and are discarded when you reload or close it. A saved OPFS disk keeps them across visits.
+Calculator shows `3`. To return to the desktop, drag the bottom bar up and release it. To close Calculator, drag the bar up and hold until **Open applications** appears. Release the bar and drag the Calculator card up.
 
 ## Next steps
 
-- [Run Xila natively](/tutorials/native/) to run on desktop Linux.
-- [Manage browser disks](/how-to/manage-browser-disks/) to inspect and clear OPFS storage.
-- [Browser storage](/explanation/browser-storage/) to understand how OPFS persistence works.
+- [Open Activity on the Xila desktop](/documentation/#try-xila)
+- [Build and package your first application](/tutorials/first-application/)
+- [Run Xila on Linux](/tutorials/native/)
+- [Learn how browser storage works](/explanation/browser-storage/)
