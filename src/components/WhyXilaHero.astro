@@ -23,7 +23,6 @@ const applications = [
 >
   <div class="home-wrap layout">
     <div>
-      <p class="home-kicker">Why Xila</p>
       <h1 id="_top" data-page-title>
         Turn one touch panel into <span>two products.</span>
       </h1>
@@ -61,13 +60,13 @@ const applications = [
         ))}
       </div>
       <p class="sample">Browser preview with sample data</p>
-      {applications.map(({ id, alt }) => (
+      {applications.map(({ id, alt }, index) => (
         <div class="capture" data-application={id}>
           <Screen
             src={`/screens/${id}.webp`}
             alt={alt}
             maximumScale={1}
-            priority
+            priority={index === 0}
           />
           <div class="selection" id={id}>
             <span>Startup shortcut</span>
@@ -137,9 +136,6 @@ const applications = [
     justify-content: center;
   }
 
-  .home-kicker {
-    margin-bottom: 1.5rem;
-  }
   .sample {
     margin: 0.875rem auto 1.5rem;
     text-align: center;
