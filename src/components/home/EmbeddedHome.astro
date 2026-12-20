@@ -58,16 +58,16 @@ const targets = [
     <div class="models">
       <div>
         <h3>Digits</h3>
-        <p>Draw a digit. The neural network built into Digits classifies it offline. Digits shows the inference time and any backends the device reports.</p>
+        <p>Draw a digit. A neural network classifies it on the device. No cloud, no network connection, no subscription.</p>
         <div class="home-pitch"><Screen src="/screens/digits.webp" alt="Digits gives the highest score to the number 3 in the browser." maximumScale={1} /></div>
       </div>
       <div>
         <h3>Story Writer</h3>
-        <p>On a board with PSRAM, stories260K completes your story one token at a time. The language model has <strong>260,000 parameters</strong> and was trained on TinyStories.</p>
+        <p>A language model with <strong>260,000 parameters</strong> writes your story one token at a time, on a board with PSRAM. <span class="aside">It will not replace a data center. It also does not need one.</span></p>
         <div class="home-pitch"><Screen src="/screens/story-writer.webp" alt="Story Writer continues the prompt Once upon a time in the browser." maximumScale={1} /></div>
       </div>
     </div>
-    <p class="home-pitch">Both screens show timings from the browser runtime.</p>
+    <p class="home-pitch">Captured in the browser demonstration.</p>
     <p>Any WebAssembly application can use Xila’s neural network device on supported boards. Write a model to the loader at <code>/devices/nn/cpu</code>. Send <code>LOAD</code> to prepare it and <code>COMPUTE</code> to run it. Nanoglia uses accelerated <code>esp-nn</code> or <code>cmsis-nn</code> kernels where available and falls back to portable Rust kernels.</p>
   </div>
 </section>
@@ -179,6 +179,7 @@ const targets = [
   .models > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; border-top: 1px solid var(--border); }
   .models h3 { margin: 20px 0 0; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.04em; }
   .models p:not(.home-kicker) { margin: 0; }
+  .models .aside { color: var(--muted-foreground); }
   #inference .home-wrap > p { max-width: none; }
   #inference p.home-pitch { color: var(--muted-foreground); font: 14px/1.5 var(--sl-font-mono); text-align: center; }
   @media (max-width: 760px) { .models { grid-template-columns: minmax(0, 1fr); } }
