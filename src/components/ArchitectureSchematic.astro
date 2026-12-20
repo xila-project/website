@@ -2,10 +2,10 @@
 /*
  * The interactive architecture schematic (decision record 0036). It draws
  * the layers and blocks of src/data/architecture.json as inline SVG, in a
- * wide and a narrow layout; a container query shows one of them. It draws
- * the controls, the step lists and the details of every block, and a script
- * sets their state. Without the script, the figure, the step lists and the
- * links stay readable.
+ * wide and a narrow layout; a container query shows one of them. The script
+ * src/scripts/architecture-schematic.ts lights the steps of a flow and opens
+ * the details of a block. Without the script, the figure, the step lists
+ * and the links stay readable.
  *
  * Props:
  * - `id`: a unique prefix, for pages that show the schematic twice;
@@ -301,6 +301,11 @@ const detailsId = `${id}-details`;
     </div>
   </div>
 </figure>
+
+<script>
+  import { start } from "../scripts/architecture-schematic";
+  start();
+</script>
 
 <style>
   .schematic {
