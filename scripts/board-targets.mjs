@@ -9,7 +9,9 @@
 // `cargo build -p <package>` command in mise.toml. `chip` is the chip name
 // of the board manifests and of nanoflash. A board has `release` when the
 // development release workflow of Platforms
-// (.github/workflows/development-release.yml) publishes its files.
+// (.github/workflows/development-release.yml) publishes its files. A board
+// without release files has `instructions`: the Platforms file with the steps
+// to build and flash it.
 // tests/board-targets.test.mjs compares this list with a Platforms checkout
 // in both directions: each value here must be in Platforms, and each board
 // directory of examples/boards and each board of the release matrix must be
@@ -64,6 +66,7 @@ export const CHIPS = [
         name: "ESP32-C3-DevKitM-1",
         package: "xila-board-esp32-c3-devkitm-1",
         reference: true,
+        instructions: "examples/boards/README.md",
       },
     ],
   },
@@ -78,6 +81,7 @@ export const CHIPS = [
         name: "ESP32-P4X-Function-EV-Board",
         package: "xila-board-esp32-p4-function-ev-board",
         reference: true,
+        instructions: "examples/boards/README.md",
       },
     ],
   },
@@ -106,6 +110,7 @@ export const CHIPS = [
         name: "Raspberry Pi Pico 2 W",
         package: "xila-board-raspberry-pi-pico-2-w",
         reference: true,
+        instructions: "examples/boards/raspberry-pi-pico-2-w/README.md",
       },
     ],
   },
@@ -120,6 +125,7 @@ export const CHIPS = [
         name: "STM32F746G-DISCO",
         package: "xila-board-stm32f746g-discovery",
         reference: true,
+        instructions: "examples/boards/stm32f746g-discovery/README.md",
       },
     ],
   },

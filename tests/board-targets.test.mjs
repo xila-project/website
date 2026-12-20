@@ -165,6 +165,22 @@ test("agrees with the Rust targets of Platforms", (t) => {
   }
 });
 
+test("gives build steps to each board without release files", (t) => {
+  for (const board of listBoards())
+    assert.equal(
+      board.instructions !== undefined,
+      board.release === undefined,
+      `${board.identifier}: instructions`,
+    );
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  for (const board of listBoards().filter((entry) => entry.instructions))
+    assert.ok(
+      fs.existsSync(path.join(platforms, ...board.instructions.split("/"))),
+      `Platforms ${board.instructions}: the build steps of ${board.identifier} are missing`,
+    );
+});
+
 test("lists every physical board of Platforms", (t) => {
   const platforms = platformsCheckout(t);
   if (!platforms) return;
