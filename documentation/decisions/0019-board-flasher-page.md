@@ -1,6 +1,6 @@
 # 0019. Give the board flasher its own page
 
-- Status: Accepted
+- Status: Accepted, with the board choice superseded by 0033
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/234)
 - Crates: none

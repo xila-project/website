@@ -1,6 +1,6 @@
 # 0015. Flash boards from release files that the build copies
 
-- Status: Accepted
+- Status: Accepted, with the loading moment superseded by 0033
 - Date: 2026-12-06
 - Source: Recorded (https://github.com/xila-project/website/issues/196)
 - Crates: none
