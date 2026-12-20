@@ -422,7 +422,9 @@ const detailsId = `${id}-details`;
     visibility: hidden;
   }
 
-  .schematic-caption:not([data-flow-view]) > :global([data-reserved]) {
+  .schematic:not([data-flow-view])
+    .schematic-caption
+    > :global([data-reserved]) {
     display: none;
   }
 
@@ -642,8 +644,8 @@ const detailsId = `${id}-details`;
     margin: 0.5rem 0 0;
   }
 
-  /* The blocks share one cell, so the panel keeps one height. */
-  .schematic[data-ready] .schematic-details {
+  /* In a flow view, the blocks share one cell, so playback keeps one height. */
+  .schematic[data-flow-view] .schematic-details {
     display: grid;
   }
 
@@ -653,7 +655,7 @@ const detailsId = `${id}-details`;
     margin: 0;
   }
 
-  .schematic[data-ready] .schematic-details section[hidden] {
+  .schematic[data-flow-view] .schematic-details section[hidden] {
     display: block;
     visibility: hidden;
   }

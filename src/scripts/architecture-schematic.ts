@@ -193,7 +193,7 @@ function setup(root: HTMLElement) {
     details.toggleAttribute("data-open", selected !== "");
 
     player.hidden = flow === "";
-    reserve.toggleAttribute("data-flow-view", flow !== "");
+    root.toggleAttribute("data-flow-view", flow !== "");
     play.hidden = reducedMotion.matches;
     play.textContent = canPlay() ? "Pause" : "Play";
     counter.textContent = flow ? `Step ${step + 1} of ${list.length}` : "";
