@@ -4,39 +4,47 @@
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/288)
 - Crates: none
-- Review trigger: a change to the startup format, package checks, guest limits, board measurements or WebAssembly support on the Arduino Nano 33 BLE, or a WT32-SC01 Plus firmware with verified HTTPS that fits its factory partition
+- Review trigger: a change to the package trust chain, startup format, supported architectures, memory target or browser applications
 
 ## Context
 
 An embedded developer needs to know which changes require new firmware.
-The graphical shell helps development and demonstration. It does not explain that boundary.
+The home page shows what runs on Xila and how to replace an application.
+The hardware reference records board specifications, test results and limits.
 
 ## Decision
 
-Show the package of the first application tutorial above a fixed firmware layer.
-Follow its local installation: build, copy with `xila device push`, install with the pinned public key.
-The default board firmware has the installer but not the file transfer. Say so.
-A registry installation on the WT32-SC01 Plus needs a TLS build that does not fit its factory partition (platforms#186).
-Do not show it on a board until such a build exists.
+Lead with signed WebAssembly updates. Show the tutorial package above a fixed firmware layer.
 The illustration gives the order of operations. It does not measure installation time.
-The separate timing uses local Tile Merge and Dashboard archives.
+Use descriptive headings without numbered section labels.
 
-Show the startup file first. Use the shortcut of the tutorial package and an example account.
-Then show key rotation, guest limits, device files, build measurements and the developer commands.
-Label the measured Nano build as a console build.
-The application gallery distinguishes WebAssembly guests from native programs.
-Each entry states what it proves and the archive size of its registry entry. A program without an entry is labelled as built from source.
-End with a command that the reader can try on virtual pins.
+Show the graphical shell and several real applications directly after the introduction.
+Distinguish WebAssembly applications from native programs. Label sample data.
+Name processor architectures and chip families. Link to the native and browser tutorials.
+State the 256 KiB RAM target for the system. The nRF52840 build in Platforms
+(`examples/nano_33_ble/README.md`) is an example of a console on this much RAM.
+
+Keep board names, connector layouts, installation timings, guest limits and firmware budgets off the home page.
+Keep board requirements and test coverage in the hardware reference and tutorials.
+For example, the verified HTTPS build fits either 6 MiB slot in revision 2 of
+`examples/boards/wt32-sc01-plus/layout.toml` in Platforms. Verified HTTPS stays off by default.
+The compiler miscompiles two functions in the `rustls` handshake parser (platforms#432).
+Releases have no official trust store key (platforms#186).
+
+Show the registry trust chain separately from a local installation with an explicit public key.
+Show how a shortcut and an account select the startup application.
+Link the installation instructions for `xila` before the build and transfer commands.
+State that the firmware needs `development_transfer`.
+End with the browser desktop and an exercise with four virtual pins.
 
 Use the colours and faces of 0023. Use the display frame and capture rules of 0025.
 Datasheet mode removes artwork and shows the application list without horizontal scrolling.
-Supported hardware remains the test record. Link the image sizes to the dated build measurements.
 
 ## Alternatives
 
-- A desktop tour hides the distinction between firmware and applications.
+- A desktop tour alone hides the distinction between firmware and applications.
+- Per-board budget tables and a module size calculator belong with the hardware requirements.
 - A live runtime in the first screen downloads a disk before the reader chooses to run it.
-- A single minimum RAM value hides the difference between a console and an interpreter build.
 
 ## Impact on the design priorities
 
@@ -48,5 +56,5 @@ Record capture revisions and sample data in the screen inventory.
 
 ## Consequences
 
-Check the board reports separately from the browser exercise.
+Check the chip families and browser applications against the Platforms build profiles.
 Refresh a capture when an application changes the operation shown.

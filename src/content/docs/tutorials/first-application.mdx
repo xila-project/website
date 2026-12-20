@@ -207,7 +207,7 @@ To stop Xila, close the window of the native runtime or press `Ctrl+C` in the ho
 The runtime imports `seed.img` only when `drive.img` does not exist. To start again with a new package, stop Xila, delete both files in `target/tutorial`, copy the new package and create the image again. This also deletes the account that you created.
 
 :::note[Boards]
-The same package installs on a board that runs the same Xila version, but no released tool copies a file to a running board yet. [Tools issue 30](https://github.com/xila-project/tools/issues/30) tracks it. To put Xila itself on a board, see [Install Xila on a board](/how-to/install-on-a-board/).
+On a board with the package installer and `development_transfer`, use [`xila device push`](https://github.com/xila-project/tools/blob/main/README.md#running-devices) to copy the package and its public key. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer first. The [board example](/#tools) shows the commands. This tutorial uses the native runtime. The board procedure has not been tested on physical hardware. To install the firmware, see [Install Xila on a board](/how-to/install-on-a-board/).
 :::
 
 ## Publish the package

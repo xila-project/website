@@ -35,8 +35,3 @@ cp /path/to/brand/assets/social/xila-social-1280x640.png public/images/xila-soci
 The share preview needs an absolute URL. If the file name changes, change `shareImage` in `astro.config.mjs` too.
 
 Record the imported commit here, format changed text files, and run `npm run check` in the website checkout. Edit the master in brand rather than changing these copies. Website builds require no access to the brand repository.
-
-## Board photograph
-
-`nano-33-ble.jpg` is the [Arduino Nano 33 BLE photograph](https://github.com/arduino/docs-content/blob/38bd285cf3726438b95b5d9cdcff27980139b4d8/content/hardware/nano/boards/nano-33-ble/datasheet/assets/featured.jpg) by Arduino, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-The file is an unmodified copy from the [media repository](https://github.com/xila-project/media/blob/c1be0ce5af2722fbfed65c9738ce888e49f493d4/assets/images/makerspace-bench/nano-33-ble.jpg).

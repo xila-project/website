@@ -7,34 +7,33 @@ import { examples } from "../../data/application-gallery";
 const source = "https://github.com/xila-project/applications/tree/main/executables/";
 ---
 
-<section class="home-section not-content" aria-labelledby="gallery-title">
+<section id="applications" class="home-section not-content" aria-labelledby="gallery-title">
   <div class="home-wrap">
     <div class="home-spread">
       <div>
-        <p class="home-kicker">07 / Application gallery</p>
-        <h2 id="gallery-title">What can an application do?</h2>
+        <h2 id="gallery-title">Play a synthesizer. Draw a digit. Track a task.</h2>
       </div>
       <div class="controls home-script" data-gallery-controls>
         <button type="button" aria-controls="application-examples" aria-label="Previous application"><Arrow /></button>
         <button type="button" aria-controls="application-examples" aria-label="Next application"><Arrow /></button>
       </div>
     </div>
-    <a class="skip" href="#browser">Skip application examples</a>
+    <a class="skip" href="#platforms">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
       {examples.map(([file, title, description, origin]) => (
         <li>
           <div class="home-pitch">
             <Screen src={`/screens/${file}.webp`} alt={title + " in the browser example"} maximumScale={1} />
           </div>
-          <small>{typeof origin === "number" ? `WebAssembly / ${origin.toLocaleString("en-US")}-byte archive` : origin}</small>
+          <small>{origin}</small>
           <a class="home-line" href={source + file.replaceAll("-", "_")}>{title} <Arrow /></a>
           <p>{description}</p>
         </li>
       ))}
     </ul>
     <div class="native">
-      <p><a href={source + "c_demo"}>Native C</a> / The <code>c_demo</code> program reads arguments and writes a file through the system table. The native example links it into the firmware.</p>
-      <p><a href={source + "transfer"}>Native Rust</a> / The optional <code>transfer</code> command exchanges files over the console with the permissions of the logged-in user.</p>
+      <p><a href={source + "c_demo"}>Native C</a> / Link a C program into the firmware and write files through the system table.</p>
+      <p><a href={source + "transfer"}>Native Rust</a> / Exchange files over the console with the permissions of the logged-in user.</p>
     </div>
   </div>
 </section>
@@ -62,8 +61,9 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
 </script>
 
 <style>
-  section { padding-bottom: clamp(62px, 7vw, 100px); }
-  h2 { max-width: none; }
+  section { padding-block: clamp(62px, 7vw, 100px); scroll-margin-top: 5rem; }
+  h2 { max-width: 24ch; }
+  .controls { display: flex; flex: none; gap: 8px; }
   .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
   .skip { color: inherit; }
   button { width: 52px; height: 52px; color: var(--foreground); border: 1px solid var(--border); background: transparent; cursor: pointer; }
@@ -72,7 +72,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   button[aria-disabled="false"]:hover { background: var(--muted); }
   :focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   ul { display: flex; gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0; padding: 38px 0 24px; list-style: none; scrollbar-color: var(--xila-signal) var(--muted); }
-  li { flex: 0 0 min(508px, 94%); min-width: 0; scroll-snap-align: start; }
+  li { flex: 0 0 calc((100% - 60px) / 3); min-width: 0; scroll-snap-align: start; }
   small { display: block; color: var(--xila-signal-text); margin-top: 24px; font: 400 14px/1.5 var(--sl-font-mono); }
   .home-line { font-size: 22px; }
   .home-line:focus-visible { outline-offset: -2px; }
@@ -81,7 +81,9 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   :global(:root[data-datasheet="on"]) ul { flex-wrap: wrap; padding-top: 0; }
   :global(:root[data-datasheet="on"]) li { flex: 1 1 300px; }
   :global(:root[data-datasheet="on"]) .controls { display: none; }
+  @media (max-width: 1180px) { li { flex-basis: calc((100% - 30px) / 2); } }
   @media (max-width: 760px) {
+    li { flex-basis: min(508px, 94%); }
     .native { flex-direction: column; gap: 16px; }
     ul { padding-top: 20px; }
   }
