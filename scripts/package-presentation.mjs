@@ -20,7 +20,7 @@ const PACKAGE_NAME_RE =
   /^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?){2,}$/;
 const PACKAGE_VERSION_RE = /^[A-Za-z0-9.+-]{1,64}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
-const REVISION_RE = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+const REVISION_RE = /^[0-9a-f]{40}$/;
 const CONTROL_CHARACTER_RE = /[\u0000-\u001f\u007f-\u009f]/;
 
 export const PRESENTATION_PATH_RE =

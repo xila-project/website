@@ -274,10 +274,19 @@ test("checks the literal host and revision path before URL normalization", () =>
     isPinnedReadmeUrl(README_URL.replace(COMMIT, "main/" + COMMIT)),
     false,
   );
-  assert.equal(
-    isPinnedReadmeUrl(README_URL.replace(COMMIT, "a".repeat(64))),
-    true,
-  );
+  // GitHub allows branch and tag names of 64 hexadecimal digits.
+  for (const revision of [
+    "a".repeat(39),
+    "a".repeat(41),
+    "a".repeat(64),
+    "A".repeat(40),
+  ]) {
+    assert.equal(
+      isPinnedReadmeUrl(README_URL.replace(COMMIT, revision)),
+      false,
+      revision,
+    );
+  }
 });
 
 test("selects contrasting icon text", () => {
