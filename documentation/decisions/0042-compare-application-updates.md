@@ -1,10 +1,10 @@
-# 0041. Compare application updates for device makers
+# 0042. Compare application updates for device makers
 
-- Status: Proposed
+- Status: In review
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/309)
 - Crates: none
-- Review trigger: the installer or startup policy changes, a project changes its update procedure, or a startup shortcut changes
+- Review trigger: the installer or startup policy changes, a project changes its update procedure, or a new processor architecture boots on hardware
 
 ## Context
 
@@ -12,11 +12,11 @@ A device maker must decide which changes require a firmware release. Firmware ca
 
 ## Decision
 
-Give device makers a separate page at `/why-xila/`. Link it from both header menus and the home page directory. Show Dashboard and Home Assistant on the same display. Identify the sample data. Use Hardware Lab and Digits for the classroom examples. The selector changes the capture and the startup shortcut shown beside it. A link leads to the first application tutorial.
+Give device makers a separate page at `/why-xila/`. Link it from both header menus and the home page directory. Show Dashboard and Home Assistant on the same display. Identify the sample data. Show the package installation sequence from record 0034. Use Pixel Painter and Synth for the classroom examples. The selector changes the capture and the startup shortcut shown beside it. A link leads to the first application tutorial.
 
 The extra link needs space in the header. Change the breakpoint of record 0028. Keep the Datasheet mode switch in the first screen below 1152 pixels. Reduce the horizontal padding at 352 pixels and below to keep the menu button visible with a scroll bar.
 
-Compare one documented way to change application code per row. Link each row to its source. Give examples of product changes without implying that a customer has deployed them. Name the memory capacity for the serial console. Keep measurements for each board in the hardware reference.
+Compare one documented way to change application code per row. Name the file, the checks and the device action. Link each row to its source. Give examples of product changes without implying that a customer has deployed them. Show how a dedicated panel can omit the graphical shell and file manager. Distinguish architectures with a recorded hardware boot from planned board support. Keep measurements for each board in the hardware reference.
 
 ## Impact on the design priorities
 
