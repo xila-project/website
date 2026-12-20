@@ -13,6 +13,7 @@ import {
   formatBytes,
   groupPackages,
   mapWithConcurrency,
+  packageKeyFingerprint,
   packageRuntime,
   packageTitle,
   parseCatalogPackage,
@@ -1249,4 +1250,33 @@ test("rethrows an aborted entry request instead of skipping the entry", async ()
     }),
     (error) => error instanceof DOMException && error.name === "AbortError",
   );
+});
+
+// The expected values come from `xila-package registry fingerprint`, built from
+// package_manager commit 1e6919c, run on the suite byte followed by the key
+// payload. The hybrid key is the package key of dev.xila.calculator 0.6.0 in
+// the registry. The Ed25519 key is a throwaway key pair.
+test("packageKeyFingerprint matches xila-package registry fingerprint", () => {
+  assert.equal(
+    packageKeyFingerprint(
+      "ed25519+slh-dsa-sha2-128s:htynPbnJK1egWuK0eUtKIwQLOI8/QNA2Lgj9ye2FAbdQzI8SXql8jwKbljxrOfcIfjqpq5B/Vz7nzCFe5hbztg==",
+    ),
+    "51a3 e19e 9be6 21b2 aae7 9c78 c838 e787",
+  );
+  assert.equal(
+    packageKeyFingerprint(
+      "ed25519:qMXHHSx4DYFvbc/nngMQ4nQCOmN3eo7M7Sbc4PxlT2c=",
+    ),
+    "a5c5 9f88 162e 1d40 871d 1039 e76f ba7a",
+  );
+});
+
+test("packageKeyFingerprint rejects a key that is not a supported suite-tagged key", () => {
+  for (const key of [
+    "htynPbnJK1egWuK0eUtKIwQLOI8/QNA2Lgj9ye2FAbdQ",
+    "ml-dsa-44:qMXHHSx4DYFvbc/nngMQ4nQCOmN3eo7M7Sbc4PxlT2c=",
+    "ed25519:qMXHHSx4DYFvbc",
+  ]) {
+    assert.throws(() => packageKeyFingerprint(key), /supported suite-tagged/);
+  }
 });

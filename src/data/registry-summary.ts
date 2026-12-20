@@ -13,6 +13,7 @@ import {
   fetchPackageEntries,
   fetchRegistryCatalog,
   mapWithConcurrency,
+  packageKeyFingerprint,
 } from "../../scripts/package-registry.mjs";
 
 export interface RegistrySummary {
@@ -20,12 +21,16 @@ export interface RegistrySummary {
   packageCount: number;
 }
 
-/** Archive size and signing key prefix of the latest version of one package. */
+/** Archive size and key fingerprint of the latest version of one package. */
 export interface CardFacts {
   version: string;
   /** Size of the `.xpk` archive in bytes. */
   size: number;
-  keyPrefix: string;
+  /**
+   * Fingerprint of the package key, as `xila-package registry fingerprint`
+   * prints it: eight groups of four hexadecimal digits.
+   */
+  keyFingerprint: string;
 }
 
 type Catalog = Awaited<ReturnType<typeof fetchRegistryCatalog>>;
@@ -60,7 +65,7 @@ export async function registrySummary(): Promise<RegistrySummary | undefined> {
  * The catalog summary has no archive size, so the build reads the registry
  * entry of the latest version of each package: one request per package and
  * per build, not per page view. A package whose entry cannot be read gets no
- * size or key prefix. Size and key data in the catalog summary would remove this step
+ * size or key fingerprint. Size and key data in the catalog summary would remove this step
  * (https://github.com/xila-project/package_manager/issues/147).
  */
 async function readCardFacts(): Promise<Record<string, CardFacts>> {
@@ -87,12 +92,14 @@ async function readCardFacts(): Promise<Record<string, CardFacts>> {
           facts[entry.name] = {
             version: entry.version,
             size: entry.archive.size,
-            keyPrefix: entry.packageKey.publicKey.slice(0, 12),
+            keyFingerprint: packageKeyFingerprint(
+              `${entry.packageKey.suite}:${entry.packageKey.publicKey}`,
+            ),
           };
         }
       } catch (error) {
         console.warn(
-          `[registry-summary] The entry of ${catalogPackage.name} cannot be read, so its card shows no size or key prefix: ${error instanceof Error ? error.message : error}`,
+          `[registry-summary] The entry of ${catalogPackage.name} cannot be read, so its card shows no size or key fingerprint: ${error instanceof Error ? error.message : error}`,
         );
       }
     },

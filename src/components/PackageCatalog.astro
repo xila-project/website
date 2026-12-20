@@ -616,11 +616,19 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const signer = createElement(
         "span",
         "package-signer",
-        facts ? "Key " : "Key in details",
+        facts ? "Key fingerprint " : "Key in details",
       );
       if (facts) {
-        signer.title = "Package signing key prefix";
-        signer.append(createElement("code", undefined, facts.keyPrefix + "…"));
+        // The first two of eight groups fit the card. The title holds all of
+        // them, in the notation of `xila-package registry fingerprint`.
+        signer.title = `Package key fingerprint: ${facts.keyFingerprint}`;
+        signer.append(
+          createElement(
+            "code",
+            undefined,
+            facts.keyFingerprint.split(" ").slice(0, 2).join(" ") + "…",
+          ),
+        );
       }
       const copyButton = createElement("button", "package-copy");
       copyButton.type = "button";
@@ -712,7 +720,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
       sizeNote.hidden = !largest;
       sizeNote.textContent = largest
-        ? `The build on ${buildDate} read the archive sizes and package key prefixes. The largest archive sets the scale for the bars (${largest.name}, ${formatBinarySize(largestSize)}).`
+        ? `The build on ${buildDate} read the archive sizes and package key fingerprints. The largest archive sets the scale for the bars (${largest.name}, ${formatBinarySize(largestSize)}).`
         : "";
       grid.replaceChildren(
         ...visible.map((pkg) =>
