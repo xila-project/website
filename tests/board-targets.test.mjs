@@ -198,6 +198,14 @@ test("lists every physical board of Platforms", (t) => {
       findBoard(directory),
       `Platforms ${BOARD_DIRECTORY}/${directory}: add this board to scripts/board-targets.mjs`,
     );
+  // The other direction. A board without release files is built from its
+  // directory, and two boards can share the file of build steps, so that
+  // file does not prove that the board is still in Platforms.
+  for (const board of listBoards().filter((entry) => entry.instructions))
+    assert.ok(
+      directories.includes(board.identifier),
+      `Platforms ${BOARD_DIRECTORY}/${board.identifier}: missing, remove this board from scripts/board-targets.mjs`,
+    );
 });
 
 test("agrees with the release matrix of Platforms", (t) => {
