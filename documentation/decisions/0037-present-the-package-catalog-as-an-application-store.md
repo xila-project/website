@@ -1,0 +1,55 @@
+# 0037. Present the package catalog as an application store
+
+- Status: Proposed
+- Date: 2026-12-20
+- Source: Recorded (https://github.com/xila-project/website/issues/310)
+- Crates: none (the key fingerprint reproduces `trust::fingerprint` of `xila-package-manager`)
+- Review trigger: the registry catalog summary supplies keys, sizes or application previews, or `trust::fingerprint` changes its input or its output format.
+
+## Context
+
+The catalog lists packages from the live registry (record 0014). On 20 December 2026, the registry listed 13 packages. None had a presentation document. The build already reads the latest entry for each archive size.
+
+A card needs more than an identifier. A reader must see what the application is, what it runs on, how large it is and who signed it. A reader who installs from a device must also be able to compare the signer with what the device prints.
+
+## Decision
+
+### Titles, labels and filters
+
+- Derive the title from the last part of the identifier. Keep the full identifier beside it.
+- Show the runtime and the version on each card.
+- Offer the target and namespace filters only when there is a choice.
+- Keep the common fields and the source of the measurements under **Registry data**.
+- Give each card a heading element (`h3`) that holds the title link. A screen reader user can then move between cards by heading. A visually hidden `h2` names the list.
+
+### Previews and README
+
+- Use the browser captures of record 0025 for the preview selector. Offer a capture only when the live catalog lists its package. The capture shows the browser demonstration and can differ from a release.
+- The release README follows record 0035. Show it after the installation options and before the entry fields.
+
+### Key fingerprint
+
+- Show the fingerprint of the package key with each archive size. Read both from the same entry. Hide both when the live version differs from the build.
+- Compute the fingerprint at build time in the same way as `trust::fingerprint` of `package_manager`: the first 16 bytes of the SHA-256 of the framed key, as eight groups of four hexadecimal digits separated by spaces. The framed key is the suite byte followed by the decoded key payload. The suite byte is 1 for `ed25519` and 5 for `ed25519+slh-dsa-sha2-128s`.
+- The card shows the first two groups. The title of the value shows all eight groups.
+- Test the function with the output of `xila-package registry fingerprint` for the package key of `dev.xila.calculator` 0.6.0 and for an Ed25519 key.
+- Keep the suite, the full key and the generation in the detail view.
+- A fingerprint is a visual aid. It does not authenticate a package. The device verifies signatures and file hashes during installation.
+
+## Design priorities
+
+- RAM and flash memory: none. The website does not run on the device.
+- CPU time: the build hashes one short value for each package. The browser does no additional work.
+- Security and stability: the card shows the same notation as the device and the desktop tool, so a reader can compare the values. The suite mapping is a copy of `verification::Suite` and a new suite needs a new entry. An unknown suite makes the build skip the fingerprint of that package, and a warning names the package.
+- Maintainability: one function and one test vector replace an ad hoc prefix.
+
+## Rejected alternatives
+
+- Show the first 12 base64 characters of the key. No Xila tool prints this notation. For the hybrid suite, the characters cover only part of the Ed25519 half and say nothing about the suite.
+- Fetch each key in the browser. This restores the request cost that record 0014 removed.
+- Wait for the fingerprint in the catalog summary (https://github.com/xila-project/package_manager/issues/147). This keeps the suite mapping in `package_manager`. Revisit when the summary supplies it.
+- Load every README to find previews. This needs extra requests.
+
+## Consequences
+
+The list makes no additional registry requests. A missing build entry leaves the live package searchable. A new capture requires a website change.

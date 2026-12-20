@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isPresentationPath, parseIcon } from "./package-presentation.mjs";
 
 export const DEFAULT_REGISTRY_URL = "https://registry.xila.dev";
@@ -23,6 +24,9 @@ const TARGET_RE = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
 const PACKAGE_KEY_RE =
   /^(?:ed25519:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=|ed25519\+slh-dsa-sha2-128s:[A-Za-z0-9+/]{85}[AQgw]==)$/;
 const KEY_SUITES = ["ed25519", "ed25519+slh-dsa-sha2-128s"];
+// Suite identifiers of package_manager `verification::Suite`. A framed key is
+// this byte followed by the key payload.
+const KEY_SUITE_BYTES = { ed25519: 1, "ed25519+slh-dsa-sha2-128s": 5 };
 const KEY_SUITE_RE = /^(ed25519|ed25519\+slh-dsa-sha2-128s):([A-Za-z0-9+/=]+)$/;
 // package_manager `manifest::rotation::MAX_KEY_GENERATION`.
 const MAXIMUM_KEY_GENERATION = 33;
@@ -497,6 +501,28 @@ function compareIdentifiers(a, b) {
 }
 
 /**
+ * Human-comparable fingerprint of a package key, as `xila-package registry
+ * fingerprint` and the device print it (package_manager `trust::fingerprint`):
+ * the first 16 bytes of the SHA-256 of the framed key, as eight groups of four
+ * hexadecimal digits separated by spaces. The framed key is the suite byte
+ * followed by the decoded key payload. `publicKey` is the suite-tagged text of
+ * a registry entry, for example `ed25519:<base64>`.
+ */
+export function packageKeyFingerprint(publicKey) {
+  const match = KEY_SUITE_RE.exec(publicKey);
+  const suiteByte = match && KEY_SUITE_BYTES[match[1]];
+  if (!suiteByte || !PACKAGE_KEY_RE.test(publicKey)) {
+    throw new Error("The package key is not a supported suite-tagged key.");
+  }
+  const framed = Buffer.concat([
+    Buffer.from([suiteByte]),
+    Buffer.from(match[2], "base64"),
+  ]);
+  const digest = createHash("sha256").update(framed).digest("hex").slice(0, 32);
+  return digest.match(/.{4}/g).join(" ");
+}
+
+/**
  * Compare two package version strings in ascending order.
  */
 export function compareVersions(left, right) {
@@ -566,6 +592,20 @@ export function groupPackages(entries) {
   return packages;
 }
 
+/** Match the target classification of the on-device installer. */
+export function packageRuntime(target) {
+  return target.startsWith("wasm32-") ? "WebAssembly" : "Native";
+}
+
+/** Derive a readable label while keeping the full identifier on each card. */
+export function packageTitle(name) {
+  return name
+    .slice(name.lastIndexOf(".") + 1)
+    .split(/[-_]+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 /**
  * Filter catalog package summaries by search query, target, and namespace.
  */
@@ -586,6 +626,8 @@ export function filterCatalogPackages(
     }
     const haystack = [
       pkg.name,
+      packageTitle(pkg.name),
+      ...pkg.targets.map(packageRuntime),
       pkg.namespace,
       pkg.author ?? "",
       pkg.summary ?? "",
@@ -609,7 +651,7 @@ export function buildInstallCommand(name, version = "", isLatest = true) {
   }
   const spec =
     isLatest || !isNonEmptyString(version) ? name : `${name}@${version}`;
-  return `package install ${spec}`;
+  return `sudo package install ${spec}`;
 }
 
 /**

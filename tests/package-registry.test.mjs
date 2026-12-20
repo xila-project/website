@@ -13,6 +13,9 @@ import {
   formatBytes,
   groupPackages,
   mapWithConcurrency,
+  packageKeyFingerprint,
+  packageRuntime,
+  packageTitle,
   parseCatalogPackage,
   parseRegistryCatalog,
   parseRegistryEntry,
@@ -728,6 +731,19 @@ test("sorts versions latest first and picks latest version for package cards", (
   assert.equal(clock.latest.packageKey.generation, 1);
 });
 
+test("labels the runtime and finds a package by its displayed name", () => {
+  assert.equal(packageRuntime("wasm32-wasip1"), "WebAssembly");
+  assert.equal(packageRuntime("wasm32-wasip2"), "WebAssembly");
+  assert.equal(packageRuntime("riscv32imc-unknown-none-elf"), "Native");
+  const painter = parseCatalogPackage(
+    makeCatalogPackage({ name: "dev.xila.pixel-painter" }),
+  );
+  assert.equal(packageTitle(painter.name), "Pixel Painter");
+  for (const query of ["pixel painter", "webassembly", painter.name]) {
+    assert.deepEqual(filterCatalogPackages([painter], { query }), [painter]);
+  }
+});
+
 test("filters catalog packages by search query, target, and namespace", () => {
   const packages = [
     parseCatalogPackage(makeCatalogPackage()),
@@ -766,11 +782,11 @@ test("filters catalog packages by search query, target, and namespace", () => {
 test("builds exact on-device package install commands", () => {
   assert.equal(
     buildInstallCommand("dev.xila.clock", "0.2.0", true),
-    "package install dev.xila.clock",
+    "sudo package install dev.xila.clock",
   );
   assert.equal(
     buildInstallCommand("dev.xila.clock", "0.1.0", false),
-    "package install dev.xila.clock@0.1.0",
+    "sudo package install dev.xila.clock@0.1.0",
   );
 });
 
@@ -1234,4 +1250,33 @@ test("rethrows an aborted entry request instead of skipping the entry", async ()
     }),
     (error) => error instanceof DOMException && error.name === "AbortError",
   );
+});
+
+// The expected values come from `xila-package registry fingerprint`, built from
+// package_manager commit 1e6919c, run on the suite byte followed by the key
+// payload. The hybrid key is the package key of dev.xila.calculator 0.6.0 in
+// the registry. The Ed25519 key is a throwaway key pair.
+test("packageKeyFingerprint matches xila-package registry fingerprint", () => {
+  assert.equal(
+    packageKeyFingerprint(
+      "ed25519+slh-dsa-sha2-128s:htynPbnJK1egWuK0eUtKIwQLOI8/QNA2Lgj9ye2FAbdQzI8SXql8jwKbljxrOfcIfjqpq5B/Vz7nzCFe5hbztg==",
+    ),
+    "51a3 e19e 9be6 21b2 aae7 9c78 c838 e787",
+  );
+  assert.equal(
+    packageKeyFingerprint(
+      "ed25519:qMXHHSx4DYFvbc/nngMQ4nQCOmN3eo7M7Sbc4PxlT2c=",
+    ),
+    "a5c5 9f88 162e 1d40 871d 1039 e76f ba7a",
+  );
+});
+
+test("packageKeyFingerprint rejects a key that is not a supported suite-tagged key", () => {
+  for (const key of [
+    "htynPbnJK1egWuK0eUtKIwQLOI8/QNA2Lgj9ye2FAbdQ",
+    "ml-dsa-44:qMXHHSx4DYFvbc/nngMQ4nQCOmN3eo7M7Sbc4PxlT2c=",
+    "ed25519:qMXHHSx4DYFvbc",
+  ]) {
+    assert.throws(() => packageKeyFingerprint(key), /supported suite-tagged/);
+  }
 });
