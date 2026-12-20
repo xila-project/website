@@ -1,21 +1,14 @@
 ---
 /*
- * The footer of every page (decision record 0026): a directory of links and
- * the credits. On the home page it starts with a closing call to the browser
- * version and a contact line for device makers (decision record 0030).
- *
- * On the home page the footer uses the whole width, like the sections above
- * it. On the other pages it stays in the content column. Datasheet mode
- * (decision record 0028) hides the joke of the closing call.
+ * The home page uses the full width for the directory (decision 0034).
  */
 import Default from "@astrojs/starlight/components/Footer.astro";
 import "../styles/home.css";
-import Arrow from "./home/Arrow.astro";
 import { BOARD_FLASHER_PAGE } from "../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+import { CONTACT } from "../data/contact";
 
 const isHome = Astro.url.pathname === "/";
-const CONTACT = "contact@xila.dev";
 
 const directory = [
   {
@@ -60,31 +53,6 @@ const directory = [
   data-pagefind-ignore
 >
   <div class:list={{ "home-wrap": isHome }}>
-    {
-      isHome && (
-        <div class="xila-closing-call">
-          <p class="home-kicker">Browser version / 16 MiB disk</p>
-          <h2>
-            <span class="home-pitch">Your browser can run Xila.</span><span
-              class="home-technical">Browser runtime</span
-            >
-          </h2>
-          <p class="xila-closing-lead home-pitch">
-            It is already running a website about an operating system. Cut out
-            the middleman.
-          </p>
-          <a class="home-button xila-closing-button" href={DEMONSTRATION_PAGE}>
-            Try it in your browser<Arrow />
-          </a>
-          <p class="xila-closing-contact">
-            Device makers: if your firmware team maintains customer-specific
-            builds or complex field updates, tell us how you handle them today
-            at <a href={`mailto:${CONTACT}`}>{CONTACT}</a
-            >.
-          </p>
-        </div>
-      )
-    }
     <nav class="xila-directory" aria-label="Site directory">
       {
         directory.map((group) => (
@@ -132,52 +100,6 @@ const directory = [
     background: var(--background);
   }
 
-  .xila-closing h2 {
-    margin: 0;
-    color: var(--foreground);
-    font-size: clamp(30px, 3vw, 44px);
-    font-weight: 600;
-    line-height: 1.04;
-    letter-spacing: -0.045em;
-  }
-
-  .xila-closing.home-section h2 {
-    font-size: clamp(40px, 6vw, 92px);
-    letter-spacing: -0.052em;
-  }
-
-  .xila-closing-lead {
-    max-width: 63ch;
-    margin: 18px 0 0;
-    color: var(--foreground);
-    font-size: 16px;
-    line-height: 1.52;
-  }
-
-  .xila-closing.home-section .xila-closing-lead {
-    font-size: clamp(16px, 1.44vw, 22px);
-  }
-
-  .xila-closing-button {
-    margin-top: 28px;
-  }
-
-  .xila-closing.home-section .xila-closing-button {
-    width: 100%;
-    justify-content: space-between;
-    margin-top: 40px;
-    padding: 24px 32px;
-    font-size: clamp(20px, 2.3vw, 32px);
-  }
-
-  .xila-closing-contact {
-    max-width: 72ch;
-    margin: 24px 0 0;
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.6;
-  }
-
   .xila-closing a:not(.home-button) {
     color: var(--foreground);
   }
@@ -186,12 +108,6 @@ const directory = [
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
-  }
-
-  .xila-closing-call + .xila-directory {
-    margin-top: 48px;
-    padding-top: 28px;
-    border-top: 1px solid var(--border);
   }
 
   .xila-directory h3 {
@@ -255,27 +171,9 @@ const directory = [
     .xila-directory {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    .xila-closing.home-section .xila-closing-button {
-      padding: 18px 20px;
-    }
-  }
-
-  :global(:root[data-datasheet="on"]) .xila-closing h2 {
-    font-size: clamp(24px, 3vw, 34px);
-    letter-spacing: -0.035em;
   }
 
   :global(:root[data-datasheet="on"]) .xila-closing.home-section {
     padding-top: 48px;
-  }
-
-  :global(:root[data-datasheet="on"])
-    .xila-closing.home-section
-    .xila-closing-button {
-    width: auto;
-    margin-top: 18px;
-    padding: 0.625rem 1.25rem;
-    font-size: 15px;
   }
 </style>

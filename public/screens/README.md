@@ -19,10 +19,32 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `terminal.webp`     | Terminal listing the entries of `/devices`                                    |
 | `activity.webp`     | Activity with the uptime, the tasks, the memory in use and the processor load |
 | `clock.webp`        | Clock with the time and the date in UTC                                       |
-| `serpent.webp`      | Serpent before the start of a game                                            |
 
 The values on these screens (memory, time, token rate) are values of the browser demonstration at capture time. They are not measurements on a board.
 
 ## Update
 
 When the graphical shell changes its look, capture all the files again with the same viewport, from a deployment with a known Platforms commit. Update the revision and the time above.
+
+## Application captures, 20 December 2026
+
+These captures use the 480 by 320 pixel browser canvas at scale 1 in English.
+The browser ran without a window. The lossless WebP files match the canvas
+captures pixel for pixel. The times below use UTC.
+
+From 15:03 to 15:10 the [published browser example](https://platforms.xila.dev/demonstrations/wasm/en/)
+ran [Platforms b2d4ef5](https://github.com/xila-project/platforms/commit/b2d4ef5da522ffd9bc73cee0806e580b9a2ff59e).
+The deployment record identifies the revision.
+
+- `dashboard.webp` and `home-assistant.webp` show version 0.4.1 of each application. The browser loaded signed packages from the registry. The network responses used the [Dashboard](https://github.com/xila-project/applications/tree/ef5fa66e479bbb6e1f1b7e8f66d6a9966671f9e9/executables/dashboard/tests/fixtures) and [Home Assistant](https://github.com/xila-project/applications/tree/ef5fa66e479bbb6e1f1b7e8f66d6a9966671f9e9/executables/home_assistant/tests/fixtures) test data. Dashboard used the two processor panels. The range samples were divided by 200 to supply fractions.
+- `digits.webp` shows a handwritten 3. The displayed score applies to that drawing only.
+- `synth.webp` shows the keyboard after audio was enabled.
+- `pixel-painter.webp` shows a drawing made with the brush.
+- `file-manager.webp` shows the root directory.
+- `tile-merge.webp` shows a game in progress. `weather.webp` shows a search for Paris.
+
+At 15:10 a local browser build of [Platforms 0189913](https://github.com/xila-project/platforms/commit/01899139961e99171d22346d46dde0ec25435c32) used the same browser disk image.
+`hardware-lab.webp` shows the [Hardware Lab guest](https://github.com/xila-project/applications/tree/ef5fa66e479bbb6e1f1b7e8f66d6a9966671f9e9/executables/hardware_lab) in developer mode. It queried the virtual pin without changing it.
+
+From 16:04 to 16:08 the published browser example ran [Platforms 6493f88](https://github.com/xila-project/platforms/commit/6493f883447ba1373727df62f077bfacdf575d1a). The deployment record identifies the revision.
+`serpent.webp` shows a game in progress at score 4. `text-editor.webp` shows four typed lines in an unsaved document.

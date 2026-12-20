@@ -1,0 +1,244 @@
+---
+import ArchitectureSchematic from "../ArchitectureSchematic.astro";
+import DatasheetSwitch from "../DatasheetSwitch.astro";
+import ApplicationGallery from "./ApplicationGallery.astro";
+import Arrow from "./Arrow.astro";
+import PackageJourney from "./PackageJourney.astro";
+import ProductScreens from "./ProductScreens.astro";
+import Screen from "../Screen.astro";
+import { CONTACT } from "../../data/contact";
+import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
+import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
+
+const tutorial = "/tutorials/first-application/";
+const targets = [
+  ["Xtensa", "ESP32, ESP32-S3"],
+  ["RISC-V", "ESP32-C3, ESP32-P4"],
+  ["Arm", "nRF52840, STM32F746"],
+];
+---
+
+<section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
+  <div class="home-wrap spread">
+    <div>
+      <div class="identity">
+        <p class="home-kicker">Xila / Embedded operating system</p>
+        <DatasheetSwitch placement="page" />
+      </div>
+      <h1 id="_top" data-page-title>Install and update signed applications on a microcontroller <span>without reflashing the firmware.</span></h1>
+      <p class="introduction">Xila runs WebAssembly applications alongside native programs. Release a new interface while keeping the same operating system and drivers.</p>
+      <div class="actions">
+        <a class="home-button" href={tutorial}>Get started <Arrow /></a>
+        <a class="home-line" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
+      </div>
+    </div>
+    <PackageJourney />
+  </div>
+</section>
+
+<section id="startup" class="home-section not-content" aria-labelledby="startup-heading">
+  <div class="home-wrap spread">
+    <div>
+      <h2 id="startup-heading">One firmware build for different products.</h2>
+      <p>A factory needs a Grafana display. A homeowner wants touch controls for the lights. If the interface is part of the firmware, every fix requires a new firmware image.</p>
+      <p>With Xila, both panels can share the same firmware. Install Dashboard or Home Assistant as a package. Set a shortcut and a user account in <code>startup.json</code> to boot directly into the application.</p>
+      <p>When you fix a chart, update only Dashboard. The installer keeps each customer’s settings in place.</p>
+      <a class="home-line" href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md">Set the startup application <Arrow /></a>
+    </div>
+    <ProductScreens />
+  </div>
+</section>
+
+<section id="inference" class="home-section home-ink not-content" aria-labelledby="inference-heading">
+  <div class="home-wrap">
+    <div class="home-spread">
+      <h2 id="inference-heading"><strong>AI inference</strong> on a microcontroller.</h2>
+      <a class="home-line" href={DEMONSTRATION_PAGE}>Try it in your browser <Arrow /></a>
+    </div>
+    <div class="models">
+      <div>
+        <h3>Digits</h3>
+        <p>Draw a digit. A neural network classifies it on the device. No cloud, no network connection, no subscription.</p>
+        <div class="home-pitch"><Screen src="/screens/digits.webp" alt="Digits gives the highest score to the number 3 in the browser." maximumScale={1} /></div>
+      </div>
+      <div>
+        <h3>Story Writer</h3>
+        <p>A language model with <strong>260,000 parameters</strong> writes your story one token at a time, on a board with PSRAM. <span class="aside">It will not replace a data center. It also does not need one.</span></p>
+        <div class="home-pitch"><Screen src="/screens/story-writer.webp" alt="Story Writer continues the prompt Once upon a time in the browser." maximumScale={1} /></div>
+      </div>
+    </div>
+    <p class="home-pitch">Captured in the browser demonstration.</p>
+    <p>Any WebAssembly application can use Xila’s neural network device on supported boards. Write a model to the loader at <code>/devices/nn/cpu</code>. Send <code>LOAD</code> to prepare it and <code>COMPUTE</code> to run it. Nanoglia uses accelerated <code>esp-nn</code> or <code>cmsis-nn</code> kernels where available and falls back to portable Rust kernels.</p>
+  </div>
+</section>
+
+<section class="home-section home-paper not-content" aria-labelledby="keys">
+  <div class="home-wrap spread">
+    <div>
+      <h2 id="keys">Who can sign an application update?</h2>
+      <p>Each package has its own signing key. Xila records it at installation. A change of key needs a rotation record signed by the previous key.</p>
+      <p>Xila finds the signed package by name in the registry and downloads it.</p>
+      <p><span class="home-tag">Download on boards: coming soon</span></p>
+      <div class="source home-ink">
+        <div class="caption">Xila shell / First installation</div>
+        <pre><code>sudo package <mark>install</mark> dev.xila.dashboard</code></pre>
+        <div class="caption">When a newer version is available</div>
+        <pre><code>sudo package <mark>upgrade</mark> dev.xila.dashboard</code></pre>
+      </div>
+    </div>
+    <div>
+      <ol class="trust" aria-label="Registry installation checks">
+        <li><b>Root key</b>The device checks which repository keys the offline root key authorizes.</li>
+        <li><b>Repository key</b>The signed registry entry identifies the exact archive and the package key for this release.</li>
+        <li><b>Package key</b>Xila verifies the manifest signature and checks each file against its signed hash.</li>
+      </ol>
+      <p>Xila records the minimum signature requirements for each key role. The official registry requires Ed25519 plus SLH-DSA for the root, repository and package keys. SLH-DSA is a post-quantum signature.</p>
+      <p>The installer records each update in a journal. If power fails, <code>package recover</code> finishes the update or restores the previous version.</p>
+      <a class="home-line" href="/explanation/package-management/">Review the signature checks <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="home-section not-content" aria-labelledby="installation-heading">
+  <div class="home-wrap">
+    <div class="home-spread">
+      <h2 id="installation-heading">How Xila installs Dashboard.</h2>
+      <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
+    </div>
+    <p>Select <strong>Package install</strong> to trace Dashboard from the registry to its first launch. Select <strong>Boot</strong> to see when Xila selects the startup application.</p>
+    <a class="skip" href="#applications">Skip the schematic</a>
+    <ArchitectureSchematic />
+  </div>
+</section>
+
+<ApplicationGallery />
+
+<section id="platforms" class="home-section home-ink not-content" aria-labelledby="processors">
+  <div class="home-wrap spread">
+    <div>
+      <h2 id="processors">Choose the hardware for your product.</h2>
+      <p>The Xila kernel runs on three processor architectures. A serial console can run on a microcontroller with <strong>256 KiB of RAM</strong>. For a touch panel, include display drivers and the graphics interface.</p>
+      <p>Xila Core is open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>. Inspect the Rust source and adapt the kernel and drivers to your hardware.</p>
+      <p><a href="https://github.com/xila-project/platforms/blob/main/.github/workflows/ci.yml">Continuous integration</a> boots Xila on emulated ESP32-S3, ESP32-C3 and ESP32-C6 chips for every pull request to the Platforms repository.</p>
+      <a class="home-line" href="https://github.com/xila-project/core">View on GitHub <Arrow /></a>
+    </div>
+    <div>
+      <div class="kernel">Xila <span>Core</span></div>
+      <dl class="targets">
+        {targets.map(([architecture, chips]) => (
+          <div><dt>{architecture}</dt><dd>{chips}</dd></div>
+        ))}
+      </dl>
+      <a class="home-line" href="/reference/supported-hardware/">Compare supported hardware <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<section id="tools" class="home-section not-content" aria-labelledby="build">
+  <div class="home-wrap spread">
+    <div>
+      <h2 id="build">Build your first panel on Linux.</h2>
+      <p>The <a href="https://github.com/xila-project/wasm_application_template">Rust template</a> opens a window and counts button presses. Test the application in the <a href="/tutorials/native/">native Xila runtime</a> while your hardware team works on the board.</p>
+      <p>Use the project and keys from the <a href={tutorial}>first application tutorial</a>. The <a href="https://github.com/xila-project/tools/blob/main/README.md#install"><code>xila</code> command line</a> builds and signs the WebAssembly package in one command.</p>
+      <a class="home-line" href={tutorial}>Build and install the application <Arrow /></a>
+    </div>
+    <div class="source home-ink">
+      <div class="caption">Rust template / src/main.rs / Button setup</div>
+      <pre><code><mark>let</mark> button = button_create(window)?;{"\n"}<mark>let</mark> button_label = label_create(button)?;{"\n"}label_set_text(button_label, c"Press me".as_ptr())?;</code></pre>
+      <div class="caption">On your computer / Project directory</div>
+      <pre><code>{`xila package build . \\
+  --signing-key ../hello-xila-keys/private.seed \\
+  --output target/HelloXila.xpk`}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="browser" class="home-section home-ink not-content" aria-labelledby="try">
+  <div class="home-wrap spread">
+    <div>
+      <h2 id="try">Try Xila before you pick a board.</h2>
+      <p>Open the desktop in your browser. Create a local account, launch Digits and draw a digit. Digits runs inference in your browser and shows the three highest scores. <span class="home-pitch">No board to flash, so the only thing you can brick is your afternoon.</span></p>
+      <div class="actions">
+        <a class="home-button" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
+        <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
+      </div>
+      <p>Are you building a device with Xila? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+    </div>
+    <div class="home-pitch"><Screen src="/screens/desk.webp" alt="Application shortcuts in the Xila graphical shell" maximumScale={1} /></div>
+  </div>
+</section>
+<style>
+  section { padding-block: clamp(64px, 7.6vw, 116px); scroll-margin-top: 5rem; }
+  .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: 8%; }
+  .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
+  .home-hero { display: grid; align-items: center; padding-block: clamp(44px, 5vw, 80px); }
+  #startup .spread, #browser .spread { align-items: center; }
+  #inference { padding-block: 64px; }
+  #inference h2 { max-width: none; }
+  .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 6%; margin-top: 32px; }
+  .models > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; border-top: 1px solid var(--border); }
+  .models h3 { margin: 20px 0 0; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.04em; }
+  .models p:not(.home-kicker) { margin: 0; }
+  .models .aside { color: var(--muted-foreground); }
+  #inference .home-wrap > p { max-width: none; }
+  #inference p.home-pitch { color: var(--muted-foreground); font: 14px/1.5 var(--sl-font-mono); text-align: center; }
+  @media (max-width: 760px) { .models { grid-template-columns: minmax(0, 1fr); } }
+  #how-it-works { padding-bottom: 0; }
+  #how-it-works > div > p { max-width: 76ch; }
+  #how-it-works :global(.schematic-legend) { display: block; max-width: none; }
+  #how-it-works :global(.legend-optional) { display: inline-block; vertical-align: middle; }
+  #how-it-works :global(.schematic-controls button) { min-height: 44px; }
+  #how-it-works :global(.schematic-player button) { min-width: 44px; }
+  @media (min-width: 900px) { :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); } }
+  .home-hero .spread { grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 2%; align-items: center; }
+  .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+  .identity { justify-content: space-between; margin-bottom: 30px; }
+  .identity p, pre, dl, dd { margin: 0; }
+  .actions { margin-top: 32px; }
+  h1 { margin: 0; font-size: clamp(38px, 4.23vw, 65px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
+  h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
+  p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
+  p.introduction { max-width: 46ch; color: var(--muted-foreground); }
+  p + .home-line { margin-top: 14px; }
+  .caption, dt, code { font: 400 14px/1.6 var(--sl-font-mono); }
+  .caption { color: var(--muted-foreground); padding: 0 0 16px; }
+  .source { background: var(--background); color: var(--foreground); padding: clamp(18px, 2.4vw, 40px); }
+  pre + .caption { margin-top: 28px; }
+  .source .caption { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  pre { margin-top: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  p + .source { margin-top: 24px; }
+  pre code { font-size: clamp(14px, 1.16vw, 18px); line-height: 1.9; }
+  p code { overflow-wrap: anywhere; }
+  dl div { display: grid; grid-template-columns: minmax(92px, 23%) 1fr; border-bottom: 1px solid var(--border); padding-block: 18px; }
+  dt { color: var(--xila-signal-text); }
+  a:not(.home-line,.home-button) { color: inherit; text-underline-offset: .25em; }
+  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 4px; }
+  .kernel { font-size: clamp(42px, 6vw, 88px); letter-spacing: -.06em; line-height: 1; font-weight: 600; }
+  .kernel span { color: var(--xila-signal-text); }
+  .targets { margin: 32px 0 18px; border-top: 1px solid var(--border); }
+  .targets div { grid-template-columns: 35% 1fr; align-items: baseline; }
+  .targets dt { font: 500 clamp(20px, 2.2vw, 34px)/1.2 var(--sl-font); letter-spacing: -.04em; color: var(--foreground); }
+  .targets dd { font: 400 clamp(13px, 1.2vw, 17px)/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
+  .trust { list-style: none; margin: 0; padding: 0 0 0 9px; }
+  .trust li { position: relative; padding: 0 0 26px 34px; line-height: 1.5; }
+  .trust li::before { content: ""; position: absolute; left: -7px; top: 9px; width: 14px; height: 14px; background: var(--xila-signal-text); }
+  .trust li:not(:last-child)::after { content: ""; position: absolute; left: -1px; top: 22px; bottom: -10px; width: 2px; background: var(--xila-signal-text); }
+  .trust b { display: block; font-size: 22px; letter-spacing: -.03em; }
+  :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
+  :global(:root[data-datasheet="on"]) :is(.home-hero,#startup,#browser) .spread { display: block; }
+  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: clamp(26px, 6vw, 36px); }
+  @media (max-width: 520px) { .actions a { width: 100%; justify-content: center; } }
+  @media (max-width: 899px) {
+    .spread, .home-hero .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    section:not(#how-it-works) .home-wrap { max-width: 650px; }
+    h1 { font-size: clamp(29px, 8.6vw, 56px); }
+    .home-hero { padding-block: 26px; }
+    .home-hero .actions { margin-top: 20px; gap: 6px 16px; }
+    .home-hero .spread { gap: 16px; }
+    .home-hero .identity p { font-size: 13px; }
+    .identity { margin-bottom: 20px; gap: 4px; }
+    .caption { font-size: 13px; }
+
+    pre code { font-size: clamp(12px, 3.2vw, 16px); }
+  }
+</style>

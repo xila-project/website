@@ -1,5 +1,6 @@
 {
   "scripts": {
+    "build": "npm run docs:build",
     "docs:dev": "astro dev",
     "docs:boards": "node scripts/board-release.mjs",
     "docs:build": "node scripts/board-release.mjs && astro build",

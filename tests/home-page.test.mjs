@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { examples } from "../src/data/application-gallery.ts";
 import {
   END,
   INTRO,
@@ -33,8 +34,7 @@ test("the boot animation keeps the timing of Core", () => {
   assert.deepEqual(armState(0, 2500, 100), { offset: 0, opacity: 255 });
 });
 
-// Decision record 0026: the board specifications of the home page repeat the
-// tables of Supported hardware.
+// The board specifications must agree with Supported hardware.
 test("the board specifications match Supported hardware", () => {
   const page = fs.readFileSync(
     new URL(
@@ -80,16 +80,18 @@ test("the serial log excerpt holds no personal data", () => {
   );
 });
 
-// Without JavaScript the tab lists of the home page are hidden. The shared
-// tab script (src/scripts/tabs.ts) gives each panel its role, its name and
-// its place in the focus order, so the markup must not (issue #276).
-test("the markup of the home page panels has no tab panel role", () => {
-  for (const name of ["HomeHero", "HomeApplications", "HomeStart"]) {
-    const source = fs.readFileSync(
-      new URL(`../src/components/home/${name}.astro`, import.meta.url),
-      "utf8",
+// The screen frame assumes lossless 480 by 320 captures (decision 0025).
+test("each application has a distinct lossless capture at display size", () => {
+  const seen = new Set();
+  for (const [file] of examples) {
+    const capture = fs.readFileSync(
+      new URL(`../public/screens/${file}.webp`, import.meta.url),
     );
-    // An attribute in the markup, not the CSS selector `[role="tabpanel"]`.
-    assert.doesNotMatch(source, /(?<!\[)role="tabpanel"/, name);
+    assert.equal(capture.toString("ascii", 8, 16), "WEBPVP8L", file);
+    const dimensions = capture.readUInt32LE(21);
+    assert.equal((dimensions & 0x3fff) + 1, 480, file);
+    assert.equal(((dimensions >>> 14) & 0x3fff) + 1, 320, file);
+    assert.ok(!seen.has(file), file);
+    seen.add(file);
   }
 });

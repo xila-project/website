@@ -4,13 +4,11 @@ docType: explanation
 description: "Explore the layers and blocks of Xila and follow the boot, a package install and a guest system call step by step."
 ---
 
-import ArchitectureSchematic from "@/components/ArchitectureSchematic.astro";
-
-Follow three operations through the seven layers of Xila. Select a block to read what it does and find its source code. Without JavaScript, the steps and all block descriptions appear below the figure.
+Follow three operations through the seven layers of Xila. The interactive schematic is on the home page. Select a block to read what it does and find its source code. Without JavaScript, the steps and all block descriptions appear below the schematic.
 
 ## Schematic
 
-<ArchitectureSchematic />
+[Open the interactive schematic](/#how-it-works) on the home page.
 
 ## How to read the schematic
 
@@ -23,7 +21,8 @@ Follow three operations through the seven layers of Xila. Select a block to read
 
 ## Scope and limits
 
-- The facts come from the `main` branches of Core, Applications, Platforms, package_manager and registry on the date under the schematic. A test checks that every source path and Cargo feature still exists. The tag "coming soon" marks a part that is not ready on a board yet.
+- The facts come from the `main` branches of Core, Applications, Platforms, package_manager and registry on the date in the legend of the schematic. A test checks that every source path and Cargo feature still exists. The tag "coming soon" marks a part that is not ready on a board yet.
+- The package installation example uses a WT32-SC01 Plus. Build the Espressif firmware with `transport_layer_security` and set `XILA_TLS_ANCHOR_PUBLIC_KEY` to the public key of the trust store publisher at build time. Verified HTTPS on a board is coming soon.
 - Boot follows the shared ESP32 firmware. The GPIO example applies only to the WT32-SC01 and WT32-SC01 Plus. The desktop, browser, Nordic, Raspberry Pi and STMicroelectronics targets start their own way. See [Development environments and targets](/explanation/development-environments/).
 - The schematic shows the main blocks only. The [component map](/explanation/architecture/components/) lists every crate, including optional ones such as audio and neural networks.
 

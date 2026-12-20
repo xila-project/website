@@ -7,18 +7,11 @@
  * route entry without actions; the shared content entry is not modified.
  *
  * The home page has its own first screen and sections (decision record
- * 0026).
+ * 0034).
  */
 import { LinkButton } from "starlight-theme-black/components";
 import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
-import HomeApplications from "./home/HomeApplications.astro";
-import HomeComparison from "./home/HomeComparison.astro";
-import HomeDeviceMakers from "./home/HomeDeviceMakers.astro";
-import HomeHardware from "./home/HomeHardware.astro";
-import HomeHero from "./home/HomeHero.astro";
-import HomePackages from "./home/HomePackages.astro";
-import HomeStart from "./home/HomeStart.astro";
-import HomeTests from "./home/HomeTests.astro";
+import EmbeddedHome from "./home/EmbeddedHome.astro";
 
 const route = Astro.locals.starlightRoute;
 const hero = route.entry.data.hero;
@@ -35,16 +28,7 @@ if (hero && actions.length > 0) {
 
 {
   isHome ? (
-    <>
-      <HomeHero />
-      <HomeHardware />
-      <HomeTests />
-      <HomeApplications />
-      <HomePackages />
-      <HomeComparison />
-      <HomeDeviceMakers />
-      <HomeStart />
-    </>
+    <EmbeddedHome />
   ) : (
     <div class="hero-copy">
       <ThemeHero />
