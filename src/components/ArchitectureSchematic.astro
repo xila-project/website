@@ -10,6 +10,7 @@ import { getSourceHref } from "../../scripts/source-reference.mjs";
   {model.layers.map((layer) => (
     <section>
       <h3>{layer.label}</h3>
+      <p>{layer.description}</p>
       {model.nodes
         .filter((node) => node.layer === layer.id)
         .map((node) => (

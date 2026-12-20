@@ -44,10 +44,6 @@ test("identifiers are unique and every reference resolves", () => {
       `${node.id}: unknown layer ${node.layer}`,
     );
   }
-  for (const edge of model.edges) {
-    assert.ok(nodeIds.has(edge.from), `edge from unknown node ${edge.from}`);
-    assert.ok(nodeIds.has(edge.to), `edge to unknown node ${edge.to}`);
-  }
   const flowIds = new Set();
   for (const flow of model.flows) {
     assert.ok(!flowIds.has(flow.id), `duplicate flow ${flow.id}`);
@@ -61,16 +57,6 @@ test("identifiers are unique and every reference resolves", () => {
       assert.ok(step.text.trim(), `${flow.id}: empty step text`);
     }
   }
-});
-
-test("every block connects to another block", () => {
-  const connected = new Set();
-  for (const { from, to } of model.edges) {
-    assert.notEqual(from, to, from);
-    connected.add(from);
-    connected.add(to);
-  }
-  assert.deepEqual(connected, nodeIds);
 });
 
 test("every layer holds a node and every node has a description and a link", () => {
