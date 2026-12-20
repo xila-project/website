@@ -38,17 +38,21 @@ const BRIDGE = portOf(0x10c4, 0xea60);
 
 /**
  * A flasher with a mocked Web Serial object and a mocked nanoflash. `ports`
- * are the ports that the chooser returns, in order. `results` are the
+ * are the ports that the chooser returns, in order. A function in `ports`
+ * runs while the chooser is open and returns the port. `results` are the
  * results of the flashes, in order: an error object is thrown.
+ * `calls.chooserViews` holds the rendered state when each chooser opens.
  */
 function setup({ ports = [], results = [], selected = "wt32-sc01" } = {}) {
-  const calls = { requestPort: [], flash: [], prepare: [] };
+  const calls = { requestPort: [], flash: [], prepare: [], chooserViews: [] };
   const lines = [];
   let view;
   const serial = {
     async requestPort(options) {
       calls.requestPort.push(options);
-      const port = ports.shift();
+      calls.chooserViews.push(view);
+      let port = ports.shift();
+      if (typeof port === "function") port = port();
       if (!port)
         throw Object.assign(new Error("No port selected"), {
           name: "NotFoundError",
@@ -156,6 +160,63 @@ test("a confirmation belongs to the target that asked for it", async () => {
   assert.equal(calls.flash.length, 0);
 });
 
+test("a new port closes the Install confirmation", async () => {
+  const { controller, calls, lines, view } = setup({ ports: [NANO] });
+  await controller.act("install");
+  assert.ok(view().confirm);
+  // "Connect a board" stays enabled during the confirmation.
+  await controller.connect();
+  assert.equal(view().confirm, undefined);
+  assert.ok(view().warning);
+  assert.match(
+    lines.at(-2).text,
+    /Install cancelled: another port is connected/,
+  );
+  // An old "Erase and install" click does not install the WT32-SC01 files
+  // on the Nano port.
+  await controller.confirmInstall();
+  assert.equal(calls.prepare.length, 0);
+  assert.equal(calls.flash.length, 0);
+});
+
+test("a disconnect closes the Install confirmation", async () => {
+  const { controller, calls, view } = setup({ ports: [BRIDGE] });
+  await controller.connect();
+  await controller.act("install");
+  controller.disconnected(BRIDGE);
+  assert.equal(view().confirm, undefined);
+  await controller.confirmInstall();
+  assert.equal(calls.flash.length, 0);
+});
+
+test("the confirmation is gone before the port chooser opens", async () => {
+  const { controller, calls } = setup({ ports: [BRIDGE] });
+  await controller.act("install");
+  await controller.confirmInstall();
+  assert.equal(calls.chooserViews[0].confirm, undefined);
+});
+
+test("a target change while the chooser is open cancels the action", async () => {
+  const flasher = setup({
+    ports: [
+      () => {
+        flasher.controller.select("wt32-sc01-plus");
+        return BRIDGE;
+      },
+    ],
+  });
+  const { controller, calls, lines, view } = flasher;
+  await controller.act("update");
+  assert.equal(calls.flash.length, 0);
+  assert.match(
+    lines.at(-1).text,
+    /Update firmware on the WT32-SC01 is cancelled: another target is selected/,
+  );
+  // The page shows the port that the controller holds.
+  assert.equal(view().phase, "connected");
+  assert.equal(view().port, "USB 10c4:ea60");
+});
+
 test("a port of another target blocks the actions", async () => {
   const { controller, calls, view } = setup({ ports: [NANO] });
   await controller.connect();
@@ -183,7 +244,7 @@ test("the shared Espressif USB identity names no board", async () => {
   assert.equal(view().warning, undefined);
   assert.deepEqual(view().matchedChips, []);
   controller.select("wt32-sc01");
-  assert.match(view().warning.text, /built-in USB port/);
+  assert.match(view().warning.text, /303a:1001, belongs to boards with an/);
   assert.equal(view().warning.board, undefined);
 });
 
@@ -239,6 +300,16 @@ test("a target change cancels the bootloader step", async () => {
   // Going back does not bring the step back.
   controller.select("nano-33-ble");
   assert.equal(view().bootloader, undefined);
+});
+
+test("a target change after the bootloader step keeps a connected port", async () => {
+  const { controller, view } = await nanoAtBootloader([NANO, NANO]);
+  await controller.connect();
+  controller.select("wt32-sc01");
+  assert.equal(view().bootloader, undefined);
+  assert.equal(view().phase, "connected");
+  assert.equal(view().status, "Connected");
+  assert.equal(view().port, "USB 2341:805a");
 });
 
 test("a chip mismatch disables the bootloader step", async () => {

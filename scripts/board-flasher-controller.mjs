@@ -119,6 +119,15 @@ export function createFlasherController({
         : "Serial port without a USB identity";
   }
 
+  // A confirmation is for one board on one port. A change of the port or of
+  // the target closes it, so "Erase and install" cannot run on a port that
+  // the visitor did not see when the confirmation opened.
+  function closeConfirm(reason) {
+    if (!state.confirm) return;
+    state.confirm = undefined;
+    log(`Install cancelled: ${reason}.`);
+  }
+
   function forget(text) {
     state.port = undefined;
     state.description = undefined;
@@ -126,6 +135,7 @@ export function createFlasherController({
   }
 
   function connected(port) {
+    closeConfirm("another port is connected");
     state.port = port;
     state.chip = CHIP_UNKNOWN;
     setPhase("connected", "Connected");
@@ -158,7 +168,12 @@ export function createFlasherController({
 
   async function run(board, variant, port) {
     // An action runs only on the selected board, with its own files.
-    if (board !== state.selected || !data.boards[board]) return;
+    if (board !== state.selected || !data.boards[board]) {
+      log(
+        `${variant === "install" ? "Install" : "Update firmware"} on the ${nameOf(board)} is cancelled: another target is selected.`,
+      );
+      return update();
+    }
     state.busy = true;
     state.pending = undefined;
     state.chip = CHIP_UNKNOWN;
@@ -239,8 +254,8 @@ export function createFlasherController({
       }
       if (!port) return update();
       connected(port);
-      if (state.description?.mismatch) return update();
     }
+    if (state.description?.mismatch) return update();
     await run(board, variant, port);
   }
 
@@ -252,14 +267,16 @@ export function createFlasherController({
     /** Selects a target. A pending bootloader step of another board ends. */
     select(board) {
       if (state.busy || !findBoard(board)) return false;
+      if (board !== state.selected) closeConfirm("another target is selected");
       state.selected = board;
-      state.confirm = undefined;
       if (state.pending && state.pending.board !== board) {
         log(
           `The bootloader step of the ${nameOf(state.pending.board)} is cancelled: another target is selected.`,
         );
         state.pending = undefined;
-        setPhase("idle", "Not connected");
+        // A port that the visitor connected after the step stays connected.
+        if (state.port) setPhase("connected", "Connected");
+        else setPhase("idle", "Not connected");
       }
       describe();
       update();
@@ -293,6 +310,9 @@ export function createFlasherController({
     async confirmInstall() {
       if (state.busy || state.confirm?.board !== state.selected) return;
       state.confirm = undefined;
+      // Render before the chooser opens, so that the confirmation is gone.
+      // The render is synchronous: the chooser still opens during the click.
+      update();
       await start("install");
     },
 
@@ -326,6 +346,7 @@ export function createFlasherController({
     /** The serial `disconnect` event of a port. */
     disconnected(port) {
       if (port !== state.port || state.busy) return;
+      closeConfirm("the port is disconnected");
       forget("None");
       setPhase("idle", "Not connected");
       log("The board was disconnected.");
