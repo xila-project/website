@@ -4,7 +4,7 @@ import Screen from "../Screen.astro";
 const screens = [
   ["dashboard", "Monitoring", "Dashboard plots processor load from Grafana", "Sample data"],
   ["home-assistant", "Smart home", "Home Assistant controls for lights and a media player", "Sample data"],
-  ["digits", "Handwriting", "Digits recognizes a handwritten three on the device", "On-device recognition"],
+  ["digits", "On-device AI", "Digits identifies the drawing as a three in the browser runtime", "Digits runs inference offline. Browser capture."],
 ];
 ---
 
@@ -31,14 +31,14 @@ const screens = [
   input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; appearance: none; background: transparent; border: 0; cursor: pointer; }
   label:hover, label:has(:checked) { color: var(--foreground); border-color: var(--xila-signal); }
   input:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: -3px; }
-  .preview { grid-area: 1 / 1 / 2 / -1; position: relative; padding: 54px 0; isolation: isolate; }
-  .preview::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(var(--xila-signal) 1px, transparent 1.5px) center / 10px 10px; mask-image: radial-gradient(ellipse, black 44%, transparent 76%); }
-  .preview p { position: absolute; inset: 8px 0 auto; text-align: center; font: 14px/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
+  .preview { grid-area: 1 / 1 / 2 / -1; position: relative; padding: 8px 0 54px; isolation: isolate; }
+  .preview::before { content: ""; position: absolute; inset: 52px 0 0; z-index: -1; background: radial-gradient(var(--xila-signal) 1px, transparent 1.5px) center / 10px 10px; mask-image: radial-gradient(ellipse, black 44%, transparent 76%); }
+  .preview p { display: grid; align-items: center; min-height: 3em; margin: 0 auto 8px; text-align: center; text-wrap: balance; font: 14px/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
   label:not(:has(:checked)) + .preview { display: none; }
   @media (max-width: 520px) {
     label { font-size: clamp(12px, 3.5vw, 16px); }
-    .preview { padding: 36px 0 24px; }
-    .preview p { top: 4px; font-size: 13px; }
+    .preview { padding: 4px 0 24px; }
+    .preview p { font-size: 13px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .preview { animation: reveal .4s var(--xila-ease); }
