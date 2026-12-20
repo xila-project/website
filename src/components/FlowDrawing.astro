@@ -192,6 +192,12 @@ const edges = view.routes.flatMap((route, index) => {
     stroke: var(--wire);
     fill: var(--muted);
   }
+  :global([data-ready]) [data-stop] {
+    cursor: pointer;
+  }
+  [data-stop]:hover .surface {
+    stroke: currentColor;
+  }
   .external .surface {
     fill: transparent;
     stroke: transparent;

@@ -4,24 +4,26 @@ docType: explanation
 description: "Explore the layers and blocks of Xila and follow the boot, a package install and a guest system call step by step."
 ---
 
-Follow three operations through the seven layers of Xila. The interactive schematic is on the home page. Select a block to read what it does and find its source code. Without JavaScript, the steps and all block descriptions appear below the schematic.
+Follow a package install, a boot or a guest system call. The [interactive schematic](/#how-it-works) shows one operation at a time.
 
 ## Schematic
 
-[Open the interactive schematic](/#how-it-works) on the home page.
+- **Package install** follows Dashboard from the registry to its first launch. Striped ovals identify keys. A check mark shows a completed check.
+- **Boot** follows the firmware from the bootloader to the configured startup application.
+- **Guest system call** follows a WebAssembly write to a GPIO pin. Dashed arrows carry the byte count and status back to the guest.
 
 ## How to read the schematic
 
-- Each band is a layer. The top band holds the services outside the device, and the bottom band holds the hardware.
-- A hexagon is hardware, a cylinder is stored data, and a dashed border is an optional part behind a Cargo feature. These shapes have the same meaning as in the other diagrams of the site.
-- **Layers** shows every block. Select a block to open its details. The schematic then draws a trace to each block that it uses or that uses it.
-- **Boot**, **Package install** and **Guest system call** play their steps in order. The current block has the signal colour, and a trace joins it to the block of the step before. Previous, Next and the list of steps stop the playback. The play button starts it again.
-- With the keyboard, Tab moves between the controls and the blocks. Enter or Space opens the details of a block. Tab then moves to the first link. Escape closes the details and returns focus to the block.
-- When the system asks for reduced motion, use Previous, Next or the step list. The player hides Play and the moving dot.
+Each arrow names the data that moves between two blocks. The highlighted block and the step text show the current operation.
+
+- Use Tab to reach a control. Press Enter or Space to select it.
+- Select an operation or a step to pause playback. Use the left and right arrow keys on a control to move one step. The previous and next buttons wrap at the ends.
+- Select **Play** to resume. With reduced motion, use the step buttons. The diagram stays still.
+- Open **Explore all layers and sources** to find block descriptions, Cargo features and links. Without JavaScript, the diagrams and all steps appear together.
 
 ## Scope and limits
 
-- The facts come from the `main` branches of Core, Applications, Platforms, package_manager and registry on the date in the legend of the schematic. A test checks that every source path and Cargo feature still exists. The tag "coming soon" marks a part that is not ready on a board yet.
+- The facts come from the `main` branches of Core, Applications, Platforms, package_manager and registry on the date under **Explore all layers and sources**. A test checks that every source path and Cargo feature still exists. The tag "coming soon" marks a part that is not ready on a board yet.
 - The package installation example uses a WT32-SC01 Plus. Build the Espressif firmware with `transport_layer_security` and set `XILA_TLS_ANCHOR_PUBLIC_KEY` to the public key of the trust store publisher at build time. Verified HTTPS on a board is coming soon.
 - Boot follows the shared ESP32 firmware. The GPIO example applies only to the WT32-SC01 and WT32-SC01 Plus. The desktop, browser, Nordic, Raspberry Pi and STMicroelectronics targets start their own way. See [Development environments and targets](/explanation/development-environments/).
 - The schematic shows the main blocks only. The [component map](/explanation/architecture/components/) lists every crate, including optional ones such as audio and neural networks.
