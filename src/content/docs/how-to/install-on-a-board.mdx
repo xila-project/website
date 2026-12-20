@@ -370,7 +370,7 @@ The firmware builds from the Platforms repository root.
     direction: down
     flash: "mise run flash:wt32-sc01-plus" { class: component }
     merged: "espflash write-bin 0x0 (merged -flash.bin)" { class: component }
-    firmware: "Bootloader, partition table and factory partition" { class: component }
+    firmware: "Bootloader, partition table, update-state and firmware-a" { class: component }
     storage: "storage partition (LittleFS)" { class: stored }
     flash -> firmware: "writes, keeps storage"
     merged -> firmware: "writes"
@@ -379,7 +379,11 @@ The firmware builds from the Platforms repository root.
 
     </div>
 
-    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
+    The Plus uses layout revision 2. The flash task checks the partition table at `0x10000`. It accepts a matching or erased table. It stops if it finds another layout.
+
+    :::caution
+    Migration from revision 1 deletes all stored files. Back up the old storage before you [seed the storage](#seed-the-storage-wt32-sc01-plus). Follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. Never use a release update file to change layouts. It can overwrite the partition table or firmware and prevent the board from starting.
+    :::
 
     <h3 id="find-the-serial-port-wt32-sc01-plus">Find the serial port</h3>
 
@@ -408,7 +412,7 @@ The firmware builds from the Platforms repository root.
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
     :::
 
-    Write the storage image only for a first installation or to replace the storage. To update the firmware of a board that already works, follow [Update only the application](#update-only-the-application-wt32-sc01-plus) instead: it keeps the storage.
+    Write the storage image only for a first installation or to replace the storage. To keep the storage on a revision 2 board, [flash the firmware](#flash-the-firmware-wt32-sc01-plus).
 
     1. In the Platforms repository root, build the storage image of the board. The Plus image contains the released Wasm application packages and needs a network connection.
 
@@ -416,21 +420,25 @@ The firmware builds from the Platforms repository root.
        mise run image:wt32-sc01-plus
        ```
 
-       The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The image size is 12517376 bytes. The size equals the `storage` partition of the board.
+       The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The image size is 4,063,232 bytes. The size equals the `storage` partition of the board.
 
     2. Write the image and firmware with the destructive task:
 
-       Back up the storage before this command. It assumes that the board already uses the `layout.toml` partition layout.
+       Back up the storage before this command. It replaces the partition table and deletes all stored files.
 
        ```sh
        mise run flash:wt32-sc01-plus-erase-storage
        ```
 
-    This task writes the bootloader, partition table, firmware and storage image. It deletes all stored files.
+    The task writes the bootloader, partition table, firmware and storage image. It erases `update-state` so that the bootloader starts `firmware-a`.
 
-    | Partition table                                                                                                        | Application (`factory`) | Storage (`storage`)                   |
-    | ---------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------- |
-    | <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/layout.toml">`layout.toml`</CodeReference> | `0x10000`, 4 MiB        | `0x410000`, 3056 blocks of 4096 bytes |
+    The offsets and sizes come from <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/layout.toml">`layout.toml`</CodeReference>.
+
+    | Partition | Offset | Size |
+    | --------- | ------ | ---- |
+    | `firmware-a` | `0x20000` | 6 MiB |
+    | `firmware-b` | `0x620000` | 6 MiB |
+    | `storage` | `0xC20000` | 992 blocks of 4096 bytes |
 
     <h3 id="flash-the-firmware-wt32-sc01-plus">Flash the firmware</h3>
 
@@ -440,31 +448,21 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01-plus
        ```
 
-       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It preserves the storage contents. To delete all stored files, run `mise run flash:wt32-sc01-plus-erase-storage` after building the storage image.
+       The task writes the ESP-IDF v6.1.1 bootloader, the partition table and the firmware in `firmware-a`. It erases `update-state` to select `firmware-a`. It keeps the storage on a revision 2 board.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
     <h3 id="update-only-the-application-wt32-sc01-plus">Update only the application</h3>
 
-    To update the firmware and keep the bootloader, the partition table and the storage, write only the `factory` partition. The partition table of the board must already match the one in the repository.
+    Use this procedure only if the partition table matches revision 2 and the board boots from `firmware-a`. If the board boots from `firmware-b`, it ignores the new image in `firmware-a`. If you are unsure which slot is active or the bootloader is old, [flash the firmware](#flash-the-firmware-wt32-sc01-plus) instead.
 
-    1. In the Platforms repository root, find the offset of the `factory` partition in the partition table of the board:
+    In the Platforms repository root, build the application and write it to `firmware-a`. This keeps the bootloader, partition table and storage.
 
-       ```sh
-       factory_offset=0x10000
-       ```
-
-       The file gives `0x10000`.
-
-    2. Build the application image and write it:
-
-       ```sh
-       mise run build:wt32-sc01-plus-application
-       mise run run:espflash -- write-bin --chip esp32s3 --port "$FLASH_PORT" \
-         "$factory_offset" target/espressif-emulator/wt32-sc01-plus-application.bin
-       ```
-
-    An application-only update does not change the flash mode of the installed bootloader. Run the full `mise run flash:wt32-sc01-plus` task once when the board has an older bootloader.
+    ```sh
+    mise run build:wt32-sc01-plus-application
+    mise run run:espflash -- write-bin --chip esp32s3 --port "$FLASH_PORT" \
+      0x20000 target/espressif-emulator/wt32-sc01-plus-application.bin
+    ```
 
     :::note
     An account cannot write to `/configuration/system`; only root can. The `sudo` command runs external commands only, not commands of the shell such as `echo`. For a root task, such as the microSD format request of the Plus, first start a root shell with `sudo command_line_shell`. See the microSD section of the <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/README.md">WT32-SC01 Plus README</CodeReference>.
@@ -475,9 +473,9 @@ The firmware builds from the Platforms repository root.
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
-    | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. After a changed partition table the boot stops until you erase the storage, which deletes the stored data. See the next row.                   |
+    | The flash task reports a different partition table | The board uses another layout | Back up the storage. For revision 1, follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. |
     | The console shows `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` | Storage is not blank, but the firmware cannot mount its LittleFS. A changed partition size can cause this. | Erase the storage partition, or erase the whole board flash, then boot again. The firmware formats blank storage. |
-    | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the application at `0x10000`, as in "Update only the application".   |
+    | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. On a revision 2 board, run `mise run flash:wt32-sc01-plus` to keep the storage.   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The update or an erase removed the stored files                                                         | Restore the files from a backup or write a storage image.                                                                                                       |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
