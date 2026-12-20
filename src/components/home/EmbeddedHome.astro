@@ -1,0 +1,326 @@
+---
+import DatasheetSwitch from "../DatasheetSwitch.astro";
+import ApplicationGallery from "./ApplicationGallery.astro";
+import Arrow from "./Arrow.astro";
+import PackageJourney from "./PackageJourney.astro";
+import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
+import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
+
+const project = "https://github.com/xila-project";
+const platforms = project + "/platforms/blob/6493f883447ba1373727df62f077bfacdf575d1a";
+const programs = project + "/applications/blob/ef5fa66e479bbb6e1f1b7e8f66d6a9966671f9e9/executables";
+const boards = [
+  { name: "WT32-SC01", memory: 512 },
+  { name: "WT32-SC01 Plus", memory: 1280 },
+];
+const moduleSize = 256;
+const memoryRequest = 768;
+const builds = [
+  { board: "Arduino Nano 33 BLE", profile: "Console", date: "6 December 2026", revision: "34cc93f",
+    image: 426052, partition: 458752, ram: 2164 },
+  { board: "WT32-SC01 Plus", profile: "WebAssembly", date: "13 December 2026", revision: "834e1f30",
+    image: 2822176, partition: 4194304, ram: 236572 },
+];
+const bytes = (value: number) => value.toLocaleString("en-US");
+---
+
+<section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
+  <div class="home-wrap spread">
+    <div>
+      <div class="identity">
+        <p class="home-kicker">Xila / Embedded operating system</p>
+        <DatasheetSwitch placement="page" />
+      </div>
+      <h1 id="_top" data-page-title>Install and update signed applications on a microcontroller <span>without reflashing the firmware.</span></h1>
+      <p class="introduction">Xila runs WebAssembly applications from the file system. Replace the Dashboard package to update a WT32-SC01 Plus that displays Grafana panels.</p>
+      <div class="actions">
+        <a class="home-button" href="#startup">See the startup file <Arrow /></a>
+        <a class="home-line" href="#browser">Try it in your browser <Arrow /></a>
+      </div>
+    </div>
+    <PackageJourney />
+  </div>
+</section>
+
+<section id="startup" class="home-section not-content" aria-labelledby="startup-heading">
+  <div class="home-wrap spread">
+    <div>
+      <p class="home-kicker">01 / Startup</p>
+      <h2 id="startup-heading">Choose what your device boots.</h2>
+      <p>Set the application and its account in one file. Only root can change it.</p>
+      <p>This example assumes you installed Dashboard and created the <code>panel</code> account. At startup, Xila runs the application as that user.</p>
+      <a class="home-line" href={platforms + "/firmware/startup_application/README.md"}>Read the startup rules <Arrow /></a>
+    </div>
+    <figure>
+      <div class="source home-ink">
+        <div class="caption">/configuration/system/startup.json</div>
+        <pre><code>{'{\n  "shortcut": '}<mark>"dev.xila.dashboard/main"</mark>{',\n  "user": '}<mark>"panel"</mark>{'\n}'}</code></pre>
+      </div>
+      <dl>
+        <div><dt>shortcut</dt><dd>Select the main shortcut in the Dashboard bundle.</dd></div>
+        <div><dt>user</dt><dd>Use an existing account. Xila never falls back to root.</dd></div>
+      </dl>
+    </figure>
+  </div>
+</section>
+
+<section class="home-section home-paper not-content" aria-labelledby="keys">
+  <div class="home-wrap">
+    <div class="spread">
+      <div>
+        <p class="home-kicker">02 / Package signatures</p>
+        <h2 id="keys">Who can replace an application?</h2>
+        <p>For a registry install, Xila uses the pinned root key to verify the list of authorized repository keys. Each signed registry entry specifies the key for one package version.</p>
+        <p>To rotate a package key, sign the change with the previous key. Other packages keep their keys.</p>
+        <p>When the same registry offers a newer version, run this command in the Xila shell. The upgrade preserves user data.</p>
+        <pre class="upgrade"><code>sudo package upgrade dev.xila.dashboard</code></pre>
+        <a class="home-line" href={programs + "/package/README.md#L32-L73"}>Trace the installer checks <Arrow /></a>
+      </div>
+      <div>
+        <div class="caption">Update / Package key check</div>
+        <dl class="verdict">
+          <div><dt>Same key</dt><dd>Continue</dd></div>
+          <div><dt>New key with a valid rotation</dt><dd>Continue</dd></div>
+          <div><dt>New key without a rotation</dt><dd><strong>Reject</strong></dd></div>
+        </dl>
+        <p>Xila then checks the package signature and file hashes. Each time it loads an installed WebAssembly executable, it checks the bytes against the installed manifest.</p>
+      </div>
+    </div>
+    <aside class="timing">
+      <strong>3.39 <small>seconds</small></strong>
+      <div>Mean installation time for a local 46,080-byte Tile Merge 0.1.0 archive on WT32-SC01. Two runs with a pinned package key. No registry request.
+        <a href={project + "/package_manager/issues/123"}>Measurement, 9 December 2026, revision 75cd32d</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="home-section home-ink not-content" aria-labelledby="limits">
+  <div class="home-wrap spread">
+    <div>
+      <p class="home-kicker">03 / WebAssembly limits</p>
+      <h2 id="limits">Will this module fit?</h2>
+      <p>Each guest has separate limits for its module and linear memory. Try a {moduleSize} KiB module that requests {memoryRequest} KiB of initial memory. Both boards in this example have external RAM registered.</p>
+      <p>Passing these two checks does not reserve memory. Xila also rejects guests that use an identity granted by <code>sudo</code>.</p>
+      <a class="home-line" href={platforms + "/documentation/decisions/0043-bound-webassembly-launch-memory.md"}>Check the launch rules <Arrow /></a>
+    </div>
+    <fieldset>
+      <legend class="caption">Example / Select a board</legend>
+      <div class="selector home-script">
+        {boards.map((board, index) => (
+          <label><input type="radio" name="board" value={index} checked={index === 0} />{board.name}</label>
+        ))}
+      </div>
+      {boards.map(board => (
+        <div class="result" role="status">
+          <b>{board.name}</b>
+          {[
+            { label: "Module", request: moduleSize, limit: 512 },
+            { label: "Linear memory", request: memoryRequest, limit: board.memory },
+          ].map(({ label, request, limit }) => (
+            <div class="gauge">
+              {label} <span>{request} / {bytes(limit)} KiB</span>
+              <div style={`--request:${100 * request / boards[1].memory}%;--limit:${100 * limit / boards[1].memory}%`}></div>
+            </div>
+          ))}
+          <strong>{memoryRequest <= board.memory ? "Within these two limits" : `Over the memory limit by ${memoryRequest - board.memory} KiB`}</strong>
+        </div>
+      ))}
+    </fieldset>
+  </div>
+</section>
+
+<section class="home-section not-content" aria-labelledby="pins">
+  <div class="home-wrap spread">
+    <div>
+      <p class="home-kicker">04 / Device files</p>
+      <h2 id="pins">Ask the board which pins you can use.</h2>
+      <p>Hardware Lab lists the files in <code>/devices/gpio</code>. It opens each line for reading and asks the driver what the line supports.</p>
+      <p>The same file interface lets Hardware Lab drive an output. The board decides which pins to expose. On the Plus, the CAN bus reserves pins 14 and 21 when you enable it.</p>
+      <a class="home-line" href={programs + "/hardware_lab/src/line.rs#L62-L94"}>Read the Rust application <Arrow /></a>
+    </div>
+    <figure>
+      <div class="caption">WT32-SC01 Plus / CAN on, 1-Wire off</div>
+      <div class="pins">
+        {[10, 12, 13, 14, 21].map(pin => (
+          <div class:list={{reserved: pin >= 14}}>{pin}<span>{pin >= 14 ? "CAN" : "GPIO"}</span></div>
+        ))}
+      </div>
+      <div class="source home-ink">
+        <div class="caption">Hardware Lab / line.rs</div>
+        <pre><code>let reported: CapabilitiesAbi ={"\n  "}control(file, <mark>GET_CAPABILITIES</mark>, VERSION)?;</code></pre>
+      </div>
+      <a class="home-line" href={platforms + "/examples/boards/wt32-sc01-plus/src/firmware/gpio.rs#L27-L92"}>Inspect the board pin mask <Arrow /></a>
+    </figure>
+  </div>
+</section>
+
+<section class="home-section home-paper not-content" aria-labelledby="flash">
+  <div class="home-wrap">
+    <div class="spread">
+      <div>
+        <p class="home-kicker">05 / Firmware budgets</p>
+        <h2 id="flash">How much flash does the build leave?</h2>
+        <p>The console image leaves 32,700 bytes in the firmware partition on the Arduino Nano 33 BLE. The board has 256 KiB of RAM.</p>
+        <p>The Nano measurements cover the console only.</p>
+        <h3>Boards for WebAssembly applications</h3>
+        <ul>
+          <li>WT32-SC01</li>
+          <li>WT32-SC01 Plus</li>
+          <li>Arduino Nano 33 BLE <strong>(coming soon)</strong></li>
+        </ul>
+        <a class="home-line" href="/reference/supported-hardware/">Compare supported hardware <Arrow /></a>
+      </div>
+      <figure class="photo home-pitch">
+        <img src="/images/nano-33-ble.jpg" width="520" height="330" loading="lazy" decoding="async" alt="Arduino Nano 33 BLE" />
+        <figcaption>Photo by <a href="https://github.com/arduino/docs-content/blob/38bd285cf3726438b95b5d9cdcff27980139b4d8/content/hardware/nano/boards/nano-33-ble/datasheet/assets/featured.jpg">Arduino</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
+      </figure>
+    </div>
+    {builds.map(build => (
+      <div class="build">
+        <div><b>{build.board}</b> / {build.profile}<br />{build.date} / {build.revision}</div>
+        <div>Image / partition in bytes <meter aria-label={build.board + " firmware partition use"} value={build.image} max={build.partition}></meter>
+          <b>{bytes(build.image)}</b> / {bytes(build.partition)}</div>
+        <div>Static RAM <br /><b>{bytes(build.ram)}</b> bytes</div>
+      </div>
+    ))}
+    <p>Static RAM includes only <code>.data</code> and <code>.bss</code>. It excludes runtime allocations. The Plus build limits are 3,604,480 bytes of flash and 241,664 bytes of static RAM.</p>
+    <a class="home-line" href={platforms + "/tools/ci/size_budgets.toml#L21-L71"}>Inspect the measurements <Arrow /></a>
+  </div>
+</section>
+
+<section class="home-section not-content" aria-labelledby="tools">
+  <div class="home-wrap spread">
+    <div>
+      <p class="home-kicker">06 / Developer tools</p>
+      <h2 id="tools">List installed packages from your computer.</h2>
+      <p>Run the build command in your application project. To list installed packages on a board, use firmware with <code>development_transfer</code>.</p>
+      <p>Log in and run <code>sudo transfer enable</code> on the board. Disconnect the terminal at an empty prompt. Leave the session open. Set <code>PORT</code> to the serial port on your computer.</p>
+      <a class="home-line" href={project + "/tools/blob/main/README.md#L89-L127"}>Prepare the connection <Arrow /></a>
+    </div>
+    <div class="source home-ink">
+      <div class="caption">On your computer</div>
+      <pre><code><mark>$</mark> xila package build .{"\n\n"}<mark>$</mark> xila device --port "$PORT" run package -- list</code></pre>
+      <a class="home-line" href="/tutorials/first-application/">Write your first application <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<ApplicationGallery />
+
+<section id="browser" class="home-section home-ink not-content" aria-labelledby="try">
+  <div class="home-wrap spread">
+    <div>
+      <p class="home-kicker">07 / Browser demonstration</p>
+      <h2 id="try">Find four virtual pins.</h2>
+      <p>Create a local account on a fresh disk. Open Terminal and run <code>ls /devices/gpio</code>. The graphical shell is for demonstration and development only.</p>
+      <p class="home-pitch">The wiring is virtual. This time you can blame the software.</p>
+      <div class="actions">
+        <a class="home-button" href={DEMONSTRATION_PAGE}>Inspect virtual pins <Arrow /></a>
+        <a class="home-line" href={BOARD_FLASHER_PAGE}>Open the board flasher <Arrow /></a>
+      </div>
+      <p>Back up your board first. A full installation erases local files.</p>
+    </div>
+    <figure class="session">
+      <figcaption class="caption">Terminal / Browser session</figcaption>
+      <pre><code>bench@xila:/$ <mark>ls /devices/gpio</mark>{"\n.\n..\npin0\npin1\npin2\npin3\nbench@xila:/$ "}</code></pre>
+    </figure>
+  </div>
+</section>
+
+<style>
+  section { padding-block: clamp(64px, 7.6vw, 116px); scroll-margin-top: 5rem; }
+  .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: center; gap: 8%; }
+  .home-hero { padding-block: clamp(44px, 5vw, 80px); }
+  .home-hero .spread { grid-template-columns: 1.07fr 1fr; gap: 2%; }
+  .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+  .identity { justify-content: space-between; margin-bottom: 30px; }
+  .identity p, figure, pre, dl, dd { margin: 0; }
+  .actions { margin-top: 32px; }
+  .upgrade { padding-left: 14px; border-left: 3px solid var(--xila-signal); }
+  h3 { margin: 24px 0 8px; font-size: 17px; }
+  ul { padding-inline-start: 20px; margin: 0; line-height: 1.8; }
+  h1 { margin: 0; font-size: clamp(38px, 4.23vw, 65px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
+  h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
+  p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
+  p.introduction { max-width: 46ch; color: var(--muted-foreground); }
+  p + .home-line, figure > .home-line, .source > .home-line { margin-top: 14px; }
+  .caption, figcaption, dt, code, .build, .selector, .result, .pins { font: 400 14px/1.6 var(--sl-font-mono); }
+  .caption { color: var(--muted-foreground); padding: 0 0 16px; }
+  .source, .session { background: var(--background); color: var(--foreground); padding: clamp(18px, 2.4vw, 40px); }
+  .source .caption, .session .caption { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  pre { margin-top: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { font-size: clamp(14px, 1.16vw, 18px); line-height: 1.9; }
+  #startup pre code, .session code { font-size: clamp(14px, 1.38vw, 21px); }
+  dl div { display: grid; grid-template-columns: minmax(92px, 23%) 1fr; border-bottom: 1px solid var(--border); padding-block: 18px; }
+  dt { color: var(--xila-signal-text); }
+  .verdict div { grid-template-columns: auto max-content; gap: 16px; }
+  .verdict dt { color: inherit; font: inherit; }
+  .verdict dd { font-family: var(--sl-font-mono); }
+  .verdict, .build, .timing { border-top: 1px solid var(--border); }
+  .timing { margin-top: 56px; padding-top: 40px; display: flex; align-items: center; gap: 6%; }
+  .timing strong { flex: none; font-size: clamp(68px, 8vw, 122px); letter-spacing: -.065em; line-height: 1; }
+  .timing small { font-size: .29em; letter-spacing: -.04em; }
+  .timing a { display: block; margin-top: 10px; }
+  a:not(.home-line,.home-button) { color: inherit; text-underline-offset: .25em; }
+  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 4px; }
+  fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+  .selector { display: flex; }
+  label { display: flex; flex: 1; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--border); padding: 12px 6px; cursor: pointer; }
+  label:has(:checked) { background: var(--foreground); color: var(--background); }
+  label:has(:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; z-index: 1; }
+  input { position: absolute; width: 1px; opacity: 0; }
+  .result { margin-top: 24px; }
+  :global(:root[data-xila-script]) .result b,
+  :global(:root[data-xila-script]) fieldset:has([value="0"]:checked) .result:last-child,
+  :global(:root[data-xila-script]) fieldset:has([value="1"]:checked) .result:not(:last-child) { display: none; }
+  .gauge { margin-block: 28px; }
+  .gauge span { float: right; }
+  .gauge div { height: 36px; margin-top: 10px; position: relative; background: repeating-linear-gradient(90deg, var(--border) 0 2px, transparent 2px 6px); }
+  .gauge div::before { content: ""; display: block; width: var(--request); height: 100%; background: var(--xila-signal); }
+  .gauge div::after { content: ""; position: absolute; inset: -6px auto -6px calc(var(--limit) - 2px); width: 2px; background: var(--foreground); }
+  .pins { display: flex; justify-content: space-around; gap: 6px; padding-block: 14px 36px; }
+  .pins div { display: grid; justify-items: center; gap: 7px; }
+  .pins div::before { content: ""; width: clamp(28px, 3.6vw, 50px); aspect-ratio: 1; border: 6px solid; outline: 1px solid var(--border); outline-offset: 5px; border-radius: 50%; margin-bottom: 10px; }
+  .reserved { color: var(--xila-signal-text); }
+  .reserved::before { background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 5px); }
+  .photo { text-align: center; }
+  .photo img { display: block; margin: auto; max-width: 100%; height: auto; }
+  .photo figcaption { margin-top: 12px; }
+  .build { display: grid; grid-template-columns: 1fr 1fr .5fr; gap: 6%; align-items: center; padding-block: 24px; }
+  .spread + .build { margin-top: 48px; }
+  meter { display: block; width: 100%; height: 22px; background: transparent; }
+  meter::-webkit-meter-bar { background: var(--border); border: none; border-radius: 0; }
+  meter::-webkit-meter-optimum-value { background: var(--xila-signal); }
+  meter::-moz-meter-bar { background: var(--xila-signal); }
+  .session { border: 1px solid var(--border); }
+  .session code::after { content: ""; display: inline-block; width: .56em; height: 1em; background: var(--xila-signal); vertical-align: middle; }
+  :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
+  :global(:root[data-datasheet="on"]) .home-hero .spread,
+  :global(:root[data-datasheet="on"]) .spread:has(.photo) { display: block; }
+  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: 36px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .gauge div::before { animation: fill .55s ease-out; transform-origin: left; }
+    @keyframes fill { from { transform: scaleX(0); } }
+  }
+  @media (max-width: 899px) {
+    .spread, .home-hero .spread, .build { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .home-wrap { max-width: 650px; }
+    h1 { font-size: clamp(29px, 8.6vw, 56px); }
+    .home-hero { padding-block: 26px; }
+    .home-hero .actions { margin-top: 20px; gap: 6px 16px; }
+    .home-hero .spread { gap: 16px; }
+    .home-hero .identity p { font-size: 13px; }
+    .identity { margin-bottom: 20px; gap: 4px; }
+    .timing { display: block; }
+    .timing strong { display: block; margin-bottom: 24px; }
+    .build { gap: 12px; }
+    .build br { display: none; }
+    .build div:first-child br { display: block; }
+
+    .selector, .result, .caption { font-size: 13px; }
+    .source .caption { font-size: clamp(11px, 3.2vw, 14px); }
+    #startup pre code { font-size: clamp(12px, 3.2vw, 16px); }
+    #startup mark { white-space: nowrap; }
+  }
+</style>
