@@ -1,7 +1,7 @@
 ---
 /*
- * The desktop navigation of the header: the "Documentation" menu, the
- * "Packages" link and the "Demonstration" menu. Header.astro places it in
+ * The desktop header links to Why Xila and Packages. It also contains
+ * the Documentation and Demonstration menus. Header.astro places it in
  * the middle column of the header grid, so it stays centered on the page.
  * Below 1024px it is hidden; the mobile menu keeps the flat `navLinks` of
  * astro.config.mjs.
@@ -18,6 +18,13 @@ const packagesState = navigationState(Astro.url.pathname, "/packages/");
 ---
 
 <nav class="header-nav" aria-label="Site">
+  <a
+    class="header-link"
+    href="/why-xila/"
+    aria-current={navigationState(Astro.url.pathname, "/why-xila/")}
+  >
+    Why Xila
+  </a>
   <HeaderMenu
     label="Documentation"
     listLabel="Documentation sections"

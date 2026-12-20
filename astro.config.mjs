@@ -99,6 +99,7 @@ export default defineConfig({
           // list, and SiteTitle.astro marks the current item in it: the
           // data-header-link attribute selects the items to mark.
           navLinks: [
+            { label: "Why Xila", link: "/why-xila/", attrs: headerLink },
             {
               label: "Documentation",
               link: "/documentation/",

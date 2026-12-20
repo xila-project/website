@@ -9,7 +9,7 @@
  * stored mode at once. The switch needs a script, so it stays hidden
  * without one. Without storage, the mode lasts until the page is left.
  *
- * The header has no room for the switch below 1100 pixels (68.75rem), so the
+ * The header has no room for the switch below 1152 pixels (72rem), so the
  * home page places a second switch in its first screen. `placement` selects
  * the widths at which each one shows.
  */
@@ -100,13 +100,13 @@ const { placement } = Astro.props;
     padding-inline: 0;
   }
 
-  @media (max-width: 68.74rem) {
+  @media (width < 72rem) {
     .datasheet-switch.header {
       display: none;
     }
   }
 
-  @media (min-width: 68.75rem) {
+  @media (min-width: 72rem) {
     .datasheet-switch.page {
       display: none;
     }

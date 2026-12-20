@@ -59,6 +59,10 @@ import ThemeSiteTitle from "starlight-theme-black/overrides/SiteTitle.astro";
   }
 
   @media (max-width: 1023px) {
+    .site-title-block :global(.site-title) {
+      min-height: 2.75rem;
+    }
+
     .site-title-block {
       --sl-nav-gap: 0.75rem;
     }
