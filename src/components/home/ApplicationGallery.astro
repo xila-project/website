@@ -1,0 +1,91 @@
+---
+import Screen from "../Screen.astro";
+import Arrow from "./Arrow.astro";
+
+import { examples } from "../../data/application-gallery";
+
+const source = "https://github.com/xila-project/applications/tree/main/executables/";
+---
+
+<section class="home-section not-content" aria-labelledby="gallery-title">
+  <div class="home-wrap">
+    <div class="home-spread">
+      <div>
+        <p class="home-kicker">Application gallery / Browser captures</p>
+        <h2 id="gallery-title">What can an application do?</h2>
+      </div>
+      <div class="controls home-script" data-gallery-controls>
+        <button type="button" aria-controls="application-examples" aria-label="Previous application"><Arrow /></button>
+        <button type="button" aria-controls="application-examples" aria-label="Next application"><Arrow /></button>
+      </div>
+    </div>
+    <a class="skip" href="#browser">Skip application examples</a>
+    <ul id="application-examples" aria-label="Application examples" tabindex="0">
+      {examples.map(([file, title, description, runtime = "WebAssembly"]) => (
+        <li>
+          <div class="home-pitch">
+            <Screen src={`/screens/${file}.webp`} alt={title + " in the browser example"} maximumScale={1} />
+          </div>
+          <small>{runtime}</small>
+          <a class="home-line" href={source + file.replaceAll("-", "_")}>{title} <Arrow /></a>
+          <p>{description}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="native">
+      <p><a href={source + "c_demo"}>Native C</a> / The <code>c_demo</code> program reads arguments and writes a file through the system table. The native example links it into the firmware.</p>
+      <p><a href={source + "transfer"}>Native Rust</a> / The optional <code>transfer</code> command exchanges files over the console with the permissions of the logged-in user.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const controls = document.querySelector("[data-gallery-controls]");
+  const list = document.getElementById("application-examples");
+  if (list instanceof HTMLElement && controls) {
+    const buttons = controls.querySelectorAll("button");
+    const update = () => {
+      buttons[0].setAttribute("aria-disabled", String(list.scrollLeft <= 1));
+      buttons[1].setAttribute("aria-disabled", String(list.scrollLeft + list.clientWidth >= list.scrollWidth - 1));
+    };
+    buttons.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-disabled") === "true") return;
+        const [first, second] = list.querySelectorAll("li");
+        list.scrollBy({ left: (second.offsetLeft - first.offsetLeft) * (index ? 1 : -1) });
+      });
+    });
+    list.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(list);
+    update();
+  }
+</script>
+
+<style>
+  section { padding-bottom: clamp(62px, 7vw, 100px); }
+  h2 { max-width: none; }
+  .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
+  .skip { color: inherit; }
+  button { width: 52px; height: 52px; color: var(--foreground); border: 1px solid var(--border); background: transparent; cursor: pointer; }
+  button:first-child { transform: rotate(180deg); }
+  button[aria-disabled="true"] { opacity: .42; cursor: default; }
+  button[aria-disabled="false"]:hover { background: var(--muted); }
+  :focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  ul { display: flex; gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0; padding: 38px 0 24px; list-style: none; scrollbar-color: var(--xila-signal) var(--muted); }
+  li { flex: 0 0 min(508px, 94%); min-width: 0; scroll-snap-align: start; }
+  small { display: block; color: var(--xila-signal-text); margin-top: 24px; font: 400 14px/1.5 var(--sl-font-mono); }
+  .home-line { font-size: 22px; }
+  .home-line:focus-visible { outline-offset: -2px; }
+  .native { display: flex; gap: 32px; margin-top: 32px; }
+  .native a { color: var(--foreground); font-weight: 600; }
+  :global(:root[data-datasheet="on"]) ul { flex-wrap: wrap; padding-top: 0; }
+  :global(:root[data-datasheet="on"]) li { flex: 1 1 300px; }
+  :global(:root[data-datasheet="on"]) .controls { display: none; }
+  @media (max-width: 760px) {
+    .native { flex-direction: column; gap: 16px; }
+    ul { padding-top: 20px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    ul { scroll-behavior: smooth; }
+  }
+</style>
