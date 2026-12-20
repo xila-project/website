@@ -25,6 +25,8 @@ const LOGIN = ["userName", "password", "newAccount", "shell"];
 const PROMPT_TIMEOUT = 15_000;
 const BOOT_TIMEOUT = 30_000;
 const PROGRAM_TIMEOUT = 300_000;
+// Silence that shows the board has answered every key sent before.
+const SETTLE_TIME = 300;
 const TIMEOUT = Symbol("timeout");
 
 export class BoardError extends Error {
@@ -50,6 +52,7 @@ export class BoardConsole {
       prompt: PROMPT_TIMEOUT,
       boot: BOOT_TIMEOUT,
       program: PROGRAM_TIMEOUT,
+      settle: SETTLE_TIME,
       ...timeouts,
     };
     this.buffer = "";
@@ -102,6 +105,26 @@ export class BoardConsole {
     }
   }
 
+  // Read until the board is silent for `timeouts.settle`, for at most
+  // `timeouts.prompt`.
+  async settle() {
+    const end = Date.now() + this.timeouts.prompt;
+    while (Date.now() < end) {
+      const quiet = Math.min(end, Date.now() + this.timeouts.settle);
+      if (!(await this.fill(quiet))) return;
+    }
+  }
+
+  // The keys that `logIn` sends to find the prompt can still be in transit
+  // when the first prompt appears, for example while the board starts. Each
+  // of them can make the board show another prompt. Answer only the last one,
+  // or the user name goes to an earlier prompt and the board refuses it.
+  async latestLoginPrompt(found) {
+    await this.settle();
+    for (let next; (next = await this.expect(LOGIN, 0));) found = next;
+    return found;
+  }
+
   async require(names, timeout) {
     const found = await this.expect(names, timeout);
     if (!found) throw new BoardError("The board did not answer.");
@@ -140,6 +163,7 @@ export class BoardConsole {
       found = await this.require(LOGIN, this.timeouts.boot);
     }
     for (let step = 0; step < 4; step += 1) {
+      found = await this.latestLoginPrompt(found);
       if (found.name === "newAccount") {
         throw new BoardError(
           "The board has no password yet. Create the account in a terminal first.",
@@ -160,7 +184,11 @@ export class BoardConsole {
     await this.write(`${password}\r`);
     const found = await this.require(["shell", "userName", "newAccount"]);
     if (found.name !== "shell") {
-      throw new BoardError("The board refused the user name or the password.");
+      // The shell does not echo a password, but never show one if it does.
+      const reply = readable(found.before).replaceAll(password, "…");
+      throw new BoardError(
+        `The board refused the user name or the password.${reply ? ` The board answered: ${reply}` : ""}`,
+      );
     }
     this.loggedIn = true;
   }

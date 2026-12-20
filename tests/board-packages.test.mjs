@@ -17,7 +17,7 @@ const digest = new Uint8Array(createHash("sha256").update(bytes).digest());
 async function session(options, userName = "tester", password = "secret") {
   const board = fakeBoard(options);
   const host = new BoardConsole(board.transport, {
-    timeouts: { probe: 50, prompt: 500, boot: 500, program: 500 },
+    timeouts: { probe: 50, prompt: 500, boot: 500, program: 500, settle: 20 },
   });
   await host.logIn(userName, password);
   return { board, host };
@@ -97,7 +97,18 @@ test("leaves the session of another user", async () => {
 });
 
 test("reports a refused password", async () => {
-  await assert.rejects(session({}, "tester", "wrong"), /refused the user name/);
+  await assert.rejects(
+    session({}, "tester", "wrong"),
+    /refused the user name or the password\. The board answered: Authentication failed: Invalid password/,
+  );
+});
+
+test("logs in after keys sent while the board starts", async () => {
+  // The probe and Control+C reach the board after its first prompt. Each one
+  // makes it ask again, so the page must answer the last prompt only.
+  const { board } = await session({ bootTime: 80 });
+  assert.equal(board.state, "shell");
+  assert.equal(board.userName, "tester");
 });
 
 test("enables a disabled transfer only on request", async () => {
