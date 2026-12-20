@@ -1,3 +1,4 @@
+import { xilaMarkdown } from "./scripts/documentation-markdown.mjs";
 import { remarkApiLinks } from "./scripts/remark-api-links.mjs";
 import { rehypeLinkIcons } from "./scripts/rehype-link-icons.mjs";
 import { remarkD2Preamble } from "./scripts/remark-d2-preamble.mjs";
@@ -190,5 +191,6 @@ export default defineConfig({
       },
     }),
     xilaSearch(),
+    xilaMarkdown(site),
   ],
 });
