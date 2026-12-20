@@ -24,6 +24,7 @@ export const links = {
   "/how-to/control-gpio-pins/": "analytics",
   "/how-to/setup-development/": "laptop",
   "/how-to/integrate-host/": "puzzle",
+  "/how-to/build-native/": "add-document",
   "/how-to/build-guest/": "add-document",
   "/how-to/add-shortcut/": "star",
   "/how-to/run-guest/": "mobile-android",
@@ -98,6 +99,10 @@ export const outlineIcons = new Set([
 
 // Icons that mark more than one page, with the common subject of the pages.
 export const sharedIcons = {
+  "add-document": {
+    subject: "building applications",
+    hrefs: ["/how-to/build-guest/", "/how-to/build-native/"],
+  },
   puzzle: {
     subject: "host integration",
     hrefs: ["/how-to/integrate-host/", "/reference/host/"],
