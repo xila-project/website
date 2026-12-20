@@ -196,27 +196,27 @@ const approaches = [
         maximumScale={1}
       />
     </div>
-    <table>
+    <table role="table">
       <caption class="sr-only">
         One way to deliver or load code on each system
       </caption>
-      <thead>
-        <tr>
-          <th scope="col">System</th>
-          <th scope="col">What you ship</th>
-          <th scope="col">Checks</th>
-          <th scope="col">Device action</th>
-          <th scope="col">Source</th>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">System</th>
+          <th scope="col" role="columnheader">What you ship</th>
+          <th scope="col" role="columnheader">Checks</th>
+          <th scope="col" role="columnheader">Device action</th>
+          <th scope="col" role="columnheader">Source</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {approaches.map(({ name, file, check, action, source, href }) => (
-          <tr>
-            <th scope="row">{name}</th>
-            <td>{file}</td>
-            <td>{check}</td>
-            <td>{action}</td>
-            <td>
+          <tr role="row">
+            <th scope="row" role="rowheader">{name}</th>
+            <td role="cell">{file}</td>
+            <td role="cell" data-label="Checks">{check}</td>
+            <td role="cell" data-label="Device action">{action}</td>
+            <td role="cell">
               <a
                 href={href}
                 class:list={{
@@ -407,6 +407,15 @@ const approaches = [
     td:nth-child(2) {
       margin-block: 0.375rem;
       font-weight: 500;
+    }
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font: 400 0.8125rem/1.5 var(--sl-font-mono);
+      color: var(--muted-foreground);
+    }
+    td[data-label] + td[data-label] {
+      margin-top: 0.5rem;
     }
     td a {
       display: inline-block;
