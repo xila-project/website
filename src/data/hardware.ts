@@ -11,7 +11,7 @@
 
 export interface TestedBoard {
   name: string;
-  /** Short name for narrow places, such as the milestone line. */
+  /** Short name for narrow places, such as the first screen. */
   shortName: string;
   processor: string;
   flash: string;
@@ -135,3 +135,6 @@ export const SERIAL_EXCERPT = {
     },
   ],
 };
+
+// WT32-SC01, Platforms 75cd32d. Mean of two local installs (package_manager#123).
+export const TILE_MERGE_CHECK = "183.6 ms";

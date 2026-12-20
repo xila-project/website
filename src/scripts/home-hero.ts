@@ -1,6 +1,6 @@
 /*
- * Behaviour of the first screen of the home page (decision records 0026 and
- * 0027): the tabs of the captures, the boot animation and the milestones.
+ * Behaviour of the first screen of the home page (decision records 0027 and
+ * 0033): the tabs of the captures and the boot animation.
  */
 import {
   CLOCKWISE_RANK,
@@ -11,7 +11,6 @@ import {
 } from "./bootsplash";
 import { connectTabs } from "./tabs";
 
-const MILESTONE_INTERVAL = 4600;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 export function startHomeHero() {
@@ -37,7 +36,7 @@ export function startHomeHero() {
       part.style.removeProperty("opacity");
     }
     delete root.dataset.bootsplash;
-    if (control) control.textContent = "Replay boot animation";
+    if (control) control.textContent = "Play boot animation";
   };
 
   const playBootsplash = () => {
@@ -67,9 +66,11 @@ export function startHomeHero() {
     draw(start);
   };
 
-  control?.addEventListener("click", () =>
-    root.dataset.bootsplash === "running" ? stopBootsplash() : playBootsplash(),
-  );
+  control?.addEventListener("click", () => {
+    if (root.dataset.bootsplash === "running") return stopBootsplash();
+    hero.querySelector<HTMLButtonElement>("#home-tab-desk")?.click();
+    playBootsplash();
+  });
 
   // A visitor who uses the captures wants the desk, not the animation.
   const tablist = hero.querySelector<HTMLElement>('[role="tablist"]');
@@ -78,40 +79,6 @@ export function startHomeHero() {
     '[role="tablist"], [role="tabpanel"]',
   ))
     element.addEventListener("focusin", stopBootsplash);
-
-  if (root.dataset.bootsplash === "waiting") playBootsplash();
-
-  // The milestones: every 4.6 seconds the first item moves to the end.
-  const ticker = hero.querySelector<HTMLElement>(".home-ticker");
-  const list = ticker?.querySelector("ul");
-  const pause = ticker?.querySelector<HTMLButtonElement>(".home-ticker-pause");
-  if (ticker && list && pause) {
-    pause.addEventListener("click", () =>
-      pause.setAttribute(
-        "aria-pressed",
-        String(pause.getAttribute("aria-pressed") !== "true"),
-      ),
-    );
-    setInterval(() => {
-      if (
-        !canMove() ||
-        document.hidden ||
-        pause.getAttribute("aria-pressed") === "true" ||
-        ticker.matches(":hover, :focus-within") ||
-        ticker.getBoundingClientRect().bottom <= 0 ||
-        !list.firstElementChild
-      )
-        return;
-      list.append(list.firstElementChild);
-      list.animate(
-        [
-          { opacity: 0.55, transform: "translateY(3px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 280 },
-      );
-    }, MILESTONE_INTERVAL);
-  }
 
   // Datasheet mode and reduced motion stop the animation at once.
   new MutationObserver(() => {

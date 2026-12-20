@@ -1,8 +1,7 @@
 ---
 /*
- * The first screen of the home page (decision record 0026): the headline,
- * three actions, the captures of the shell in tabs with the boot animation
- * (decision record 0027), and a line of milestones.
+ * Show the desktop immediately. Each measurement links to its test
+ * conditions below (decision record 0033).
  *
  * Hero.astro renders this component in place of the theme's hero on the home
  * page. The heading has the id of Starlight's page title, so the skip link
@@ -15,8 +14,7 @@ import XilaSymbol from "../XilaSymbol.astro";
 import Arrow from "./Arrow.astro";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
-import { NANO_33_BLE, STRESS_TESTS } from "../../data/hardware";
-import { registrySummary } from "../../data/registry-summary";
+import { NANO_33_BLE, STRESS_TESTS, TILE_MERGE_CHECK, WT32_SC01 } from "../../data/hardware";
 
 const captures = [
   {
@@ -47,21 +45,12 @@ const specifications = [
   "WAMR classic",
 ];
 
-const registry = await registrySummary();
-const [plusTest, classicTest] = STRESS_TESTS;
-const testMilestone = (test: (typeof STRESS_TESTS)[number]) =>
-  `${test.board.shortName} · ${test.keptRunning}/${test.starts} guest starts`;
-
-// The facts come from Supported hardware, the Story Writer README of the
-// Applications repository and Browser storage (decision record 0026).
-const milestones = [
-  registry && `${registry.packageCount} signed packages`,
-  testMilestone(plusTest),
-  `${NANO_33_BLE.shortName} · ${NANO_33_BLE.ram} RAM`,
-  "Story Writer · 260,000-parameter model in the browser",
-  testMilestone(classicTest),
-  "Browser disk · 16 MiB",
-].filter(Boolean);
+const classic = STRESS_TESTS.find((test) => test.board === WT32_SC01)!;
+const evidence = [
+  { value: NANO_33_BLE.ram, label: "RAM on the Nano 33 BLE", target: "hardware" },
+  { value: `${classic.keptRunning}/${classic.starts}`, label: "WT32-SC01 guests running until reboot", target: "tests" },
+  { value: TILE_MERGE_CHECK, label: "Tile Merge signature check", target: "packages" },
+];
 ---
 
 <section class="home-hero home-section not-content" aria-labelledby="_top">
@@ -69,16 +58,16 @@ const milestones = [
     <div class="home-hero-grid">
       <div class="home-hero-text">
         <p class="home-kicker home-pitch">
-          Open-source operating system in Rust
+          Open-source operating system for microcontrollers
         </p>
         <h1 id="_top" data-page-title>
           <span class="home-pitch"
-            >Give your ESP32 a desk job<span class="home-period">.</span></span
+            >A desktop on an <span class="home-processor">ESP32.</span></span
           ><span class="home-technical">Xila for microcontrollers</span>
         </h1>
         <p class="home-hero-lead home-pitch">
-          Xila runs WebAssembly applications on both WT32-SC01 boards. Try the
-          desktop in this tab. No board required.
+          Xila loads WebAssembly applications from the file system on both
+          WT32-SC01 boards. Change an application without rebuilding the firmware.
         </p>
         <p class="home-hero-specifications home-technical">
           {specifications.map((item, index) => (
@@ -172,40 +161,10 @@ const milestones = [
             class="home-control home-script"
             data-bootsplash-control
           >
-            Replay boot animation
+            Play boot animation
           </button>
           <span class="home-scope-size">480 × 320</span>
         </div>
-
-        {/*
-         * Decide before the captures are parsed whether the boot animation
-         * plays: once per browser session, never under reduced motion or in
-         * Datasheet mode. Without session storage it does not play. If the
-         * page script does not start it, the desk shows after 4 seconds.
-         */}
-        <script is:inline>
-          (() => {
-            const root = document.documentElement;
-            let play = false;
-            try {
-              play = sessionStorage.getItem("xila-bootsplash") === null;
-              sessionStorage.setItem("xila-bootsplash", "shown");
-            } catch {
-              play = false;
-            }
-            if (
-              play &&
-              root.dataset.datasheet !== "on" &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches
-            ) {
-              root.dataset.bootsplash = "waiting";
-              setTimeout(() => {
-                if (root.dataset.bootsplash === "waiting")
-                  delete root.dataset.bootsplash;
-              }, 4000);
-            }
-          })();
-        </script>
 
         <div class="home-captures">
           {captures.map(({ id, label, alt }, index) => (
@@ -247,26 +206,15 @@ const milestones = [
       </div>
     </div>
 
-    <div
-      class="home-ticker home-pitch"
-      role="region"
-      aria-label="Project milestones"
-    >
-      <button
-        type="button"
-        class="home-ticker-pause home-script"
-        aria-label="Pause milestones"
-        aria-pressed="false"
-        title="Pause or resume milestones"
-      >
-        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"
-          ><path class="home-ticker-pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"></path><path
-            class="home-ticker-play-icon"
-            d="M4 2v12l10-6Z"></path></svg
-        >
-      </button>
-      <ul>{milestones.map((milestone) => <li>{milestone}</li>)}</ul>
-    </div>
+    <nav class="home-evidence home-pitch" aria-label="Hardware evidence">
+      {evidence.map(({ value, label, target }) => (
+        <a href={`#home-${target}-title`}>
+          <strong>{value}</strong>
+          <span>{label}</span>
+          <Arrow />
+        </a>
+      ))}
+    </nav>
   </div>
 </section>
 
@@ -274,15 +222,16 @@ const milestones = [
   .home-hero-layout {
     display: flex;
     flex-direction: column;
-    gap: clamp(28px, 5svh, 56px);
+    --hero-inset: clamp(24px, 4svh, 52px);
+    gap: var(--hero-inset);
     min-height: calc(100svh - var(--sl-nav-height));
-    padding-block: clamp(24px, 5svh, 64px) 24px;
+    padding-block: var(--hero-inset);
   }
 
   .home-hero-grid {
     display: grid;
     flex: 1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(533px, 1fr);
     gap: 24px;
   }
 
@@ -290,6 +239,7 @@ const milestones = [
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
   }
 
   .home-hero-text .home-kicker {
@@ -297,23 +247,24 @@ const milestones = [
   }
 
   h1 {
-    max-width: 12ch;
+    max-width: 13ch;
     margin: 0;
     color: var(--foreground);
-    font-size: clamp(40px, 6.1vw, 88px);
+    font-size: clamp(40px, 6vw, 88px);
     font-weight: 600;
     line-height: 1.015;
     letter-spacing: -0.052em;
     text-wrap: balance;
   }
 
-  .home-period {
+  .home-processor {
+    white-space: nowrap;
     color: var(--xila-signal-text);
   }
 
   .home-hero-lead,
   .home-hero-specifications {
-    max-width: 38ch;
+    max-width: 43ch;
     margin: 26px 0 0;
     color: var(--muted-foreground);
     font-size: clamp(18px, 1.44vw, 22px);
@@ -344,7 +295,7 @@ const milestones = [
     justify-content: space-between;
     gap: 8px 24px;
     width: 100%;
-    margin-top: auto;
+    margin-top: 0;
   }
 
   /* The captures on paper with a dot grid and copper traces. */
@@ -355,10 +306,9 @@ const milestones = [
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     justify-items: center;
-    min-height: 540px;
+    min-height: 508px;
     padding: 8px 18px 14px;
     overflow: hidden;
-    border-radius: var(--xila-radius-large);
     background: var(--muted)
       radial-gradient(
         circle,
@@ -371,6 +321,15 @@ const milestones = [
 
   :global(:root[data-theme="dark"]) .home-hero-media {
     --home-wire: #515456;
+  }
+
+  @media (min-width: 1024px) {
+    .home-hero-media {
+      margin-block: calc(-1 * var(--hero-inset));
+      margin-right: calc(-1 * var(--home-gutter));
+      padding: 20px var(--home-gutter) 20px 24px;
+      border-left: 1px solid var(--border);
+    }
   }
 
   .home-traces {
@@ -460,10 +419,6 @@ const milestones = [
     transition: none;
   }
 
-  :global(:root[data-bootsplash="waiting"]) .home-bootsplash :global(g > *) {
-    opacity: 0;
-  }
-
   .home-selector {
     display: flex;
     gap: 4px;
@@ -501,116 +456,66 @@ const milestones = [
 
   [role="tab"]:focus-visible,
   [role="tabpanel"]:focus-visible,
-  .home-ticker-pause:focus-visible {
+  .home-evidence a:focus-visible {
     outline: 3px solid var(--xila-signal-text);
     outline-offset: 3px;
   }
 
-  /* The milestones: three at a time from 1024 pixels, then two, then one. */
-  .home-ticker {
-    display: flex;
+  .home-evidence {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 4vw, 64px);
+  }
+
+  .home-evidence a {
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 8px;
-    padding-block: 8px;
-    border-block: 1px solid var(--border);
+    grid-template-rows: auto 1fr;
+    gap: 4px 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    text-decoration: none;
   }
 
-  .home-ticker-pause {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: var(--xila-radius-control);
-    background: none;
+  .home-evidence strong {
     color: var(--foreground);
-    cursor: pointer;
+    font: 400 clamp(24px, 3vw, 44px) / 1.15 var(--sl-font-mono);
+    letter-spacing: -0.05em;
   }
 
-  .home-ticker-pause:hover {
-    background: var(--xila-hover);
+  .home-evidence :global(svg) {
+    grid-area: 1 / 2;
+    color: var(--xila-signal-text);
+    transform: rotate(90deg);
+    transition: translate var(--xila-duration) var(--xila-ease);
   }
 
-  .home-ticker-play-icon,
-  .home-ticker-pause[aria-pressed="true"] .home-ticker-pause-icon {
-    display: none;
+  .home-evidence a:hover {
+    border-color: var(--xila-signal);
   }
 
-  .home-ticker-pause[aria-pressed="true"] .home-ticker-play-icon {
-    display: inline;
-  }
-
-  .home-ticker ul {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    gap: 10px 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--foreground);
-    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
-  }
-
-  .home-ticker li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-  }
-
-  .home-ticker li::before {
-    content: "";
-    flex: none;
-    width: 7px;
-    height: 7px;
-    background: var(--xila-signal);
-  }
-
-  /*
-   * With the page script, the line shows the first items and the script
-   * moves the first item to the end. Under reduced motion, the line shows
-   * every item and does not move.
-   */
   @media (prefers-reduced-motion: no-preference) {
-    :global(:root[data-xila-script]) .home-ticker ul {
-      flex-wrap: nowrap;
-    }
-
-    :global(:root[data-xila-script]) .home-ticker li:nth-child(n + 4) {
-      display: none;
-    }
-
-    @media (max-width: 1023px) {
-      :global(:root[data-xila-script]) .home-ticker li:nth-child(n + 3) {
-        display: none;
-      }
-    }
-
-    @media (max-width: 719px) {
-      :global(:root[data-xila-script]) .home-ticker li:nth-child(n + 2) {
-        display: none;
-      }
-
-      :global(:root[data-xila-script]) .home-ticker ul {
-        justify-content: flex-start;
-        padding-left: 8px;
-      }
+    .home-evidence a:hover :global(svg) {
+      translate: 0 4px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .home-ticker-pause,
     [data-bootsplash-control] {
       display: none;
     }
   }
 
   @media (min-width: 1024px) and (max-width: 1199px) {
-    .home-hero-grid {
-      grid-template-columns: 5fr 7fr;
+    h1 {
+      font-size: clamp(48px, 5vw, 60px);
+    }
+
+    .home-hero-actions {
+      flex-direction: column;
     }
   }
 
@@ -660,7 +565,7 @@ const milestones = [
     }
 
     h1 {
-      max-width: 14ch;
+      max-width: 16ch;
       font-size: clamp(36px, 11.45vw, 62px);
       line-height: 1.04;
     }
@@ -692,6 +597,15 @@ const milestones = [
       padding: 4px 4px 6px;
     }
 
+    .home-hero-source {
+      gap: 4px;
+    }
+
+    .home-hero-source .home-line {
+      font-size: var(--xila-text-label);
+      gap: 4px;
+    }
+
     .home-scope {
       font-size: 12px;
     }
@@ -717,13 +631,25 @@ const milestones = [
       inset-inline: 4px;
     }
 
-    .home-ticker {
+    .home-evidence {
+      grid-template-columns: 1fr;
       gap: 0;
-      padding: 0;
+      padding-block: 12px;
     }
 
-    .home-ticker ul {
+    .home-evidence a {
+      grid-template-columns: 6rem 1fr auto;
+      grid-template-rows: auto;
+      padding-block: 12px;
       font-size: var(--xila-text-label);
+    }
+
+    .home-evidence strong {
+      font-size: 18px;
+    }
+
+    .home-evidence :global(svg) {
+      grid-column: 3;
     }
   }
 
