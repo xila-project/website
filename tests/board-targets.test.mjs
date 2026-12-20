@@ -9,7 +9,6 @@ import {
   CHIPS,
   architectureOfTarget,
   boardsOfDevice,
-  compareChip,
   devicesOfManifest,
   findBoard,
   firstAvailableBoard,
@@ -77,26 +76,6 @@ test("takes the boards with release files from the target list", () => {
   assert.equal(BOARDS["nano-33-ble"].bootloader, false);
   assert.equal(BOARDS["wt32-sc01-plus"].name, "WT32-SC01 Plus");
   assert.equal(findBoard("esp32-c3-devkitm-1").release, undefined);
-});
-
-test("compares the detected chip with the chip of the board", () => {
-  assert.deepEqual(compareChip("wt32-sc01-plus", "esp32-s3"), {
-    match: true,
-    expected: "esp32-s3",
-    detected: "esp32-s3",
-  });
-  assert.deepEqual(compareChip("wt32-sc01", "esp32-s3"), {
-    match: false,
-    expected: "esp32",
-    detected: "esp32-s3",
-  });
-  assert.equal(compareChip("nano-33-ble", "nRF52840").match, true);
-  assert.deepEqual(compareChip("wt32-sc01", "esp32-h2"), {
-    match: false,
-    expected: "esp32",
-    detected: undefined,
-  });
-  assert.throws(() => compareChip("unknown-board", "esp32"));
 });
 
 test("finds the boards of a USB device in the manifests", () => {

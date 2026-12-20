@@ -197,23 +197,6 @@ export function firstAvailableBoard(tree) {
   return undefined;
 }
 
-/**
- * Compares the chip that nanoflash detected with the chip of the selected
- * board. Returns `match` with the two chips, and `detected` undefined when
- * the chip is not in the list.
- */
-export function compareChip(boardIdentifier, detectedName) {
-  const board = findBoard(boardIdentifier);
-  if (!board) throw new Error(`unknown board "${boardIdentifier}"`);
-  const name = String(detectedName ?? "").toLowerCase();
-  const detected = CHIPS.find((chip) => chip.identifier === name);
-  return {
-    match: detected?.identifier === board.chip,
-    expected: board.chip,
-    detected: detected?.identifier,
-  };
-}
-
 /** The `vendor:product` key of a USB identity, in hexadecimal. */
 export function usbKey(vendor, product) {
   const hex = (value) => Number(value).toString(16).padStart(4, "0");
