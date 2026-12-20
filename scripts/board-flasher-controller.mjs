@@ -288,7 +288,7 @@ export function createFlasherController({
       if (!snapshot().connectEnabled) return;
       try {
         const port = await requestPort(filtersOf(data, state.selected));
-        if (port) connected(port);
+        if (port && !state.busy) connected(port);
       } catch (error) {
         fail(error);
       }
