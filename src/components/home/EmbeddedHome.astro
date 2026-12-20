@@ -22,6 +22,9 @@ const builds = [
     image: 2822176, partition: 4194304, ram: 236572 },
 ];
 const bytes = (value: number) => value.toLocaleString("en-US");
+// Extended IO connector J5 of the WT32-SC01 Plus, pins 1 to 8 (platforms gpio.rs and README).
+const connector = [["+5 V", ""], ["GND", ""], ["10", "GPIO"], ["11", "PWM"], ["12", "GPIO"], ["13", "GPIO"], ["14", "GPIO"], ["21", "GPIO"]];
+const tutorial = "/tutorials/first-application/";
 ---
 
 <section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
@@ -32,7 +35,7 @@ const bytes = (value: number) => value.toLocaleString("en-US");
         <DatasheetSwitch placement="page" />
       </div>
       <h1 id="_top" data-page-title>Install and update signed applications on a microcontroller <span>without reflashing the firmware.</span></h1>
-      <p class="introduction">Xila runs WebAssembly applications from the file system. Replace the Dashboard package to update a WT32-SC01 Plus that displays Grafana panels.</p>
+      <p class="introduction">Xila runs WebAssembly applications from the file system. Flash a WT32-SC01 Plus once with file transfer. Then copy each signed package and install it from the shell.</p>
       <div class="actions">
         <a class="home-button" href="#startup">See the startup file <Arrow /></a>
         <a class="home-line" href="#browser">Try it in your browser <Arrow /></a>
@@ -48,16 +51,16 @@ const bytes = (value: number) => value.toLocaleString("en-US");
       <p class="home-kicker">01 / Startup</p>
       <h2 id="startup-heading">Choose what your device boots.</h2>
       <p>Set the application and its account in one file. Only root can change it.</p>
-      <p>This example assumes you installed Dashboard and created the <code>panel</code> account. At startup, Xila runs the application as that user.</p>
+      <p>This example assumes you installed the package of the <a href={tutorial}>first application tutorial</a> and created the <code>panel</code> account. At startup, Xila runs the application as that user.</p>
       <a class="home-line" href={platforms + "/firmware/startup_application/README.md"}>Read the startup rules <Arrow /></a>
     </div>
     <figure>
       <div class="source home-ink">
-        <div class="caption">/configuration/system/startup.json</div>
-        <pre><code>{'{\n  "shortcut": '}<mark>"dev.xila.dashboard/main"</mark>{',\n  "user": '}<mark>"panel"</mark>{'\n}'}</code></pre>
+        <div class="caption">/configuration/<wbr />system/<wbr />startup.json</div>
+        <pre><code>{'{\n  "shortcut": '}<mark>"io.github.example.<wbr /><span>hello-xila/main"</span></mark>{',\n  "user": '}<mark>"panel"</mark>{'\n}'}</code></pre>
       </div>
       <dl>
-        <div><dt>shortcut</dt><dd>Select the main shortcut in the Dashboard bundle.</dd></div>
+        <div><dt>shortcut</dt><dd>Select the main shortcut in the bundle of the package.</dd></div>
         <div><dt>user</dt><dd>Use an existing account. Xila never falls back to root.</dd></div>
       </dl>
     </figure>
@@ -70,10 +73,10 @@ const bytes = (value: number) => value.toLocaleString("en-US");
       <div>
         <p class="home-kicker">02 / Package signatures</p>
         <h2 id="keys">Who can replace an application?</h2>
-        <p>For a registry install, Xila uses the pinned root key to verify the list of authorized repository keys. Each signed registry entry specifies the key for one package version.</p>
-        <p>To rotate a package key, sign the change with the previous key. Other packages keep their keys.</p>
-        <p>When the same registry offers a newer version, run this command in the Xila shell. The upgrade preserves user data.</p>
-        <pre class="upgrade"><code>sudo package upgrade dev.xila.dashboard</code></pre>
+        <p>A local installation pins the public key that you give. An upgrade needs the same key. To change the key, also give the rotation record that the previous key signed.</p>
+        <p>Run this command in the Xila shell. The upgrade preserves user data.</p>
+        <pre class="upgrade"><code>sudo package upgrade /temporary/HelloXila.xpk <span>--public-key</span> /temporary/public.key</code></pre>
+        <p>A registry installation downloads the archive over verified HTTPS. On the Plus, that needs a TLS build, which does not fit the 4,194,304-byte factory partition yet (<a href={project + "/platforms/issues/186"}>platforms#186</a>).</p>
         <a class="home-line" href={programs + "/package/README.md#L32-L73"}>Trace the installer checks <Arrow /></a>
       </div>
       <div>
@@ -86,25 +89,29 @@ const bytes = (value: number) => value.toLocaleString("en-US");
         <p>Xila then checks the package signature and file hashes. Each time it loads an installed WebAssembly executable, it checks the bytes against the installed manifest.</p>
       </div>
     </div>
-    <aside class="timing">
-      <strong>3.39 <small>seconds</small></strong>
-      <div>Mean installation time for a local 46,080-byte Tile Merge 0.1.0 archive on WT32-SC01. Two runs with a pinned package key. No registry request.
+    <div class="timing">
+      <strong>3.39 <small>to</small> 7.86 <small>s</small></strong>
+      <div>Mean local installation time on a WT32-SC01: 46,080-byte Tile Merge archive, then 239,104-byte Dashboard archive. The time grows with the archive. Test firmware installed at boot, two runs, pinned package key, no registry request. The Plus was not measured.
         <a href={project + "/package_manager/issues/123"}>Measurement, 9 December 2026, revision 75cd32d</a>
       </div>
-    </aside>
+    </div>
   </div>
 </section>
 
 <section class="home-section home-ink not-content" aria-labelledby="limits">
-  <div class="home-wrap spread">
+  <div class="home-wrap">
+    <div class="spread">
     <div>
       <p class="home-kicker">03 / WebAssembly limits</p>
       <h2 id="limits">Will this module fit?</h2>
+    </div>
+    <div>
       <p>Each guest has separate limits for its module and linear memory. Try a {moduleSize} KiB module that requests {memoryRequest} KiB of initial memory. Both boards in this example have external RAM registered.</p>
       <p>Passing these two checks does not reserve memory. Xila also rejects guests that use an identity granted by <code>sudo</code>.</p>
       <a class="home-line" href={platforms + "/documentation/decisions/0043-bound-webassembly-launch-memory.md"}>Check the launch rules <Arrow /></a>
     </div>
-    <fieldset>
+    </div>
+    <fieldset data-limits>
       <legend class="caption">Example / Select a board</legend>
       <div class="selector home-script">
         {boards.map((board, index) => (
@@ -112,7 +119,7 @@ const bytes = (value: number) => value.toLocaleString("en-US");
         ))}
       </div>
       {boards.map(board => (
-        <div class="result" role="status">
+        <div class="result">
           <b>{board.name}</b>
           {[
             { label: "Module", request: moduleSize, limit: 512 },
@@ -120,12 +127,13 @@ const bytes = (value: number) => value.toLocaleString("en-US");
           ].map(({ label, request, limit }) => (
             <div class="gauge">
               {label} <span>{request} / {bytes(limit)} KiB</span>
-              <div style={`--request:${100 * request / boards[1].memory}%;--limit:${100 * limit / boards[1].memory}%`}></div>
+              <div style={`--request:${100 * request / boards[1].memory}%;--limit:${100 * limit / boards[1].memory}%;--within:${100 * Math.min(1, limit / request)}%`}></div>
             </div>
           ))}
-          <strong>{memoryRequest <= board.memory ? "Within these two limits" : `Over the memory limit by ${memoryRequest - board.memory} KiB`}</strong>
+          <strong class:list={{over: memoryRequest > board.memory}}>{memoryRequest <= board.memory ? "Within these two limits" : `Over the memory limit by ${memoryRequest - board.memory} KiB`}</strong>
         </div>
       ))}
+      <p class="announcement" role="status"></p>
     </fieldset>
   </div>
 </section>
@@ -135,17 +143,18 @@ const bytes = (value: number) => value.toLocaleString("en-US");
     <div>
       <p class="home-kicker">04 / Device files</p>
       <h2 id="pins">Ask the board which pins you can use.</h2>
-      <p>Hardware Lab lists the files in <code>/devices/gpio</code>. It opens each line for reading and asks the driver what the line supports.</p>
-      <p>The same file interface lets Hardware Lab drive an output. The board decides which pins to expose. On the Plus, the CAN bus reserves pins 14 and 21 when you enable it.</p>
+      <p>Hardware Lab lists the files in <code>/devices/gpio</code>. It opens each line for reading and asks the driver what the line supports. It is not in the registry yet: build it from source.</p>
+      <p>The same file interface lets Hardware Lab drive an output. The board decides which pins to expose.</p>
       <a class="home-line" href={programs + "/hardware_lab/src/line.rs#L62-L94"}>Read the Rust application <Arrow /></a>
     </div>
     <figure>
-      <div class="caption">WT32-SC01 Plus / CAN on, 1-Wire off</div>
-      <div class="pins">
-        {[10, 12, 13, 14, 21].map(pin => (
-          <div class:list={{reserved: pin >= 14}}>{pin}<span>{pin >= 14 ? "CAN" : "GPIO"}</span></div>
+      <div class="caption">WT32-SC01 Plus / Extended IO connector J5</div>
+      <ol class="connector" aria-label="Connector pins 1 to 8">
+        {connector.map(([signal, role]) => (
+          <li class:list={{reserved: signal === "14" || signal === "21", power: !role}}>{signal}<span>{role}</span></li>
         ))}
-      </div>
+      </ol>
+      <p class="legend">Hatched: the <code>can</code> firmware feature reserves GPIO 14 and 21 for the CAN bus.</p>
       <div class="source home-ink">
         <div class="caption">Hardware Lab / line.rs</div>
         <pre><code>let reported: CapabilitiesAbi ={"\n  "}control(file, <mark>GET_CAPABILITIES</mark>, VERSION)?;</code></pre>
@@ -193,15 +202,17 @@ const bytes = (value: number) => value.toLocaleString("en-US");
   <div class="home-wrap spread">
     <div>
       <p class="home-kicker">06 / Developer tools</p>
-      <h2 id="tools">List installed packages from your computer.</h2>
-      <p>Run the build command in your application project. To list installed packages on a board, use firmware with <code>development_transfer</code>.</p>
+      <h2 id="tools">Build, copy, install.</h2>
+      <p>The default firmware has the installer but not the file transfer. Build the board firmware once with the <code>development_transfer</code> feature.</p>
       <p>Log in and run <code>sudo transfer enable</code> on the board. Disconnect the terminal at an empty prompt. Leave the session open. Set <code>PORT</code> to the serial port on your computer.</p>
       <a class="home-line" href={project + "/tools/blob/main/README.md#L89-L127"}>Prepare the connection <Arrow /></a>
     </div>
     <div class="source home-ink">
-      <div class="caption">On your computer</div>
-      <pre><code><mark>$</mark> xila package build .{"\n\n"}<mark>$</mark> xila device --port "$PORT" run package -- list</code></pre>
-      <a class="home-line" href="/tutorials/first-application/">Write your first application <Arrow /></a>
+      <div class="caption">On your computer, in the project of the tutorial</div>
+      <pre><code><mark>$</mark> xila package build . <span>--signing-key</span> ../hello-xila-keys/private.seed <span>--output</span> target/HelloXila.xpk{"\n"}<mark>$</mark> xila device <span>--port</span> "$PORT" push target/HelloXila.xpk /temporary/HelloXila.xpk{"\n"}<mark>$</mark> xila device <span>--port</span> "$PORT" push ../hello-xila-keys/public.key /temporary/public.key</code></pre>
+      <div class="caption">Then in the Xila shell of the board</div>
+      <pre><code><mark>$</mark> sudo package install /temporary/HelloXila.xpk <span>--public-key</span> /temporary/public.key</code></pre>
+      <a class="home-line" href={tutorial}>Write your first application <Arrow /></a>
     </div>
   </div>
 </section>
@@ -211,7 +222,7 @@ const bytes = (value: number) => value.toLocaleString("en-US");
 <section id="browser" class="home-section home-ink not-content" aria-labelledby="try">
   <div class="home-wrap spread">
     <div>
-      <p class="home-kicker">07 / Browser demonstration</p>
+      <p class="home-kicker">08 / Browser demonstration</p>
       <h2 id="try">Find four virtual pins.</h2>
       <p>Create a local account on a fresh disk. Open Terminal and run <code>ls /devices/gpio</code>. The graphical shell is for demonstration and development only.</p>
       <p class="home-pitch">The wiring is virtual. This time you can blame the software.</p>
@@ -228,11 +239,18 @@ const bytes = (value: number) => value.toLocaleString("en-US");
   </div>
 </section>
 
+<script>
+  // Announce the result of the selected board in one live region.
+  const limits = document.querySelector("[data-limits]");
+  limits?.addEventListener("change", ({ target }) => limits.querySelector(".announcement")!.textContent =
+    limits.querySelectorAll(".result strong")[Number((target as HTMLInputElement).value)].textContent);
+</script>
+
 <style>
   section { padding-block: clamp(64px, 7.6vw, 116px); scroll-margin-top: 5rem; }
-  .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: center; gap: 8%; }
+  .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: 8%; }
   .home-hero { padding-block: clamp(44px, 5vw, 80px); }
-  .home-hero .spread { grid-template-columns: 1.07fr 1fr; gap: 2%; }
+  .home-hero .spread { grid-template-columns: 1.07fr 1fr; gap: 2%; align-items: center; }
   .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
   .identity { justify-content: space-between; margin-bottom: 30px; }
   .identity p, figure, pre, dl, dd { margin: 0; }
@@ -245,11 +263,13 @@ const bytes = (value: number) => value.toLocaleString("en-US");
   p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p.introduction { max-width: 46ch; color: var(--muted-foreground); }
   p + .home-line, figure > .home-line, .source > .home-line { margin-top: 14px; }
-  .caption, figcaption, dt, code, .build, .selector, .result, .pins { font: 400 14px/1.6 var(--sl-font-mono); }
+  .caption, figcaption, dt, code, .build, .selector, .result, .connector { font: 400 14px/1.6 var(--sl-font-mono); }
   .caption { color: var(--muted-foreground); padding: 0 0 16px; }
   .source, .session { background: var(--background); color: var(--foreground); padding: clamp(18px, 2.4vw, 40px); }
+  pre + .caption { margin-top: 28px; }
   .source .caption, .session .caption { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
   pre { margin-top: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre span { white-space: nowrap; }
   pre code { font-size: clamp(14px, 1.16vw, 18px); line-height: 1.9; }
   #startup pre code, .session code { font-size: clamp(14px, 1.38vw, 21px); }
   dl div { display: grid; grid-template-columns: minmax(92px, 23%) 1fr; border-bottom: 1px solid var(--border); padding-block: 18px; }
@@ -264,7 +284,7 @@ const bytes = (value: number) => value.toLocaleString("en-US");
   .timing a { display: block; margin-top: 10px; }
   a:not(.home-line,.home-button) { color: inherit; text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 4px; }
-  fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+  fieldset { min-width: 0; border: 0; margin: 48px 0 0; padding: 0; }
   .selector { display: flex; }
   label { display: flex; flex: 1; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--border); padding: 12px 6px; cursor: pointer; }
   label:has(:checked) { background: var(--foreground); color: var(--background); }
@@ -272,18 +292,24 @@ const bytes = (value: number) => value.toLocaleString("en-US");
   input { position: absolute; width: 1px; opacity: 0; }
   .result { margin-top: 24px; }
   :global(:root[data-xila-script]) .result b,
-  :global(:root[data-xila-script]) fieldset:has([value="0"]:checked) .result:last-child,
-  :global(:root[data-xila-script]) fieldset:has([value="1"]:checked) .result:not(:last-child) { display: none; }
+  :global(:root[data-xila-script]) fieldset:has([value="0"]:checked) .result + .result,
+  :global(:root[data-xila-script]) fieldset:has([value="1"]:checked) .result:has(+ .result) { display: none; }
   .gauge { margin-block: 28px; }
   .gauge span { float: right; }
   .gauge div { height: 36px; margin-top: 10px; position: relative; background: repeating-linear-gradient(90deg, var(--border) 0 2px, transparent 2px 6px); }
-  .gauge div::before { content: ""; display: block; width: var(--request); height: 100%; background: var(--xila-signal); }
+  .gauge div::before { content: ""; display: block; width: var(--request); height: 100%; background: linear-gradient(90deg, var(--foreground) var(--within), transparent 0), repeating-linear-gradient(135deg, var(--xila-signal) 0 3px, transparent 3px 7px); }
+  .result strong { color: var(--foreground); }
+  .result .over { color: var(--xila-signal-text); }
+  .announcement:not(:focus) { position: absolute; clip-path: inset(50%); margin: 0; }
   .gauge div::after { content: ""; position: absolute; inset: -6px auto -6px calc(var(--limit) - 2px); width: 2px; background: var(--foreground); }
-  .pins { display: flex; justify-content: space-around; gap: 6px; padding-block: 14px 36px; }
-  .pins div { display: grid; justify-items: center; gap: 7px; }
-  .pins div::before { content: ""; width: clamp(28px, 3.6vw, 50px); aspect-ratio: 1; border: 6px solid; outline: 1px solid var(--border); outline-offset: 5px; border-radius: 50%; margin-bottom: 10px; }
+  .connector { display: grid; grid-template-columns: repeat(8, 1fr); list-style: none; margin: 0; padding: 18px 6px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--muted); }
+  .connector li { display: grid; justify-items: center; gap: 6px; margin: 0; }
+  .connector li::before { content: ""; width: min(30px, 80%); aspect-ratio: 1; border: 2px solid; background: radial-gradient(currentColor 28%, transparent 31%); margin-bottom: 4px; }
+  .connector span { color: var(--muted-foreground); font-size: 12px; }
+  .power { color: var(--muted-foreground); }
   .reserved { color: var(--xila-signal-text); }
-  .reserved::before { background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 5px); }
+  .connector .reserved::before { background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 5px); }
+  .legend { font-size: 14px; color: var(--muted-foreground); }
   .photo { text-align: center; }
   .photo img { display: block; margin: auto; max-width: 100%; height: auto; }
   .photo figcaption { margin-top: 12px; }
@@ -298,7 +324,7 @@ const bytes = (value: number) => value.toLocaleString("en-US");
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
   :global(:root[data-datasheet="on"]) .home-hero .spread,
   :global(:root[data-datasheet="on"]) .spread:has(.photo) { display: block; }
-  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: 36px; }
+  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: clamp(26px, 6vw, 36px); }
   @media (prefers-reduced-motion: no-preference) {
     .gauge div::before { animation: fill .55s ease-out; transform-origin: left; }
     @keyframes fill { from { transform: scaleX(0); } }
@@ -321,6 +347,5 @@ const bytes = (value: number) => value.toLocaleString("en-US");
     .selector, .result, .caption { font-size: 13px; }
     .source .caption { font-size: clamp(11px, 3.2vw, 14px); }
     #startup pre code { font-size: clamp(12px, 3.2vw, 16px); }
-    #startup mark { white-space: nowrap; }
   }
 </style>
