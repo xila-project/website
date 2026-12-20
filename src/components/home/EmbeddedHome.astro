@@ -6,6 +6,7 @@ import Arrow from "./Arrow.astro";
 import PackageJourney from "./PackageJourney.astro";
 import ProductScreens from "./ProductScreens.astro";
 import Screen from "../Screen.astro";
+import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 
@@ -138,6 +139,7 @@ const targets = [
         <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
       </div>
     </div>
+      <p>Are you building a device with Xila? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
     <div class="home-pitch"><Screen src="/screens/desk.webp" alt="Application shortcuts in the Xila graphical shell" maximumScale={1} /></div>
   </div>
 </section>
