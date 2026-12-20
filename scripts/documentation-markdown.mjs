@@ -89,15 +89,36 @@ function expandTabs(article) {
 function linkDiagrams(article, url) {
   for (const diagram of selectAll(".diagram", article)) {
     const title = select("svg title", diagram);
-    if (title)
-      diagram.children = [
-        {
-          type: "element",
-          tagName: "a",
-          properties: { href: url },
-          children: [{ type: "text", value: "Diagram: " + toString(title) }],
-        },
-      ];
+    if (!title) throw new Error(`Missing diagram title in ${url}`);
+    diagram.children = [
+      {
+        type: "element",
+        tagName: "a",
+        properties: { href: url },
+        children: [{ type: "text", value: "Diagram: " + toString(title) }],
+      },
+    ];
+  }
+}
+
+// Keep warnings visible: an aside becomes a quotation that starts with its
+// title in bold, for example "**Caution:**".
+function quoteAsides(article, url) {
+  for (const aside of selectAll("aside.starlight-aside", article)) {
+    const title = select(".starlight-aside__title", aside);
+    if (!title) throw new Error(`Missing aside title in ${url}`);
+    title.tagName = "p";
+    title.properties = {};
+    title.children = [
+      {
+        type: "element",
+        tagName: "strong",
+        properties: {},
+        children: [{ type: "text", value: `${toString(title).trim()}:` }],
+      },
+    ];
+    aside.tagName = "blockquote";
+    aside.properties = {};
   }
 }
 
@@ -106,6 +127,7 @@ export function articleMarkdown(html, page) {
   if (!article) throw new Error(`Missing article in ${page.url}`);
   expandTabs(article);
   linkDiagrams(article, page.url);
+  quoteAsides(article, page.url);
   for (const node of selectAll(
     "script, style, svg, button, .copy, .sl-anchor-link, .sr-only, .tablist-wrapper, [data-flasher-tool], .demonstration, [data-package-catalog]",
     article,

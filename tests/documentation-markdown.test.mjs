@@ -24,3 +24,21 @@ test("Markdown keeps tab labels, commands, tables and resolved links without pag
   assert.ok(markdown.includes("[Pin](https://example.org/reference/#pin)"));
   assert.doesNotMatch(markdown, /Menu|Anchor|script|comment/);
 });
+
+test("Markdown keeps warnings as quotations and refuses a diagram without a title", () => {
+  const html = `<div class="sl-markdown-content">
+ <aside aria-label="Caution" class="starlight-aside starlight-aside--caution"><p class="starlight-aside__title" aria-hidden="true"><svg aria-hidden="true"></svg>Caution</p><div class="starlight-aside__content"><p>Install erases the board.</p></div></aside>
+ </div>`;
+  assert.match(
+    articleMarkdown(html, page),
+    /> \*\*Caution:\*\*\n>\n> Install erases the board\./,
+  );
+  assert.throws(
+    () =>
+      articleMarkdown(
+        `<div class="sl-markdown-content"><div class="diagram"><svg></svg></div></div>`,
+        page,
+      ),
+    /Missing diagram title/,
+  );
+});
