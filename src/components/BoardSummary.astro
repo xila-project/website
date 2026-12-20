@@ -1,20 +1,20 @@
 ---
 /*
  * The compact card of the selected board in the board flasher (decision
- * record 0040): its drawing, name, chip, Rust target and the features of the
+ * record 0045): its drawing, name, chip, Rust target and the features of the
  * default build. The values come from the same data as the hardware page.
  */
 import BoardIllustration from "./BoardIllustration.astro";
-import { findBoard, findChip } from "../../scripts/board-targets.mjs";
+import { ARCHITECTURES, findBoard, findChip } from "../../scripts/board-targets.mjs";
 import { BOARD_PROFILES, boardFeatureNames } from "../data/hardware";
 
 const { board, titleId } = Astro.props;
 const description = findBoard(board)!;
 const chip = findChip(description.chip)!;
 const profile = BOARD_PROFILES[board];
-const architecture = { xtensa: "Xtensa", riscv: "RISC-V", arm: "Arm" }[
-  description.architecture as "xtensa" | "riscv" | "arm"
-];
+const architecture = ARCHITECTURES.find(
+  (entry) => entry.identifier === description.architecture,
+)!.name;
 ---
 
 <div class="summary-frame"><div class="summary">

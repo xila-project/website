@@ -2,13 +2,16 @@
 /*
  * The target picker of the board flasher (decision record 0045): a search
  * field with a list of boards, grouped by chip, and one filter button for each
- * architecture. It follows the ARIA combobox pattern with a listbox popup.
- * Without JavaScript the list stays on the page as a plain list.
+ * architecture. With JavaScript it follows the ARIA combobox pattern with a
+ * listbox popup: the script shows the field and sets the combobox, listbox and
+ * option roles. Without JavaScript the server markup is a plain list of the
+ * boards with no role and no field, because nothing in it could operate.
  *
  * The state is a group of radio buttons that the script keeps in sync, so
  * FlasherDevice.astro and the selection by URL fragment need no knowledge of
  * the picker. A board without files in the release is in the list, tagged
- * "Coming soon", and cannot be selected.
+ * "Coming soon". The arrow keys reach it, so that a screen reader announces
+ * it as unavailable, and it cannot be selected.
  */
 const { tree, selected } = Astro.props;
 const boards = tree.flatMap((architecture: any) =>
@@ -35,22 +38,19 @@ const boards = tree.flatMap((architecture: any) =>
     <input
       id="flasher-picker-input"
       type="text"
-      role="combobox"
-      aria-expanded="false"
-      aria-controls="flasher-picker-list"
-      aria-autocomplete="list"
+      hidden
       autocomplete="off"
       spellcheck="false"
       placeholder="Search by board, chip, architecture or target"
       data-picker-control
       data-input
     />
-    <div class="picker-list" id="flasher-picker-list" role="listbox" aria-labelledby="flasher-picker-label" data-list>
+    <div class="picker-list" id="flasher-picker-list" data-list>
       {
         tree.flatMap((architecture: any) =>
           architecture.chips.map((chip: any) => (
-            <div class="picker-group" role="group" aria-labelledby={`flasher-group-${chip.identifier}`} data-chip={chip.identifier}>
-              <p class="picker-group-name" id={`flasher-group-${chip.identifier}`} role="presentation">
+            <div class="picker-group" data-group data-chip={chip.identifier}>
+              <p class="picker-group-name" id={`flasher-group-${chip.identifier}`}>
                 {architecture.name} · {chip.name}
                 <code>{chip.rustTarget}</code>
                 <span class="flasher-usb-match">USB match</span>
@@ -58,10 +58,10 @@ const boards = tree.flatMap((architecture: any) =>
               {chip.boards.map((board: any) => (
                 <div
                   class="picker-option"
-                  role="option"
                   id={`flasher-option-${board.identifier}`}
-                  aria-selected={board.identifier === selected}
-                  aria-disabled={board.available ? undefined : "true"}
+                  data-option
+                  data-selected={board.identifier === selected ? "true" : "false"}
+                  data-available={String(board.available)}
                   data-value={board.identifier}
                   data-architecture={architecture.identifier}
                   data-text={`${board.name} ${board.identifier} ${chip.name} ${architecture.name} ${chip.rustTarget}`.toLowerCase()}
@@ -77,10 +77,14 @@ const boards = tree.flatMap((architecture: any) =>
       <p class="picker-empty" data-empty hidden>No board matches.</p>
     </div>
   </div>
-  <p class="sr-only" role="status" data-count></p>
+  <p class="sr-only" data-count></p>
   <p class="picker-note">
     A board tagged Coming soon has no firmware in this release. The{" "}
-    <a href="/hardware/">hardware page</a> has its build steps.
+    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">
+      command-line installation guide
+    </a>{" "}
+    has the build steps of every board. The <a href="/hardware/">hardware page</a>{" "}
+    shows what each board does.
   </p>
   <div hidden>
     {
@@ -113,14 +117,39 @@ const boards = tree.flatMap((architecture: any) =>
     const count = picker.querySelector<HTMLElement>("[data-count]")!;
     const empty = picker.querySelector<HTMLElement>("[data-empty]")!;
     const filters = [...picker.querySelectorAll<HTMLButtonElement>("[data-architecture][aria-pressed]")];
-    const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
-    const groups = [...list.querySelectorAll<HTMLElement>('[role="group"]')];
+    const options = [...list.querySelectorAll<HTMLElement>("[data-option]")];
+    const groups = [...list.querySelectorAll<HTMLElement>("[data-group]")];
     const radios = [...picker.querySelectorAll<HTMLInputElement>('input[name="flasher-target"]')];
     const optionOf = (value: string) => options.find((option) => option.dataset.value === value);
-    const selectable = () => options.filter((option) => !option.hidden && !option.hasAttribute("aria-disabled"));
+    // The boards in the list now. Each one can be the active option.
+    const shown = () => options.filter((option) => !option.hidden);
+    const isDisabled = (option: HTMLElement) => option.dataset.available === "false";
     let query = "";
     let active: HTMLElement | undefined;
+
+    // The script sets the roles. Without it the page has a plain list, and
+    // nothing in the page claims to operate.
     picker.dataset.enhanced = "";
+    tool.dataset.enhanced = "";
+    input.hidden = false;
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", list.id);
+    input.setAttribute("aria-autocomplete", "list");
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-labelledby", "flasher-picker-label");
+    count.setAttribute("role", "status");
+    for (const group of groups) {
+      const name = group.querySelector<HTMLElement>(".picker-group-name")!;
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-labelledby", name.id);
+      name.setAttribute("role", "presentation");
+    }
+    for (const option of options) {
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", option.dataset.selected!);
+      if (isDisabled(option)) option.setAttribute("aria-disabled", "true");
+    }
 
     const nameOf = () => radios.find((radio) => radio.checked)?.dataset.name ?? "";
     const open = (state: boolean) => {
@@ -138,20 +167,24 @@ const boards = tree.flatMap((architecture: any) =>
       } else input.removeAttribute("aria-activedescendant");
     };
 
-    // The words of the query must all be in the text of the board, in any order.
-    const refresh = () => {
+    // The words of the query must all be in the text of the board, in any
+    // order. The live region gets the count only after an action of the
+    // person, so the page announces nothing when it loads.
+    const refresh = (announce = false) => {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const architecture = filters.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.architecture;
       for (const option of options)
         option.hidden =
           !words.every((word) => option.dataset.text!.includes(word)) ||
           (architecture !== undefined && option.dataset.architecture !== architecture);
-      for (const group of groups) group.hidden = !group.querySelector('[role="option"]:not([hidden])');
-      empty.hidden = options.some((option) => !option.hidden);
-      const shown = options.filter((option) => !option.hidden).length;
-      count.textContent = `${shown} ${shown === 1 ? "board" : "boards"}`;
-      if (picker.dataset.open === "true")
-        setActive(selectable().find((option) => option.getAttribute("aria-selected") === "true") ?? selectable()[0]);
+      for (const group of groups) group.hidden = !group.querySelector("[data-option]:not([hidden])");
+      const total = shown().length;
+      empty.hidden = total > 0;
+      if (announce) count.textContent = `${total} ${total === 1 ? "board" : "boards"}`;
+      if (picker.dataset.open === "true") {
+        const choices = shown().filter((option) => !isDisabled(option));
+        setActive(choices.find((option) => option.getAttribute("aria-selected") === "true") ?? choices[0] ?? shown()[0]);
+      }
     };
 
     const select = (radio: HTMLInputElement, remember: boolean) => {
@@ -172,7 +205,8 @@ const boards = tree.flatMap((architecture: any) =>
       tool.dispatchEvent(new CustomEvent("flasher-select"));
     };
     const choose = (option?: HTMLElement) => {
-      const radio = radios.find((entry) => entry.value === option?.dataset.value);
+      if (!option || isDisabled(option)) return;
+      const radio = radios.find((entry) => entry.value === option.dataset.value);
       if (radio && !radio.disabled) select(radio, true);
       close();
     };
@@ -183,7 +217,7 @@ const boards = tree.flatMap((architecture: any) =>
       refresh();
     };
     const move = (step: number) => {
-      const choices = selectable();
+      const choices = shown();
       if (!choices.length) return;
       open(true);
       const index = active ? choices.indexOf(active) : -1;
@@ -193,16 +227,15 @@ const boards = tree.flatMap((architecture: any) =>
     input.addEventListener("input", () => {
       query = input.value;
       open(true);
-      refresh();
+      refresh(true);
     });
     input.addEventListener("focus", () => input.select());
     input.addEventListener("click", () => open(true));
     input.addEventListener("blur", close);
+    // Home and End stay with the text field: they move the text cursor.
     input.addEventListener("keydown", (event) => {
       if (event.key === "ArrowDown") move(1);
       else if (event.key === "ArrowUp") move(-1);
-      else if (event.key === "Home" && picker.dataset.open === "true") setActive(selectable()[0]);
-      else if (event.key === "End" && picker.dataset.open === "true") setActive(selectable().at(-1));
       else if (event.key === "Enter" && picker.dataset.open === "true") choose(active);
       else if (event.key === "Escape" && picker.dataset.open === "true") close();
       else return;
@@ -211,8 +244,8 @@ const boards = tree.flatMap((architecture: any) =>
     // A press on an option must not blur the field before the choice.
     list.addEventListener("mousedown", (event) => event.preventDefault());
     list.addEventListener("click", (event) => {
-      const option = (event.target as Element).closest<HTMLElement>('[role="option"]');
-      if (option && !option.hasAttribute("aria-disabled")) choose(option);
+      const option = (event.target as Element).closest<HTMLElement>("[data-option]");
+      if (option) choose(option);
     });
     for (const button of filters)
       button.addEventListener("click", () => {
@@ -220,7 +253,7 @@ const boards = tree.flatMap((architecture: any) =>
         for (const other of filters) other.setAttribute("aria-pressed", "false");
         button.setAttribute("aria-pressed", String(!pressed));
         open(true);
-        refresh();
+        refresh(true);
         input.focus();
       });
     // FlasherDevice.astro switches the target with a change event.
@@ -255,13 +288,14 @@ const boards = tree.flatMap((architecture: any) =>
   .picker-field { position: relative; }
   .picker input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 400 1rem / 1.4 var(--sl-font); }
   .picker input:focus-visible, .picker-filters button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
-  /* Without the script the list is a plain list below the field. */
+  /* Without the script the list is a plain list: the field stays hidden. */
   .picker-list { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
   .picker-group { display: grid; gap: 0.125rem; }
   .picker-group-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
   .picker-group-name code { padding: 0; background: none; color: inherit; font-size: inherit; overflow-wrap: anywhere; }
   .picker-option { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 1px solid transparent; border-radius: var(--xila-radius-control); color: var(--foreground); font-size: var(--xila-text-small); }
-  .picker-option[aria-disabled="true"] { color: var(--muted-foreground); cursor: not-allowed; }
+  .picker-option[data-available="false"] { color: var(--muted-foreground); }
+  .picker[data-enhanced] .picker-option[data-available="false"] { cursor: not-allowed; }
   .picker-option[aria-selected="true"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--xila-signal); }
   .picker-empty { padding: 0.75rem; color: var(--muted-foreground); font-size: var(--xila-text-small); }
   .picker-note { color: var(--muted-foreground); font-size: var(--xila-text-label); }

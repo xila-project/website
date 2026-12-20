@@ -14,13 +14,13 @@
 
 Replace the tree with one search field and a list of boards, as an ARIA combobox with a listbox popup. The list has one group for each chip. A group name has the architecture, the chip and its Rust target. One filter button for each architecture narrows the list. The words of a query must all appear in the board name, the board identifier, the chip, the architecture or the Rust target, in any order.
 
-The keyboard works as in the ARIA authoring practices: the arrow keys move through the boards, Home and End go to the first and the last board, Enter selects, and Escape closes the list and restores the selected board. A live region says how many boards match.
+The keyboard works as in the ARIA authoring practices for an editable combobox: the arrow keys move through the boards, Enter selects, and Escape closes the list and restores the selected board. Home and End stay with the text field and move the text cursor, so a person can edit a query. This is a choice: the practices allow both uses of the two keys, and an editable field needs them more. A live region says how many boards match. The page writes the count only after the person types or uses a filter, so it announces nothing when it loads.
 
-A board without release files stays in the list with the tag "Coming soon". It cannot be selected, and it has no panel. The build steps of such a board stay on the hardware page.
+A board without release files stays in the list with the tag "Coming soon". The arrow keys reach it, and the script marks it with `aria-disabled`, so that a screen reader announces it as unavailable. Enter and a click do not select it, and it has no panel. The note under the list links the command-line installation guide, which has the build steps of every board, and the hardware page. The link to the guide stays when the build has no release.
 
 The selected board shows a compact card next to its actions: the drawing of [record 0039](0039-build-the-hardware-overview-from-flasher-targets.md), the chip, the Rust target and the features of the default build.
 
-The radio buttons of the previous picker stay in the page, hidden, and hold the state. The connected board script and the selection by URL fragment keep their interface. Without JavaScript the list stays on the page as a plain list, and the page shows that the flasher needs JavaScript.
+The radio buttons of the previous picker stay in the page, hidden, and hold the state. The connected board script and the selection by URL fragment keep their interface. Without JavaScript the page shows a plain list of the boards. The server markup has no combobox, listbox, group or option role, and the search field and the actions of the selected board stay hidden, because nothing in them could operate. The script shows the field and sets the roles. A notice at the top of the tool says that the flasher needs JavaScript and links the command-line method.
 
 The target list of record 0033 stays the data source. This record replaces only its picker.
 
