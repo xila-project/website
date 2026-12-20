@@ -46,7 +46,7 @@ export const WT32_SC01_PLUS: TestedBoard = {
   shortName: "WT32-SC01 Plus",
   processor: "ESP32-S3",
   flash: "16 MiB",
-  storage: "11.94 MiB",
+  storage: "3.88 MiB",
   interface: "480 × 320 touch",
 };
 
