@@ -247,3 +247,14 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     comingSoon: ["Display"],
   },
 };
+
+/** The features of the default build of a board, as the names of the hardware page. */
+export function boardFeatureNames(identifier: string): string[] {
+  const features = BOARD_FEATURES[identifier];
+  return [
+    features.graphicalShell && "Graphical shell",
+    features.webAssembly && "WebAssembly applications",
+    features.wifi && "Wi-Fi",
+    ...BOARD_PROFILES[identifier].extras,
+  ].filter((name): name is string => Boolean(name));
+}
