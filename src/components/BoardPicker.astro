@@ -3,15 +3,13 @@
  * The target picker of the board flasher (decision record 0045): a search
  * field with a list of boards, grouped by chip, and one filter button for each
  * architecture. With JavaScript it follows the ARIA combobox pattern with a
- * listbox popup: the script shows the field and sets the combobox, listbox and
- * option roles. Without JavaScript the server markup is a plain list of the
- * boards with no role and no field, because nothing in it could operate.
+ * listbox popup. The script shows the field and sets the roles, so without
+ * JavaScript the page has a plain list of the boards.
  *
  * The state is a group of radio buttons that the script keeps in sync, so
  * FlasherDevice.astro and the selection by URL fragment need no knowledge of
  * the picker. A board without files in the release is in the list, tagged
- * "Coming soon". The arrow keys reach it, so that a screen reader announces
- * it as unavailable, and it cannot be selected.
+ * "Coming soon". The arrow keys reach it, and it cannot be selected.
  */
 const { tree, selected } = Astro.props;
 const boards = tree.flatMap((architecture: any) =>
@@ -35,16 +33,8 @@ const boards = tree.flatMap((architecture: any) =>
     }
   </div>
   <div class="picker-field">
-    <input
-      id="flasher-picker-input"
-      type="text"
-      hidden
-      autocomplete="off"
-      spellcheck="false"
-      placeholder="Search by board, chip, architecture or target"
-      data-picker-control
-      data-input
-    />
+    <input id="flasher-picker-input" type="text" hidden autocomplete="off" spellcheck="false"
+      placeholder="Search by board, chip, architecture or target" data-picker-control data-input />
     <div class="picker-list" id="flasher-picker-list" data-list>
       {
         tree.flatMap((architecture: any) =>
@@ -56,16 +46,11 @@ const boards = tree.flatMap((architecture: any) =>
                 <span class="flasher-usb-match">USB match</span>
               </p>
               {chip.boards.map((board: any) => (
-                <div
-                  class="picker-option"
-                  id={`flasher-option-${board.identifier}`}
-                  data-option
-                  data-selected={board.identifier === selected ? "true" : "false"}
-                  data-available={String(board.available)}
-                  data-value={board.identifier}
-                  data-architecture={architecture.identifier}
+                <div class="picker-option" id={`flasher-option-${board.identifier}`} data-option
+                  data-selected={String(board.identifier === selected)} data-available={String(board.available)}
+                  data-value={board.identifier} data-architecture={architecture.identifier}
                   data-text={`${board.name} ${board.identifier} ${chip.name} ${architecture.name} ${chip.rustTarget}`.toLowerCase()}
-                >
+                  >
                   {board.name}
                   {!board.available && <span class="flasher-unavailable">Coming soon</span>}
                 </div>
@@ -79,25 +64,15 @@ const boards = tree.flatMap((architecture: any) =>
   </div>
   <p class="sr-only" data-count></p>
   <p class="picker-note">
-    A board tagged Coming soon has no firmware in this release. The{" "}
-    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">
-      command-line installation guide
-    </a>{" "}
-    has the build steps of every board. The <a href="/hardware/">hardware page</a>{" "}
-    shows what each board does.
+    A board tagged Coming soon has no firmware in this release. The
+    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line installation guide</a>
+    has the build steps of every board. The <a href="/hardware/">hardware page</a> shows what each board does.
   </p>
   <div hidden>
     {
       boards.map(({ board }: any) => (
-        <input
-          type="radio"
-          name="flasher-target"
-          value={board.identifier}
-          checked={board.identifier === selected}
-          disabled={!board.available}
-          data-coming={String(!board.available)}
-          data-name={board.name}
-        />
+        <input type="radio" name="flasher-target" value={board.identifier} checked={board.identifier === selected}
+          disabled={!board.available} data-coming={String(!board.available)} data-name={board.name} />
       ))
     }
   </div>
@@ -120,35 +95,29 @@ const boards = tree.flatMap((architecture: any) =>
     const options = [...list.querySelectorAll<HTMLElement>("[data-option]")];
     const groups = [...list.querySelectorAll<HTMLElement>("[data-group]")];
     const radios = [...picker.querySelectorAll<HTMLInputElement>('input[name="flasher-target"]')];
-    const optionOf = (value: string) => options.find((option) => option.dataset.value === value);
     // The boards in the list now. Each one can be the active option.
     const shown = () => options.filter((option) => !option.hidden);
     const isDisabled = (option: HTMLElement) => option.dataset.available === "false";
     let query = "";
     let active: HTMLElement | undefined;
 
-    // The script sets the roles. Without it the page has a plain list, and
-    // nothing in the page claims to operate.
+    // The script sets the roles: nothing in the plain list claims to operate.
     picker.dataset.enhanced = "";
     tool.dataset.enhanced = "";
     input.hidden = false;
-    input.setAttribute("role", "combobox");
-    input.setAttribute("aria-expanded", "false");
-    input.setAttribute("aria-controls", list.id);
-    input.setAttribute("aria-autocomplete", "list");
-    list.setAttribute("role", "listbox");
-    list.setAttribute("aria-labelledby", "flasher-picker-label");
-    count.setAttribute("role", "status");
+    const set = (element: Element, attributes: Record<string, string>) =>
+      Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+    set(input, { role: "combobox", "aria-expanded": "false", "aria-controls": list.id, "aria-autocomplete": "list" });
+    set(list, { role: "listbox", "aria-labelledby": "flasher-picker-label" });
+    set(count, { role: "status" });
     for (const group of groups) {
       const name = group.querySelector<HTMLElement>(".picker-group-name")!;
-      group.setAttribute("role", "group");
-      group.setAttribute("aria-labelledby", name.id);
-      name.setAttribute("role", "presentation");
+      set(group, { role: "group", "aria-labelledby": name.id });
+      set(name, { role: "presentation" });
     }
     for (const option of options) {
-      option.setAttribute("role", "option");
-      option.setAttribute("aria-selected", option.dataset.selected!);
-      if (isDisabled(option)) option.setAttribute("aria-disabled", "true");
+      set(option, { role: "option", "aria-selected": option.dataset.selected! });
+      if (isDisabled(option)) set(option, { "aria-disabled": "true" });
     }
 
     const nameOf = () => radios.find((radio) => radio.checked)?.dataset.name ?? "";
@@ -168,8 +137,7 @@ const boards = tree.flatMap((architecture: any) =>
     };
 
     // The words of the query must all be in the text of the board, in any
-    // order. The live region gets the count only after an action of the
-    // person, so the page announces nothing when it loads.
+    // order. The count goes to the live region only after an action.
     const refresh = (announce = false) => {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const architecture = filters.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.architecture;
@@ -196,11 +164,7 @@ const boards = tree.flatMap((architecture: any) =>
         panel.hidden = panel.dataset.target !== radio.value;
       if (remember) {
         history.replaceState(null, "", `#${radio.value}`);
-        try {
-          localStorage.setItem(STORAGE_KEY, radio.dataset.name ?? "");
-        } catch {
-          // The selection works when storage is unavailable.
-        }
+        try { localStorage.setItem(STORAGE_KEY, radio.dataset.name ?? ""); } catch { /* Works without storage. */ }
       }
       tool.dispatchEvent(new CustomEvent("flasher-select"));
     };
@@ -250,8 +214,7 @@ const boards = tree.flatMap((architecture: any) =>
     for (const button of filters)
       button.addEventListener("click", () => {
         const pressed = button.getAttribute("aria-pressed") === "true";
-        for (const other of filters) other.setAttribute("aria-pressed", "false");
-        button.setAttribute("aria-pressed", String(!pressed));
+        for (const other of filters) other.setAttribute("aria-pressed", String(other === button && !pressed));
         open(true);
         refresh(true);
         input.focus();
@@ -262,11 +225,7 @@ const boards = tree.flatMap((architecture: any) =>
     // A fragment such as #wt32-sc01-plus selects its target. Otherwise the
     // board of the installation guide does, when it has release files.
     let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // Keep the default target.
-    }
+    try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* Keep the default target. */ }
     const fragment = decodeURIComponent(location.hash.slice(1));
     const initial =
       radios.find((radio) => radio.value === fragment && !radio.disabled) ??

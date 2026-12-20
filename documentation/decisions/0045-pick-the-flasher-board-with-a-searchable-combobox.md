@@ -26,7 +26,7 @@ The target list of record 0033 stays the data source. This record replaces only 
 
 ## Impact on the design priorities
 
-The change adds no device code. The script is about 140 lines and the page loads no library. The page is smaller than the tree, because the card replaces the facts list.
+The change adds no device code. The script adds no library. The page is smaller than the tree, because the card replaces the facts list.
 
 ## Alternatives that were rejected
 

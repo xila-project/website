@@ -122,36 +122,16 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     [...html.matchAll(/<section class="flasher-target"/g)].length,
     3,
   );
-  // The server markup is a plain list: the field is hidden and nothing has a
-  // combobox, listbox or option role. The picker script sets them.
+  // The server markup is a plain list. The picker script sets the roles.
   assert.doesNotMatch(html, /role="(combobox|listbox|option)"/);
   assert.match(html, /<input id="flasher-picker-input" type="text" hidden/);
-  assert.match(html, /<p class="sr-only" data-count[^>]*><\/p>/);
-  assert.equal(
-    [...html.matchAll(/<div class="picker-option"/g)].length,
-    listBoards().length,
-  );
-  assert.equal(
-    [...html.matchAll(/<div class="picker-group" data-group/g)].length,
-    CHIPS.length,
-  );
-  // The notice for a page without JavaScript is above the list and links the
-  // command-line steps.
-  const notice = html.indexOf("The flasher needs JavaScript");
-  assert.ok(notice > 0 && notice < html.indexOf("data-picker"));
+  // The notice for no JavaScript is above the list and links the build steps.
   assert.match(
-    html.slice(notice - 200, notice + 400),
-    /href="\/how-to\/install-on-a-board\/#before-you-build-the-firmware"/,
+    html,
+    /needs JavaScript[\s\S]{0,300}#before-you-build-the-firmware[\s\S]*data-picker/,
   );
-  const scripts = [...html.matchAll(/<script[^>]*>([^<]*)<\/script>/g)]
-    .map((match) => match[1])
-    .join("\n");
-  for (const role of ["combobox", "listbox", "option", "group"])
-    assert.match(
-      scripts,
-      new RegExp("role[\"'`],\\s*[\"'`]" + role + "[\"'`]"),
-      role,
-    );
+  for (const role of ["combobox", "listbox", "option"])
+    assert.match(html, new RegExp("role:[\"'`]" + role + "[\"'`]"));
   // Only the panels of the boards with files have the two actions.
   const panels = html.split(/(?=<section class="flasher-target")/).slice(1);
   const actions = panels

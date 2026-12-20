@@ -24,11 +24,8 @@ const targets = tree
 <div class="flasher not-content" data-flasher-tool data-selected={selected ?? ""}>
   <noscript>
     <p class="flasher-notice">
-      The flasher needs JavaScript. The list shows the boards. To install
-      Xila without JavaScript, use the{" "}
-      <a href="/how-to/install-on-a-board/#before-you-build-the-firmware"
-        >command-line method</a
-      >.
+      The flasher needs JavaScript. The list shows the boards. Without JavaScript, use the
+      <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line method</a>.
     </p>
   </noscript>
   <div class="flasher-body">
@@ -118,13 +115,8 @@ const targets = tree
   }
 
   /* The actions need the script: without it the page shows the list only. */
-  .flasher:not([data-enhanced]) .flasher-main {
-    display: none;
-  }
-
-  .flasher-notice {
-    padding: 1rem 1.25rem 0;
-  }
+  .flasher:not([data-enhanced]) .flasher-main { display: none; }
+  .flasher-notice { padding: 1rem 1.25rem 0; }
 
   .flasher-main {
     display: grid;
