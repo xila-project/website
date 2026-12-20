@@ -1,6 +1,6 @@
 /*
  * Positions of the layers and blocks of the architecture schematic (decision
- * record 0033). Each layer is a band. Its blocks fill rows of `columns`
+ * record 0036). Each layer is a band. Its blocks fill rows of `columns`
  * cells, centred in the band. The component draws a wide and a narrow
  * layout from the same model and a container query shows one of them.
  */

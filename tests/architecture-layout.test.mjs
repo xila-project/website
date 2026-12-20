@@ -10,7 +10,7 @@ import {
   WIDE,
 } from "../src/scripts/architecture-layout.ts";
 
-// Decision record 0033: both layouts of the schematic come from the model.
+// Decision record 0036: both layouts of the schematic come from the model.
 const model = JSON.parse(
   fs.readFileSync(new URL("../src/data/architecture.json", import.meta.url)),
 );
