@@ -1,5 +1,5 @@
 /*
- * The state of the architecture schematic (decision record 0033). The
+ * The state of the architecture schematic (decision record 0036). The
  * component draws every block at build time. This script enables the
  * controls, draws connections and moves a dot along the current trace.
  *
