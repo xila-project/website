@@ -122,7 +122,7 @@ export function createBoardPanel(entry) {
     element(
       "p",
       "detail-note",
-      "Connect the board with USB and close other serial terminals. The board needs a network connection to check the archive against the registry. Today only the WT32-SC01 Plus development image can complete an installation.",
+      "Connect the board with USB and close other serial terminals. The board needs a network connection to check the archive against the registry. Use a development image with the transfer service and package installer.",
     ),
   );
 

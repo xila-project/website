@@ -1,45 +1,38 @@
 ---
 import { Icon } from "@astrojs/starlight/components";
+import Screen from "./Screen.astro";
 import { packageIcons } from "../data/package-icons";
-import { registryArchiveSizes } from "../data/registry-summary";
+import { registryCardFacts } from "../data/registry-summary";
 
 // The list reads the catalog summary in the browser (decision record 0014).
-// The summary has no archive size, so the build adds the size of the latest
-// version of each package, and the date of that build.
-const archiveSizes = await registryArchiveSizes();
+// The build adds the latest entry facts missing from the catalog summary.
+const cardFacts = await registryCardFacts();
+// Browser captures from public/screens/README.md, independent of the release.
+const previews = [
+  ["story-writer", "Story Writer continues a story from a prompt."],
+  ["calculator", "Calculator shows the result 262144."],
+  ["clock", "Clock shows the time and date in UTC."],
+  ["serpent", "Serpent shows the board before the game starts."],
+];
 const buildDate = new Date().toISOString().slice(0, 10);
 ---
 
 <div
   class="package-catalog not-content"
   data-package-catalog
-  data-archive-sizes={JSON.stringify(archiveSizes)}
+  data-card-facts={JSON.stringify(cardFacts)}
   data-package-icons={JSON.stringify(packageIcons)}
   data-build-date={buildDate}
 >
-  <p class="catalog-intro">
-    Live metadata from{" "}
-    <a
-      href="https://registry.xila.dev"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      registry.xila.dev
-    </a>
-    . This catalog does not verify signatures. The
-    <code>package</code> command on the device verifies the registry and the
-    package signatures before it installs a package.
-  </p>
-
   <section class="catalog-list-view" data-list-view>
     <div class="catalog-controls">
       <label class="control-field control-search">
-        <span class="xila-label">Search</span>
+        <span class="sr-only">Search packages</span>
         <span class="search-input-wrap">
           <Icon name="magnifier" size="1rem" class="search-icon" />
           <input
             type="search"
-            placeholder="Search by name, summary, or capability"
+            placeholder="Search packages"
             autocomplete="off"
             spellcheck="false"
             data-filter-query
@@ -47,20 +40,46 @@ const buildDate = new Date().toISOString().slice(0, 10);
         </span>
       </label>
 
-      <label class="control-field">
-        <span class="xila-label">Target</span>
+      <label class="control-field" hidden>
+        <span class="sr-only">Target</span>
         <select data-filter-target>
           <option value="">All targets</option>
         </select>
       </label>
 
-      <label class="control-field">
-        <span class="xila-label">Namespace</span>
+      <label class="control-field" hidden>
+        <span class="sr-only">Namespace</span>
         <select data-filter-namespace>
           <option value="">All namespaces</option>
         </select>
       </label>
+      <a class="catalog-button-secondary" href="/how-to/submit-package/">
+        Submit a package
+      </a>
     </div>
+
+    <section
+      class="showcase"
+      data-showcase
+      hidden
+      aria-label="Application previews"
+    >
+      <div class="selection">
+        <span class="xila-label">Browser demonstration</span>
+        <div
+          class="choices"
+          data-choices
+          role="group"
+          aria-label="Preview an application"
+        ></div>
+        <div aria-live="polite" data-description></div>
+      </div>
+      {previews.map(([name, alt]) => (
+        <div hidden data-preview={`dev.xila.${name}`}>
+          <Screen src={`/screens/${name}.webp`} alt={alt} maximumScale={1} />
+        </div>
+      ))}
+    </section>
 
     <div class="catalog-status-bar">
       <p
@@ -79,10 +98,18 @@ const buildDate = new Date().toISOString().slice(0, 10);
       >
         Clear filters
       </button>
+      <details class="catalog-source">
+        <summary>Registry data</summary>
+        <p class="catalog-shared-fields">
+          <a href="https://registry.xila.dev">registry.xila.dev</a> supplies the
+          package list. The catalog does not verify signatures. During
+          installation, the device checks registry and package signatures and
+          the hash of each file.
+        </p>
+        <p class="catalog-shared-fields" data-shared-fields hidden></p>
+        <p class="catalog-shared-fields" data-size-note hidden></p>
+      </details>
     </div>
-
-    <p class="catalog-shared-fields" data-shared-fields hidden></p>
-    <p class="catalog-shared-fields" data-size-note hidden></p>
 
     <div class="catalog-loading" data-loading-state>
       <div class="skeleton-card" aria-hidden="true"></div>
@@ -107,10 +134,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </details>
 
     <div class="catalog-empty" data-empty-state hidden>
-      <p class="catalog-empty-title" data-empty-title>No match</p>
-      <p data-empty-message>
-        No package matches the search and the filters.
+      <p class="catalog-empty-title" data-empty-title>
+        No match
       </p>
+      <p data-empty-message>No package matches the search and the filters.</p>
       <button
         type="button"
         class="catalog-button-secondary"
@@ -133,7 +160,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
       width="16"
       height="16"
       aria-hidden="true"
-      ><rect
+    >
+      <rect
         x="6.5"
         y="6.5"
         width="10"
@@ -141,12 +169,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
         rx="1"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.5"></rect><path
+        stroke-width="1.5"
+      ></rect>
+      <path
         d="M13.5 4.5v-1h-10v10h1"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.5"></path></svg
-    >
+        stroke-width="1.5"
+      ></path>
+    </svg>
     <Icon name="approve-check" size="1rem" class="copied-icon" />
   </template>
 </div>
@@ -162,6 +193,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
     formatBinarySize,
     formatBytes,
     groupPackages,
+    packageRuntime,
+    packageTitle,
     readCatalogUrlState,
   } from "../../scripts/package-registry.mjs";
   import {
@@ -174,6 +207,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     renderMarkdown,
   } from "../../scripts/package-readme.mjs";
 
+  import type { CardFacts } from "../data/registry-summary";
   type RegistryCatalog = Awaited<ReturnType<typeof fetchRegistryCatalog>>;
   type CatalogPackage = RegistryCatalog["packages"][number];
   type PackageEntries = Awaited<ReturnType<typeof fetchPackageEntries>>;
@@ -214,12 +248,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
     const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
     const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
     const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
-    const copyIcons = root.querySelector<HTMLTemplateElement>(
-      "[data-copy-icons]",
-    );
+    const copyIcons =
+      root.querySelector<HTMLTemplateElement>("[data-copy-icons]");
     const emptyClearButton = root.querySelector<HTMLButtonElement>(
       "[data-empty-clear-button]",
     );
+    const showcase = root.querySelector<HTMLElement>("[data-showcase]");
+    const choices = root.querySelector<HTMLElement>("[data-choices]");
+    const description = root.querySelector<HTMLElement>("[data-description]");
     const grid = root.querySelector<HTMLElement>("[data-package-grid]");
     const sharedNote = root.querySelector<HTMLElement>("[data-shared-fields]");
     const skippedState = root.querySelector<HTMLDetailsElement>(
@@ -249,6 +285,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
       !copyStatus ||
       !copyIcons ||
       !emptyClearButton ||
+      !showcase ||
+      !choices ||
+      !description ||
       !grid ||
       !sharedNote ||
       !skippedState ||
@@ -258,11 +297,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
       continue;
     }
 
-    // Data that the build adds to the page: the archive size of the latest
-    // version of each package at the build, and the desk icon of each
-    // package (src/data/package-icons.ts).
-    const archiveSizes: Record<string, { version: string; size: number }> =
-      JSON.parse(root.dataset.archiveSizes || "{}");
+    const cardFacts: Record<string, CardFacts> = JSON.parse(
+      root.dataset.cardFacts || "{}",
+    );
     const packageIcons: Record<string, { text: string; color: string }> =
       JSON.parse(root.dataset.packageIcons || "{}");
     const buildDate = root.dataset.buildDate ?? "";
@@ -305,8 +342,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }, 1800);
     };
 
-    // Copy from an icon button: the icon changes and a live region reports
-    // the result, because the button has no visible text.
+    // Announce the change of the copy icon to screen readers.
     const copyFromIconButton = async (
       text: string,
       button: HTMLButtonElement,
@@ -325,11 +361,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }, 1800);
     };
 
-    // The latest version of a package has a size only when the build read
-    // the same version. A package that changed after the build has no bar.
-    const latestSize = (pkg: CatalogPackage) => {
-      const known = archiveSizes[pkg.name];
-      return known?.version === pkg.latestVersion ? known.size : undefined;
+    // A newer live release must never inherit an older key or size.
+    const latestFacts = (pkg: CatalogPackage) => {
+      const known = cardFacts[pkg.name];
+      return known?.version === pkg.latestVersion ? known : undefined;
     };
 
     // The icon that the desk shows for the package: the icon of the catalog
@@ -376,11 +411,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
         select.append(new Option(value, value));
       }
       select.value = values.includes(previous) ? previous : "";
+      const field = select.closest("label");
+      if (field) field.hidden = values.length < 2;
     };
 
     const compatibilityLabel = (entry: CatalogEntry) =>
       `Xila >= ${entry.xilaVersion}`;
 
+    let openedFromPreview = false;
     const navigateTo = (
       packageName: string,
       version = "",
@@ -407,6 +445,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
           .querySelector<HTMLElement>("[data-detail-heading]")
           ?.focus({ preventScroll: true });
       } else {
+        if (openedFromPreview && !showcase.hidden) {
+          description.querySelector("a")?.focus();
+          openedFromPreview = false;
+          return;
+        }
         const card = [
           ...grid.querySelectorAll<HTMLElement>("[data-package-name]"),
         ].find((element) => element.dataset.packageName === previousPackage);
@@ -414,11 +457,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
     };
 
-    // Most registries give every package the same namespace, target and
-    // compatibility. A card shows such a field only when its value differs
-    // between the packages of the catalog. The detail view always shows every
-    // field. With one package nothing can differ, so its card shows every
-    // field.
+    // A card shows the namespace, target, license and compatibility only
+    // when the value differs. A single card and the detail view show all fields.
     const cardFields = [
       {
         label: "Namespace",
@@ -427,6 +467,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
       {
         label: "Target",
         value: (pkg: CatalogPackage) => pkg.targets.join(", "),
+      },
+      {
+        label: "License",
+        value: (pkg: CatalogPackage) => pkg.license ?? "License not provided",
       },
       {
         label: "Compatibility",
@@ -441,10 +485,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
             packages.every((pkg) => value(pkg) === value(packages[0])),
           );
 
-    const followLink = (
-      link: HTMLAnchorElement,
-      pkg: CatalogPackage,
-    ) => {
+    const followLink = (link: HTMLAnchorElement, pkg: CatalogPackage) => {
       link.href = buildCatalogUrl(window.location.pathname, pkg.name);
       link.addEventListener("click", (event) => {
         if (
@@ -457,8 +498,46 @@ const buildDate = new Date().toISOString().slice(0, 10);
           return;
         }
         event.preventDefault();
+        openedFromPreview = showcase.contains(link);
         navigateTo(pkg.name, pkg.latestVersion, true);
       });
+    };
+
+    const populateShowcase = (packages: CatalogPackage[]) => {
+      const screens = showcase.querySelectorAll<HTMLElement>("[data-preview]");
+      choices.replaceChildren();
+      for (const screen of screens) {
+        const pkg = packages.find(
+          (item) => item.name === screen.dataset.preview,
+        );
+        if (!pkg) continue;
+        const name = packageTitle(pkg.name);
+        const choice = createElement("button");
+        choice.type = "button";
+        choice.title = name;
+        choice.setAttribute("aria-label", name);
+        choice.setAttribute("aria-pressed", "false");
+        choice.append(createPackageIcon(pkg));
+        choice.addEventListener("click", () => {
+          for (const button of choices.children) {
+            button.setAttribute("aria-pressed", String(button === choice));
+          }
+          for (const preview of screens) preview.hidden = preview !== screen;
+          const link = createElement(
+            "a",
+            "catalog-button-primary",
+            "View package →",
+          );
+          link.setAttribute("aria-label", `View package ${pkg.name}`);
+          followLink(link, pkg);
+          description.replaceChildren(createElement("h2", undefined, name));
+          if (pkg.summary)
+            description.append(createElement("p", undefined, pkg.summary));
+          description.append(link);
+        });
+        choices.append(choice);
+      }
+      choices.querySelector("button")?.click();
     };
 
     const createPackageCard = (
@@ -468,11 +547,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
     ) => {
       const card = createElement("article", "package-card");
 
-      const header = createElement("div", "package-card-header");
-      const titleLink = createElement("a", "package-card-title", pkg.name);
+      const titleLink = createElement("a", "package-card-title");
+      const label = createElement("span", undefined, packageTitle(pkg.name));
+      label.append(createElement("span", "package-identifier", pkg.name));
       titleLink.dataset.packageName = pkg.name;
       followLink(titleLink, pkg);
-      header.append(createPackageIcon(pkg), titleLink);
+      titleLink.append(createPackageIcon(pkg), label);
 
       const summary = createElement(
         "p",
@@ -480,7 +560,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         pkg.summary ?? "No summary published for this package.",
       );
 
-      // Chips: the latest version, the license, the fields that differ
+      // Chips: the latest version, the runtime, the fields that differ
       // between the packages, and the number of versions.
       const chips = createElement("ul", "package-chips");
       const addChip = (label: string, value: string) => {
@@ -492,7 +572,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
         chips.append(chip);
       };
       addChip("Latest version", `v${pkg.latestVersion}`);
-      if (pkg.license) addChip("License", pkg.license);
+      const facts = latestFacts(pkg);
+      for (const runtime of new Set(pkg.targets.map(packageRuntime))) {
+        addChip("Runtime", runtime);
+      }
       for (const field of cardFields) {
         if (!sharedFields.includes(field)) {
           addChip(field.label, field.value(pkg));
@@ -502,12 +585,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
         addChip("Versions", `${pkg.versions.length} versions`);
       }
 
-      card.append(header, summary, chips);
+      card.append(titleLink, summary, chips);
 
       // The bar is the archive size relative to the largest archive of the
       // list. The text gives the value, so the bar is hidden from assistive
       // technology.
-      const size = latestSize(pkg);
+      const size = facts?.size;
       if (size !== undefined && largestSize > 0) {
         const sizeRow = createElement("p", "package-size");
         const bar = createElement("span", "package-size-bar");
@@ -525,26 +608,33 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
 
       const footer = createElement("div", "package-card-footer");
-      const commandText = buildInstallCommand(pkg.name, pkg.latestVersion, true);
-      const command = createElement("div", "package-command");
+      const commandText = buildInstallCommand(
+        pkg.name,
+        pkg.latestVersion,
+        true,
+      );
+      const signer = createElement(
+        "span",
+        "package-signer",
+        facts ? "Key " : "Key in details",
+      );
+      if (facts) {
+        signer.title = "Package signing key prefix";
+        signer.append(createElement("code", undefined, facts.keyPrefix + "…"));
+      }
       const copyButton = createElement("button", "package-copy");
       copyButton.type = "button";
       copyButton.setAttribute(
         "aria-label",
-        `Copy the install command of ${pkg.name}`,
+        `Copy command to install ${pkg.name}`,
       );
       copyButton.append(copyIcons.content.cloneNode(true));
       copyButton.addEventListener("click", () =>
         copyFromIconButton(commandText, copyButton),
       );
-      command.append(
-        createElement("code", undefined, commandText),
-        copyButton,
-      );
-      const inspectLink = createElement("a", "package-card-action", "Details");
-      inspectLink.setAttribute("aria-label", `Details of ${pkg.name}`);
-      followLink(inspectLink, pkg);
-      footer.append(command, inspectLink);
+      copyButton.title = commandText;
+      copyButton.append(createElement("span", undefined, "Copy command"));
+      footer.append(signer, copyButton);
       card.append(footer);
       return card;
     };
@@ -556,6 +646,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const namespace = namespaceSelect.value;
       const hasFilters = Boolean(query.trim() || target || namespace);
       clearFiltersButton.hidden = !hasFilters;
+      showcase.hidden = hasFilters || !choices.childElementCount;
 
       const visible = filterCatalogPackages(catalog.packages, {
         query,
@@ -603,15 +694,17 @@ const buildDate = new Date().toISOString().slice(0, 10);
       sharedNote.textContent =
         sharedFields.length === 0
           ? ""
-          : `Same for every package: ${sharedFields
-              .map(({ label, value }) => `${label} ${value(catalog.packages[0])}`)
+          : `All packages share these values. ${sharedFields
+              .map(
+                ({ label, value }) => `${label} ${value(catalog.packages[0])}`,
+              )
               .join(", ")}.`;
       // One scale for every card: the largest archive of the whole catalog,
       // so a bar does not change when a filter hides other packages.
       let largest: CatalogPackage | undefined;
       let largestSize = 0;
       for (const pkg of catalog.packages) {
-        const size = latestSize(pkg);
+        const size = latestFacts(pkg)?.size;
         if (size !== undefined && size > largestSize) {
           largest = pkg;
           largestSize = size;
@@ -619,7 +712,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
       sizeNote.hidden = !largest;
       sizeNote.textContent = largest
-        ? `Each bar shows the archive size of the latest version, relative to the largest archive: ${largest.name}, ${formatBinarySize(largestSize)}. The website build of ${buildDate} read the sizes.`
+        ? `The build on ${buildDate} read the archive sizes and package key prefixes. The largest archive sets the scale for the bars (${largest.name}, ${formatBinarySize(largestSize)}).`
         : "";
       grid.replaceChildren(
         ...visible.map((pkg) =>
@@ -660,6 +753,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const isNetworkError =
         error instanceof TypeError || details.startsWith("Failed to fetch");
       const alert = createElement("div", "catalog-alert");
+      alert.setAttribute("role", "alert");
       const copy = createElement("div", "alert-copy");
       copy.append(
         createElement("strong", undefined, "Unable to load package entries"),
@@ -729,7 +823,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
         }
       }
       if (selectedState.packageName === pkg.name) {
+        const moveFocus = detailView.contains(document.activeElement);
         renderDetail(pkg.name, selectedState.version);
+        if (moveFocus)
+          detailView
+            .querySelector<HTMLElement>("[data-detail-heading]")
+            ?.focus({ preventScroll: true });
       }
     };
 
@@ -821,9 +920,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
 
       if (packageEntries?.name !== packageName) {
-        detailView.append(
-          createElement("p", "detail-note", "Loading package entries…"),
+        const loading = createElement(
+          "p",
+          "detail-note",
+          "Loading package entries…",
         );
+        loading.tabIndex = -1;
+        loading.dataset.detailHeading = "";
+        detailView.append(loading);
         void loadPackageEntries(pkg);
         return;
       }
@@ -851,7 +955,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const header = createElement("div", "detail-header");
       const titleWrap = createElement("div", "detail-title-wrap");
       const titleRow = createElement("div", "detail-title-row");
-      const title = createElement("h2", "detail-title", pkg.name);
+      const title = createElement("h2", "detail-title", packageTitle(pkg.name));
+      title.append(createElement("span", "package-identifier", pkg.name));
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
       titleRow.append(createPackageIcon(pkg), title);
@@ -860,7 +965,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const versionPill = createElement(
         "span",
         "package-badge",
-        `v${selectedEntry.version}${selectedEntry.version === pkg.latestVersion ? " (latest)" : ""}`,
+        `${packageRuntime(selectedEntry.target)} · v${selectedEntry.version}${selectedEntry.version === pkg.latestVersion ? " (latest)" : ""}`,
       );
       header.append(titleWrap, versionPill);
       detailView.append(header);
@@ -888,7 +993,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
       // Install command box
       const installSection = createElement("section", "detail-panel");
-      installSection.append(createElement("h3", undefined, "Install"));
+      installSection.append(
+        createElement("h3", undefined, "Install in the Xila shell"),
+      );
 
       const commandString = buildInstallCommand(
         pkg.name,
@@ -913,24 +1020,26 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const installNote = createElement(
         "p",
         "detail-note",
-        "Run the command in the Xila shell as root. A member of the sudo group runs it with ",
+        "Run this command as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
       );
       installNote.append(
-        createElement("code", undefined, "sudo"),
-        document.createTextNode(", for example "),
-        createElement("code", undefined, "sudo package install ..."),
-        document.createTextNode(
-          ". Seeded images configure the official xila repository. On a device without it, run ",
-        ),
         createElement(
           "code",
           undefined,
-          "package repository add xila https://registry.xila.dev",
+          "sudo package repository add xila https://registry.xila.dev",
         ),
         document.createTextNode(" first."),
       );
       installSection.append(commandRow, installNote);
-      detailView.append(installSection, createBoardPanel(selectedEntry));
+      const installation = createElement("div", "installation");
+      installation.append(installSection, createBoardPanel(selectedEntry));
+      detailView.append(installation);
+
+      // The catalog names the presentation document of the latest version
+      // only (decision record 0035).
+      if (pkg.presentationPath && selectedEntry.version === pkg.latestVersion) {
+        detailView.append(createReadmePanel(pkg));
+      }
 
       // Metadata grid
       const detailsSection = createElement("section", "detail-panel");
@@ -958,16 +1067,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
         return link;
       };
 
-      addSpec("Key suite", selectedEntry.packageKey.suite);
-      addSpec(
-        "Package key",
-        createElement(
-          "code",
-          "package-key-code",
-          selectedEntry.packageKey.publicKey,
-        ),
-      );
-      addSpec("Key generation", String(selectedEntry.packageKey.generation));
       addSpec("Target", selectedEntry.target);
       addSpec("Compatibility", compatibilityLabel(selectedEntry));
       addSpec("Size", formatBytes(selectedEntry.archive.size));
@@ -1012,6 +1111,16 @@ const buildDate = new Date().toISOString().slice(0, 10);
         ),
       );
 
+      addSpec("Key suite", selectedEntry.packageKey.suite);
+      addSpec(
+        "Package key",
+        createElement(
+          "code",
+          "package-key-code",
+          selectedEntry.packageKey.publicKey,
+        ),
+      );
+      addSpec("Key generation", String(selectedEntry.packageKey.generation));
       const shaWrap = createElement("div", "sha-wrap");
       shaWrap.append(
         createElement("code", "sha-code", selectedEntry.archive.sha256),
@@ -1028,7 +1137,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
       shaWrap.append(copyShaButton);
       addSpec("SHA-256", shaWrap);
 
-      detailsSection.append(specGrid);
+      detailsSection.append(
+        createElement(
+          "p",
+          "detail-note",
+          "The catalog displays registry data without verifying signatures. The device checks signatures and file hashes during installation.",
+        ),
+        specGrid,
+      );
       detailView.append(detailsSection);
 
       // Versions section (latest first)
@@ -1070,12 +1186,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
       versionsSection.append(versionList);
       detailView.append(versionsSection);
-
-      // The catalog names the presentation document of the latest version
-      // only (decision record 0035).
-      if (pkg.presentationPath && selectedEntry.version === pkg.latestVersion) {
-        detailView.append(createReadmePanel(pkg));
-      }
 
       if (isLatest && versions.length > 1) {
         // Keep history URL canonical without redundant version param on latest.
@@ -1146,6 +1256,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
           }),
         );
 
+        populateShowcase(catalog.packages);
         populateSelect(targetSelect, targets, "All targets");
         populateSelect(namespaceSelect, namespaces, "All namespaces");
 
@@ -1177,6 +1288,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       targetSelect.value = "";
       namespaceSelect.value = "";
       renderList();
+      queryInput.focus();
     };
 
     queryInput.addEventListener("input", renderList);
@@ -1187,6 +1299,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     retryButton.addEventListener("click", loadCatalog);
 
     window.addEventListener("popstate", () => {
+      openedFromPreview = false;
       selectedState = readCatalogUrlState(
         window.location.search,
         window.location.hash,
@@ -1202,9 +1315,19 @@ const buildDate = new Date().toISOString().slice(0, 10);
   /*
    * The catalog in the "Signal paths" look (decision record 0023): white and
    * paper surfaces, hairlines, Geist Mono for measured values, and the
-   * signal colour only for the size bars, never for text.
+   * signal colour for the size bars and the selection, never for text.
    */
+  :global(main:has([data-package-catalog]) .page-title) {
+    padding-top: 1.5rem;
+  }
+
+  :global(main:has([data-package-catalog]) .page-title h1) {
+    font-size: var(--xila-text-section);
+    letter-spacing: var(--xila-tracking-display);
+  }
+
   .package-catalog {
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -1212,18 +1335,68 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--foreground);
   }
 
-  .catalog-intro {
-    max-width: 72ch;
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: 1rem;
-    line-height: 1.6;
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: var(--xila-radius-large);
+    background: var(--muted);
+    border: 1px solid var(--border);
   }
 
-  .catalog-intro a {
+  .selection {
+    min-width: 0;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block: 0.875rem 1.25rem;
+  }
+
+  .choices :global(button) {
+    display: flex;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .choices :global([aria-pressed="true"]) {
+    outline: 2px solid var(--xila-signal);
+    outline-offset: 3px;
+  }
+
+  .selection :global(h2) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 600 calc(var(--xila-text-section) * 0.86) / 1.1 var(--sl-font);
+    letter-spacing: var(--xila-tracking-display);
     color: var(--foreground);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  }
+
+  .selection :global(p) {
+    max-width: 38ch;
+    margin: 0.75rem 0 1.25rem;
+    color: var(--muted-foreground);
+  }
+
+  @media (min-width: 44rem) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr) min(508px, 52%);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr) 508px;
+      padding-inline: 4%;
+    }
   }
 
   .catalog-list-view {
@@ -1233,18 +1406,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
   }
 
   .catalog-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
-  @media (min-width: 44rem) {
-    .catalog-controls {
-      grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr) minmax(
-          10rem,
-          1fr
-        );
-    }
+  .catalog-controls > * {
+    flex: 1 1 10rem;
+  }
+
+  .catalog-controls .control-search {
+    flex: 3 1 18rem;
+  }
+
+  .catalog-controls a {
+    text-decoration: none;
   }
 
   .control-field {
@@ -1300,7 +1477,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--foreground);
   }
 
-  .package-catalog :is(input, select, button, a, summary):focus-visible {
+  .package-catalog
+    :global(:is(input, select, button, a, summary):focus-visible) {
     outline: 2px solid var(--foreground);
     outline-offset: 2px;
   }
@@ -1323,14 +1501,19 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   .catalog-shared-fields {
     max-width: 72ch;
-    margin: 0;
+    margin: 0.5rem 0 0;
     color: var(--muted-foreground);
     font-size: var(--xila-text-small);
     line-height: 1.5;
   }
 
-  .catalog-shared-fields + .catalog-shared-fields {
-    margin-top: -0.75rem;
+  .catalog-source summary {
+    cursor: pointer;
+    line-height: 2.75rem;
+    font-size: var(--xila-text-small);
+  }
+  .catalog-source[open] {
+    flex-basis: 100%;
   }
 
   .package-catalog :global(.catalog-button-primary),
@@ -1340,7 +1523,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    min-height: 2.25rem;
+    min-height: 2.75rem;
+    text-decoration: none;
     padding: 0.375rem 0.875rem;
     border-radius: var(--xila-radius-control);
     font: inherit;
@@ -1394,13 +1578,20 @@ const buildDate = new Date().toISOString().slice(0, 10);
     }
   }
 
+  @media (min-width: 64rem) {
+    .catalog-loading,
+    .catalog-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .skeleton-card {
     height: 15rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
     background-color: var(--muted);
     opacity: 0.55;
-    animation: catalog-pulse 1.4s ease-in-out infinite;
+    animation: catalog-pulse 1.4s ease-in-out 3;
   }
 
   @keyframes catalog-pulse {
@@ -1426,11 +1617,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
     border-radius: var(--xila-radius-large);
     background-color: var(--sl-color-red-low);
     color: var(--sl-color-red-high);
-  }
-
-  /* The heading receives the focus only to move the reading position. */
-  .detail-title:focus {
-    outline: none;
   }
 
   .catalog-warning {
@@ -1497,12 +1683,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
     flex-direction: column;
     gap: 1rem;
     min-width: 0;
-    padding: 1.5rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
     background-color: var(--background);
     color: var(--foreground);
-    container-type: inline-size;
+    position: relative;
     transition: border-color var(--xila-duration) var(--xila-ease);
   }
 
@@ -1510,7 +1696,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     border-color: var(--muted-foreground);
   }
 
-  .package-catalog :global(.package-card-header),
+  .package-catalog :global(.package-card-title),
   .package-catalog :global(.detail-title-row) {
     display: flex;
     align-items: center;
@@ -1543,16 +1729,30 @@ const buildDate = new Date().toISOString().slice(0, 10);
   .package-catalog :global(.package-card-title) {
     min-width: 0;
     color: var(--foreground);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.35;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
 
-  .package-catalog :global(.package-card-title:hover) {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  .package-catalog :global(.package-identifier) {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted-foreground);
+    font: 400 0.75rem / 1.5 var(--sl-font-mono);
+    letter-spacing: normal;
+  }
+
+  .package-catalog :global(.package-card-title::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .package-catalog :global(.package-card:focus-within) {
+    border-color: var(--foreground);
   }
 
   .package-catalog :global(.package-summary) {
@@ -1560,6 +1760,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--muted-foreground);
     font-size: 0.9375rem;
     line-height: 1.55;
+  }
+
+  .package-catalog :global(.package-chips) {
+    margin-top: auto;
   }
 
   .package-catalog :global(.package-summary.is-missing) {
@@ -1571,7 +1775,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     display: flex;
     flex-wrap: wrap;
     gap: 0.375rem;
-    margin: 0;
+    margin-block-end: 0;
     padding: 0;
     list-style: none;
   }
@@ -1579,7 +1783,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   .package-catalog :global(.package-chip),
   .package-catalog :global(.capability-chip),
   .package-catalog :global(.package-badge) {
-    flex-shrink: 0;
+    max-width: 100%;
     padding: 0.125rem 0.5rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-small);
@@ -1595,7 +1799,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin: auto 0 0;
+    margin: 0;
   }
 
   .package-catalog :global(.package-size-bar) {
@@ -1620,48 +1824,36 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   .package-catalog :global(.package-card-footer) {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
   }
 
-  .package-catalog :global(.package-command) {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
-    background-color: var(--code-background);
-  }
-
-  .package-catalog :global(.package-command code) {
-    flex: 1;
-    min-width: 0;
-    padding: 0.5rem 0.75rem;
-    overflow-x: auto;
-    color: var(--foreground);
-    font-family: var(--sl-font-mono);
+  .package-catalog :global(.package-signer) {
+    color: var(--muted-foreground);
     font-size: 0.75rem;
-    white-space: nowrap;
   }
 
   .package-catalog :global(.package-copy) {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 0;
-    border-inline-start: 1px solid var(--border);
-    border-radius: 0 var(--xila-radius-control) var(--xila-radius-control) 0;
-    background: transparent;
-    color: var(--muted-foreground);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
+    background: var(--muted);
+    font: 500 var(--xila-text-label) / 1.5 var(--sl-font);
+    color: var(--foreground);
     cursor: pointer;
-    transition: color var(--xila-duration) var(--xila-ease);
   }
 
   .package-catalog :global(.package-copy:hover) {
-    color: var(--foreground);
+    border-color: currentColor;
   }
 
   .package-catalog :global(.package-copy .copied-icon),
@@ -1673,38 +1865,28 @@ const buildDate = new Date().toISOString().slice(0, 10);
     display: block;
   }
 
-  .package-catalog :global(.package-card-action) {
-    flex-shrink: 0;
-    color: var(--foreground);
-    font-size: var(--xila-text-small);
-    font-weight: 500;
-    text-decoration: underline;
-    text-decoration-color: var(--border);
-    text-underline-offset: 0.25em;
-  }
-
-  .package-catalog :global(.package-card-action:hover) {
-    text-decoration-color: currentColor;
-  }
-
-  /* On a narrow card the command takes the whole width, so that the name
-     of the package stays visible. */
-  /* A container query cannot change the card itself, so a media query
-     reduces its padding on phones. */
-  @media (max-width: 30rem) {
-    .package-catalog :global(.package-card) {
-      padding: 1.25rem;
+  @media (prefers-reduced-motion: no-preference) {
+    .package-catalog
+      :global(
+        :is(
+          .package-card,
+          .choices button,
+          .catalog-button-primary,
+          .package-copy
+        )
+      ) {
+      transition:
+        transform var(--xila-duration) var(--xila-ease),
+        border-color var(--xila-duration) var(--xila-ease);
     }
-  }
-
-  @container (max-width: 26rem) {
-    .package-catalog :global(.package-card-footer) {
-      flex-direction: column;
-      align-items: stretch;
+    .package-catalog
+      :global(
+        :is(.package-card, .choices button, .catalog-button-primary):hover
+      ) {
+      transform: translateY(-2px);
     }
-
-    .package-catalog :global(.package-card-action) {
-      align-self: flex-start;
+    .package-catalog :global(:is(button, .catalog-button-primary):active) {
+      transform: translateY(1px);
     }
   }
 
@@ -1716,7 +1898,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
     min-width: 0;
   }
 
+  .package-catalog :global(.installation) {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  }
+
+  .package-catalog :global(.installation .detail-panel:first-child) {
+    background: var(--muted);
+  }
+
+  .package-catalog :global(.installation .command-box) {
+    background: var(--background);
+  }
+
   .package-catalog :global(.detail-back-link) {
+    min-height: 2.75rem;
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
@@ -1737,6 +1934,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
+  }
+
+  .package-catalog :global(.detail-title-row .package-icon) {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.75rem;
   }
 
   .package-catalog :global(.detail-title-wrap) {
@@ -1785,7 +1988,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     flex-direction: column;
     gap: 1rem;
     min-width: 0;
-    padding: 1.5rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
     background-color: var(--background);
@@ -1793,8 +1996,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   .package-catalog :global(.detail-panel h3) {
     margin: 0;
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+    font: 600 1rem / 1.5 var(--sl-font);
+    color: var(--foreground);
+    padding: 0;
   }
 
   /* README of the latest version (decision record 0035). README headings
@@ -1863,6 +2067,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
   }
 
   .package-catalog :global(.board-field) {
+    min-width: 0;
+    flex: 1 1 10rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -1871,6 +2077,8 @@ const buildDate = new Date().toISOString().slice(0, 10);
   }
 
   .package-catalog :global(.board-field input) {
+    min-width: 0;
+    min-height: 2.75rem;
     padding: 0.4rem 0.6rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-control);
@@ -1906,7 +2114,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     flex: 1 1 14rem;
     min-width: 0;
     margin: 0;
-    overflow-x: auto;
+    white-space: pre-wrap;
     color: var(--foreground);
     font-family: var(--sl-font-mono);
     font-size: var(--xila-text-small);

@@ -20,17 +20,18 @@ export interface RegistrySummary {
   packageCount: number;
 }
 
-/** Archive size of the latest version of one package. */
-export interface ArchiveSize {
+/** Archive size and signing key prefix of the latest version of one package. */
+export interface CardFacts {
   version: string;
   /** Size of the `.xpk` archive in bytes. */
   size: number;
+  keyPrefix: string;
 }
 
 type Catalog = Awaited<ReturnType<typeof fetchRegistryCatalog>>;
 
 let catalog: Promise<Catalog | undefined> | undefined;
-let archiveSizes: Promise<Record<string, ArchiveSize>> | undefined;
+let cardFacts: Promise<Record<string, CardFacts>> | undefined;
 
 async function readCatalog(): Promise<Catalog | undefined> {
   try {
@@ -59,12 +60,12 @@ export async function registrySummary(): Promise<RegistrySummary | undefined> {
  * The catalog summary has no archive size, so the build reads the registry
  * entry of the latest version of each package: one request per package and
  * per build, not per page view. A package whose entry cannot be read gets no
- * size. A size in the catalog summary would remove this step
+ * size or key prefix. Size and key data in the catalog summary would remove this step
  * (https://github.com/xila-project/package_manager/issues/147).
  */
-async function readArchiveSizes(): Promise<Record<string, ArchiveSize>> {
+async function readCardFacts(): Promise<Record<string, CardFacts>> {
   const result = await registryCatalog();
-  const sizes: Record<string, ArchiveSize> = {};
+  const facts: Record<string, CardFacts> = {};
   await mapWithConcurrency(
     result?.packages ?? [],
     DEFAULT_FETCH_CONCURRENCY,
@@ -83,23 +84,24 @@ async function readArchiveSizes(): Promise<Record<string, ArchiveSize>> {
             item.version === catalogPackage.latestVersion,
         );
         if (entry) {
-          sizes[entry.name] = {
+          facts[entry.name] = {
             version: entry.version,
             size: entry.archive.size,
+            keyPrefix: entry.packageKey.publicKey.slice(0, 12),
           };
         }
       } catch (error) {
         console.warn(
-          `[registry-summary] The entry of ${catalogPackage.name} cannot be read, so its card shows no size: ${error instanceof Error ? error.message : error}`,
+          `[registry-summary] The entry of ${catalogPackage.name} cannot be read, so its card shows no size or key prefix: ${error instanceof Error ? error.message : error}`,
         );
       }
     },
   );
-  return sizes;
+  return facts;
 }
 
-/** Reads the archive size of the latest version of each package once per build. */
-export function registryArchiveSizes(): Promise<Record<string, ArchiveSize>> {
-  archiveSizes ??= readArchiveSizes();
-  return archiveSizes;
+/** Reads the card data of the latest version of each package once per build. */
+export function registryCardFacts(): Promise<Record<string, CardFacts>> {
+  cardFacts ??= readCardFacts();
+  return cardFacts;
 }
