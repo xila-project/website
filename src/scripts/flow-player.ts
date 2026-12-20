@@ -1,3 +1,11 @@
+import {
+  advances,
+  itemState,
+  STEP_DELAY,
+  togglePlaying,
+  wrapStep,
+} from "./flow-state";
+
 for (const stage of document.querySelectorAll<HTMLElement>("[data-flow-stage]"))
   setup(stage);
 
@@ -24,8 +32,8 @@ function setup(stage: HTMLElement) {
     clearTimeout(timer);
     play.hidden = reduced.matches;
     play.textContent = playing ? "Pause" : "Play";
-    if (playing && visible && !document.hidden)
-      timer = window.setTimeout(() => show(current + 1, false), 5000);
+    if (advances({ playing, visible, hidden: document.hidden }))
+      timer = window.setTimeout(() => show(current + 1, false), STEP_DELAY);
   }
 
   function pulse() {
@@ -59,7 +67,7 @@ function setup(stage: HTMLElement) {
 
   function show(index: number, manual = true) {
     if (manual) playing = false;
-    current = (index + steps.length) % steps.length;
+    current = wrapStep(index, steps.length);
     const active = steps[current];
     steps.forEach((step, position) => {
       const button = track.children[position];
@@ -72,14 +80,11 @@ function setup(stage: HTMLElement) {
     for (const item of operation.querySelectorAll<SVGElement>(
       "[data-stop],[data-edge]",
     )) {
-      const { stop, edge } = item.dataset;
-      const selected =
-        stop === active.dataset.target || Number(edge) === current;
-      item.dataset.state = selected
-        ? "active"
-        : Number(stop ?? edge) < current
-          ? "done"
-          : "pending";
+      item.dataset.state = itemState(
+        item.dataset,
+        current,
+        active.dataset.target,
+      );
     }
     // Read the text independently of visibility changes in this frame.
     status.textContent = manual
@@ -119,7 +124,7 @@ function setup(stage: HTMLElement) {
   stage.querySelector<HTMLButtonElement>("[data-next]")!.onclick = () =>
     show(current + 1);
   play.onclick = () => {
-    playing = !playing && !reduced.matches;
+    playing = togglePlaying(playing, reduced.matches);
     schedule();
   };
   stage.addEventListener("click", (event) => {
