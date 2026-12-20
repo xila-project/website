@@ -9,16 +9,14 @@ import {
   SOURCE_REPOSITORY_NAMES,
   sourceCheckout,
 } from "../scripts/source-checkouts.mjs";
-import { drawing, symbols } from "../src/scripts/flow-layout.ts";
+import { symbols } from "../src/scripts/flow-layout.ts";
+import { drawings, model } from "./helpers/architecture-drawings.mjs";
 
 // Decision record 0036: the architecture schematic draws every block and step
 // from one data file, so the file must stay consistent and point to real code.
 const websiteRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
-);
-const model = JSON.parse(
-  fs.readFileSync(path.join(websiteRoot, "src/data/architecture.json"), "utf8"),
 );
 
 const layerIds = new Set(model.layers.map((layer) => layer.id));
@@ -181,39 +179,34 @@ test("the text uses no em or en dash", () => {
   assert.doesNotMatch(text, /[\u2013\u2014]/);
 });
 
-for (const flow of model.flows) {
-  for (const phone of [true, false]) {
-    test(`${flow.id} has a labelled route for each transfer at ${phone ? "phone" : "desktop"} width`, () => {
-      const view = drawing(flow.id, phone);
-      assert.equal(view.routes.length, flow.steps.length - 1);
-      assert.equal(
-        view.centers.length,
-        flow.steps.filter((step) => step.target === undefined).length,
-      );
-      for (const [index, step] of flow.steps.entries()) {
-        assert.ok(
-          step.title && step.detail && Object.hasOwn(symbols, step.icon),
-        );
-        assert.equal(Boolean(step.inputs), Boolean(view.inputs?.[index]));
-        if (step.target !== undefined) {
-          assert.ok(step.target < index);
-          assert.equal(step.node, flow.steps[step.target].node);
-        }
-        if (step.source !== undefined) {
-          assert.ok(step.target !== undefined, "only a return has a source");
-          assert.ok(step.source < index);
-          assert.equal(flow.steps[step.source].target, undefined);
-        }
-        const [x, y] = view.centers[step.target ?? index];
-        assert.ok(
-          x >= view.halfWidth &&
-            x + view.halfWidth <= view.width &&
-            y >= 41 &&
-            y + 41 <= view.height,
-        );
-        if (!index) continue;
-        assert.ok(step.signal.trim());
+for (const { flow, view, name } of drawings) {
+  test(`${name}: each transfer has a labelled route`, () => {
+    assert.equal(view.routes.length, flow.steps.length - 1);
+    assert.equal(
+      view.centers.length,
+      flow.steps.filter((step) => step.target === undefined).length,
+    );
+    for (const [index, step] of flow.steps.entries()) {
+      assert.ok(step.title && step.detail && Object.hasOwn(symbols, step.icon));
+      assert.equal(Boolean(step.inputs), Boolean(view.inputs?.[index]));
+      if (step.target !== undefined) {
+        assert.ok(step.target < index);
+        assert.equal(step.node, flow.steps[step.target].node);
       }
-    });
-  }
+      if (step.source !== undefined) {
+        assert.ok(step.target !== undefined, "only a return has a source");
+        assert.ok(step.source < index);
+        assert.equal(flow.steps[step.source].target, undefined);
+      }
+      const [x, y] = view.centers[step.target ?? index];
+      assert.ok(
+        x >= view.halfWidth &&
+          x + view.halfWidth <= view.width &&
+          y >= 41 &&
+          y + 41 <= view.height,
+      );
+      if (!index) continue;
+      assert.ok(step.signal.trim());
+    }
+  });
 }
