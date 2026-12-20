@@ -21,7 +21,7 @@ function source(identifier: string) {
     ))}
   </div>
   {model.flows.map((flow) => (
-    <section data-operation>
+    <section data-operation aria-label={flow.label}>
       <div class="canvas">
         <header>
           <strong>{flow.description}</strong>
@@ -34,7 +34,7 @@ function source(identifier: string) {
         <FlowDrawing flow={flow} phone={false} prefix={id} />
         <FlowDrawing flow={flow} phone={true} prefix={id} />
       </div>
-      <ol>
+      <ol aria-label={`${flow.label} steps`}>
         {flow.steps.map((step, index) => (
           <li data-target={"target" in step ? step.target : index}>
             <span>

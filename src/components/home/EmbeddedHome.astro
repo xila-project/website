@@ -101,10 +101,10 @@ const targets = [
 <section id="how-it-works" class="home-section not-content" aria-labelledby="installation-heading">
   <div class="home-wrap">
     <div class="home-spread">
-      <h2 id="installation-heading">How Xila installs Dashboard.</h2>
+      <h2 id="installation-heading">Follow a request through Xila.</h2>
       <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
     </div>
-    <p>Select <strong>Package install</strong> to trace Dashboard from the registry to its first launch. Select <strong>Boot</strong> to see when Xila selects the startup application.</p>
+    <p>Trace Dashboard from the registry to its first launch. Switch to boot or a guest system call to follow a different path.</p>
     <a class="skip" href="#applications">Skip the schematic</a>
     <ArchitectureSchematic />
   </div>
@@ -184,10 +184,6 @@ const targets = [
   @media (max-width: 760px) { .models { grid-template-columns: minmax(0, 1fr); } }
   #how-it-works { padding-bottom: 0; }
   #how-it-works > div > p { max-width: 76ch; }
-  #how-it-works :global(.schematic-legend) { display: block; max-width: none; }
-  #how-it-works :global(.legend-optional) { display: inline-block; vertical-align: middle; }
-  #how-it-works :global(.schematic-controls button) { min-height: 44px; }
-  #how-it-works :global(.schematic-player button) { min-width: 44px; }
   @media (min-width: 900px) { :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); } }
   .home-hero .spread { grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 2%; align-items: center; }
   .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
