@@ -2,10 +2,10 @@
 /*
  * The interactive architecture schematic (decision record 0036). It draws
  * the layers and blocks of src/data/architecture.json as inline SVG, in a
- * wide and a narrow layout; a container query shows one of them. It draws
- * the controls, the step lists and the details of every block, and a script
- * sets their state. Without the script, the figure, the step lists and the
- * links stay readable.
+ * wide and a narrow layout; a container query shows one of them. The script
+ * src/scripts/architecture-schematic.ts lights the steps of a flow and opens
+ * the details of a block. Without the script, the figure, the step lists
+ * and the links stay readable.
  *
  * Props:
  * - `id`: a unique prefix, for pages that show the schematic twice;
@@ -108,6 +108,11 @@ const detailsId = `${id}-details`;
       {flows.map((flow) => (
         <button type="button" aria-pressed="false" data-flow={flow.id}>
           {flow.label}
+          {flow.status && (
+            <span class="schematic-tag">
+              {flow.statusSubject}: {flow.status}
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -129,10 +134,12 @@ const detailsId = `${id}-details`;
     </div>
   </div>
 
-  <p class="schematic-caption" data-caption>
-    Select a block to read what it does, or choose a flow to follow it step by
-    step.
-  </p>
+  <div class="schematic-caption">
+    <p data-caption>
+      Select a block to read what it does, or choose a flow to follow it step by
+      step.
+    </p>
+  </div>
 
   <span class="sr-only" role="status" data-announcement></span>
 
@@ -154,12 +161,15 @@ const detailsId = `${id}-details`;
             height={band.height}
             rx="8"
           />
-          <text x={band.x + 10} y={band.y + 17}>
-            {band.layer.label}
-          </text>
         </g>
       ))}
       <g class="traces" data-traces />
+      {/* After the traces, so that a trace does not cross a layer name. */}
+      {view.bands.map((band) => (
+        <text class="band-label" x={band.x + 10} y={band.y + 17}>
+          {band.layer.label}
+        </text>
+      ))}
       {view.nodes.map(({ node, ...box }) => {
         const size = sizes[view.name as keyof typeof sizes];
         const centre = labelCentre(node, box, size.status);
@@ -220,7 +230,7 @@ const detailsId = `${id}-details`;
   <p class="schematic-legend">
     <span class="legend-optional" aria-hidden="true"></span> Dashed border:
     optional, behind a Cargo feature. Facts checked on {data.checked.date}{" "}
-    against the
+    against the{" "}
     <code>main</code> branches.
   </p>
 
@@ -302,6 +312,11 @@ const detailsId = `${id}-details`;
   </div>
 </figure>
 
+<script>
+  import { start } from "../scripts/architecture-schematic";
+  start();
+</script>
+
 <style>
   .schematic {
     container-type: inline-size;
@@ -345,6 +360,15 @@ const detailsId = `${id}-details`;
     background: var(--xila-hover);
   }
 
+  .schematic-flows button {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+
   .schematic-flows button[aria-pressed="true"] {
     border-color: var(--foreground);
     box-shadow: inset 0 -2px 0 var(--xila-signal);
@@ -377,14 +401,34 @@ const detailsId = `${id}-details`;
   }
 
   .schematic-counter {
+    /* A wider step number must not wrap the controls. */
+    min-width: 13ch;
     margin-inline-start: 0.25rem;
     color: var(--muted-foreground);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
   .schematic-caption {
+    display: grid;
+    align-content: start;
     min-height: 3em;
     margin: 0.75rem 0 0.5rem;
+  }
+
+  .schematic-caption > :global(p) {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  /* The script adds a copy of each step text to reserve its height. */
+  .schematic-caption > :global([data-reserved]) {
+    visibility: hidden;
+  }
+
+  .schematic:not([data-flow-view])
+    .schematic-caption
+    > :global([data-reserved]) {
+    display: none;
   }
 
   .schematic-svg {
@@ -403,7 +447,7 @@ const detailsId = `${id}-details`;
     font-size: 17px;
   }
 
-  .schematic-svg.narrow .band text {
+  .schematic-svg.narrow .band-label {
     font-size: 16px;
   }
 
@@ -421,8 +465,13 @@ const detailsId = `${id}-details`;
     fill: var(--muted);
   }
 
-  .band text {
+  /* A halo in the band colour keeps the name readable over a trace. */
+  .band-label {
     fill: var(--muted-foreground);
+    stroke: var(--muted);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
     font: 400 12px var(--sl-font-mono);
   }
 
@@ -467,7 +516,8 @@ const detailsId = `${id}-details`;
     font-size: 12px;
   }
 
-  .schematic-status span {
+  .schematic-status span,
+  .schematic-tag {
     padding: 0.125rem 0.375rem;
     border: 1px solid var(--muted-foreground);
     border-radius: var(--xila-radius-small);
@@ -600,6 +650,22 @@ const detailsId = `${id}-details`;
   .schematic-details p,
   .schematic-details ul {
     margin: 0.5rem 0 0;
+  }
+
+  /* In a flow view, the blocks share one cell, so playback keeps one height. */
+  .schematic[data-flow-view] .schematic-details {
+    display: grid;
+  }
+
+  .schematic[data-ready] .schematic-details section {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .schematic[data-flow-view] .schematic-details section[hidden] {
+    display: block;
+    visibility: hidden;
   }
 
   .schematic-layer {

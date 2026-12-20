@@ -1,0 +1,34 @@
+---
+title: "Architecture schematic"
+docType: explanation
+description: "Explore the layers and blocks of Xila and follow the boot, a package install and a guest system call step by step."
+---
+
+import ArchitectureSchematic from "@/components/ArchitectureSchematic.astro";
+
+Follow three operations through the seven layers of Xila. Select a block to read what it does and find its source code. Without JavaScript, the steps and all block descriptions appear below the figure.
+
+## Schematic
+
+<ArchitectureSchematic />
+
+## How to read the schematic
+
+- Each band is a layer. The top band holds the services outside the device, and the bottom band holds the hardware.
+- A hexagon is hardware, a cylinder is stored data, and a dashed border is an optional part behind a Cargo feature. These shapes have the same meaning as in the other diagrams of the site.
+- **Layers** shows every block. Select a block to open its details. The schematic then draws a trace to each block that it uses or that uses it.
+- **Boot**, **Package install** and **Guest system call** play their steps in order. The current block has the signal colour, and a trace joins it to the block of the step before. Previous, Next and the list of steps stop the playback. The play button starts it again.
+- With the keyboard, Tab moves between the controls and the blocks. Enter or Space opens the details of a block. Tab then moves to the first link. Escape closes the details and returns focus to the block.
+- When the system asks for reduced motion, use Previous, Next or the step list. The player hides Play and the moving dot.
+
+## Scope and limits
+
+- The facts come from the `main` branches of Core, Applications, Platforms, package_manager and registry on the date under the schematic. A test checks that every source path and Cargo feature still exists. The tag "coming soon" marks a part that is not ready on a board yet.
+- Boot follows the shared ESP32 firmware. The GPIO example applies only to the WT32-SC01 and WT32-SC01 Plus. The desktop, browser, Nordic, Raspberry Pi and STMicroelectronics targets start their own way. See [Development environments and targets](/explanation/development-environments/).
+- The schematic shows the main blocks only. The [component map](/explanation/architecture/components/) lists every crate, including optional ones such as audio and neural networks.
+
+## Related
+
+- [Architecture overview](/explanation/architecture/) - repository layering, crate roles and runtime assembly.
+- [Package management](/explanation/package-management/) - the package trust chain.
+- [Guest applications](/explanation/architecture/guest-applications/) - how WebAssembly guests are packaged, launched and confined.

@@ -47,6 +47,7 @@ export const links = {
   "/reference/graphics-bindings/": "pen",
 
   "/explanation/architecture/components/": "magnifier",
+  "/explanation/architecture/schematic/": "random",
   "/explanation/architecture/guest-applications/": "mobile-android",
   "/explanation/development-environments/": "laptop",
   "/explanation/browser-storage/": "database",
@@ -87,6 +88,7 @@ export const outlineIcons = new Set([
   "pen",
   "pencil",
   "puzzle",
+  "random",
   "rocket",
   "server",
   "setting",
