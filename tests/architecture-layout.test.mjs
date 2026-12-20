@@ -2,91 +2,63 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-import {
-  layout,
-  NARROW,
-  route,
-  waypoints,
-  WIDE,
-} from "../src/scripts/architecture-layout.ts";
+import { drawing } from "../src/scripts/flow-layout.ts";
 
-// Decision record 0036: both layouts of the schematic come from the model.
 const model = JSON.parse(
   fs.readFileSync(new URL("../src/data/architecture.json", import.meta.url)),
 );
 
-const inside = (inner, outer) =>
-  inner.x >= outer.x &&
-  inner.y >= outer.y &&
-  inner.x + inner.width <= outer.x + outer.width + 0.1 &&
-  inner.y + inner.height <= outer.y + outer.height + 0.1;
+// The layout uses absolute horizontal and vertical lines. The bounding
+// rectangle of each rounded corner must also stay clear of all the blocks.
+function checkPath(path, view, destination) {
+  let x, y;
+  for (const [, command, values] of path.matchAll(/([MHVQ])([\d ]+)/g)) {
+    const coordinates = values.trim().split(" ").map(Number);
+    const nextX =
+      command === "V" ? x : coordinates.at(command === "H" ? -1 : -2);
+    const nextY = command === "H" ? y : coordinates.at(-1);
+    if (command !== "M") {
+      for (const [centerX, centerY] of view.centers) {
+        assert.ok(
+          Math.max(x, nextX) <= centerX - view.halfWidth ||
+            Math.min(x, nextX) >= centerX + view.halfWidth ||
+            Math.max(y, nextY) <= centerY - 41 ||
+            Math.min(y, nextY) >= centerY + 41,
+          `${path} enters the block at ${centerX}, ${centerY}`,
+        );
+      }
+    }
+    x = nextX;
+    y = nextY;
+  }
+  const [targetX, targetY] = view.centers[destination];
+  const horizontalDistance = Math.abs(x - targetX);
+  const verticalDistance = Math.abs(y - targetY);
+  assert.ok(
+    (horizontalDistance === view.halfWidth + 3 && verticalDistance <= 41) ||
+      (verticalDistance === 44 && horizontalDistance <= view.halfWidth),
+    `${path} misses the block at ${targetX}, ${targetY}`,
+  );
+}
 
-const overlap = (a, b) =>
-  a.x < b.x + b.width &&
-  b.x < a.x + a.width &&
-  a.y < b.y + b.height &&
-  b.y < a.y + a.height;
-
-for (const [name, options] of Object.entries({ WIDE, NARROW })) {
-  test(`the ${name} layout places every block once, inside its band`, () => {
-    const view = layout(model, options);
-    assert.equal(view.nodes.length, model.nodes.length);
-    assert.equal(view.bands.length, model.layers.length);
-    for (const box of view.nodes) {
-      const band = view.bands.find((item) => item.layer.id === box.node.layer);
-      assert.ok(inside(box, band), `${box.node.id} leaves its band`);
-      assert.ok(box.x >= 0 && box.x + box.width <= view.width);
-      for (const other of view.nodes) {
-        if (other !== box) {
+for (const flow of model.flows) {
+  for (const phone of [false, true]) {
+    const view = drawing(flow.id, phone);
+    test(`${flow.id} blocks and routes stay clear at width ${view.width}`, () => {
+      for (const [index, [x, y]] of view.centers.entries()) {
+        for (const [otherX, otherY] of view.centers.slice(index + 1)) {
           assert.ok(
-            !overlap(box, other),
-            `${box.node.id} overlaps ${other.node.id}`,
+            Math.abs(x - otherX) >= 2 * view.halfWidth ||
+              Math.abs(y - otherY) >= 82,
           );
         }
       }
-    }
-    assert.ok(view.bands.every((band) => band.y + band.height <= view.height));
-  });
-}
-
-test("a trace starts and ends on the edges of its blocks", () => {
-  const above = { x: 0, y: 0, width: 100, height: 40 };
-  const below = { x: 200, y: 100, width: 100, height: 40 };
-  const beside = { x: 120, y: 0, width: 100, height: 40 };
-  const boxes = [above, below, beside];
-  assert.match(route(above, below, 10, boxes), /^M50 40V.*V100$/);
-  assert.match(route(below, above, 10, boxes), /^M250 100V.*V40$/);
-  assert.equal(route(above, beside, 10, boxes), "M100 20H120");
-  assert.equal(route(beside, above, 10, boxes), "M120 20H100");
-});
-
-// Whether a horizontal or vertical segment enters the inside of a block.
-const crosses = ([x1, y1], [x2, y2], box) =>
-  Math.min(x1, x2) < box.x + box.width - 0.5 &&
-  Math.max(x1, x2) > box.x + 0.5 &&
-  Math.min(y1, y2) < box.y + box.height - 0.5 &&
-  Math.max(y1, y2) > box.y + 0.5;
-
-for (const [name, options] of Object.entries({ WIDE, NARROW })) {
-  test(`no trace of the ${name} layout passes behind a block`, () => {
-    const view = layout(model, options);
-    for (const from of view.nodes) {
-      for (const to of view.nodes) {
-        if (from === to) continue;
-        const points = waypoints(from, to, options.gap, view.nodes);
-        const label = `${from.node.id} to ${to.node.id}`;
-        points.slice(1).forEach((point, index) => {
-          const [x1, y1] = points[index];
-          assert.ok(x1 === point[0] || y1 === point[1], `${label}: slant`);
-          assert.ok(point[0] >= 0 && point[0] <= view.width, `${label}: out`);
-          for (const box of view.nodes) {
-            assert.ok(
-              !crosses(points[index], point, box),
-              `${label} crosses ${box.node.id}`,
-            );
-          }
-        });
-      }
-    }
-  });
+      view.routes.forEach(([path], index) => {
+        const destination = flow.steps[index + 1].target ?? index + 1;
+        checkPath(path, view, destination);
+        for (const [input] of view.inputs?.[index + 1] ?? [])
+          checkPath(input, view, destination);
+      });
+    });
+  }
 }
