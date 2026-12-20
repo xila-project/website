@@ -1,5 +1,6 @@
 ---
 import BoardFlasher from "./BoardFlasher.astro";
+import FlasherDevice from "./FlasherDevice.astro";
 import { LOCAL_TAG, readStagedRelease } from "../../scripts/board-release.mjs";
 import {
   findBoard,
@@ -35,6 +36,8 @@ const summary = (identifier: string) => {
 const targets = tree.flatMap((architecture) =>
   architecture.chips.flatMap((chip) => chip.boards),
 );
+// The connected board and the log need at least one target with files.
+const flashable = targets.some((board) => board.available);
 ---
 
 <div class="flasher not-content" data-flasher-tool data-selected={selected}>
@@ -68,6 +71,7 @@ const targets = tree.flatMap((architecture) =>
                 >
                   <p class="flasher-chip-name" id={`flasher-chip-${chip.identifier}`}>
                     {chip.name}
+                    <span class="flasher-connected">Connected</span>
                   </p>
                   <code class="flasher-triple">{chip.rustTarget}</code>
                   {chip.boards.map((board) => (
@@ -96,9 +100,17 @@ const targets = tree.flatMap((architecture) =>
 
     <div class="flasher-main">
       {
-        targets.map((board) => (
-          <BoardFlasher board={board.identifier} selected={selected} />
-        ))
+        flashable ? (
+          <FlasherDevice>
+            {targets.map((board) => (
+              <BoardFlasher board={board.identifier} selected={selected} />
+            ))}
+          </FlasherDevice>
+        ) : (
+          targets.map((board) => (
+            <BoardFlasher board={board.identifier} selected={selected} />
+          ))
+        )
       }
     </div>
   </div>
@@ -236,6 +248,7 @@ const targets = tree.flatMap((architecture) =>
   }
 
   .flasher-chip,
+  .flasher-connected,
   .flasher-unavailable {
     padding: 0 0.375rem;
     border: 1px solid var(--border);
@@ -326,9 +339,24 @@ const targets = tree.flatMap((architecture) =>
   }
 
   .flasher-chip-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     color: var(--foreground);
     font-size: var(--xila-text-small);
     font-weight: 600;
+  }
+
+  /* FlasherDevice.astro marks the chips of the boards that use the USB
+     identity of the connected port. */
+  .flasher-connected {
+    display: none;
+    border-color: var(--xila-signal);
+    color: var(--foreground);
+  }
+
+  [data-connected="true"] > .flasher-chip-name .flasher-connected {
+    display: inline;
   }
 
   .flasher-triple {
@@ -411,6 +439,39 @@ const targets = tree.flatMap((architecture) =>
     padding: 1.25rem;
   }
 
+  /* The buttons of the connected board and of the actions. */
+  .flasher :global(.flasher-button) {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--foreground);
+    border-radius: var(--xila-radius-control);
+    background: var(--background);
+    color: var(--foreground);
+    font: 500 var(--xila-text-small) / 1.2 var(--sl-font);
+    cursor: pointer;
+    transition:
+      background-color var(--xila-duration) var(--xila-ease),
+      transform var(--xila-duration) var(--xila-ease);
+  }
+
+  .flasher :global(.flasher-button:hover:not(:disabled)) {
+    background: var(--muted);
+  }
+
+  .flasher :global(.flasher-button:active:not(:disabled)) {
+    transform: translateY(1px);
+  }
+
+  .flasher :global(.flasher-button:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .flasher :global(.flasher-button:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   .flasher-release {
     display: grid;
     gap: 0.5rem;
@@ -463,7 +524,8 @@ const targets = tree.flatMap((architecture) =>
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .flasher-board {
+    .flasher-board,
+    .flasher :global(.flasher-button) {
       transition: none;
     }
   }

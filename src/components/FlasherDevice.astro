@@ -1,0 +1,488 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import {
+  BOARDS,
+  getStagingDirectory,
+  manifestFileName,
+  readStagedRelease,
+} from "../../scripts/board-release.mjs";
+import { devicesOfManifest } from "../../scripts/board-targets.mjs";
+import { boardFileUrl } from "../../scripts/board-flasher.mjs";
+
+// The connected board of the flasher (BoardFlasherTool.astro): its state, its
+// port and chip, the progress and the log, around the panels of the targets.
+// BoardFlasherTool.astro renders this component only when the build staged
+// board files, so a page without files has no flasher script.
+//
+// The script needs, for each board with staged files, the URLs of its two
+// manifests and the USB devices that its install manifest lists, for the port
+// chooser and the port check.
+const release = readStagedRelease();
+const base = import.meta.env.BASE_URL;
+const boards: Record<string, { install: string; update: string }> = {};
+const devices: Record<string, string[]> = {};
+for (const board of release?.boards ?? []) {
+  if (!BOARDS[board]) continue;
+  const install = JSON.parse(
+    fs.readFileSync(
+      path.join(getStagingDirectory(), manifestFileName(board, "install")),
+      "utf8",
+    ),
+  );
+  devices[board] = devicesOfManifest(install);
+  boards[board] = {
+    install: boardFileUrl(manifestFileName(board, "install"), base),
+    update: boardFileUrl(manifestFileName(board, "update"), base),
+  };
+}
+---
+
+<section
+  class="flasher-device"
+  aria-label="Connected board"
+  data-flasher-device={JSON.stringify({ boards, devices })}
+  data-state="idle"
+>
+  <p class="flasher-status">
+    <span class="flasher-light" aria-hidden="true"></span>
+    <span role="status" aria-live="polite" data-status>Not connected</span>
+  </p>
+  <dl class="flasher-facts">
+    <div><dt>Port</dt><dd data-port>None</dd></div>
+    <div><dt>Chip</dt><dd data-detected>Known after the flasher connects</dd></div>
+  </dl>
+  <div class="flasher-buttons">
+    <button type="button" class="flasher-button" data-connect>
+      Connect a board
+    </button>
+    <button type="button" class="flasher-button" data-bootloader hidden>
+      Select the board in bootloader mode
+    </button>
+  </div>
+  <div class="flasher-warning" data-warning hidden>
+    <p data-warning-text></p>
+    <button type="button" class="flasher-button" data-switch></button>
+  </div>
+  <progress max="100" value="0" data-progress hidden></progress>
+</section>
+
+<slot />
+
+<section class="flasher-log" aria-label="Log">
+  <ol role="log" aria-live="polite" data-log>
+    <li>
+      Select a target, connect the board with a USB data cable, then choose
+      Install or Update firmware.
+    </li>
+  </ol>
+</section>
+
+<script>
+  import { findBoard } from "../../scripts/board-targets.mjs";
+  import {
+    UNSUPPORTED_MESSAGE,
+    chipName,
+    describePort,
+    describeProgress,
+    formatSize,
+    hintForError,
+    summarizeReport,
+  } from "../../scripts/board-flasher.mjs";
+
+  type Port = { getInfo(): { usbVendorId?: number; usbProductId?: number } };
+  type Filter = { usbVendorId: number; usbProductId?: number };
+  type Prepared = {
+    bootloaderFilters: readonly Filter[];
+    flash(options: object): Promise<any>;
+  };
+
+  const tool = document.querySelector<HTMLElement>("[data-flasher-tool]");
+  const device = tool?.querySelector<HTMLElement>("[data-flasher-device]");
+  if (tool && device) start(tool, device);
+
+  function start(tool: HTMLElement, device: HTMLElement) {
+    const data = JSON.parse(device.dataset.flasherDevice ?? "{}");
+    const find = <T extends Element>(selector: string) =>
+      tool.querySelector<T>(selector)!;
+    const status = find<HTMLElement>("[data-status]");
+    const portText = find<HTMLElement>("[data-port]");
+    const detected = find<HTMLElement>("[data-detected]");
+    const connect = find<HTMLButtonElement>("[data-connect]");
+    const bootloader = find<HTMLButtonElement>("[data-bootloader]");
+    const warning = find<HTMLElement>("[data-warning]");
+    const switchButton = find<HTMLButtonElement>("[data-switch]");
+    const progress = find<HTMLProgressElement>("[data-progress]");
+    const log = find<HTMLOListElement>("[data-log]");
+    const radios = [
+      ...tool.querySelectorAll<HTMLInputElement>('input[name="flasher-target"]'),
+    ];
+    const supported = "serial" in navigator;
+    // The manifests read so far. nanoflash loads the module of a protocol
+    // when it reads a manifest, so nothing loads before the first action.
+    const prepared = new Map<string, Prepared>();
+    const selected = () => tool.dataset.selected ?? "";
+    let port: Port | undefined;
+    let pending: string | undefined;
+    let busy = false;
+
+    const write = (text: string, kind = "") => {
+      const line = document.createElement("li");
+      line.textContent = text;
+      if (kind) line.dataset.kind = kind;
+      log.append(line);
+      log.scrollTop = log.scrollHeight;
+    };
+    const setState = (state: string, text: string) => {
+      device.dataset.state = state;
+      status.textContent = text;
+    };
+    const refresh = () => {
+      const blocked = !supported || busy || !warning.hidden;
+      for (const button of tool.querySelectorAll<HTMLButtonElement>(
+        "[data-action]",
+      ))
+        button.disabled = blocked;
+      connect.disabled = !supported || busy || !data.boards[selected()];
+      for (const radio of radios) radio.disabled = busy;
+    };
+
+    // Compares the USB identity of the port with the devices of the
+    // manifests: the chips of the boards that use this identity get the
+    // "Connected" badge, and an identity of another target blocks the
+    // actions until the visitor selects that target.
+    function checkPort(current: Port) {
+      const result = describePort(data.devices, selected(), current.getInfo());
+      portText.textContent = result.identity
+        ? `USB ${result.identity}`
+        : "Serial port without a USB identity";
+      for (const group of tool.querySelectorAll<HTMLElement>("[data-chip]"))
+        group.dataset.connected = String(
+          result.boards.some(
+            (board) => findBoard(board)?.chip === group.dataset.chip,
+          ),
+        );
+      warning.hidden = !result.mismatch;
+      if (result.mismatch) {
+        const other = findBoard(result.mismatch)!;
+        const own = findBoard(selected())!;
+        find("[data-warning-text]").textContent =
+          `This USB device is the device of the ${other.name} (${chipName(other.chip)}). ` +
+          `The selected target is the ${own.name} (${chipName(own.chip)}).`;
+        switchButton.textContent = `Select ${other.name}`;
+        switchButton.onclick = () => {
+          const radio = radios.find((entry) => entry.value === other.identifier);
+          if (!radio) return;
+          radio.checked = true;
+          radio.dispatchEvent(new Event("change"));
+        };
+      }
+    }
+
+    // Asks for a port. Call it before any other await of a click handler:
+    // the browser shows the port chooser only during a user action.
+    async function requestPort(filters: readonly Filter[]) {
+      try {
+        const serial = (navigator as any).serial;
+        return (await serial.requestPort(
+          filters.length > 0 ? { filters } : {},
+        )) as Port;
+      } catch (error) {
+        if ((error as Error)?.name === "NotFoundError") {
+          write("No port selected.");
+          return undefined;
+        }
+        throw Object.assign(new Error((error as Error).message), {
+          kind: "port-request-refused",
+        });
+      }
+    }
+
+    const filtersOf = (board: string): Filter[] =>
+      (data.devices[board] ?? []).map((key: string) => {
+        const [vendor, product] = key.split(":");
+        return {
+          usbVendorId: parseInt(vendor, 16),
+          usbProductId: parseInt(product, 16),
+        };
+      });
+
+    function fail(error: any) {
+      setState("error", "Error");
+      write(error?.message ?? String(error), "error");
+      const hint = hintForError(error);
+      if (hint) write(hint, "hint");
+    }
+
+    // Drops the port after the board restarted or failed: the next action
+    // asks for a port again.
+    function forget(text: string) {
+      port = undefined;
+      portText.textContent = text;
+      warning.hidden = true;
+      for (const group of tool.querySelectorAll<HTMLElement>("[data-connected]"))
+        delete group.dataset.connected;
+    }
+
+    function connected(next: Port) {
+      port = next;
+      setState("connected", "Connected");
+      checkPort(next);
+      write(`Connected to ${portText.textContent}.`);
+      refresh();
+    }
+
+    async function run(variant: string, current: Port) {
+      const board = selected();
+      busy = true;
+      bootloader.hidden = true;
+      progress.hidden = false;
+      progress.value = 0;
+      setState("flashing", "Connecting");
+      write(
+        `${variant === "install" ? "Install" : "Update firmware"} on the ${findBoard(board)!.name}.`,
+      );
+      refresh();
+      let stage = "";
+      try {
+        const url = data.boards[board][variant];
+        let manifest = prepared.get(url);
+        if (!manifest) {
+          const { prepare } = await import("nanoflash");
+          manifest = (await prepare(url)) as Prepared;
+          prepared.set(url, manifest);
+        }
+        const report = await manifest.flash({
+          port: current,
+          onProgress: (event: { stage: string }) => {
+            const { label, percent } = describeProgress(event);
+            status.textContent = label;
+            progress.value = percent ?? 0;
+            if (event.stage !== stage) write(label.replace(/ \d+%$/, "") + ".");
+            stage = event.stage;
+          },
+          onMessage: (text: string) => write(text),
+        });
+        for (const line of summarizeReport(report)) write(line, "done");
+        const size = formatSize(report.chip?.flashSize);
+        detected.textContent = `${chipName(report.chip?.chip)}${size ? `, ${size} flash` : ""}`;
+        setState("done", "Done");
+        // The board restarts after the flash, so the port is gone.
+        forget("Restarted. Connect it again for another action.");
+      } catch (error: any) {
+        if (error?.kind === "no-port-chosen") {
+          setState("idle", "Not connected");
+        } else if (error?.kind === "not-granted") {
+          // The board restarted in its bootloader as another USB device. The
+          // browser needs a new user action to grant that port.
+          pending = variant;
+          bootloader.hidden = false;
+          setState("bootloader", "Waiting for the bootloader port");
+          write(error.message);
+        } else {
+          fail(error);
+          forget("None");
+        }
+      } finally {
+        busy = false;
+        progress.hidden = device.dataset.state !== "done";
+        refresh();
+      }
+    }
+
+    if (!supported) {
+      setState("unsupported", "Web Serial not available");
+      write(UNSUPPORTED_MESSAGE, "error");
+    }
+
+    tool.addEventListener("flasher-select", () => {
+      if (port) checkPort(port);
+      refresh();
+    });
+
+    connect.addEventListener("click", () => {
+      void requestPort(filtersOf(selected())).then(
+        (next) => next && connected(next),
+        fail,
+      );
+    });
+
+    tool.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>(
+        "[data-action]",
+      );
+      if (!button || busy) return;
+      const variant = button.dataset.action!;
+      if (port) {
+        void run(variant, port);
+        return;
+      }
+      void requestPort(filtersOf(selected())).then((next) => {
+        if (!next) return;
+        connected(next);
+        if (warning.hidden) void run(variant, next);
+      }, fail);
+    });
+
+    bootloader.addEventListener("click", () => {
+      const variant = pending;
+      const manifest = variant && prepared.get(data.boards[selected()][variant]);
+      if (!variant || !manifest) return;
+      void requestPort(manifest.bootloaderFilters).then(
+        (next) => next && run(variant, next),
+        fail,
+      );
+    });
+
+    // Leaving the page while the flasher writes leaves the board without a
+    // complete firmware.
+    window.addEventListener("beforeunload", (event) => {
+      if (busy) event.preventDefault();
+    });
+
+    refresh();
+  }
+</script>
+
+<style>
+  /* The state, the warning and the log of the connected board, in the
+     "Signal paths" look (decision records 0023 and 0033). */
+  .flasher-device {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+  }
+
+  .flasher-device p,
+  .flasher-device dl {
+    margin: 0;
+  }
+
+  .flasher-status {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  /* The state light: hollow when no board is connected, filled when one is,
+     the signal colour while the flasher works, red after an error. */
+  .flasher-light {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 1.5px solid var(--muted-foreground);
+    border-radius: 50%;
+  }
+
+  [data-state="connected"] .flasher-light,
+  [data-state="done"] .flasher-light {
+    border-color: var(--foreground);
+    background: var(--foreground);
+  }
+
+  [data-state="flashing"] .flasher-light,
+  [data-state="bootloader"] .flasher-light {
+    border-color: var(--xila-signal);
+    background: var(--xila-signal);
+  }
+
+  [data-state="error"] .flasher-light,
+  [data-state="unsupported"] .flasher-light {
+    border-color: var(--sl-color-red-high);
+    background: var(--sl-color-red-high);
+  }
+
+  .flasher-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.5rem;
+  }
+
+  .flasher-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .flasher-facts dt {
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .flasher-facts dd {
+    margin: 0;
+    color: var(--foreground);
+    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .flasher-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .flasher-warning {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    padding: 0.75rem 1rem;
+    border-inline-start: 3px solid var(--xila-signal);
+    background: var(--muted);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .flasher-device [hidden] {
+    display: none;
+  }
+
+  .flasher-device progress {
+    width: 100%;
+    height: 0.375rem;
+    accent-color: var(--xila-signal);
+  }
+
+  /* The log stays dark in both themes, as the screen frames do (decision
+     record 0025). */
+  .flasher-log ol {
+    display: grid;
+    gap: 0.25rem;
+    min-height: 7rem;
+    max-height: 16rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+    border: 1px solid #2e3031;
+    border-radius: var(--xila-radius-large);
+    background: #151617;
+    color: #f7f7f5;
+    font: 400 var(--xila-text-label) / 1.6 var(--sl-font-mono);
+    list-style: none;
+  }
+
+  .flasher-log li {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .flasher-log li::before {
+    content: "> ";
+    color: #b8b9bb;
+  }
+
+  .flasher-log li[data-kind="error"] {
+    color: #ff8f86;
+  }
+
+  .flasher-log li[data-kind="hint"],
+  .flasher-log li[data-kind="done"] {
+    color: #ff8059;
+  }
+</style>
