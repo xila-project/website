@@ -4,6 +4,11 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import {
+  BOARD_FEATURES,
+  BOARD_PROFILES,
+  TESTED_BOARDS,
+} from "../src/data/hardware.ts";
 
 import { BOARDS } from "../scripts/board-release.mjs";
 import {
@@ -230,4 +235,85 @@ test("agrees with the release matrix of Platforms", (t) => {
       released.includes(board.identifier),
       `Platforms ${RELEASE}: expected a matrix entry "board: ${board.identifier}", or remove its release settings`,
     );
+});
+
+test("describes each board on the hardware page, as the tested boards do", () => {
+  const boards = listBoards();
+  const identifiers = boards.map((board) => board.identifier).sort();
+  assert.deepEqual(Object.keys(BOARD_FEATURES).sort(), identifiers);
+  assert.deepEqual(Object.keys(BOARD_PROFILES).sort(), identifiers);
+  for (const tested of TESTED_BOARDS) {
+    const board = boards.find((entry) => entry.name === tested.name);
+    assert.ok(board, tested.name);
+    assert.equal(BOARD_PROFILES[board.identifier].tested, true, tested.name);
+    assert.equal(
+      BOARD_PROFILES[board.identifier].flash,
+      tested.flash,
+      tested.name,
+    );
+  }
+  const tested = boards.filter(
+    (board) => BOARD_PROFILES[board.identifier].tested,
+  );
+  assert.equal(tested.length, TESTED_BOARDS.length);
+});
+
+test("shows the shell, WebAssembly and Wi-Fi of each default board build", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  const manifest = (directory) =>
+    fs
+      .readFileSync(path.join(platforms, directory, "Cargo.toml"), "utf8")
+      .replace(/#.*$/gm, "");
+  const shared = manifest("firmware/espressif");
+  assert.match(shared, /^graphics\s*=\s*\[[^\]]*"graphical-shell"/m);
+  assert.match(shared, /^wifi-command\s*=\s*\[[^\]]*"wifi"/m);
+
+  for (const { identifier } of listBoards()) {
+    const source = manifest(
+      identifier === "nano-33-ble"
+        ? "examples/nano_33_ble"
+        : `${BOARD_DIRECTORY}/${identifier}`,
+    );
+    const defaults = /^default\s*=\s*\[([^\]]*)\]/m.exec(source);
+    assert.ok(defaults, identifier);
+    // Espressif boards also select features directly on the firmware dependency.
+    const firmware = /^firmware\s*=\s*\{[^}]*features\s*=\s*\[([^\]]*)\]/m.exec(
+      source,
+    );
+    assert.ok(firmware || /^command_line_shell\s*=/m.test(source), identifier);
+    const enabled = [defaults[1], firmware?.[1]].join(",");
+    assert.deepEqual(
+      BOARD_FEATURES[identifier],
+      {
+        graphicalShell: /"(graphics|graphical-shell)"/.test(enabled),
+        webAssembly: /"wasm-engine-[^"]+"/.test(enabled),
+        wifi: /"wifi(-command)?"/.test(enabled),
+      },
+      identifier,
+    );
+  }
+});
+
+test("shows the memory and clock of the Pico 2 W and the STM32F746G-DISCO as their READMEs state them", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  const read = (board) =>
+    fs
+      .readFileSync(
+        path.join(platforms, BOARD_DIRECTORY, board, "README.md"),
+        "utf8",
+      )
+      .replace(/\s+/g, " ");
+  const pico = read("raspberry-pi-pico-2-w");
+  assert.match(
+    pico,
+    /two Cortex-M33 cores at 150 MHz, 520 KiB of SRAM, 4 MiB of QSPI flash/,
+  );
+  const discovery = read("stm32f746g-discovery");
+  assert.match(discovery, /Cortex-M7 at 216 MHz/);
+  assert.match(discovery, /Internal flash, 1 MiB/);
+  assert.match(discovery, /QSPI flash, 16 MiB/);
+  assert.match(discovery, /Internal SRAM, 320 KiB/);
+  assert.match(discovery, /SDRAM, 8 MiB/);
 });
