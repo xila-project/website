@@ -121,10 +121,13 @@ test("does not take a board from the USB Serial/JTAG identity of Espressif chips
   // The ESP32 has no such port, so the identity proves a mismatch, but
   // names no board.
   const { mismatch } = describePort(devices, "wt32-sc01", jtag);
-  assert.deepEqual(mismatch, { chips: ["esp32-s3", "esp32-c3", "esp32-p4"] });
+  assert.deepEqual(mismatch, {
+    identity: "303a:1001",
+    chips: ["esp32-s3", "esp32-c3", "esp32-p4"],
+  });
   assert.equal(
     describeMismatch(mismatch, "wt32-sc01"),
-    "The USB identity of this port is the built-in USB port of an ESP32-S3, ESP32-C3 or ESP32-P4. The selected target is the WT32-SC01 (ESP32), which has no such port.",
+    "The USB identity of this port, 303a:1001, belongs to boards with an ESP32-S3, ESP32-C3 or ESP32-P4. The selected target is the WT32-SC01 (ESP32).",
   );
   assert.equal(
     describeMismatch({ board: "nano-33-ble" }, "wt32-sc01"),
@@ -132,6 +135,32 @@ test("does not take a board from the USB Serial/JTAG identity of Espressif chips
   );
   for (const chips of Object.values(SHARED_USB_DEVICES))
     for (const chip of chips) assert.ok(findChip(chip), chip);
+});
+
+test("does not take a board from the USB console identity of the Xila firmware", () => {
+  // The Nano manifest lists 1209:0001, but the Pico 2 W and the USB builds
+  // of the WT32-SC01 Plus show it too.
+  const devices = {
+    "nano-33-ble": ["2341:805a", "1209:0001"],
+    "wt32-sc01": [],
+  };
+  const console = { usbVendorId: 0x1209, usbProductId: 0x0001 };
+  for (const board of [
+    "nano-33-ble",
+    "raspberry-pi-pico-2-w",
+    "wt32-sc01-plus",
+  ])
+    assert.deepEqual(describePort(devices, board, console), {
+      identity: "1209:0001",
+      boards: [],
+      sharedChips: ["nrf52840", "rp2350", "esp32-s3"],
+      mismatch: undefined,
+    });
+  const { mismatch } = describePort(devices, "wt32-sc01", console);
+  assert.equal(
+    describeMismatch(mismatch, "wt32-sc01"),
+    "The USB identity of this port, 1209:0001, belongs to boards with an nRF52840, RP2350 or ESP32-S3. The selected target is the WT32-SC01 (ESP32).",
+  );
 });
 
 test("summarizes a flash report with its warnings", () => {

@@ -1,8 +1,6 @@
-// Text, URLs and the state of the board flasher
-// (src/components/BoardFlasher.astro). The component speaks to the board
-// through the nanoflash package. This module holds what can be tested without
-// a browser: the next step for each error kind, the text of the states and
-// the description of a port.
+// Text, URLs and the state of the board flasher page. This module holds
+// what can be tested without a browser: the next step for each error kind,
+// the text of the states and the description of a port.
 
 import {
   SHARED_USB_DEVICES,
@@ -82,7 +80,7 @@ export function describeProgress(event) {
  *   identity (SHARED_USB_DEVICES) names no board.
  * - `sharedChips`: the chips that can show a shared identity.
  * - `mismatch`: `{ board }` when the identity belongs to a board of another
- *   chip, or `{ chips }` when it is a shared identity that the chip of the
+ *   chip, or `{ identity, chips }` when it is a shared identity that the chip of the
  *   selected target cannot show. The identity proves the mismatch. A match
  *   proves nothing: nanoflash checks the chip when it connects.
  */
@@ -97,7 +95,7 @@ export function describePort(devicesByBoard, selectedBoard, info = {}) {
   if (sharedChips.length > 0) {
     const mismatch =
       selected && !sharedChips.includes(selected.chip)
-        ? { chips: sharedChips }
+        ? { identity, chips: sharedChips }
         : undefined;
     return { identity, boards: [], sharedChips, mismatch };
   }
@@ -122,7 +120,7 @@ export function describeMismatch(mismatch, selectedBoard) {
   }
   const chips = mismatch.chips.map(chipName);
   const list = `${chips.slice(0, -1).join(", ")} or ${chips.at(-1)}`;
-  return `The USB identity of this port is the built-in USB port of an ${list}. ${target}, which has no such port.`;
+  return `The USB identity of this port, ${mismatch.identity}, belongs to boards with an ${list}. ${target}.`;
 }
 
 /** The display name of a chip identifier, or the identifier itself. */

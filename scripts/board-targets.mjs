@@ -131,14 +131,18 @@ export const CHIPS = [
   },
 ];
 
-// USB identities that several chips share. 303a:1001 is the identity of the
-// built-in USB Serial/JTAG port of Espressif chips, among them the ESP32-S3,
-// the ESP32-C3 and the ESP32-P4. The WT32-SC01 Plus uses this port, but a
-// board with another of these chips shows the same identity. Such an
-// identity does not name a board, so the flasher does not take the board or
-// the chip from it.
+// USB identities that several chips share. Such an identity does not name a
+// board, so the flasher does not take the board or the chip from it.
+// - 303a:1001 is the built-in USB Serial/JTAG port of Espressif chips, among
+//   them the ESP32-S3, the ESP32-C3 and the ESP32-P4. The WT32-SC01 Plus uses
+//   this port.
+// - 1209:0001 is the pid.codes test identity. The USB console of the Xila
+//   firmware uses it (drivers/shared/src/serial_console/usb.rs in Platforms)
+//   on the Arduino Nano 33 BLE, the Raspberry Pi Pico 2 W and the WT32-SC01
+//   Plus builds with the usb-serial feature.
 export const SHARED_USB_DEVICES = {
   "303a:1001": ["esp32-s3", "esp32-c3", "esp32-p4"],
+  "1209:0001": ["nrf52840", "rp2350", "esp32-s3"],
 };
 
 /** The architecture of a Rust target triple, from its first component. */
