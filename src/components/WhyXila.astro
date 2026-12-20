@@ -2,6 +2,7 @@
 import CodeReference from "./CodeReference.astro";
 import Screen from "./Screen.astro";
 import WhyXilaHero from "./WhyXilaHero.astro";
+import PackageJourney from "./home/PackageJourney.astro";
 import Arrow from "./home/Arrow.astro";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 
@@ -52,19 +53,22 @@ const approaches = [
 <WhyXilaHero />
 
 <section class="home-section home-ink not-content" aria-labelledby="release">
-  <div class="home-wrap split">
-    <div>
-      <h2 id="release">
-        Which changes need a <span>firmware release?</span>
-      </h2>
-      <p class="home-lead">
-        Suppose a factory wants a different alarm display on each production
-        line. Build each human-machine interface as a WebAssembly application.
-        Keep the drivers in one firmware build for all the panels.
-      </p>
-      <a class="home-line" href="/explanation/architecture/schematic/">
-        Trace an installation <Arrow />
-      </a>
+  <div class="home-wrap">
+    <div class="split">
+      <div>
+        <h2 id="release">
+          Which changes need a <span>firmware release?</span>
+        </h2>
+        <p class="home-lead">
+          Suppose a factory wants a different alarm display on each production
+          line. Build each human-machine interface as a WebAssembly application.
+          Keep the drivers in one firmware build for all the panels.
+        </p>
+        <a class="home-line" href="/explanation/architecture/schematic/">
+          Trace an installation <Arrow />
+        </a>
+      </div>
+      <PackageJourney />
     </div>
     <dl>
       <div>
@@ -106,35 +110,34 @@ const approaches = [
 <section class="home-section not-content" aria-labelledby="uses">
   <div class="home-wrap">
     <div class="home-spread">
-      <h2 id="uses">Classroom kits and on-device inference</h2>
+      <h2 id="uses">One classroom kit for art and music</h2>
       <a class="home-line" href={DEMONSTRATION_PAGE}>
         Run Xila in your browser <Arrow />
       </a>
     </div>
     <div class="examples">
       <div>
-        <h3>A classroom electronics kit</h3>
+        <h3>Draw with Pixel Painter</h3>
         <p>
-          Start a lesson in the browser. Students can inspect a virtual pin in
-          Hardware Lab, then run the same WebAssembly program on a board to read
-          a physical input.
+          Give each student an account. Students can draw with a mouse or touch,
+          then save their work in their own home directory.
         </p>
         <Screen
-          src="/screens/hardware-lab.webp"
-          alt="Hardware Lab lists the capabilities of a virtual pin in the browser."
+          src="/screens/pixel-painter.webp"
+          alt="Pixel Painter shows a drawing of mountains and the sun in the browser."
           maximumScale={1}
         />
       </div>
       <div>
-        <h3>Offline handwriting recognition</h3>
+        <h3>Compare sounds with Synth</h3>
         <p>
-          Build an arithmetic tutor for classrooms without a network. The Digits
-          application runs a neural network on the device to read a handwritten
-          number from 0 to 9.
+          Enable audio in the browser and open Synth. Play the same note with
+          sine, square and triangle waves to hear how the waveform changes the
+          sound.
         </p>
         <Screen
-          src="/screens/digits.webp"
-          alt="In the browser, Digits gives the highest score to the handwritten three."
+          src="/screens/synth.webp"
+          alt="Synth shows a piano keyboard with controls for octave, waveform and volume in the browser."
           maximumScale={1}
         />
       </div>
@@ -145,32 +148,30 @@ const approaches = [
 <section class="home-section home-paper not-content" aria-labelledby="hardware">
   <div class="home-wrap split">
     <div>
-      <h2 id="hardware">How small can the hardware be?</h2>
+      <h2 id="hardware">From a serial console to a touch panel</h2>
       <p class="home-lead">
-        Xila runs on Arm, RISC-V and Xtensa processors. Choose the drivers and
-        services for each firmware build.
+        A microcontroller can run a shell and store files in internal flash. For
+        a dedicated panel, build in the display driver and start your
+        application directly. Leave the graphical shell and file manager out of
+        the firmware.
+      </p>
+      <p>
+        For a shared device, include the graphical shell so users can switch
+        between applications.
+      </p>
+      <p>Xila boots on Arm and Xtensa hardware.</p>
+      <p>
+        RISC-V boards <span class="home-tag">coming soon</span>
       </p>
       <a class="home-line" href="/reference/supported-hardware/">
-        Check the hardware requirements <Arrow />
+        Check board support <Arrow />
       </a>
     </div>
-    <div>
-      <h3>Serial console</h3>
-      <p class="memory">
-        256 KiB RAM
-        <br />1 MiB flash
-      </p>
-      <p>
-        A microcontroller with this much internal memory can run the console and
-        store its file system.
-      </p>
-      <h3>Touch panel</h3>
-      <p>
-        Budget additional memory for the display buffers, the WebAssembly
-        runtime and any neural network models. Leave unused features out of the
-        build to save flash space.
-      </p>
-    </div>
+    <Screen
+      src="/screens/desk.webp"
+      alt="The graphical shell in the browser offers shortcuts to twelve applications."
+      maximumScale={1}
+    />
   </div>
 </section>
 
@@ -252,11 +253,16 @@ const approaches = [
     gap: 2rem 6%;
     align-items: start;
   }
-  .home-paper p:not(.memory) {
+  .split {
+    align-items: center;
+  }
+  .split p {
     color: var(--foreground);
   }
-  h2 span,
-  .home-paper p.memory {
+  .home-tag {
+    display: inline-block;
+  }
+  h2 span {
     color: var(--xila-signal-text);
   }
   h3,
@@ -267,27 +273,25 @@ const approaches = [
     line-height: 1.15;
     margin: 0;
   }
-  .home-lead + a {
+  .split p + p {
+    margin-top: 1rem;
+  }
+  .split p + a {
     margin-top: 1.5rem;
   }
-  dl,
-  dd {
-    margin: 0;
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    margin: 3rem 0 0;
   }
   dl div {
     border-top: 1px solid var(--border);
-    padding-block: 1.5rem;
-  }
-  dl div:first-child {
-    border: 0;
-    padding-top: 0;
+    padding-top: 1.5rem;
   }
   dd {
     color: var(--muted-foreground);
-  }
-  dd,
-  h3 + p {
-    margin-top: 0.875rem;
+    margin: 0.875rem 0 0;
   }
   dd :global(a) {
     color: var(--foreground);
@@ -307,16 +311,6 @@ const approaches = [
   .examples p {
     margin: 0;
     color: var(--foreground);
-  }
-  .memory {
-    font-size: clamp(2.5rem, 5.4vw, 5rem);
-    line-height: 1;
-    letter-spacing: -0.055em;
-    font-weight: 600;
-    margin-bottom: 1rem;
-  }
-  p + h3 {
-    margin-top: 2rem;
   }
   #comparison {
     max-width: none;
@@ -376,6 +370,7 @@ const approaches = [
     .home-wrap {
       max-width: 40rem;
     }
+    dl,
     .split,
     .examples {
       grid-template-columns: minmax(0, 1fr);
