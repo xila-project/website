@@ -1,14 +1,22 @@
 ---
 /*
  * Wraps the theme's page title to add a metadata line under it: the
- * last-updated date (from git history) and a link to edit the page.
+ * last-updated date (from git history), a link to edit the page and a
+ * link to report an issue with the page.
  */
 import { Icon } from "@astrojs/starlight/components";
 import ThemePageTitle from "starlight-theme-black/overrides/PageTitle.astro";
 import PagefindIgnoreMarkdownActions from "./PagefindIgnoreMarkdownActions.astro";
 
-const { lastUpdated, editUrl } = Astro.locals.starlightRoute;
+const { lastUpdated, editUrl, entry } = Astro.locals.starlightRoute;
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const issueUrl =
+  "https://github.com/xila-project/website/issues/new?" +
+  new URLSearchParams({
+    title: `Documentation: ${entry.data.title}`,
+    body: `Page: ${pageUrl}\n\n`,
+  });
 ---
 
 <PagefindIgnoreMarkdownActions>
@@ -31,6 +39,10 @@ const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
         Edit page
       </a>
     )}
+    <a href={issueUrl}>
+      <Icon name="github" size="0.875rem" />
+      Report issue
+    </a>
   </div>
 )}
 
