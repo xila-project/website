@@ -1,14 +1,14 @@
 ---
 title: "Architecture schematic"
 docType: explanation
-description: "Explore the layers and blocks of Xila and follow the boot, a package install and a guest system call step by step."
+description: "Follow the boot, a package install and a guest system call step by step, and find the layers and blocks of Xila."
 ---
 
 Follow a package install, a boot or a guest system call. The [interactive schematic](/#how-it-works) shows one operation at a time.
 
 ## Schematic
 
-- **Package install** follows Dashboard from the registry to its first launch. Striped ovals identify keys. A check mark shows a completed check.
+- **Package install** follows Dashboard from the registry to its first launch. Striped pills identify keys. A check mark shows a completed check.
 - **Boot** follows the firmware from the bootloader to the configured startup application.
 - **Guest system call** follows a WebAssembly write to a GPIO pin. Dashed arrows carry the byte count and status back to the guest.
 
