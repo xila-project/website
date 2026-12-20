@@ -9,6 +9,7 @@ import {
   SOURCE_REPOSITORY_NAMES,
   sourceCheckout,
 } from "../scripts/source-checkouts.mjs";
+import { drawing, symbols } from "../src/scripts/flow-layout.ts";
 
 // Decision record 0036: the architecture schematic draws every block and step
 // from one data file, so the file must stay consistent and point to real code.
@@ -194,8 +195,6 @@ test("the text uses no em or en dash", () => {
   assert.doesNotMatch(text, /[\u2013\u2014]/);
 });
 
-import { drawing, symbols } from "../src/scripts/flow-layout.ts";
-
 for (const flow of model.flows) {
   for (const phone of [true, false]) {
     test(`${flow.id} has a labelled route for each transfer at ${phone ? "phone" : "desktop"} width`, () => {
@@ -213,6 +212,11 @@ for (const flow of model.flows) {
         if (step.target !== undefined) {
           assert.ok(step.target < index);
           assert.equal(step.node, flow.steps[step.target].node);
+        }
+        if (step.source !== undefined) {
+          assert.ok(step.target !== undefined, "only a return has a source");
+          assert.ok(step.source < index);
+          assert.equal(flow.steps[step.source].target, undefined);
         }
         const [x, y] = view.centers[step.target ?? index];
         assert.ok(

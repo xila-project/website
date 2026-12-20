@@ -15,14 +15,14 @@ const marker = prefix + flow.id + (phone ? "-phone" : "-wide");
 const edges = view.routes.flatMap((route, index) => {
   const step = flow.steps[index + 1];
   return [route, ...(view.inputs?.[index + 1] ?? [])].map(
-    ([path, x, y], extra) => ({
+    ([path, x, y, vertical], extra) => ({
       path,
       x,
       y,
       index: index + 1,
       returning: "target" in step,
       label: extra && "inputs" in step ? step.inputs?.join(" + ") : step.signal,
-      vertical: phone && (x === 6 || (x === 184 && y !== 415)),
+      vertical: Boolean(vertical),
     }),
   );
 });
@@ -76,9 +76,7 @@ const edges = view.routes.flatMap((route, index) => {
   ))}
   {view.centers.map(([x, y], index) => {
     const step = flow.steps[index];
-    const external = ["registry", "download", "screen", "wave"].includes(
-      step.icon,
-    );
+    const external = "external" in step && step.external;
     const key = step.icon === "key";
     return (
       <g

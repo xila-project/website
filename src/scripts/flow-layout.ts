@@ -1,7 +1,8 @@
 // Coordinates are in the SVG view box. Each route ends at the destination
 // of one step. Separate rails carry signed inputs and returned values.
+// A vertical label is turned by a quarter, to fit a narrow channel.
 type Point = [number, number];
-type Route = [path: string, labelX: number, labelY: number];
+type Route = [path: string, labelX: number, labelY: number, vertical?: boolean];
 interface Drawing {
   height: number;
   centers: Point[];
@@ -81,8 +82,8 @@ const phoneInstallation: Drawing = {
     ["M269 158V108", 269, 131],
   ],
   inputs: {
-    2: [["M22 64H15Q6 64 6 73V325Q6 334 15 334H19", 6, 199]],
-    5: [["M176 334H184V469H189", 184, 401]],
+    2: [["M22 64H15Q6 64 6 73V325Q6 334 15 334H19", 6, 199, true]],
+    5: [["M176 334H184V469H189", 184, 401, true]],
   },
 };
 
@@ -116,13 +117,13 @@ export function drawing(flow: string, phone: boolean) {
         : system;
   const returns: Route[] = phone
     ? [
-        ["M192 57H184V335H179", 184, 196],
-        ["M22 335H6V57H19", 6, 196],
+        ["M192 196H184V335H179", 184, 266, true],
+        ["M22 335H6V57H19", 6, 196, true],
       ]
     : [
         [
-          "M120 289V235Q120 225 130 225H648Q658 225 658 215V167Q658 147 678 147H697",
-          396,
+          "M458 289V235Q458 225 468 225H648Q658 225 658 215V167Q658 147 678 147H697",
+          553,
           212,
         ],
         ["M796 79V44Q796 34 786 34H130Q120 34 120 44V76", 458, 22],
@@ -148,5 +149,6 @@ export const symbols: Record<string, string> = {
   chip: "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
   code: "M7 7l-5 5 5 5m10-10 5 5-5 5M14 3l-4 18",
   kernel: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  runtime: "M3 3h18v18H3zM10 8l6 4-6 4z",
   wave: "M1 18h6V6h10v12h6",
 };

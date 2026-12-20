@@ -176,7 +176,7 @@
     },
     {
       "id": "wasm-runtime",
-      "label": "Engine",
+      "label": "Runtime",
       "layer": "runtime",
       "repository": "applications",
       "path": "executables/wasm",
@@ -185,7 +185,7 @@
         "name": "wasm-engine-wamr or wasm-engine-wasmi",
         "package": "xila-firmware-espressif"
       },
-      "description": "Runs guests with the WAMR interpreter or with Wasmi. The board crate selects the engine. At each launch, it checks the size and SHA-256 of the executable against its bundle manifest."
+      "description": "Runs guests with the WAMR interpreter or with Wasmi. The board crate selects one of them. At each launch, it checks the size and SHA-256 of the executable against its bundle manifest."
     },
     {
       "id": "wasi-host",
@@ -508,6 +508,7 @@
           "title": "Registry",
           "detail": "Signed records",
           "icon": "registry",
+          "external": true,
           "signal": "",
           "text": "The installer requests the signed records for dev.xila.dashboard from the Xila registry."
         },
@@ -535,6 +536,7 @@
           "title": "Download",
           "detail": "Dashboard 0.4.1",
           "icon": "download",
+          "external": true,
           "signal": "archive URL",
           "text": "The signed entry gives the installer the URL of the Dashboard archive. The installer downloads the .xpk file over HTTPS."
         },
@@ -544,7 +546,7 @@
           "detail": "SHA-256 and size",
           "icon": "archive",
           "signal": "archive bytes",
-          "text": "The installer compares the archive size and SHA-256 hash with the signed entry. For Dashboard 0.4.1, it expects 198,656 bytes.",
+          "text": "The installer compares the archive size and SHA-256 hash with the signed entry while it downloads. For Dashboard 0.4.1, it expects 198,656 bytes.",
           "verified": true
         },
         {
@@ -571,13 +573,14 @@
           "detail": "Graphical shell",
           "icon": "shortcut",
           "signal": "main.json",
-          "text": "The shell reads shortcuts/main.json from the Dashboard bundle. The shortcut names the WebAssembly runtime and the file to run."
+          "text": "The shell reads shortcuts/main.json from the Dashboard bundle. The shortcut names the runtime and the file to run."
         },
         {
           "node": "wasm-runtime",
           "title": "Dashboard",
           "detail": "WebAssembly",
           "icon": "screen",
+          "external": true,
           "signal": "dashboard.wasm",
           "text": "The runtime checks the size and SHA-256 hash of dashboard.wasm against the installed manifest. Then it starts Dashboard."
         }
@@ -633,6 +636,7 @@
           "title": "Startup",
           "detail": "Application",
           "icon": "screen",
+          "external": true,
           "signal": "startup.json",
           "text": "The firmware reads the configured user and shortcut. It starts the application in place of the graphical shell and keeps the serial console."
         }
@@ -655,7 +659,7 @@
           "node": "wasm-runtime",
           "title": "Runtime",
           "detail": "WebAssembly",
-          "icon": "kernel",
+          "icon": "runtime",
           "signal": "fd_write",
           "text": "The runtime dispatches the imported WASI function with the file descriptor, buffer addresses and a pointer for the byte count."
         },
@@ -688,8 +692,9 @@
           "title": "Hardware",
           "detail": "GPIO pin",
           "icon": "wave",
+          "external": true,
           "signal": "set_high()",
-          "text": "The platform drives the pin high. On success the device file reports one byte written."
+          "text": "The platform drives the pin high. The GPIO driver then reports one byte written."
         },
         {
           "node": "wasi-host",
@@ -697,7 +702,8 @@
           "detail": "WASI",
           "icon": "code",
           "signal": "1 byte",
-          "text": "The write count travels back through the file system. The host writes the count into guest memory.",
+          "text": "The GPIO device file returns the byte count. The virtual file system passes it to the host, which writes the count into guest memory.",
+          "source": 4,
           "target": 2
         },
         {
