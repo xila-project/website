@@ -35,7 +35,9 @@ const options = [
   {
     variant: "update",
     label: "Update firmware",
-    summary: "Writes the firmware only. Keeps the accounts and files.",
+    summary: description.bootloader
+      ? "Writes the firmware only. Keeps the accounts and files when the board already has the partition layout of this release."
+      : "Writes the firmware only. Keeps the accounts and files.",
   },
 ];
 const base = import.meta.env.BASE_URL;
@@ -98,10 +100,13 @@ const releaseUrl =
             </h3>
             <p>{option.summary}</p>
             {option.variant === "update" && description.bootloader && (
-              <p>
-                Use Install first if your board has a different partition
-                table.
-              </p>
+              <Aside type="caution">
+                The update cannot read the partition table of the board. It
+                writes the firmware at the offset of this release's layout. If
+                the board has another layout, for example after a release that
+                changed it, the board does not start: use Install instead. A
+                layout change always deletes the accounts and files.
+              </Aside>
             )}
             {option.variant === "install" && (
               <Aside type="caution">
