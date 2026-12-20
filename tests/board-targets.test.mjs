@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 import { BOARDS } from "../scripts/board-release.mjs";
 import {
@@ -103,55 +104,106 @@ test("finds the boards of a USB device in the manifests", () => {
 // XILA_PLATFORMS_PATH, or a sibling `platforms` directory. Without one, the
 // comparison is skipped, unless XILA_PLATFORMS_PATH or
 // XILA_STRICT_SOURCE_REFERENCES (set in CI) asks for it.
-test("agrees with the Rust targets and releases of Platforms", (t) => {
+function platformsCheckout(t) {
   const configured = process.env.XILA_PLATFORMS_PATH;
   const platforms = configured ?? path.join(ROOT, "..", "platforms");
-  if (!fs.existsSync(path.join(platforms, "tools", "dev"))) {
-    const strict = process.env.XILA_STRICT_SOURCE_REFERENCES === "1";
-    assert.ok(
-      !strict && configured === undefined,
-      `no Platforms checkout at ${platforms}`,
-    );
-    t.skip("no Platforms checkout: set XILA_PLATFORMS_PATH");
-    return;
-  }
+  if (fs.existsSync(path.join(platforms, "tools", "dev"))) return platforms;
+  const strict = process.env.XILA_STRICT_SOURCE_REFERENCES === "1";
+  assert.ok(
+    !strict && configured === undefined,
+    `no Platforms checkout at ${platforms}`,
+  );
+  t.skip("no Platforms checkout: set XILA_PLATFORMS_PATH");
+  return undefined;
+}
+
+const ESPRESSIF = "tools/dev/build_espressif_image.sh";
+const MISE = "mise.toml";
+const BOARD_DIRECTORY = "examples/boards";
+const RELEASE = ".github/workflows/development-release.yml";
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+test("agrees with the Rust targets of Platforms", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
   const read = (name) =>
     fs.readFileSync(path.join(platforms, ...name.split("/")), "utf8");
-  const espressif = read("tools/dev/build_espressif_image.sh");
-  const mise = read("mise.toml");
-  const release = read(".github/workflows/development-release.yml");
+  const espressif = read(ESPRESSIF);
+  const mise = read(MISE);
   for (const board of listBoards()) {
     const chip = CHIPS.find((entry) => entry.identifier === board.chip);
-    if (chip.source === "tools/dev/build_espressif_image.sh") {
+    const where = `Platforms ${chip.source}, board ${board.identifier}`;
+    if (chip.source === ESPRESSIF) {
       // The case arm of the board sets the chip and the target.
       const arm = new RegExp(
-        `^\\s*(?:[\\w-]+\\|)*${board.identifier}(?:\\|[\\w-]+)*\\)([\\s\\S]*?);;`,
+        `^\\s*(?:[\\w-]+\\|)*${escape(board.identifier)}(?:\\|[\\w-]+)*\\)([\\s\\S]*?);;`,
         "m",
       ).exec(espressif);
-      assert.ok(arm, `${board.identifier}: no case arm in ${chip.source}`);
+      assert.ok(arm, `${where}: expected a case arm "${board.identifier})"`);
+      const chipLine = `chip=${chip.identifier.replace("-", "")}`;
+      const targetLine = `target=${chip.rustTarget}`;
       assert.match(
         arm[1],
-        new RegExp(`\\bchip=${chip.identifier.replace("-", "")}\\b`),
-        board.identifier,
+        new RegExp(`\\b${escape(chipLine)}\\b`),
+        `${where}: expected the line "${chipLine}"`,
       );
       assert.match(
         arm[1],
-        new RegExp(`\\btarget=${chip.rustTarget.replaceAll(".", "\\.")}\\b`),
-        board.identifier,
+        new RegExp(`\\b${escape(targetLine)}\\b`),
+        `${where}: expected the line "${targetLine}"`,
       );
     } else {
-      const build = new RegExp(
-        `cargo build[^\\n]*?-p ${board.package}(?:\\s|\\\\)+--target ${chip.rustTarget.replaceAll(".", "\\.")}\\b`,
+      const command = `cargo build ... -p ${board.package} --target ${chip.rustTarget}`;
+      assert.match(
+        mise,
+        new RegExp(
+          `cargo build[^\\n]*?-p ${escape(board.package)}(?:\\s|\\\\)+--target ${escape(chip.rustTarget)}\\b`,
+        ),
+        `${where}: expected the command "${command}"`,
       );
-      assert.match(mise, build, `${board.identifier}: ${chip.source}`);
     }
-    const released = new RegExp(`- board: ${board.identifier}\\n`).test(
-      release,
-    );
-    assert.equal(
-      released,
-      board.release !== undefined,
-      `${board.identifier}: release in development-release.yml`,
-    );
   }
+});
+
+test("lists every physical board of Platforms", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  // Each directory of examples/boards is one board. The QEMU boards are
+  // emulator targets and stay out of the list.
+  const directories = fs
+    .readdirSync(path.join(platforms, ...BOARD_DIRECTORY.split("/")), {
+      withFileTypes: true,
+    })
+    .filter((entry) => entry.isDirectory() && !entry.name.endsWith("-qemu"))
+    .map((entry) => entry.name);
+  assert.ok(directories.length > 0, `Platforms ${BOARD_DIRECTORY}: no boards`);
+  for (const directory of directories)
+    assert.ok(
+      findBoard(directory),
+      `Platforms ${BOARD_DIRECTORY}/${directory}: add this board to scripts/board-targets.mjs`,
+    );
+});
+
+test("agrees with the release matrix of Platforms", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  const workflow = parse(
+    fs.readFileSync(path.join(platforms, ...RELEASE.split("/")), "utf8"),
+  );
+  // The `board` value of each `include` entry of each job matrix.
+  const released = Object.values(workflow.jobs ?? {})
+    .flatMap((job) => job?.strategy?.matrix?.include ?? [])
+    .map((entry) => entry?.board)
+    .filter((board) => typeof board === "string");
+  assert.ok(released.length > 0, `Platforms ${RELEASE}: no matrix boards`);
+  for (const board of released)
+    assert.ok(
+      findBoard(board)?.release,
+      `Platforms ${RELEASE}: the matrix releases "${board}". Give it release settings in scripts/board-targets.mjs`,
+    );
+  for (const board of listBoards().filter((entry) => entry.release))
+    assert.ok(
+      released.includes(board.identifier),
+      `Platforms ${RELEASE}: expected a matrix entry "board: ${board.identifier}", or remove its release settings`,
+    );
 });

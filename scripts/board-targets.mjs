@@ -11,7 +11,9 @@
 // development release workflow of Platforms
 // (.github/workflows/development-release.yml) publishes its files.
 // tests/board-targets.test.mjs compares this list with a Platforms checkout
-// when one is available.
+// in both directions: each value here must be in Platforms, and each board
+// directory of examples/boards and each board of the release matrix must be
+// here. CI provides the checkout, so the check blocks.
 //
 // The QEMU boards of Platforms are emulator targets, not boards to flash, so
 // the list leaves them out.
