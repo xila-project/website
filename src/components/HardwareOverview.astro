@@ -1,0 +1,380 @@
+---
+/*
+ * The hardware page (decision record 0039): the architectures and chips of
+ * the board flasher as a map, a card for each board with what its default
+ * firmware does, and the path from a board to a login prompt in the browser.
+ *
+ * The chips and boards come from scripts/board-targets.mjs, the one list of
+ * boards of the website. The values of a card come from src/data/hardware.ts.
+ * A board has browser flashing only when the build staged its release files,
+ * as in the board flasher.
+ */
+import "../styles/home.css";
+import BoardIllustration from "./BoardIllustration.astro";
+import Arrow from "./home/Arrow.astro";
+import { readStagedRelease } from "../../scripts/board-release.mjs";
+import {
+  CHIPS,
+  findChip,
+  listBoards,
+  targetTree,
+} from "../../scripts/board-targets.mjs";
+import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+import { BOARD_FEATURES, BOARD_PROFILES } from "../data/hardware";
+
+// The page title is the heading of the page for assistive technology. The
+// headline repeats it in display size.
+// A non-breaking hyphen keeps "RISC-V" on one line.
+const headline = Astro.locals.starlightRoute.entry.data.title.replaceAll("-", "\u2011");
+const release = readStagedRelease();
+const tree = targetTree(release?.boards ?? []);
+const flashable = new Set(
+  tree.flatMap((architecture) =>
+    architecture.chips.flatMap((chip) =>
+      chip.boards.filter((board) => board.available).map((board) => board.identifier),
+    ),
+  ),
+);
+
+// The boards that a maintainer tested come first.
+const boards = listBoards()
+  .map((board) => ({
+    ...board,
+    chipName: findChip(board.chip)!.name,
+    architectureName: tree.find((entry) => entry.identifier === board.architecture)!.name,
+    profile: BOARD_PROFILES[board.identifier],
+    features: BOARD_FEATURES[board.identifier],
+  }))
+  .sort((a, b) => Number(b.profile.tested) - Number(a.profile.tested));
+
+const groups = [
+  {
+    title: "Tested on hardware",
+    boards: boards.filter((board) => board.profile.tested),
+  },
+  {
+    title: "More boards",
+    boards: boards.filter((board) => !board.profile.tested),
+  },
+];
+
+const featuresOf = (board: (typeof boards)[number]) => [
+  board.features.graphicalShell && "Graphical shell",
+  board.features.webAssembly && "WebAssembly applications",
+  board.features.wifi && "Wi-Fi",
+  ...board.profile.extras,
+].filter((feature): feature is string => Boolean(feature));
+
+const specifications = (board: (typeof boards)[number]) =>
+  [
+    ["Chip", `${board.chipName}, ${board.architectureName}`],
+    ["Core", board.profile.core],
+    ["Flash", board.profile.flash],
+    ["Memory", board.profile.memory],
+    ["Interface", board.profile.console],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+
+const sourceOf = (path: string) =>
+  `https://github.com/xila-project/platforms/blob/main/${path}`;
+
+const counts = [
+  [tree.length, "architectures"],
+  [CHIPS.length, "chips"],
+  [boards.length, "boards"],
+  [flashable.size, "ready to flash"],
+] as const;
+
+---
+
+<div class="hardware not-content">
+  <section class="hardware-intro" aria-label="Supported hardware">
+    <div class="hardware-wrap">
+      <div class="hardware-first">
+      <div class="hardware-copy">
+      <p class="hardware-headline hardware-enter" aria-hidden="true">{headline}</p>
+      <p class="hardware-lead hardware-enter">
+        One operating system for microcontrollers from four chip makers. Pick
+        a chip, find its board and see what the firmware does there.
+        <span class="home-pitch"
+          >Three architectures, one codebase. Your cross-compiler gets more
+          exercise than you do.</span
+        >
+      </p>
+      <p class="hardware-actions hardware-enter">
+        <a class="home-button" href="#boards">See the boards</a>
+        <a class="home-button secondary" href="/board-flasher/">
+          Open the flasher
+        </a>
+      </p>
+      <dl class="hardware-counts hardware-enter">
+        {
+          counts.map(([value, label]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      </div>
+      <div class="hardware-stage hardware-enter" aria-hidden="true">
+        <div class="hardware-stage-board large"><BoardIllustration board="wt32-sc01-plus" /></div>
+        <div class="hardware-stage-board"><BoardIllustration board="nano-33-ble" /></div>
+        <div class="hardware-stage-board"><BoardIllustration board="wt32-sc01" /></div>
+      </div>
+      </div>
+
+      <ul class="hardware-map" role="list">
+        {
+          tree.map((architecture) => (
+            <li class="hardware-architecture">
+              <h2>{architecture.name}</h2>
+              <ul role="list">
+                {architecture.chips.map((chip) => (
+                  <li>
+                    <a
+                      class="hardware-chip"
+                      href={`#board-${chip.boards[0].identifier}`}
+                    >
+                      <span class="hardware-chip-name">{chip.name}</span>
+                      <code>{chip.rustTarget}</code>
+                      <span class="hardware-chip-boards">
+                        {chip.boards.map((board) => board.name).join(", ")}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="hardware-boards" id="boards" aria-labelledby="hardware-boards-title">
+    <div class="hardware-wrap">
+      <h2 id="hardware-boards-title">Boards</h2>
+      <p class="hardware-lead">
+        Each card lists the features of the default firmware build. The{" "}
+        <a href="/reference/supported-hardware/">hardware reference</a>{" "}
+        has the exact tables and the test record.
+      </p>
+      {
+        groups.map((group) => (
+          <>
+            <h3 class="hardware-group">{group.title}</h3>
+            <ul class="hardware-cards" role="list" data-count={group.boards.length}>
+              {group.boards.map((board) => (
+                <li
+                  class="hardware-card"
+                  id={`board-${board.identifier}`}
+                  aria-labelledby={`hardware-name-${board.identifier}`}
+                >
+                  <div class="hardware-plate">
+                    <BoardIllustration board={board.identifier} />
+                  </div>
+                  <div class="hardware-body">
+                    <p class:list={["hardware-status", { tested: board.profile.tested }]}>
+                      {board.profile.tested ? "Tested on hardware" : "Board test coming soon"}
+                    </p>
+                    <h4 id={`hardware-name-${board.identifier}`}>{board.name}</h4>
+                    <dl class="hardware-specifications">
+                      {specifications(board).map(([name, value]) => (
+                        <div>
+                          <dt>{name}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <ul class="hardware-features" role="list">
+                      {featuresOf(board).map((feature) => (
+                        <li>{feature}</li>
+                      ))}
+                      {board.profile.comingSoon.map((feature) => (
+                        <li class="soon">
+                          {feature}<span> coming soon</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="hardware-flash">
+                      {flashable.has(board.identifier) ? (
+                        <a class="home-button" href={`/board-flasher/#${board.identifier}`}>
+                          Flash in the browser
+                        </a>
+                      ) : (
+                        <>
+                          <span class="hardware-soon">Browser flashing coming soon</span>
+                          <a class="home-line" href={sourceOf(board.instructions)}>
+                            Build and flash<Arrow />
+                          </a>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="hardware-path home-ink" aria-labelledby="hardware-path-title">
+    <div class="hardware-wrap hardware-path-layout">
+      <div>
+        <h2 id="hardware-path-title">From a board to a login prompt</h2>
+        <p class="hardware-lead">
+          The flasher runs in Chrome, Edge or Opera and writes a board over
+          USB. It checks the SHA-256 of each file before it writes. It needs no
+          Rust toolchain and no build.
+        </p>
+        <p>
+          <a class="home-button" href="/board-flasher/">Open the flasher</a>
+        </p>
+      </div>
+      <ol class="hardware-steps">
+        <li><span>Select your board in the flasher.</span></li>
+        <li><span>Connect the board with a USB data cable.</span></li>
+        <li>
+          <span
+            >Choose <strong>Install</strong>. The flasher asks for a
+            confirmation first, because Install erases the board.</span
+          >
+        </li>
+        <li>
+          <span
+            >Keep the board connected until the flasher shows <code>Done:</code
+            >.</span
+          >
+        </li>
+        <li><span>Create the first account and open a shell.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="hardware-also" aria-labelledby="hardware-also-title">
+    <div class="hardware-wrap">
+      <h2 id="hardware-also-title">No board on your desk</h2>
+      <p class="hardware-lead">
+        Xila also runs <a href={DEMONSTRATION_PAGE}>in a browser tab</a>, <a href="/tutorials/native/">natively on Linux</a> and in Espressif QEMU, which continuous integration boots for the ESP32-S3 and the ESP32-C6.
+      </p>
+      <p class="hardware-more">
+        Your board is not listed? Platforms describes each board in one small crate.
+        <a class="home-line" href={sourceOf("examples/boards/README.md")}>Read how a board is added<Arrow /></a>
+      </p>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  /* The page uses the whole width. The page title stays as the heading, hidden from the eye: the first screen draws the headline beside the boards. */
+  main:has(.hardware) .sl-container { max-width: none; }
+  .main-pane:has(.hardware), main:has(.hardware) .content-panel { padding: 0; }
+  main:has(.hardware) .sl-container > :is(.sl-markdown-content, footer.sl-flex) { margin-top: 0; }
+  main:has(.hardware) .page-title { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  main:has(.hardware) .xila-closing { width: min(100% - 2 * clamp(16px, 5.55vw, 80px), 80rem); margin-inline: auto; }
+</style>
+
+<style>
+  .hardware { --gutter: clamp(16px, 5.55vw, 80px); }
+  .hardware-wrap { width: min(100% - 2 * var(--gutter), 80rem); margin-inline: auto; }
+  .hardware section { padding-block: clamp(56px, 6vw, 96px); background: var(--background); color: var(--foreground); }
+  .hardware .hardware-intro { padding-top: 0; }
+  .hardware .hardware-boards { background: var(--muted); }
+  .hardware h2 { margin: 0; font-size: var(--xila-text-section); font-weight: 600; line-height: 1.04; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
+  .hardware p { max-width: 65ch; margin: 0; color: var(--muted-foreground); text-wrap: pretty; }
+  .hardware .hardware-lead { max-width: 52ch; margin-top: 20px; color: var(--foreground); font-size: clamp(17px, 1.44vw, 22px); line-height: 1.5; }
+  .hardware-lead .home-pitch { display: block; margin-top: 12px; color: var(--muted-foreground); }
+  :root[data-datasheet="on"] .hardware-lead .home-pitch { display: none; }
+  .hardware .hardware-headline { max-width: 15ch; color: var(--foreground); font-size: var(--xila-text-display); font-weight: 600; line-height: 1.02; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
+  .hardware-first { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
+  .hardware .hardware-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+  .hardware-counts { display: grid; grid-template-columns: repeat(4, max-content); gap: 12px 28px; margin: 36px 0 0; padding: 0; }
+  .hardware-counts div { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .hardware-counts dd { margin: 0; font-size: clamp(30px, 3.2vw, 48px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  .hardware-counts dt { white-space: nowrap; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.4 var(--sl-font-mono); }
+
+  .hardware-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: clamp(16px, 2.4vw, 32px); border-radius: var(--xila-radius-large);
+    background: radial-gradient(circle at 50% 110%, color-mix(in oklab, var(--xila-signal) 22%, transparent), transparent 60%), #1c1e20; }
+  .hardware-stage-board { display: grid; place-items: center; padding: 10px; transition: transform 400ms var(--xila-ease); }
+  .hardware-stage-board.large { grid-column: 1 / -1; }
+  .hardware-stage-board.large :global(svg) { max-width: 320px; }
+  .hardware-stage:hover .hardware-stage-board { transform: scale(1.02); }
+
+  /* The map: the architectures side by side, their chips below. */
+  .hardware-map, .hardware-architecture ul, .hardware-cards, .hardware-features, .hardware-steps { margin: 0; padding: 0; list-style: none; }
+  .hardware-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: clamp(40px, 4.5vw, 64px); }
+  .hardware-architecture { min-width: 0; border-top: 2px solid var(--foreground); }
+  .hardware-architecture h2 { padding-block: 18px 14px; font-size: var(--xila-text-title); letter-spacing: -0.03em; }
+  .hardware-chip { display: grid; gap: 2px; padding: 14px 0; border-top: 1px solid var(--border); color: var(--foreground); text-decoration: none; transition: padding var(--xila-duration) var(--xila-ease); }
+  .hardware-chip:hover { padding-left: 6px; }
+  .hardware-chip:hover .hardware-chip-name { text-decoration: underline 2px var(--xila-signal); text-underline-offset: 5px; }
+  .hardware-chip-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .hardware-chip code { padding: 0; border: 0; background: none; color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
+  .hardware-chip-boards { color: var(--muted-foreground); font-size: var(--xila-text-small); }
+  :is(.hardware-chip, .hardware-more a):focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+
+  /* Boards. */
+  .hardware .hardware-group { margin: 48px 0 16px; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono); }
+  .hardware-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .hardware-cards[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hardware-card { display: flex; flex-direction: column; scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); overflow: hidden; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background);
+    transition: transform var(--xila-duration) var(--xila-ease), border-color var(--xila-duration) var(--xila-ease); }
+  .hardware-card:hover { transform: translateY(-2px); border-color: var(--muted-foreground); }
+  /* The target of a chip link: the card shows the signal color. */
+  .hardware-card:target { border-color: var(--xila-signal); box-shadow: 0 0 0 2px var(--xila-signal); }
+  .hardware-plate { display: grid; place-items: center; padding: 22px 28px; overflow: hidden;
+    background: radial-gradient(circle at 50% 120%, color-mix(in oklab, var(--xila-signal) 16%, transparent), transparent 62%), #2a2d30; }
+  .hardware-plate :global(svg) { max-width: 280px; transition: transform 400ms var(--xila-ease); }
+  .hardware-card:hover .hardware-plate :global(svg) { transform: scale(1.025); }
+  .hardware-body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 20px 22px 22px; }
+  .hardware .hardware-status { display: flex; align-items: center; gap: 8px; font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
+  .hardware-status::before { content: ""; width: 8px; height: 8px; border: 1.5px solid var(--muted-foreground); border-radius: 50%; }
+  .hardware .hardware-status.tested { color: var(--foreground); }
+  .hardware-status.tested::before { border-color: var(--xila-signal); background: var(--xila-signal); }
+  .hardware-body h4 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .hardware-specifications { display: grid; gap: 6px; margin: 0; }
+  .hardware-specifications div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; font-size: var(--xila-text-small); }
+  .hardware-specifications dt { color: var(--muted-foreground); }
+  .hardware-specifications dd { margin: 0; }
+  .hardware-features { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hardware-features li { padding: 3px 9px; border: 1px solid var(--border); border-radius: var(--xila-radius-small); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
+  .hardware-features .soon { border-style: dashed; color: var(--muted-foreground); }
+  .hardware-features .soon span { font: inherit; }
+  .hardware .hardware-flash { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: auto; padding-top: 6px; }
+  .hardware-soon { color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
+
+  /* The path from a board to a login prompt. */
+  .hardware-path-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(32px, 5vw, 80px); }
+  .hardware-path p + p { margin-top: 28px; }
+  .hardware-steps { counter-reset: step; }
+  .hardware-steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--border); color: var(--foreground); font-size: 17px; line-height: 1.5; }
+  .hardware-steps li:last-child { border-bottom: 1px solid var(--border); }
+  .hardware-steps li::before { counter-increment: step; content: counter(step); color: var(--xila-signal-text); font: 400 var(--xila-text-small) / 2 var(--sl-font-mono); }
+  .hardware-steps code { padding: 0 4px; border-radius: var(--xila-radius-small); background: var(--muted); }
+  .hardware .hardware-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; max-width: none; margin-top: 24px; }
+
+  /* The first screen enters once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hardware-enter { animation: hardware-enter 600ms var(--xila-ease) both; }
+    .hardware-copy .hardware-enter:nth-child(n + 2) { animation-delay: 100ms; }
+    .hardware-stage { animation-delay: 200ms; }
+    .hardware-map { animation: hardware-enter 700ms 320ms var(--xila-ease) both; }
+  }
+  @keyframes hardware-enter { from { opacity: 0; transform: translateY(12px); } }
+
+  @media (max-width: 1199px) { .hardware-cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1023px) {
+    .hardware-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hardware-first, .hardware-path-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 899px) { .hardware-map { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+  @media (max-width: 719px) {
+    .hardware-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hardware-cards, .hardware-cards[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
+    .hardware-actions .home-button { flex: 1 1 100%; }
+  }
+</style>

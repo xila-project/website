@@ -73,6 +73,7 @@ const titleId = `flasher-target-${board}`;
 
 <section
   class="flasher-target"
+  id={board}
   data-target={board}
   aria-labelledby={titleId}
   hidden={board !== selected}
@@ -169,6 +170,7 @@ const titleId = `flasher-target-${board}`;
 
 <style>
   .flasher-target {
+    scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
     display: grid;
     gap: 1rem;
   }
