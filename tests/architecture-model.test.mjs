@@ -193,3 +193,48 @@ test("the text uses no em or en dash", () => {
   );
   assert.doesNotMatch(text, /[\u2013\u2014]/);
 });
+
+import { drawing, symbols } from "../src/scripts/flow-layout.ts";
+
+for (const flow of model.flows) {
+  for (const phone of [true, false]) {
+    test(`${flow.id} has a labelled route for each transfer at ${phone ? "phone" : "desktop"} width`, () => {
+      const view = drawing(flow.id, phone);
+      assert.equal(view.routes.length, flow.steps.length - 1);
+      assert.equal(
+        view.centers.length,
+        flow.steps.filter((step) => step.target === undefined).length,
+      );
+      for (const [index, step] of flow.steps.entries()) {
+        assert.ok(
+          step.title && step.detail && Object.hasOwn(symbols, step.icon),
+        );
+        assert.equal(Boolean(step.inputs), Boolean(view.inputs?.[index]));
+        if (step.target !== undefined) {
+          assert.ok(step.target < index);
+          assert.equal(step.node, flow.steps[step.target].node);
+        }
+        const [x, y] = view.centers[step.target ?? index];
+        assert.ok(
+          x >= view.halfWidth &&
+            x + view.halfWidth <= view.width &&
+            y >= 41 &&
+            y + 41 <= view.height,
+        );
+        if (!index) continue;
+        assert.ok(step.signal.trim());
+        for (const [route] of [
+          view.routes[index - 1],
+          ...(view.inputs?.[index] ?? []),
+        ]) {
+          const [, axis, end] = route.match(/([HV])(\d+)$/);
+          assert.equal(
+            Math.abs(Number(end) - (axis === "H" ? x : y)),
+            (axis === "H" ? view.halfWidth : 41) + 3,
+            route,
+          );
+        }
+      }
+    });
+  }
+}

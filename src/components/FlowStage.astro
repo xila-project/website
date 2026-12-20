@@ -1,0 +1,272 @@
+---
+import model from "../data/architecture.json";
+import FlowDrawing from "./FlowDrawing.astro";
+import { getSourceHref } from "../../scripts/source-reference.mjs";
+
+const { id = "architecture" } = Astro.props;
+function source(identifier: string) {
+  const block = model.nodes.find((node) => node.id === identifier)!;
+  return block.repository && block.path
+    ? getSourceHref(block.repository, block.path)
+    : block.documentation;
+}
+---
+
+<figure class="home-ink" data-flow-stage aria-label="Xila architecture">
+  <div class="selector" role="group" aria-label="Operation">
+    {model.flows.map((flow) => (
+      <button type="button" data-choice>
+        {flow.label}
+      </button>
+    ))}
+  </div>
+  {model.flows.map((flow) => (
+    <section data-operation>
+      <div class="canvas">
+        <header>
+          <strong>{flow.description}</strong>
+          {flow.status && (
+            <span>
+              {flow.statusSubject} <small>{flow.status}</small>
+            </span>
+          )}
+        </header>
+        <FlowDrawing flow={flow} phone={false} prefix={id} />
+        <FlowDrawing flow={flow} phone={true} prefix={id} />
+      </div>
+      <ol>
+        {flow.steps.map((step, index) => (
+          <li data-target={"target" in step ? step.target : index}>
+            <span>
+              Step {index + 1} of {flow.steps.length}
+            </span>
+            <strong>{step.title}</strong>
+            <p>{step.text}</p>
+            <a href={source(step.node)}>
+              {model.nodes.find((node) => node.id === step.node)?.path
+                ? "View source"
+                : "Read documentation"}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  <div class="player" role="group" aria-label="Playback">
+    <button type="button" data-previous aria-label="Previous step">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </button>
+    <button type="button" data-play>
+      Play
+    </button>
+    <button type="button" data-next aria-label="Next step">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+    <div data-track></div>
+  </div>
+  <span class="sr-only" role="status" aria-atomic="true"></span>
+</figure>
+
+<style>
+  figure {
+    container: stage / inline-size;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 1.75rem 0 1rem;
+    overflow-wrap: anywhere;
+  }
+  .selector,
+  .player {
+    display: none;
+  }
+  [data-ready] :is(.selector, .player),
+  header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+  }
+  header {
+    justify-content: space-between;
+    font-size: 1rem;
+    padding-top: 1.5rem;
+  }
+  header strong {
+    font-weight: 500;
+  }
+  header span,
+  li span {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  small {
+    display: inline-block;
+    font-size: 0.8rem;
+    margin-left: 0.25rem;
+    border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+  button {
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 500 0.94rem var(--sl-font);
+    cursor: pointer;
+    padding: 0 0.9rem;
+    min-height: 44px;
+    min-width: 44px;
+    border: 0;
+    border-radius: 6px;
+  }
+  button:hover,
+  button[aria-pressed="true"] {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--xila-signal);
+    outline-offset: 2px;
+  }
+  .selector {
+    border-bottom: 1px solid var(--border);
+  }
+  .player {
+    border-top: 1px solid var(--border);
+  }
+  .player button {
+    border: 1px solid var(--border);
+    padding: 0 0.5rem;
+  }
+  .player svg {
+    display: block;
+    margin: auto;
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  [data-play] {
+    width: 5rem;
+  }
+  [data-track] {
+    flex: 1;
+    display: flex;
+    margin-left: 0.75rem;
+  }
+  [data-track] :global(button) {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    height: 44px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+  [data-track] :global(button:focus-visible) {
+    outline: 2px solid var(--xila-signal);
+  }
+  [data-track] :global(button)::after {
+    content: "";
+    display: block;
+    margin-inline: 2px;
+    height: 4px;
+    background: var(--border);
+  }
+  [data-track] :global(button:is([data-done], :hover))::after {
+    background: var(--muted-foreground);
+  }
+  [data-track] :global(button[aria-current])::after {
+    background: var(--xila-signal);
+  }
+  section:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28%;
+  }
+  .canvas {
+    align-self: center;
+  }
+  ol {
+    margin: 0;
+    list-style: none;
+    padding: clamp(1.25rem, 3cqi, 2.5rem);
+    border-left: 1px solid var(--border);
+    background: color-mix(in srgb, var(--muted) 48%, transparent);
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+  }
+  [data-ready] li {
+    grid-area: 1/1;
+  }
+  [data-ready] li:not([aria-current]) {
+    visibility: hidden;
+  }
+  li strong {
+    display: block;
+    font-size: clamp(1.4rem, 2.4cqi, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    margin: 0.6rem 0 1rem;
+  }
+  figure li p {
+    font: 400 1rem/1.55 var(--sl-font);
+    color: var(--muted-foreground);
+  }
+  li a {
+    display: inline-block;
+    padding: 0.75rem 0;
+    font-size: 0.9rem;
+    color: var(--foreground);
+    text-underline-offset: 0.25rem;
+  }
+  @container stage (width < 1020px) {
+    section:not([hidden]) {
+      grid-template-columns: 1fr;
+    }
+    ol {
+      border: 0;
+      border-top: 1px solid var(--border);
+    }
+    li strong {
+      margin: 0.3rem 0;
+    }
+    li a {
+      min-height: 44px;
+      padding-bottom: 0;
+    }
+  }
+  @container stage (width < 600px) {
+    [data-ready] :is(.selector, .player),
+    header {
+      padding: 0.6rem 0.75rem;
+      gap: 0.2rem;
+    }
+    .selector button {
+      font-size: 0.85rem;
+      padding: 0 0.35rem;
+      flex: auto;
+    }
+    [data-track] {
+      flex-basis: 100%;
+      margin: 0;
+    }
+    [data-ready] .player {
+      justify-content: center;
+      gap: 0.5rem;
+      padding-bottom: 0;
+    }
+    ol {
+      padding: 1rem;
+    }
+  }
+</style>
