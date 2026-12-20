@@ -147,6 +147,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </button>
     </div>
 
+    <h2 class="sr-only">Packages in the registry</h2>
     <div class="catalog-grid" data-package-grid hidden></div>
   </section>
 
@@ -585,7 +586,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
         addChip("Versions", `${pkg.versions.length} versions`);
       }
 
-      card.append(titleLink, summary, chips);
+      // The heading lets screen reader users move between the cards. The
+      // link inside it keeps the visual style of the card title.
+      const heading = createElement("h3", "package-card-heading");
+      heading.append(titleLink);
+      card.append(heading, summary, chips);
 
       // The bar is the archive size relative to the largest archive of the
       // list. The text gives the value, so the bar is hidden from assistive
@@ -1734,6 +1739,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
     box-shadow: inset 0 0 0 1px var(--border);
   }
 
+  .package-catalog :global(.package-card-heading) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    letter-spacing: normal;
+  }
+
   .package-catalog :global(.package-card-title) {
     min-width: 0;
     color: var(--foreground);
@@ -1913,6 +1926,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   }
 
   .package-catalog :global(.installation .detail-panel:first-child) {
+    align-self: start;
     background: var(--muted);
   }
 
