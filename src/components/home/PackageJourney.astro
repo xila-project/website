@@ -1,0 +1,179 @@
+---
+import Screen from "../Screen.astro";
+
+const stages = [
+  "Use the pinned root key to verify the repository key list.",
+  "Check the registry entry for dev.xila.dashboard.",
+  "Verify the package signature and file hashes.",
+  "Install the bundle in the file system.",
+  "Start Dashboard. Browser capture with sample Grafana data.",
+];
+const sides = [0, 90, 180, 270];
+---
+
+<figure class="home-pitch" data-journey data-stage="0">
+  <div class="scene">
+    <svg viewBox="0 0 600 456" aria-hidden="true">
+      <defs>
+        <linearGradient id="graphite" x2="0.7" y2="1">
+          <stop stop-color="#56595d" />
+          <stop offset=".45" stop-color="#242528" />
+          <stop offset="1" stop-color="#111214" />
+        </linearGradient>
+        <linearGradient id="copper" x2=".95" y2=".6">
+          <stop stop-color="#ffb394" />
+          <stop offset=".42" stop-color="#ff7044" />
+          <stop offset="1" stop-color="#e64b20" />
+        </linearGradient>
+        <linearGradient id="metal">
+          <stop stop-color="#444648" />
+          <stop offset=".45" stop-color="#e3e1da" />
+          <stop offset="1" stop-color="#737579" />
+        </linearGradient>
+        <pattern id="contacts" width="12" height="32" patternUnits="userSpaceOnUse">
+          <rect width="7" height="29" fill="url(#metal)" rx="2" />
+        </pattern>
+        <g id="traces" fill="none" stroke="#737579" stroke-width="1.25">
+          {Array.from({ length: 15 }, (_, index) => {
+            const offset = index - 7;
+            const end = 215 + (index * 37) % 70;
+            return (
+              <g>
+                <path d={`M${offset * 13} -128 v-35 l${offset * 9} -${Math.abs(offset * 9)} V-${end}`} />
+                <circle cx={offset * 22} cy={-end} r="4" />
+              </g>
+            );
+          })}
+        </g>
+        <rect id="chip" x="-128" y="-128" width="256" height="256" rx="14" />
+        <rect id="layer" x="-96" y="-96" width="192" height="192" rx="11" />
+      </defs>
+
+      <g transform="translate(300 304) scale(1 .52) rotate(45)">
+        {sides.map(angle => (
+          <g transform={`rotate(${angle})`}>
+            <use href="#traces" opacity=".58" />
+            <path class="pulse" d="M66 -253v63l-27 27v35" fill="none" stroke="#ff8059" stroke-width="3" />
+            <rect x="-108" y="-159" width="216" height="30" fill="url(#contacts)" />
+          </g>
+        ))}
+        <use href="#chip" fill="#08090a" stroke="#87888a" />
+      </g>
+      <g transform="translate(300 280) scale(1 .52) rotate(45)">
+        <use href="#chip" fill="url(#graphite)" stroke="#a8a9ab" stroke-width="2" />
+        <use href="#layer" stroke="#75777b" fill="#0c0d0e" />
+        <circle cx="-111" cy="111" r="6" fill="#bcbdbf" />
+        <text x="0" y="118" text-anchor="middle" fill="#dadbdd" font-size="14" letter-spacing="3">XILA</text>
+      </g>
+      <path class="guides" d="M165 110v169M435 110v169M300 180v172" stroke="#ff8059" stroke-dasharray="3 6" />
+      <g class="manifest">
+        <g transform="translate(300 204) scale(1 .52) rotate(45)">
+          <use href="#layer" fill="#ff7044" fill-opacity=".12" stroke="#ff8059" stroke-width="2" />
+          {sides.map(angle => (
+            <path transform={`rotate(${angle})`} d="M-78 -57v-21h21M-39 -78h78" stroke="#ffb394" stroke-width="3" fill="none" />
+          ))}
+        </g>
+      </g>
+      <g class="archive">
+        <path d="M165 107v15q0 5 8 9l117 61q10 5 20 0l117-61q8-4 8-9v-15" fill="#ac3010" stroke="#ff8059" />
+        <path d="M300 181v13l127-63q8-4 8-9v-15" fill="#862608" />
+        <g transform="translate(300 110) scale(1 .52) rotate(45)">
+          <use href="#layer" fill="url(#copper)" stroke="#ffcfba" stroke-width="2" />
+          <g fill="none" stroke="#191919" stroke-width="7" stroke-linejoin="round">
+            <rect x="-63" y="-49" width="126" height="98" rx="8" />
+            <path d="M-63 -24H63M-44 27l28-28L4 18l34-29" />
+          </g>
+        </g>
+      </g>
+      <g fill="currentColor" font-size="15">
+        <text x="16" y="37">dev.xila.dashboard</text>
+        <text x="16" y="58" fill="#ff8059">0.4.1 / 198,656 bytes</text>
+        <path d="M405 322l48 48h131" fill="none" stroke="currentColor" />
+        <text x="584" y="394" text-anchor="end">Firmware</text>
+        <text x="584" y="415" text-anchor="end" fill="#ff8059">Unchanged</text>
+      </g>
+    </svg>
+    <div class="running">
+      <Screen src="/screens/dashboard.webp" alt="Dashboard with processor load by server and a line chart." maximumScale={1} />
+    </div>
+  </div>
+  <figcaption>
+    <div>Installation example <button class="home-control" type="button" hidden>Pause</button></div>
+    <ol aria-label="Installation sequence">
+      {stages.map((stage, index) => <li data-current={index === 0 ? "" : undefined}>{stage}</li>)}
+    </ol>
+  </figcaption>
+</figure>
+
+<script>
+  const journey = document.querySelector<HTMLElement>("[data-journey]");
+  const control = journey?.querySelector("button");
+  if (journey && control) {
+    const diagram = journey;
+    const button = control;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const stages = journey.querySelectorAll("li");
+    let timer: number | undefined;
+    function play(index: number) {
+      diagram.removeAttribute("data-paused");
+      diagram.dataset.stage = String(index);
+      stages.forEach((stage, position) => stage.toggleAttribute("data-current", index === position));
+      const finished = index === stages.length - 1;
+      button.textContent = finished ? "Replay" : "Pause";
+      timer = finished ? undefined : window.setTimeout(() => play(index + 1), 2300);
+    }
+    function start() {
+      window.clearTimeout(timer);
+      button.hidden = motion.matches;
+      if (motion.matches) {
+        diagram.dataset.stage = "0";
+        stages.forEach(stage => stage.removeAttribute("data-current"));
+      } else {
+        play(0);
+      }
+    }
+    control.addEventListener("click", () => {
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        timer = undefined;
+        diagram.setAttribute("data-paused", "");
+        control.textContent = "Resume";
+      } else {
+        play((Number(journey.dataset.stage) + 1) % stages.length);
+      }
+    });
+    motion.addEventListener("change", start);
+    start();
+  }
+</script>
+
+<style>
+  figure { margin: 0; min-width: 0; font: 400 14px/1.5 var(--sl-font-mono); }
+  .scene { display: grid; align-items: center; }
+  svg, .running { grid-area: 1 / 1; width: 100%; }
+  .running { visibility: hidden; opacity: 0; }
+  [data-stage="4"] svg, [data-stage="3"] .guides { opacity: 0; }
+  [data-stage="4"] .running { visibility: visible; opacity: 1; }
+  [data-stage="4"] .archive { transform: translateY(150px); }
+  figcaption { margin-inline: 3%; }
+  figcaption div { display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: var(--muted-foreground); }
+  ol { margin: 0; padding: 0; list-style: decimal-leading-zero inside; }
+  li { border-top: 2px solid var(--border); padding-block: 12px; }
+  li::marker { color: var(--xila-signal-text); }
+  [data-stage="1"] .archive { transform: translateY(28px); }
+  [data-stage="2"] .archive { transform: translateY(64px); }
+  [data-stage="3"] .archive { transform: translateY(150px); }
+  [data-stage="3"] .manifest { transform: translateY(69px); opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-xila-script]) ol { display: grid; }
+    :global(:root[data-xila-script]) li { grid-area: 1 / 1; }
+    :global(:root[data-xila-script]) li:not([data-current]) { opacity: 0; pointer-events: none; user-select: none; }
+    :global(:root[data-xila-script]) li[data-current] { border-color: var(--xila-signal); }
+    svg, .running, .guides { transition: opacity .55s; }
+    .archive, .manifest { transition: transform 1.15s cubic-bezier(.16,.76,.17,1), opacity .9s; }
+    .pulse { stroke-dasharray: 24 160; animation: signal 1.5s linear 3; }
+    [data-paused] .pulse { animation-play-state: paused; }
+    @keyframes signal { to { stroke-dashoffset: -184; } }
+  }
+</style>
