@@ -39,3 +39,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0033   | Select the flasher target by architecture, chip and board                   | Accepted                                                  | 2026-12-20 |
 | 0034   | Show application updates on the home page                                   | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
+| 0041   | Compare application updates for device makers                               | Proposed                                                  | 2026-12-20 |
