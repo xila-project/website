@@ -19,6 +19,8 @@ const GUIDE = path.join(
   "install-on-a-board",
   "index.html",
 );
+const HARDWARE = path.join(ROOT, "dist", "hardware", "index.html");
+const BUILD_STEPS = "/how-to/install-on-a-board/#before-you-build-the-firmware";
 const ASTRO = path.join(ROOT, "node_modules", "astro", "bin", "astro.mjs");
 const FLASHER_SCRIPT = /<script[^>]*src="[^"]*FlasherDevice\.astro[^"]*\.js"/;
 
@@ -136,6 +138,12 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   assert.match(guide, /href="\/board-flasher\/">board flasher<\/a>/);
   assert.doesNotMatch(guide, /data-flasher-device/);
   assert.doesNotMatch(guide, FLASHER_SCRIPT);
+
+  // The hardware page links the flasher for each board with files.
+  const hardware = fs.readFileSync(HARDWARE, "utf8");
+  for (const board of Object.keys(BOARDS))
+    assert.ok(hardware.includes(`href="/board-flasher/#${board}"`), board);
+  assert.doesNotMatch(hardware, /ready to flash/);
 });
 
 test("without a pinned tag the built page shows the tree without actions", (t) => {
@@ -155,4 +163,18 @@ test("without a pinned tag the built page shows the tree without actions", (t) =
   assert.doesNotMatch(html, /data-flasher-device=/);
   assert.doesNotMatch(html, FLASHER_SCRIPT);
   assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);
+
+  // The hardware page offers no flashing and links no missing file: a board
+  // without a Platforms file links the build steps of this site.
+  const hardware = fs.readFileSync(HARDWARE, "utf8");
+  assert.doesNotMatch(hardware, /href="[^"]*undefined[^"]*"/);
+  assert.doesNotMatch(hardware, /href="\/board-flasher\/#/);
+  assert.equal(
+    [...hardware.matchAll(new RegExp(`href="${BUILD_STEPS}"`, "g"))].length,
+    Object.keys(BOARDS).length,
+  );
+  assert.equal(
+    [...hardware.matchAll(/Browser flashing coming soon/g)].length,
+    listBoards().length,
+  );
 });

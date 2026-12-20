@@ -135,3 +135,115 @@ export const SERIAL_EXCERPT = {
     },
   ],
 };
+
+/** Features of the default firmware, independent of the release in the flasher. */
+export const BOARD_FEATURES: Record<
+  string,
+  { graphicalShell: boolean; webAssembly: boolean; wifi: boolean }
+> = {
+  "wt32-sc01": { graphicalShell: true, webAssembly: true, wifi: false },
+  "wt32-sc01-plus": { graphicalShell: true, webAssembly: true, wifi: true },
+  "nano-33-ble": { graphicalShell: false, webAssembly: false, wifi: false },
+  "esp32-c3-devkitm-1": {
+    graphicalShell: false,
+    webAssembly: false,
+    wifi: true,
+  },
+  "esp32-p4-function-ev-board": {
+    graphicalShell: false,
+    webAssembly: false,
+    wifi: false,
+  },
+  "raspberry-pi-pico-2-w": {
+    graphicalShell: false,
+    webAssembly: false,
+    wifi: false,
+  },
+  "stm32f746g-discovery": {
+    graphicalShell: false,
+    webAssembly: false,
+    wifi: false,
+  },
+};
+
+/**
+ * What a card of the hardware page (decision record 0039) says about a board.
+ * The values come from the board READMEs of Platforms at commit `d4973f0e` and
+ * from Supported hardware. BOARD_FEATURES holds the features of the default
+ * build. `tested` marks the boards of TESTED_BOARDS. `comingSoon` lists
+ * features that the hardware has and the firmware does not drive yet:
+ * Platforms issue 456 tracks the network of the Pico 2 W, issue 464 the
+ * display of the STM32F746G-DISCO and issue 545 the login on the ESP32-P4X,
+ * where no account can sign in on a fresh board.
+ */
+export interface BoardProfile {
+  tested: boolean;
+  /** Processor cores and clock, when the sources state them. */
+  core?: string;
+  flash: string;
+  memory?: string;
+  /** How a person uses the board after boot. */
+  console: string;
+  extras: string[];
+  comingSoon: string[];
+}
+
+export const BOARD_PROFILES: Record<string, BoardProfile> = {
+  "wt32-sc01": {
+    tested: true,
+    flash: "4 MiB",
+    memory: "8 MiB PSRAM, firmware uses 4 MiB",
+    console: "480 × 320 touch screen",
+    extras: ["Command-line shell", "GPIO"],
+    comingSoon: [],
+  },
+  "wt32-sc01-plus": {
+    tested: true,
+    flash: "16 MiB",
+    memory: "2 MiB PSRAM",
+    console: "480 × 320 touch screen",
+    extras: ["microSD card", "Command-line shell", "GPIO"],
+    comingSoon: [],
+  },
+  "nano-33-ble": {
+    tested: true,
+    flash: "1 MiB",
+    memory: "256 KiB RAM",
+    console: "USB console",
+    extras: ["Command-line shell", "GPIO"],
+    comingSoon: [],
+  },
+  "esp32-c3-devkitm-1": {
+    tested: false,
+    flash: "4 MiB",
+    console: "UART0 through the Micro-USB bridge",
+    extras: ["Command-line shell"],
+    comingSoon: [],
+  },
+  "esp32-p4-function-ev-board": {
+    tested: false,
+    flash: "16 MiB",
+    memory: "32 MiB PSRAM",
+    console: "UART0",
+    extras: [],
+    comingSoon: ["Login"],
+  },
+  "raspberry-pi-pico-2-w": {
+    tested: false,
+    core: "2 × Cortex-M33, 150 MHz",
+    flash: "4 MiB",
+    memory: "520 KiB SRAM",
+    console: "USB console",
+    extras: ["Command-line shell"],
+    comingSoon: ["Wi-Fi"],
+  },
+  "stm32f746g-discovery": {
+    tested: false,
+    core: "Cortex-M7, 216 MHz",
+    flash: "1 MiB, 16 MiB QSPI",
+    memory: "320 KiB SRAM, 8 MiB SDRAM",
+    console: "ST-LINK virtual serial port",
+    extras: ["Command-line shell"],
+    comingSoon: ["Display"],
+  },
+};
