@@ -48,7 +48,7 @@ test("each Starlight article has one indexed Markdown alternate", () => {
       ),
       url,
     );
-    assert.doesNotMatch(markdown, /<!--|<script\b|\[\]\(#/);
+    assert.doesNotMatch(markdown, /<!--|<script\b|\[\]\(#/i);
     pages.delete(url);
   }
   assert.deepEqual([...pages.keys()], []);
