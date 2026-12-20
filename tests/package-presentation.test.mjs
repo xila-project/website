@@ -147,14 +147,21 @@ test("reads the presentation path and icon of a catalog package", () => {
   const without = parseCatalogPackage(item);
   assert.equal(without.presentationPath, null);
   assert.equal(without.icon, null);
-  assert.throws(
-    () => parseCatalogPackage({ ...item, presentation_path: "../secret.json" }),
-    /presentation_path/,
+  assert.deepEqual(
+    parseCatalogPackage({
+      ...item,
+      presentation_path: "../secret.json",
+      icon: presentation().icon,
+    }),
+    { ...withPresentation, presentationPath: null },
   );
-  assert.throws(
-    () =>
-      parseCatalogPackage({ ...item, icon: { text: "", color: [0, 0, 0] } }),
-    /icon/,
+  assert.deepEqual(
+    parseCatalogPackage({
+      ...item,
+      presentation_path: withPresentation.presentationPath,
+      icon: { text: "123456789", color: [0, 0, 0] },
+    }),
+    { ...withPresentation, icon: null },
   );
 });
 
