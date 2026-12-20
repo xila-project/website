@@ -1,6 +1,6 @@
 # 0027. Play the boot animation of Xila on the home page
 
-- Status: Accepted
+- Status: Superseded by 0034
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none

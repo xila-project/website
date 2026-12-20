@@ -1,6 +1,6 @@
 # 0029. Publish the hardware test record from one data file
 
-- Status: Accepted
+- Status: Home page examples superseded by 0034
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none

@@ -1,6 +1,6 @@
 # 0028. Offer a Datasheet mode on the home page
 
-- Status: Accepted
+- Status: Home page examples superseded by 0034
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none
