@@ -566,6 +566,20 @@ export function groupPackages(entries) {
   return packages;
 }
 
+/** Match the target classification of the on-device installer. */
+export function packageRuntime(target) {
+  return target.startsWith("wasm32-") ? "WebAssembly" : "Native";
+}
+
+/** Derive a readable label while keeping the full identifier on each card. */
+export function packageTitle(name) {
+  return name
+    .slice(name.lastIndexOf(".") + 1)
+    .split(/[-_]+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 /**
  * Filter catalog package summaries by search query, target, and namespace.
  */
@@ -586,6 +600,8 @@ export function filterCatalogPackages(
     }
     const haystack = [
       pkg.name,
+      packageTitle(pkg.name),
+      ...pkg.targets.map(packageRuntime),
       pkg.namespace,
       pkg.author ?? "",
       pkg.summary ?? "",
@@ -609,7 +625,7 @@ export function buildInstallCommand(name, version = "", isLatest = true) {
   }
   const spec =
     isLatest || !isNonEmptyString(version) ? name : `${name}@${version}`;
-  return `package install ${spec}`;
+  return `sudo package install ${spec}`;
 }
 
 /**

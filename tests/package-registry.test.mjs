@@ -13,6 +13,8 @@ import {
   formatBytes,
   groupPackages,
   mapWithConcurrency,
+  packageRuntime,
+  packageTitle,
   parseCatalogPackage,
   parseRegistryCatalog,
   parseRegistryEntry,
@@ -728,6 +730,19 @@ test("sorts versions latest first and picks latest version for package cards", (
   assert.equal(clock.latest.packageKey.generation, 1);
 });
 
+test("labels the runtime and finds a package by its displayed name", () => {
+  assert.equal(packageRuntime("wasm32-wasip1"), "WebAssembly");
+  assert.equal(packageRuntime("wasm32-wasip2"), "WebAssembly");
+  assert.equal(packageRuntime("riscv32imc-unknown-none-elf"), "Native");
+  const painter = parseCatalogPackage(
+    makeCatalogPackage({ name: "dev.xila.pixel-painter" }),
+  );
+  assert.equal(packageTitle(painter.name), "Pixel Painter");
+  for (const query of ["pixel painter", "webassembly", painter.name]) {
+    assert.deepEqual(filterCatalogPackages([painter], { query }), [painter]);
+  }
+});
+
 test("filters catalog packages by search query, target, and namespace", () => {
   const packages = [
     parseCatalogPackage(makeCatalogPackage()),
@@ -766,11 +781,11 @@ test("filters catalog packages by search query, target, and namespace", () => {
 test("builds exact on-device package install commands", () => {
   assert.equal(
     buildInstallCommand("dev.xila.clock", "0.2.0", true),
-    "package install dev.xila.clock",
+    "sudo package install dev.xila.clock",
   );
   assert.equal(
     buildInstallCommand("dev.xila.clock", "0.1.0", false),
-    "package install dev.xila.clock@0.1.0",
+    "sudo package install dev.xila.clock@0.1.0",
   );
 });
 
