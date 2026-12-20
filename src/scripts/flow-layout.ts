@@ -87,7 +87,7 @@ const phoneInstallation: Drawing = {
     ["M269 158V108", 269, 131],
   ],
   inputs: {
-    2: [["M22 64H15Q6 64 6 73V325Q6 334 15 334H19", 6, 199, true]],
+    2: [["M22 64H15Q6 64 6 73V325Q6 334 15 334H19", 7, 199, true]],
     5: [["M176 334H184V469H189", 184, 401, true]],
   },
 };
@@ -123,7 +123,7 @@ export function drawing(flow: string, phone: boolean) {
   const returns: Route[] = phone
     ? [
         ["M192 196H184V335H179", 184, 266, true],
-        ["M22 335H6V57H19", 6, 196, true],
+        ["M22 335H6V57H19", 7, 196, true],
       ]
     : [
         [
