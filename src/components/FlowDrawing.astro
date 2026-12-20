@@ -1,6 +1,6 @@
 ---
 import type architecture from "../data/architecture.json";
-import { drawing, symbols } from "../scripts/flow-layout";
+import { drawing, labelSize, symbols } from "../scripts/flow-layout";
 
 interface Props {
   flow: (typeof architecture.flows)[number];
@@ -65,9 +65,9 @@ const edges = view.routes.flatMap((route, index) => {
       />
       <text
         transform={`translate(${x} ${y}) rotate(${vertical ? -90 : 0})`}
-        style={
-          /[._()]/.test(label ?? "") ? "font-family:var(--sl-font-mono)" : ""
-        }
+        style={`font-size:${labelSize}px${
+          /[._()]/.test(label ?? "") ? ";font-family:var(--sl-font-mono)" : ""
+        }`}
         dy=".32em"
       >
         {label}
@@ -164,7 +164,8 @@ const edges = view.routes.flatMap((route, index) => {
     fill: var(--wire);
   }
   [data-edge] text {
-    font: 15px var(--sl-font);
+    font-family: var(--sl-font);
+    font-weight: 400;
     stroke: var(--background);
     stroke-width: 7;
     stroke-linejoin: round;

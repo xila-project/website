@@ -1,6 +1,11 @@
 // Coordinates are in the SVG view box. Each route ends at the destination
 // of one step. Separate rails carry signed inputs and returned values.
 // A vertical label is turned by a quarter, to fit a narrow channel.
+
+// Font size of the arrow labels in view box units. The tests use it to check
+// the room that a label needs.
+export const labelSize = 15;
+
 type Point = [number, number];
 type Route = [path: string, labelX: number, labelY: number, vertical?: boolean];
 interface Drawing {
