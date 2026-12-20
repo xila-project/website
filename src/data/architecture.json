@@ -2,9 +2,9 @@
   "checked": {
     "date": "2026-12-20",
     "revisions": {
-      "core": "8b6ffb33",
-      "applications": "0451a4ed",
-      "platforms": "01899139",
+      "core": "caaa4de6",
+      "applications": "7768c9ee",
+      "platforms": "cf9b51b8",
       "package_manager": "129bab4",
       "registry": "dd09146"
     }
@@ -58,7 +58,16 @@
     "package_manager/crates/verification/Cargo.toml",
     "registry/README.md",
     "workspace/AGENTS.md",
-    "workspace/documentation/decisions/0014-package-trust-chain-revision.md"
+    "workspace/documentation/decisions/0014-package-trust-chain-revision.md",
+    "core/subsystems/bluetooth/Cargo.toml",
+    "core/subsystems/crash/Cargo.toml",
+    "core/subsystems/virtual_file_system/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01/src/firmware.rs",
+    "platforms/examples/boards/wt32-sc01-plus/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01-plus/src/firmware.rs",
+    "platforms/tools/fs_image/profiles/bundles.lock.json",
+    "registry/packages/dev/xila/dashboard/0.4.1.json"
   ],
   "layers": [
     {
@@ -112,7 +121,7 @@
       "label": "Release archives",
       "layer": "outside",
       "documentation": "/explanation/package-management/",
-      "description": "The .xpk archives stay in the releases of each project. The registry holds only their URL, SHA-256 and size."
+      "description": "Each project hosts its .xpk archives. The registry entry gives the URL, SHA-256 and size of each archive."
     },
     {
       "id": "guest",
@@ -130,11 +139,7 @@
       "repository": "applications",
       "path": "executables/shell",
       "documentation": "/explanation/architecture/executables/command_line_shell/",
-      "feature": {
-        "name": "graphical-shell",
-        "package": "xila-firmware-espressif"
-      },
-      "description": "The command-line shell runs on the serial console. The graphical shell runs on boards with a screen, behind the feature. Each shell asks for a login."
+      "description": "The command-line shell runs on the serial console. The graphical-shell feature adds the graphical shell on boards with a screen. Each shell asks for a login."
     },
     {
       "id": "native-applications",
@@ -157,7 +162,7 @@
         "name": "package-installer",
         "package": "xila-firmware-espressif"
       },
-      "description": "The package command installs, upgrades and removes packages. It verifies the trust chain from the pinned root key down to each file hash."
+      "description": "The package command installs, upgrades and removes packages. It verifies the trust chain from the pinned root key down to each file hash. The official registry requires the package-slh-dsa-sha2-128s feature of xila-firmware-espressif."
     },
     {
       "id": "startup-application",
@@ -245,8 +250,7 @@
       "repository": "core",
       "path": "subsystems/time",
       "documentation": "/explanation/architecture/subsystems/time/",
-      "feature": { "name": "time_services", "package": "xila" },
-      "description": "Owns the UTC and monotonic clocks. UTC is invalid until a source seeds it, such as the real-time clock, the build date or the network. The feature adds the real-time clock services."
+      "description": "Owns the UTC and monotonic clocks. UTC is invalid until a source seeds it, such as the real-time clock, the build date or the network. The time_services feature adds the real-time clock services."
     },
     {
       "id": "log",
@@ -255,8 +259,7 @@
       "repository": "core",
       "path": "subsystems/log",
       "documentation": "/explanation/architecture/subsystems/log/",
-      "feature": { "name": "log_ring_buffer", "package": "xila" },
-      "description": "Sends every log message to one installed logger, the console. The feature keeps recent lines in a RAM ring buffer."
+      "description": "Sends every log message to one installed logger, the console. The log_ring_buffer feature keeps recent lines in a RAM ring buffer."
     },
     {
       "id": "lifecycle",
@@ -304,7 +307,7 @@
       "path": "subsystems/crash",
       "documentation": "/explanation/architecture/subsystems/crash/",
       "feature": { "name": "crash", "package": "xila" },
-      "description": "The XCR1 crash record that a board keeps across a reset."
+      "description": "A board keeps the XCR1 crash record across a reset. The persistence feature saves the record through the virtual file system."
     },
     {
       "id": "executable",
@@ -356,7 +359,7 @@
       "label": "package_manager",
       "layer": "libraries",
       "repository": "package_manager",
-      "path": "crates/manager",
+      "path": "crates",
       "documentation": "/explanation/architecture/libraries/verification/",
       "description": "The single source of package logic: manifest format, signatures, registry trust and installation transactions. The installer links it."
     },
@@ -367,7 +370,7 @@
       "repository": "platforms",
       "path": "examples/boards",
       "documentation": "/reference/supported-hardware/",
-      "description": "One small crate per board. It sets up the chip, pins and drivers, selects the Cargo features and calls the shared firmware."
+      "description": "Each board crate sets up the chip, pins and drivers and selects the Cargo features. ESP32 boards then call the shared Espressif firmware. The Raspberry Pi Pico 2 W and STM32F746G use separate firmware."
     },
     {
       "id": "espressif-firmware",
@@ -483,7 +486,11 @@
     { "from": "platform-drivers", "to": "pins" },
     { "from": "platform-drivers", "to": "radio" },
     { "from": "platform-drivers", "to": "display" },
-    { "from": "memory", "to": "processor" }
+    { "from": "memory", "to": "processor" },
+    { "from": "espressif-firmware", "to": "log" },
+    { "from": "virtual-file-system", "to": "time" },
+    { "from": "crash", "to": "virtual-file-system" },
+    { "from": "bluetooth", "to": "virtual-file-system" }
   ],
   "flows": [
     {
@@ -537,18 +544,18 @@
         },
         {
           "node": "lifecycle",
-          "text": "The lifecycle supervisor waits for a shutdown, restart or sleep request."
+          "text": "The start-up task waits for a shutdown, restart or sleep request. Then the lifecycle supervisor stops the system."
         }
       ]
     },
     {
       "id": "install",
       "label": "Package install",
-      "description": "sudo package install dev.xila.clock, from the registry to the first launch.",
+      "description": "This example uses a WT32-SC01 Plus. Build the Espressif firmware with transport_layer_security and set XILA_TLS_ANCHOR_PUBLIC_KEY to the public key of the trust store publisher at build time. No board enables this feature by default.",
       "steps": [
         {
           "node": "shells",
-          "text": "A member of the sudo group runs sudo package install dev.xila.clock."
+          "text": "A member of the sudo group runs sudo package install dev.xila.dashboard."
         },
         {
           "node": "package-installer",
@@ -556,7 +563,7 @@
         },
         {
           "node": "shared-drivers",
-          "text": "Requests go through the HTTPS client device. The installer trusts only what the signatures and hashes verify, not the connection."
+          "text": "The installer sends requests through /devices/network/https_client. Certificate verification requires signed trust anchors and a network time sample since boot."
         },
         {
           "node": "network",
@@ -595,7 +602,7 @@
     {
       "id": "system-call",
       "label": "Guest system call",
-      "description": "A WebAssembly guest sets a GPIO line high on an Espressif board.",
+      "description": "A WebAssembly guest sets a GPIO line high on a WT32-SC01 or WT32-SC01 Plus.",
       "steps": [
         {
           "node": "guest",
@@ -625,10 +632,7 @@
           "node": "platform-drivers",
           "text": "The Espressif GPIO controller of Platforms drives the line through esp-hal."
         },
-        {
-          "node": "pins",
-          "text": "The pin goes high."
-        }
+        { "node": "pins", "text": "The pin goes high." }
       ]
     }
   ]

@@ -12,9 +12,9 @@ Record 0008 renders every diagram with D2 at build time. A D2 diagram is static:
 
 ## Decision
 
-- `src/data/architecture.json` holds the model: the layers, the blocks (nodes), the edges between blocks, the flows and the list of sources. Each block has a description, its repository and source path or a page of the site, and its Cargo feature when it is optional. Each flow step names one block and one sentence. The `checked` field gives the date and the revisions that the facts come from.
+- `src/data/architecture.json` holds the model: the layers, the blocks (nodes), the edges between blocks, the flows and the list of sources. Each block has a description, its repository and source path or a page of the site, and its Cargo feature when it is optional. Each flow step names one block and describes its action. The `checked` field gives the date and the revisions that the facts come from.
 - `tests/architecture-model.test.mjs` checks the references inside the file, the pages of the site and, with the repository checkouts, every source path. CI checks out the five repositories and sets `XILA_STRICT_SOURCE_REFERENCES`, so a path that a repository removes fails the pull request.
-- An Astro component draws the schematic as inline SVG at build time from the model. A small script changes only attributes and classes: it does not draw. This is an exception to record 0008 for interactive figures only. Static diagrams stay D2.
+- An Astro component draws the schematic as inline SVG at build time from the model. A small script enables the controls, draws connections and updates the current step. Without the script, readers can read every step, block description and connection. This is an exception to record 0008 for interactive figures only. Static diagrams stay D2.
 - The interaction ideas come from the "PPO policy improvement in imagination" figure of tariolle.com/dash-vmc: blocks with off, on and active states, a dot that travels along the active connection, a step counter, a pause button, play only while the figure is on screen, and a full static figure under reduced motion. That repository has no license, so the site reuses no code or text from it.
 - A statement on the schematic must be true for the `main` branches. A planned part is left out.
 
