@@ -76,11 +76,16 @@ A mounted GPIO character device supports both binary I/O and typed control comma
 - **Core binary adapter** (<CodeReference path="drivers/peripherals/src/gpio.rs" />): `GpioHandle` exposes a single line handle. `read` writes one byte (`0` for low, `1` for high) to the caller buffer. It returns `Error::NotInitialized` if the pin is not configured. `write` accepts one byte (`0` or `1`). It rejects other byte values with `Error::InvalidParameter`, and it rejects writes on an input pin with `Error::UnsupportedOperation`.
 - **Interactive shell text adapter** (such as `drivers_nordic` on the Arduino Nano 33 BLE): reads format the pin level as text `0\n` or `1\n` followed by an end-of-file condition, so shell utilities like `cat` terminate cleanly. Writes accept ASCII `0` or `1` with optional surrounding whitespace (`\r`, `\n`, spaces), or binary bytes `0` and `1`. Unconfigured pins auto-configure as input on read or push-pull output on write.
 
-```text
+```sh title="Xila shell"
 # Read the current digital level:
 cat /devices/gpio/d13
-0
+```
 
+```text title="Output"
+0
+```
+
+```sh title="Xila shell"
 # Set the pin level:
 echo 1 > /devices/gpio/d13
 ```

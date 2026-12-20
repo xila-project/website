@@ -32,17 +32,17 @@ This guide shows how to compile a WebAssembly (Wasm) guest application for the `
 ### Configure and build a standalone guest application
 
 1. In your project Cargo manifest (`Cargo.toml`), add `xila-wasm` with default features disabled and guest features enabled:
-   ```toml
+   ```toml title="Cargo.toml" ins={1-2}
    [target.'cfg(target_arch = "wasm32")'.dependencies]
    wasm = { package = "xila-wasm", git = "https://github.com/xila-project/applications", default-features = false, features = ["default_guest"] }
    ```
 2. Configure Cargo to target `wasm32-wasip1` in `.cargo/config.toml`:
-   ```toml
+   ```toml title=".cargo/config.toml" ins={1-2}
    [build]
    target = "wasm32-wasip1"
    ```
 3. Optional: Configure release optimizations in `Cargo.toml`:
-   ```toml
+   ```toml title="Cargo.toml" ins={1-4}
    [profile.release]
    opt-level = "s"
    lto = true
@@ -68,7 +68,7 @@ file target/wasm32-wasip1/release-wasm/calculator.wasm
 
 The output is similar to:
 
-```text
+```text title="Output"
 target/wasm32-wasip1/release-wasm/calculator.wasm: WebAssembly (wasm) binary module version 0x1 (MVP)
 ```
 
