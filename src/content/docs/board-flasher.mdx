@@ -7,45 +7,21 @@ lastUpdated: false
 showMarkdownActions: false
 ---
 
-import { TabItem, Tabs } from "@astrojs/starlight/components";
-import BoardFlasher from "@/components/BoardFlasher.astro";
+import BoardFlasherTool from "@/components/BoardFlasherTool.astro";
 import FlasherNextSteps from "@/components/FlasherNextSteps.astro";
-import TabDeepLink from "@/components/TabDeepLink.astro";
 
 This page writes Xila to a board over USB. No Rust toolchain, no build, and no Espressif toolchain download eating your afternoon.
 
-## Choose your board
+## Flash the board
 
 Use Chrome, Edge or Opera on a computer, or use the [command-line method](/how-to/install-on-a-board/#before-you-build-the-firmware).
 
-Select your board and connect it with a USB data cable. Choose **Install** or **Update firmware**, then select the board's port. Keep it connected until the flasher shows `Done:`.
+Select the target in the order of a Rust target triple: architecture, chip, then board. Connect the board with a USB data cable. Choose **Install** or **Update firmware**, then select the board's port. Keep it connected until the flasher shows `Done:`.
 
-<div className="board-flasher-selection">
-<Tabs syncKey="board">
-  <TabItem label="Arduino Nano 33 BLE">
-
-    The Arduino appears as a second USB device when it enters its bootloader. Choose **Select the board in bootloader mode**, then select its port.
-
-    <BoardFlasher board="nano-33-ble" />
-
-  </TabItem>
-  <TabItem label="WT32-SC01">
-
-    <BoardFlasher board="wt32-sc01" />
-
-  </TabItem>
-  <TabItem label="WT32-SC01 Plus">
-
-    <BoardFlasher board="wt32-sc01-plus" />
-
-  </TabItem>
-</Tabs>
-</div>
+<BoardFlasherTool />
 
 If the boot stops after an update with `Cannot mount the storage`, see the troubleshooting of [the WT32-SC01](/how-to/install-on-a-board/#troubleshooting-wt32-sc01) or [the WT32-SC01 Plus](/how-to/install-on-a-board/#troubleshooting-wt32-sc01-plus).
 
 ## Start Xila
 
 <FlasherNextSteps />
-
-<TabDeepLink />
