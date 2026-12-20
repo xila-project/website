@@ -64,7 +64,11 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   // script are emitted. The nanoflash modules load only at the first action,
   // so no tag of the page names them.
   assert.match(html, /data-flasher-device=/);
-  assert.match(html, /role="log"/);
+  assert.match(html, /<div role="log"[^>]*>\s*<ol data-log/);
+  assert.match(html, /<progress[^>]*aria-label="Flash progress"/);
+  // Install asks for a confirmation in the page before it erases a board.
+  assert.match(html, /data-confirm hidden/);
+  assert.match(html, />\s*Erase and install\s*</);
   assert.match(html, FLASHER_SCRIPT);
   assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);
   assert.doesNotMatch(html, /\.wasm"/);
