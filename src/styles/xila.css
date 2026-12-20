@@ -233,6 +233,12 @@ header.header {
   border-bottom: 1px solid var(--border);
 }
 
+@media (max-width: 22rem) {
+  header.header {
+    padding-inline: 1rem;
+  }
+}
+
 .main-frame {
   width: 100%;
   max-width: var(--xila-frame-width);

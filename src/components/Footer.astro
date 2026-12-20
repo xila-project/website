@@ -1,6 +1,6 @@
 ---
 /*
- * The home page uses the full width for the directory (decision 0034).
+ * Both landing pages use the full width for the directory.
  */
 import Default from "@astrojs/starlight/components/Footer.astro";
 import "../styles/home.css";
@@ -8,12 +8,15 @@ import { BOARD_FLASHER_PAGE } from "../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 import { CONTACT } from "../data/contact";
 
-const isHome = Astro.url.pathname === "/";
+const isLandingPage =
+  Astro.url.pathname === "/" ||
+  Astro.locals.starlightRoute.entry.id === "why-xila";
 
 const directory = [
   {
     title: "Run Xila",
     links: [
+      { label: "Why Xila", href: "/why-xila/" },
       { label: "Browser version", href: DEMONSTRATION_PAGE },
       { label: "Board flasher", href: BOARD_FLASHER_PAGE },
       { label: "Supported hardware", href: "/reference/supported-hardware/" },
@@ -53,11 +56,11 @@ const directory = [
   class:list={[
     "xila-closing",
     "not-content",
-    { "home-section home-ink": isHome },
+    { "home-section home-ink": isLandingPage },
   ]}
   data-pagefind-ignore
 >
-  <div class:list={{ "home-wrap": isHome }}>
+  <div class:list={{ "home-wrap": isLandingPage }}>
     <div class="directory-heading">
       <a href="/" aria-label="Xila home">
         <img src="/images/favicon.svg" width="36" height="36" alt="" /> Xila

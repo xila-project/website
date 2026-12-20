@@ -1,0 +1,244 @@
+---
+import Screen from "./Screen.astro";
+import Arrow from "./home/Arrow.astro";
+
+const applications = [
+  {
+    name: "Dashboard",
+    id: "dashboard",
+    alt: "Dashboard plots processor load from Grafana.",
+  },
+  {
+    name: "Smart home",
+    id: "home-assistant",
+    alt: "Home Assistant shows switches, a temperature, a garden pump and media controls.",
+  },
+];
+---
+
+<section
+  class="home-hero home-section not-content"
+  aria-labelledby="_top"
+  data-enter
+>
+  <div class="home-wrap layout">
+    <div>
+      <h1 id="_top" data-page-title>
+        Turn one touch panel into <span>two products.</span>
+      </h1>
+      <p class="introduction">
+        Xila is an open-source operating system for microcontrollers. Show
+        Grafana charts in a server room or control lights at home. Both panels
+        use the same firmware. Install a signed package to update either
+        interface without reflashing.
+      </p>
+      <div class="actions">
+        <a class="home-button" href="/tutorials/first-application/">
+          Get started <Arrow />
+        </a>
+        <a class="home-line" href="#comparison">
+          Compare systems <Arrow />
+        </a>
+      </div>
+    </div>
+    <fieldset>
+      <legend class="sr-only">
+        Preview a startup application with sample data
+      </legend>
+      <div class="choices">
+        {applications.map(({ name, id }, index) => (
+          <label>
+            <input
+              type="radio"
+              name="application"
+              value={id}
+              aria-describedby={`why-xila-${id}`}
+              checked={index === 0}
+            />
+            {name}
+          </label>
+        ))}
+      </div>
+      <p class="sample">Browser preview with sample data</p>
+      {applications.map(({ id, alt }, index) => (
+        <div class="capture" data-application={id}>
+          <Screen
+            src={`/screens/${id}.webp`}
+            alt={alt}
+            maximumScale={1}
+            priority={index === 0}
+          />
+          <div class="selection" id={`why-xila-${id}`}>
+            <span>Startup shortcut</span>
+            <code>dev.xila.{id}/main</code>
+          </div>
+        </div>
+      ))}
+    </fieldset>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 5%;
+    align-content: center;
+    align-items: start;
+    min-height: calc(100svh - var(--sl-nav-height));
+    padding-block: 3rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5.1vw, 4.875rem);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  h1 span {
+    color: var(--xila-signal-text);
+  }
+
+  .introduction {
+    max-width: 44ch;
+    margin: 1.75rem 0 2rem;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-lead);
+    line-height: 1.55;
+  }
+
+  .actions,
+  .choices,
+  label,
+  .selection {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1.5rem, 3.75vw, 4rem) clamp(0.75rem, 2vw, 2rem);
+    border: 0;
+    border-radius: var(--xila-radius-large);
+    background:
+      radial-gradient(circle, var(--border) 1px, transparent 1px) center / 16px
+        16px,
+      var(--muted);
+  }
+
+  .choices {
+    justify-content: center;
+  }
+
+  .sample {
+    margin: 0.875rem auto 1.5rem;
+    text-align: center;
+    font: 400 0.8125rem/1.5 var(--sl-font-mono);
+  }
+
+  label {
+    gap: 0.5rem;
+    min-height: 44px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+
+  label:hover {
+    border-color: var(--muted-foreground);
+  }
+  label:has(:checked) {
+    border-color: var(--xila-signal);
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  input {
+    margin: 0;
+    accent-color: var(--xila-signal-text);
+  }
+
+  fieldset:has([value="dashboard"]:checked) [data-application="home-assistant"],
+  fieldset:has([value="home-assistant"]:checked)
+    [data-application="dashboard"] {
+    display: none;
+  }
+
+  .selection {
+    max-width: 508px;
+    justify-content: space-between;
+    margin: 2rem auto 0;
+    padding: 1rem;
+    border-inline-start: 3px solid var(--xila-signal);
+    background: var(--background);
+    font: 400 var(--xila-text-small)/1.5 var(--sl-font-mono);
+  }
+
+  .selection span {
+    color: var(--muted-foreground);
+  }
+  code {
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .capture,
+    .layout > div {
+      animation: appear 300ms var(--xila-ease);
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      max-width: 40rem;
+      padding-block: 2rem;
+    }
+    h1 {
+      font-size: clamp(2.125rem, 7vw, 3.75rem);
+    }
+    fieldset {
+      padding-block: 1.5rem;
+    }
+    .sample {
+      margin-block: 0.5rem 1rem;
+    }
+    .selection {
+      margin-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .actions a {
+      width: 100%;
+      justify-content: center;
+    }
+    .introduction {
+      margin-block: 1.25rem;
+      font-size: 1rem;
+    }
+    .choices {
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+    .selection {
+      gap: 0.25rem;
+      padding: 0.75rem;
+    }
+  }
+</style>

@@ -43,3 +43,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
 | 0042   | Publish static documentation and data for tools                             | Proposed                                                  | 2026-12-20 |
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |
+| 0044   | Compare application updates for device makers                               | Proposed                                                  | 2026-12-20 |
