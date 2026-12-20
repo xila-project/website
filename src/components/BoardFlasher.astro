@@ -1,5 +1,6 @@
 ---
 import { Aside } from "@astrojs/starlight/components";
+import CodeReference from "./CodeReference.astro";
 import {
   BOARDS,
   boardFileNames,
@@ -31,7 +32,8 @@ const architecture = ARCHITECTURES.find(
 
 // The build copies the files of one Platforms release to public/boards/
 // (scripts/board-release.mjs). Without staged files, the panel shows the
-// facts and points to the command-line method.
+// facts and links to the build steps: the command-line method of the guide
+// for a released board, the Platforms instructions for the other boards.
 const release = readStagedRelease();
 const available =
   BOARDS[board] !== undefined && (release?.boards.includes(board) ?? false);
@@ -93,11 +95,24 @@ const titleId = `flasher-target-${board}`;
   {
     !available ? (
       <p class="flasher-note">
-        Platforms builds this board, but this release has no files for it.
-        Build and flash it with the{" "}
-        <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">
-          command-line method
-        </a>.
+        This release has no image for this board.{" "}
+        {description.instructions ? (
+          <>
+            Platforms builds it from source: see the{" "}
+            <CodeReference repo="platforms" path={description.instructions}>
+              build and flash steps of the {description.name}
+            </CodeReference>
+            .
+          </>
+        ) : (
+          <>
+            Build and flash it with the{" "}
+            <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">
+              command-line method
+            </a>
+            .
+          </>
+        )}
       </p>
     ) : (
       <>
