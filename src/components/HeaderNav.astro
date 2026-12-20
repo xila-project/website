@@ -1,10 +1,6 @@
 ---
 /*
- * The desktop navigation of the header: the "Documentation" menu, the
- * "Packages" link and the "Demonstration" menu. Header.astro places it in
- * the middle column of the header grid, so it stays centered on the page.
- * Below 1024px it is hidden; the mobile menu keeps the flat `navLinks` of
- * astro.config.mjs.
+ * The desktop navigation stays centred in the header grid.
  *
  * The current item is marked with aria-current and a bar under its text,
  * computed in src/data/navigation-state.ts.
@@ -14,7 +10,10 @@ import { DEMONSTRATION_ENTRIES } from "../data/demonstration-entries";
 import { DOCUMENTATION_SECTIONS } from "../data/documentation-sections";
 import { navigationState } from "../data/navigation-state";
 
-const packagesState = navigationState(Astro.url.pathname, "/packages/");
+const links = [
+  { href: "/about/", label: "About" },
+  { href: "/packages/", label: "Packages" },
+];
 ---
 
 <nav class="header-nav" aria-label="Site">
@@ -23,11 +22,18 @@ const packagesState = navigationState(Astro.url.pathname, "/packages/");
     listLabel="Documentation sections"
     items={DOCUMENTATION_SECTIONS}
   />
-  <a class="header-link" href="/packages/" aria-current={packagesState}>
-    Packages
-  </a>
+  {links.map(({ href, label }) => (
+    <a
+      class="header-link"
+      href={href}
+      aria-current={navigationState(Astro.url.pathname, href)}
+    >
+      {label}
+    </a>
+  ))}
   <HeaderMenu
-    label="Demonstration"
+    label="Try Xila"
+    class="try"
     listLabel="Ways to try Xila"
     items={DEMONSTRATION_ENTRIES}
   />
@@ -61,7 +67,7 @@ const packagesState = navigationState(Astro.url.pathname, "/packages/");
   }
 
   /* A bar under the text: on hover in the muted colour, on the current item
-     in the text colour. It does not rely on colour alone, because the
+     in the signal colour. It does not rely on colour alone, because the
      current item also has aria-current. */
   .header-link::after {
     content: "";
@@ -78,7 +84,7 @@ const packagesState = navigationState(Astro.url.pathname, "/packages/");
   }
 
   .header-link[aria-current]::after {
-    background-color: var(--foreground);
+    background-color: var(--xila-signal);
     transform: scaleX(1);
   }
 

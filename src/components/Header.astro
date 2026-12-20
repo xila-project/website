@@ -12,13 +12,8 @@
  * Overriding the component replaces Starlight's own header element, so its
  * scoped styles no longer apply: the base rules below copy them.
  * tests/header-override.test.mjs fails when a Starlight update changes its
- * header, so that the copy is compared before the update is merged. Below
- * 1024px nothing changes: the actions wrapper is display: contents, so the
- * search and the right group are direct children of the header as in
- * Starlight's own header, and the navigation is hidden (the mobile menu
- * keeps the flat `navLinks` of astro.config.mjs).
- *
- * The DOM order is the focus order: logo, navigation, search, links, theme.
+ * header, so compare the copy before merging a Starlight update.
+ * The mobile menu follows the actions in visual and keyboard order.
  *
  * The look follows the header of the "Signal paths" concept (decision record
  * 0024): the brand lockup, the navigation in the centre, and quiet icon
@@ -31,6 +26,7 @@ import SiteTitle from "virtual:starlight/components/SiteTitle";
 import SocialIcons from "virtual:starlight/components/SocialIcons";
 import ThemeSelect from "virtual:starlight/components/ThemeSelect";
 import DatasheetSwitch from "./DatasheetSwitch.astro";
+import MobileMenu from "./MobileMenu.astro";
 import HeaderNav from "./HeaderNav.astro";
 
 /**
@@ -45,22 +41,25 @@ const isHome = Astro.url.pathname === "/";
 ---
 
 <div class="header">
-  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <div class="title-wrapper sl-flex">
+    <SiteTitle />
+  </div>
   <HeaderNav />
   <div class="header-actions">
     {isHome && <DatasheetSwitch placement="header" />}
-    {
-      shouldRenderSearch && (
-        <div class="sl-flex print:hidden">
-          <Search />
-        </div>
-      )
-    }
-    <div class="sl-hidden md:sl-flex print:hidden right-group">
-      <div class="sl-flex social-icons"><SocialIcons /></div>
+    {shouldRenderSearch && (
+      <div class="sl-flex print:hidden">
+        <Search />
+      </div>
+    )}
+    <div class="sl-flex print:hidden right-group">
+      <div class="sl-flex social-icons">
+        <SocialIcons />
+      </div>
       <ThemeSelect />
       <LanguageSelect />
     </div>
+    <MobileMenu />
   </div>
 </div>
 
@@ -121,7 +120,8 @@ const isHome = Astro.url.pathname === "/";
                 var(--__toc-width, var(--sl-sidebar-width)) -
                 (2 * var(--__toc-width, var(--sl-nav-pad-x))) -
                 var(--sl-content-inline-start, 0rem) - var(--sl-content-width)
-            ) / 2
+            ) /
+            2
         );
         display: grid;
         grid-template-columns:
@@ -186,31 +186,27 @@ const isHome = Astro.url.pathname === "/";
     }
   }
 
-  /* Below 1024px the wrapper disappears from the layout, so the search and
-     the right group behave as direct children of the header. */
   .header-actions {
-    display: contents;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 63.999rem) {
+    .header {
+      display: flex;
+    }
+
+    .social-icons {
+      display: none;
+    }
   }
 
   /* The theme insets the right edge of the header on pages with a sidebar.
      Without the inset, the buttons sit at the same place on every page. */
   .header {
     padding-inline-end: 0;
-  }
-
-  /* Below 400px the logo block, the search button and the right group no
-     longer fit with the full gap. Smaller gaps keep the title wrapper from
-     clipping the menu button down to a width of 320px. */
-  @media (max-width: 25rem) {
-    .header {
-      gap: 0.5rem;
-    }
-  }
-
-  @media (max-width: 22rem) {
-    .header {
-      gap: 0.25rem;
-    }
   }
 
   @media (min-width: 64rem) {
@@ -231,13 +227,5 @@ const isHome = Astro.url.pathname === "/";
     :global(.header-nav) {
       justify-self: center;
     }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      justify-self: end;
-      gap: 0.5rem;
-    }
-
   }
 </style>

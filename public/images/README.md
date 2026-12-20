@@ -14,7 +14,7 @@ Logo design by [Martin Legand](https://www.behance.net/martinlegand).
 | `xila-horizontal-ink.svg`   | Horizontal lockup (symbol and name) of the header in the light theme, from `assets/lockup/` at brand commit `11911cf` |
 | `xila-horizontal-white.svg` | Horizontal lockup of the header in the dark theme, from `assets/lockup/` at brand commit `11911cf`                    |
 | `favicon.svg`               | Ink symbol on a light tile, visible in either browser theme                                                           |
-| `xila-social-1280x640.png`  | Share preview (`og:image`, `twitter:image`) of every Starlight page, set in `astro.config.mjs`                        |
+| `xila-social-1280x640.png`  | Original share preview for external links                                                                             |
 
 These are local deployment copies. Preserve their public paths: external README files also reference them. Original artwork is archived with provenance in the brand repository.
 
@@ -32,6 +32,6 @@ cp /path/to/brand/assets/lockup/xila-horizontal-white.svg public/images/xila-hor
 cp /path/to/brand/assets/social/xila-social-1280x640.png public/images/xila-social-1280x640.png
 ```
 
-The share preview needs an absolute URL. If the file name changes, change `shareImage` in `astro.config.mjs` too.
+The site builds page previews and icons from this artwork in `src/pages/previews/` and `src/pages/icons/`. The links in `src/components/Head.astro` use absolute URLs for the previews.
 
 Record the imported commit here, format changed text files, and run `npm run check` in the website checkout. Edit the master in brand rather than changing these copies. Website builds require no access to the brand repository.

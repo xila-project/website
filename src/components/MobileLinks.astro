@@ -1,0 +1,39 @@
+---
+import type { StarlightRouteData } from "@astrojs/starlight/route-data";
+
+interface Props {
+  entries: StarlightRouteData["sidebar"];
+}
+---
+
+{Astro.props.entries.map((entry) =>
+  entry.type === "link" ? (
+    <a
+      href={entry.href}
+      aria-current={entry.isCurrent ? "page" : undefined}
+      {...entry.attrs}
+    >
+      {entry.label}
+    </a>
+  ) : (
+    <details>
+      <summary>{entry.label}</summary>
+      <Astro.self entries={entry.entries} />
+    </details>
+  ),
+)}
+
+<style>
+  details > :is(a, details) {
+    margin-inline-start: 1rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--border);
+    font-size: 0.9375rem;
+  }
+  details:has(a[aria-current]) > summary {
+    font-weight: 700;
+  }
+  details > a[aria-current] {
+    border-color: var(--xila-signal);
+  }
+</style>
