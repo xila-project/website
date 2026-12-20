@@ -1,0 +1,253 @@
+// The targets of the board flasher, in the order of a Rust target triple:
+// architecture, chip, board. This is the one list of boards of the website.
+// scripts/board-release.mjs takes the boards with release files from it, and
+// the board flasher page shows the whole tree.
+//
+// Platforms is the source of every value. `rustTarget` is the target that
+// Platforms builds the board with: the `target=` line of the board in
+// tools/dev/build_espressif_image.sh, or the `--target` option of the
+// `cargo build -p <package>` command in mise.toml. `chip` is the chip name
+// of the board manifests and of nanoflash. A board has `release` when the
+// development release workflow of Platforms
+// (.github/workflows/development-release.yml) publishes its files. A board
+// without release files has `instructions`: the Platforms file with the steps
+// to build and flash it.
+// tests/board-targets.test.mjs compares this list with a Platforms checkout
+// in both directions: each value here must be in Platforms, and each board
+// directory of examples/boards and each board of the release matrix must be
+// here. CI provides the checkout, so the check blocks.
+//
+// The QEMU boards of Platforms are emulator targets, not boards to flash, so
+// the list leaves them out.
+
+export const ARCHITECTURES = [
+  { identifier: "xtensa", name: "Xtensa" },
+  { identifier: "riscv", name: "RISC-V" },
+  { identifier: "arm", name: "Arm" },
+];
+
+export const CHIPS = [
+  {
+    identifier: "esp32",
+    name: "ESP32",
+    rustTarget: "xtensa-esp32-none-elf",
+    source: "tools/dev/build_espressif_image.sh",
+    boards: [
+      {
+        identifier: "wt32-sc01",
+        name: "WT32-SC01",
+        package: "xila-board-wt32-sc01",
+        release: { bootloader: true },
+      },
+    ],
+  },
+  {
+    identifier: "esp32-s3",
+    name: "ESP32-S3",
+    rustTarget: "xtensa-esp32s3-none-elf",
+    source: "tools/dev/build_espressif_image.sh",
+    boards: [
+      {
+        identifier: "wt32-sc01-plus",
+        name: "WT32-SC01 Plus",
+        package: "xila-board-wt32-sc01-plus",
+        release: { bootloader: true },
+      },
+    ],
+  },
+  {
+    identifier: "esp32-c3",
+    name: "ESP32-C3",
+    rustTarget: "riscv32imc-unknown-none-elf",
+    source: "tools/dev/build_espressif_image.sh",
+    boards: [
+      {
+        identifier: "esp32-c3-devkitm-1",
+        name: "ESP32-C3-DevKitM-1",
+        package: "xila-board-esp32-c3-devkitm-1",
+        reference: true,
+        instructions: "examples/boards/README.md",
+      },
+    ],
+  },
+  {
+    identifier: "esp32-p4",
+    name: "ESP32-P4",
+    rustTarget: "riscv32imafc-unknown-none-elf",
+    source: "tools/dev/build_espressif_image.sh",
+    boards: [
+      {
+        identifier: "esp32-p4-function-ev-board",
+        name: "ESP32-P4X-Function-EV-Board",
+        package: "xila-board-esp32-p4-function-ev-board",
+        reference: true,
+        instructions: "examples/boards/README.md",
+      },
+    ],
+  },
+  {
+    identifier: "nrf52840",
+    name: "nRF52840",
+    rustTarget: "thumbv7em-none-eabihf",
+    source: "mise.toml",
+    boards: [
+      {
+        identifier: "nano-33-ble",
+        name: "Arduino Nano 33 BLE",
+        package: "xila-nano-33-ble-example",
+        release: { bootloader: false },
+      },
+    ],
+  },
+  {
+    identifier: "rp2350",
+    name: "RP2350",
+    rustTarget: "thumbv8m.main-none-eabihf",
+    source: "mise.toml",
+    boards: [
+      {
+        identifier: "raspberry-pi-pico-2-w",
+        name: "Raspberry Pi Pico 2 W",
+        package: "xila-board-raspberry-pi-pico-2-w",
+        reference: true,
+        instructions: "examples/boards/raspberry-pi-pico-2-w/README.md",
+      },
+    ],
+  },
+  {
+    identifier: "stm32f746",
+    name: "STM32F746",
+    rustTarget: "thumbv7em-none-eabihf",
+    source: "mise.toml",
+    boards: [
+      {
+        identifier: "stm32f746g-discovery",
+        name: "STM32F746G-DISCO",
+        package: "xila-board-stm32f746g-discovery",
+        reference: true,
+        instructions: "examples/boards/stm32f746g-discovery/README.md",
+      },
+    ],
+  },
+];
+
+// USB identities that several chips share. Such an identity does not name a
+// board, so the flasher does not take the board or the chip from it.
+// - 303a:1001 is the built-in USB Serial/JTAG port of Espressif chips, among
+//   them the ESP32-S3, the ESP32-C3 and the ESP32-P4. The WT32-SC01 Plus uses
+//   this port.
+// - 1209:0001 is the pid.codes test identity. The USB console of the Xila
+//   firmware uses it (drivers/shared/src/serial_console/usb.rs in Platforms)
+//   on the Arduino Nano 33 BLE, the Raspberry Pi Pico 2 W and the WT32-SC01
+//   Plus builds with the usb-serial feature.
+export const SHARED_USB_DEVICES = {
+  "303a:1001": ["esp32-s3", "esp32-c3", "esp32-p4"],
+  "1209:0001": ["nrf52840", "rp2350", "esp32-s3"],
+};
+
+/** The architecture of a Rust target triple, from its first component. */
+export function architectureOfTarget(rustTarget) {
+  const [first = ""] = rustTarget.split("-");
+  if (first === "xtensa") return "xtensa";
+  if (first.startsWith("riscv")) return "riscv";
+  if (first.startsWith("thumb") || first.startsWith("arm")) return "arm";
+  throw new Error(`no architecture for the Rust target "${rustTarget}"`);
+}
+
+/** Every board, with its chip and architecture. */
+export function listBoards() {
+  return CHIPS.flatMap((chip) =>
+    chip.boards.map((board) => ({
+      ...board,
+      chip: chip.identifier,
+      architecture: architectureOfTarget(chip.rustTarget),
+    })),
+  );
+}
+
+/** The board with this identifier, or undefined. */
+export function findBoard(identifier) {
+  return listBoards().find((board) => board.identifier === identifier);
+}
+
+/** The chip with this identifier, or undefined. */
+export function findChip(identifier) {
+  return CHIPS.find((chip) => chip.identifier === identifier);
+}
+
+/**
+ * The tree of the flasher: architectures, then chips, then boards. A board
+ * is available when the build staged its files. A chip or an architecture is
+ * available when one of its boards is.
+ */
+export function targetTree(stagedBoards = []) {
+  return ARCHITECTURES.map((architecture) => {
+    const chips = CHIPS.filter(
+      (chip) =>
+        architectureOfTarget(chip.rustTarget) === architecture.identifier,
+    ).map((chip) => {
+      const boards = chip.boards.map((board) => ({
+        identifier: board.identifier,
+        name: board.name,
+        reference: board.reference === true,
+        available:
+          board.release !== undefined &&
+          stagedBoards.includes(board.identifier),
+      }));
+      return {
+        identifier: chip.identifier,
+        name: chip.name,
+        rustTarget: chip.rustTarget,
+        available: boards.some((board) => board.available),
+        boards,
+      };
+    });
+    return {
+      ...architecture,
+      available: chips.some((chip) => chip.available),
+      chips,
+    };
+  });
+}
+
+/** The first available board of a tree, or undefined. */
+export function firstAvailableBoard(tree) {
+  for (const architecture of tree)
+    for (const chip of architecture.chips)
+      for (const board of chip.boards)
+        if (board.available) return board.identifier;
+  return undefined;
+}
+
+/** The `vendor:product` key of a USB identity, in hexadecimal. */
+export function usbKey(vendor, product) {
+  const hex = (value) => Number(value).toString(16).padStart(4, "0");
+  return `${hex(vendor)}:${hex(product)}`;
+}
+
+/**
+ * The USB devices of each board, from its manifests: the identities of the
+ * application and of the bootloader, as `vendor:product` keys.
+ */
+export function devicesOfManifest(manifest) {
+  const keys = new Set();
+  for (const board of manifest?.board ?? [])
+    for (const field of ["application-devices", "bootloader-devices"])
+      for (const device of board[field] ?? [])
+        if (device.vendor !== undefined && device.product !== undefined)
+          keys.add(usbKey(device.vendor, device.product));
+  return [...keys];
+}
+
+/**
+ * The boards whose manifests list the USB device of a port. A port without
+ * a USB identity, or a device that no manifest lists, gives an empty list:
+ * the chip is then known only after nanoflash connects.
+ */
+export function boardsOfDevice(devicesByBoard, vendor, product) {
+  if (vendor === undefined || product === undefined) return [];
+  const key = usbKey(vendor, product);
+  return Object.entries(devicesByBoard)
+    .filter(([, keys]) => keys.includes(key))
+    .map(([board]) => board);
+}

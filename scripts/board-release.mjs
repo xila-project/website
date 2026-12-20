@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { listBoards } from "./board-targets.mjs";
+
 // Copies the board files of one pinned Platforms pre-release into
 // public/boards/, so that the board flasher reads them from the same origin
 // as the page. A GitHub release download redirects to another host. Neither
@@ -18,12 +20,18 @@ import { pathToFileURL } from "node:url";
 // release asset fails the build. Any failure stops the build. Without a
 // pinned tag, the script removes the staged files and the flasher points to
 // the command-line method.
-
-export const BOARDS = {
-  "nano-33-ble": { name: "Arduino Nano 33 BLE", bootloader: false },
-  "wt32-sc01": { name: "WT32-SC01", bootloader: true },
-  "wt32-sc01-plus": { name: "WT32-SC01 Plus", bootloader: true },
-};
+//
+// The boards with release files come from the target list of the flasher
+// (scripts/board-targets.mjs), sorted by identifier.
+export const BOARDS = Object.fromEntries(
+  listBoards()
+    .filter((board) => board.release !== undefined)
+    .sort((left, right) => left.identifier.localeCompare(right.identifier))
+    .map((board) => [
+      board.identifier,
+      { name: board.name, bootloader: board.release.bootloader },
+    ]),
+);
 
 export const RELEASE_FILE = "release.json";
 export const LOCAL_TAG = "local";
