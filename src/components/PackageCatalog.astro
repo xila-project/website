@@ -164,6 +164,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     groupPackages,
     readCatalogUrlState,
   } from "../../scripts/package-registry.mjs";
+  import { iconTextColor } from "../../scripts/package-presentation.mjs";
   import { createBoardPanel } from "../../scripts/board-package-panel.mjs";
 
   type RegistryCatalog = Awaited<ReturnType<typeof fetchRegistryCatalog>>;
@@ -323,19 +324,36 @@ const buildDate = new Date().toISOString().slice(0, 10);
       return known?.version === pkg.latestVersion ? known.size : undefined;
     };
 
-    // The icon that the desk shows for the package, or a neutral icon with
-    // the first two letters of the last part of the identifier.
-    const createPackageIcon = (name: string) => {
-      const known = packageIcons[name];
+    // The icon that the desk shows for the package: the icon of the catalog
+    // (from the presentation document of the latest version), else the icon
+    // that the build copied, else a neutral icon with the first two letters
+    // of the last part of the identifier.
+    const createPackageIcon = (pkg: CatalogPackage) => {
+      const name = pkg.name;
+      const known = pkg.icon ?? packageIcons[name];
       const lastPart = name.slice(name.lastIndexOf(".") + 1);
       const icon = createElement(
         "span",
         known ? "package-icon" : "package-icon is-neutral",
-        known?.text ??
-          lastPart.charAt(0).toUpperCase() + lastPart.slice(1, 2),
+        known?.text ?? lastPart.charAt(0).toUpperCase() + lastPart.slice(1, 2),
       );
       icon.setAttribute("aria-hidden", "true");
-      if (known) icon.style.setProperty("--package-icon-color", known.color);
+      if (known) {
+        icon.style.backgroundColor = known.color;
+        icon.style.color = iconTextColor(known.color);
+        const letters = [...known.text];
+        if (letters.length > 2) {
+          const columns =
+            letters.length <= 4
+              ? letters.length
+              : Math.ceil(letters.length / 2);
+          icon.style.fontSize = `${2.25 / columns}rem`;
+          if (letters.length > columns) {
+            letters.splice(columns, 0, "\n");
+            icon.textContent = letters.join("");
+          }
+        }
+      }
       return icon;
     };
 
@@ -446,7 +464,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const titleLink = createElement("a", "package-card-title", pkg.name);
       titleLink.dataset.packageName = pkg.name;
       followLink(titleLink, pkg);
-      header.append(createPackageIcon(pkg.name), titleLink);
+      header.append(createPackageIcon(pkg), titleLink);
 
       const summary = createElement(
         "p",
@@ -791,7 +809,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const title = createElement("h2", "detail-title", pkg.name);
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
-      titleRow.append(createPackageIcon(pkg.name), title);
+      titleRow.append(createPackageIcon(pkg), title);
       titleWrap.append(titleRow);
 
       const versionPill = createElement(
@@ -1449,11 +1467,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     min-width: 0;
   }
 
-  /*
-   * The icon of the desk: the two characters of the shortcut in white on its
-   * colour, as the graphical shell draws them. It is decoration: the name
-   * is next to it.
-   */
+  /* The package name beside the icon identifies the package. */
   .package-catalog :global(.package-icon) {
     display: inline-grid;
     flex: none;
@@ -1461,8 +1475,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 10px;
-    background-color: var(--package-icon-color);
-    color: #ffffff;
+    overflow: hidden;
+    white-space: pre;
+    text-align: center;
     font-size: 1.25rem;
     font-weight: 400;
     line-height: 1;
