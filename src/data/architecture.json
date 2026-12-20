@@ -1,0 +1,643 @@
+{
+  "checked": {
+    "date": "2026-12-20",
+    "revisions": {
+      "core": "4f79eede",
+      "applications": "7b1a938e",
+      "platforms": "9fffd2a6",
+      "package_manager": "129bab4",
+      "registry": "dd09146"
+    }
+  },
+  "sources": [
+    "core/Cargo.toml",
+    "core/core/Cargo.toml",
+    "core/core/src/lib.rs",
+    "core/subsystems/README.md",
+    "core/libraries/README.md",
+    "core/drivers/README.md",
+    "core/devices/README.md",
+    "core/subsystems/task/src/lib.rs",
+    "core/subsystems/memory/README.md",
+    "core/subsystems/virtual_file_system/README.md",
+    "core/subsystems/users/src/lib.rs",
+    "core/subsystems/time/src/lib.rs",
+    "core/subsystems/log/src/lib.rs",
+    "core/subsystems/lifecycle/src/lib.rs",
+    "core/subsystems/network/README.md",
+    "core/subsystems/graphics/README.md",
+    "core/subsystems/bluetooth/README.md",
+    "core/subsystems/crash/README.md",
+    "core/libraries/authentication/README.md",
+    "core/libraries/file_system/src/lib.rs",
+    "core/libraries/little_fs/src/lib.rs",
+    "core/drivers/peripherals/src/lib.rs",
+    "core/drivers/peripherals/src/gpio.rs",
+    "core/documentation/decisions/0340-create-first-account-at-login.md",
+    "applications/Cargo.toml",
+    "applications/executables/wasm/README.md",
+    "applications/executables/wasm/Cargo.toml",
+    "applications/executables/wasm/src/host/wasi/file.rs",
+    "applications/executables/wasm/src/host/wasi/context.rs",
+    "applications/executables/package/README.md",
+    "applications/executables/package/src/repository.rs",
+    "applications/executables/package/src/install.rs",
+    "applications/executables/package/src/http.rs",
+    "applications/documentation/decisions/0007-wasi-preview-1-confined.md",
+    "applications/documentation/decisions/0042-select-webassembly-engines-at-registration.md",
+    "platforms/firmware/espressif/src/lib.rs",
+    "platforms/firmware/espressif/src/session.rs",
+    "platforms/firmware/espressif/src/applications.rs",
+    "platforms/firmware/espressif/Cargo.toml",
+    "platforms/firmware/startup_application/README.md",
+    "platforms/examples/boards/README.md",
+    "platforms/drivers/shared/src/devices/https_client.rs",
+    "platforms/drivers/espressif/src/shared/gpio.rs",
+    "platforms/tools/fs_image/repositories/xila.json",
+    "package_manager/crates/manager/Cargo.toml",
+    "package_manager/crates/verification/Cargo.toml",
+    "registry/README.md",
+    "workspace/AGENTS.md",
+    "workspace/documentation/decisions/0014-package-trust-chain-revision.md",
+    "core/subsystems/bluetooth/Cargo.toml",
+    "core/subsystems/crash/Cargo.toml",
+    "core/subsystems/virtual_file_system/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01/src/firmware.rs",
+    "platforms/examples/boards/wt32-sc01-plus/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01-plus/README.md",
+    "platforms/examples/boards/wt32-sc01-plus/src/firmware.rs",
+    "platforms/tools/fs_image/profiles/bundles.lock.json",
+    "registry/packages/dev/xila/dashboard/0.4.1.json"
+  ],
+  "layers": [
+    {
+      "id": "outside",
+      "label": "Outside the device",
+      "description": "Services that a device reaches over the network."
+    },
+    {
+      "id": "applications",
+      "label": "Applications",
+      "description": "Programs that the shells and the startup configuration launch."
+    },
+    {
+      "id": "runtime",
+      "label": "WebAssembly runtime",
+      "description": "The native executable that runs untrusted WebAssembly guests."
+    },
+    {
+      "id": "subsystems",
+      "label": "Core subsystems",
+      "description": "Services that own run-time state in the assembled system."
+    },
+    {
+      "id": "libraries",
+      "label": "Libraries and device contracts",
+      "description": "Reusable code, storage formats and the contracts of the device files."
+    },
+    {
+      "id": "platforms",
+      "label": "Platforms",
+      "description": "Board firmware, target drivers and the seed file system image."
+    },
+    {
+      "id": "hardware",
+      "label": "Hardware",
+      "description": "The parts of a board that the drivers control."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "registry",
+      "label": "Registry",
+      "layer": "outside",
+      "repository": "registry",
+      "path": "root.json",
+      "documentation": "/explanation/package-management/",
+      "description": "Signed package metadata, served at registry.xila.dev. root.json lists the repository keys. Each registry entry pins one archive and the key of its package."
+    },
+    {
+      "id": "release-archives",
+      "label": "Release archives",
+      "layer": "outside",
+      "documentation": "/explanation/package-management/",
+      "description": "Each project hosts its .xpk archives. The registry entry gives the URL, SHA-256 and size of each archive."
+    },
+    {
+      "id": "guest",
+      "label": "WebAssembly guest",
+      "layer": "applications",
+      "repository": "applications",
+      "path": "executables/wasm/src/guest",
+      "documentation": "/explanation/architecture/guest-applications/",
+      "description": "An untrusted application built for wasm32-wasip1. It reaches the system only through the imports of the WebAssembly runtime."
+    },
+    {
+      "id": "shells",
+      "label": "Shells",
+      "layer": "applications",
+      "repository": "applications",
+      "path": "executables/shell",
+      "documentation": "/explanation/architecture/executables/command_line_shell/",
+      "description": "The command-line shell runs on the serial console. The graphical-shell feature adds the graphical shell on boards with a screen. Each shell asks for a login."
+    },
+    {
+      "id": "native-applications",
+      "label": "Native applications",
+      "layer": "applications",
+      "repository": "applications",
+      "path": "executables",
+      "documentation": "/explanation/architecture/executables/",
+      "feature": { "name": "graphics", "package": "xila-firmware-espressif" },
+      "description": "Trusted executables built into the firmware, such as Settings, File manager and Terminal. The board crate selects them with Cargo features."
+    },
+    {
+      "id": "package-installer",
+      "label": "Package installer",
+      "layer": "applications",
+      "repository": "applications",
+      "path": "executables/package",
+      "documentation": "/explanation/architecture/executables/package/",
+      "feature": {
+        "name": "package-installer",
+        "package": "xila-firmware-espressif"
+      },
+      "description": "The package command installs, upgrades and removes packages. It verifies the trust chain from the pinned root key down to each file hash. The official registry requires the package-slh-dsa-sha2-128s feature of xila-firmware-espressif."
+    },
+    {
+      "id": "startup-application",
+      "label": "Startup application",
+      "layer": "applications",
+      "repository": "platforms",
+      "path": "firmware/startup_application",
+      "description": "When /configuration/system/startup.json names an application, it replaces the graphical session and runs as its configured user, without a login."
+    },
+    {
+      "id": "wasm-runtime",
+      "label": "Engine",
+      "layer": "runtime",
+      "repository": "applications",
+      "path": "executables/wasm",
+      "documentation": "/explanation/architecture/executables/wasm/",
+      "feature": {
+        "name": "wasm-engine-wamr or wasm-engine-wasmi",
+        "package": "xila-firmware-espressif"
+      },
+      "description": "Runs guests with the WAMR interpreter or with Wasmi. The board crate selects the engine. At each launch, it checks the size and SHA-256 of the executable against its bundle manifest."
+    },
+    {
+      "id": "wasi-host",
+      "label": "WASI host",
+      "layer": "runtime",
+      "repository": "applications",
+      "path": "executables/wasm/src/host/wasi",
+      "documentation": "/reference/wasm-runtime/",
+      "description": "Provides the 46 wasi_snapshot_preview1 functions and fd_control. Every path stays under the preopened directory, and each descriptor carries rights that can only shrink."
+    },
+    {
+      "id": "graphics-host",
+      "label": "Graphics import",
+      "layer": "runtime",
+      "repository": "applications",
+      "path": "executables/wasm/src/host/graphics",
+      "documentation": "/reference/graphics-bindings/",
+      "feature": {
+        "name": "wasm-graphics",
+        "package": "xila-firmware-espressif"
+      },
+      "description": "Gives guests the LVGL graphics calls of the graphics subsystem."
+    },
+    {
+      "id": "task",
+      "label": "Task manager",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/task",
+      "documentation": "/explanation/architecture/subsystems/task/",
+      "description": "Registers tasks and spawners. It keeps the name, user, group, environment, signals and parent of each task. Tasks run on Embassy executors."
+    },
+    {
+      "id": "memory",
+      "label": "Memory manager",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/memory",
+      "documentation": "/explanation/architecture/subsystems/memory/",
+      "description": "Allocates from memory regions by capability, not by location, and serves as the Rust global allocator."
+    },
+    {
+      "id": "virtual-file-system",
+      "label": "Virtual file system",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/virtual_file_system",
+      "documentation": "/explanation/architecture/subsystems/virtual_file_system/",
+      "description": "Resolves paths across mounted file systems and device files, and checks permissions against the user of the task."
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/users",
+      "documentation": "/explanation/architecture/subsystems/users/",
+      "description": "Keeps users, groups and memberships in RAM. Identifier 0 is root. It stores no passwords."
+    },
+    {
+      "id": "time",
+      "label": "Time",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/time",
+      "documentation": "/explanation/architecture/subsystems/time/",
+      "description": "Owns the UTC and monotonic clocks. UTC is invalid until a source seeds it, such as the real-time clock, the build date or the network. The time_services feature adds the real-time clock services."
+    },
+    {
+      "id": "log",
+      "label": "Log",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/log",
+      "documentation": "/explanation/architecture/subsystems/log/",
+      "description": "Sends every log message to one installed logger, the console. The log_ring_buffer feature keeps recent lines in a RAM ring buffer."
+    },
+    {
+      "id": "lifecycle",
+      "label": "Lifecycle",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/lifecycle",
+      "description": "Runs shutdown, restart and sleep: it stops tasks, commits storage, stops drivers, then asks /devices/power for the hardware action."
+    },
+    {
+      "id": "network",
+      "label": "Network",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/network",
+      "documentation": "/explanation/architecture/subsystems/network/",
+      "feature": { "name": "network", "package": "xila" },
+      "description": "Runs the smoltcp network stack, the sockets and the time protocol client, and mounts each interface at /devices/network/<name>. The wifi feature of the board firmware enables it."
+    },
+    {
+      "id": "graphics",
+      "label": "Graphics",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/graphics",
+      "documentation": "/explanation/architecture/subsystems/graphics/",
+      "feature": { "name": "graphics", "package": "xila" },
+      "description": "Owns LVGL, the displays, the input devices, the window manager and the theme."
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/bluetooth",
+      "documentation": "/explanation/architecture/subsystems/bluetooth/",
+      "feature": { "name": "bluetooth", "package": "xila" },
+      "status": "coming soon",
+      "description": "A Bluetooth Low Energy host service for a controller, at /devices/bluetooth/hci0."
+    },
+    {
+      "id": "crash",
+      "label": "Crash reports",
+      "layer": "subsystems",
+      "repository": "core",
+      "path": "subsystems/crash",
+      "documentation": "/explanation/architecture/subsystems/crash/",
+      "feature": { "name": "crash", "package": "xila" },
+      "description": "A board keeps the XCR1 crash record across a reset. The persistence feature saves the record through the virtual file system."
+    },
+    {
+      "id": "executable",
+      "label": "Executable",
+      "layer": "libraries",
+      "repository": "core",
+      "path": "libraries/executable",
+      "documentation": "/explanation/architecture/libraries/executable/",
+      "description": "Launches executables as tasks with an execution context and standard streams."
+    },
+    {
+      "id": "authentication",
+      "label": "Authentication",
+      "layer": "libraries",
+      "repository": "core",
+      "path": "libraries/authentication",
+      "documentation": "/explanation/architecture/libraries/authentication/",
+      "description": "Loads the user and group records from /system/accounts/ and checks passwords with PBKDF2-HMAC-SHA-256. On a new device, the first login creates the first account."
+    },
+    {
+      "id": "little-fs",
+      "label": "LittleFS",
+      "layer": "libraries",
+      "repository": "core",
+      "path": "libraries/little_fs",
+      "documentation": "/explanation/architecture/libraries/little_fs/",
+      "description": "Formats and mounts LittleFS on a block device. The boards use it for the root file system."
+    },
+    {
+      "id": "device-contracts",
+      "label": "Device contracts",
+      "layer": "libraries",
+      "repository": "core",
+      "path": "devices",
+      "documentation": "/explanation/architecture/libraries/device/",
+      "description": "The control commands and versioned payloads that applications pass to device files through File::control."
+    },
+    {
+      "id": "peripheral-drivers",
+      "label": "Peripheral devices",
+      "layer": "libraries",
+      "repository": "core",
+      "path": "drivers/peripherals",
+      "documentation": "/explanation/architecture/libraries/peripherals/",
+      "description": "The upper half of the drivers: one device file per GPIO line, bus or port under /devices/<class>/<name>, over a hardware trait that each target implements."
+    },
+    {
+      "id": "package-verification",
+      "label": "package_manager",
+      "layer": "libraries",
+      "repository": "package_manager",
+      "path": "crates",
+      "documentation": "/explanation/architecture/libraries/verification/",
+      "description": "The single source of package logic: manifest format, signatures, registry trust and installation transactions. The installer links it."
+    },
+    {
+      "id": "board-crates",
+      "label": "Board crates",
+      "layer": "platforms",
+      "repository": "platforms",
+      "path": "examples/boards",
+      "documentation": "/reference/supported-hardware/",
+      "description": "Each board crate sets up the chip, pins and drivers and selects the Cargo features. ESP32 boards then call the shared Espressif firmware. The Raspberry Pi Pico 2 W and STM32F746G use separate firmware."
+    },
+    {
+      "id": "espressif-firmware",
+      "label": "Espressif firmware",
+      "layer": "platforms",
+      "repository": "platforms",
+      "path": "firmware/espressif",
+      "description": "The firmware that every Espressif board shares. It starts the subsystems, storage, devices, accounts, executables and sessions."
+    },
+    {
+      "id": "platform-drivers",
+      "label": "Target drivers",
+      "layer": "platforms",
+      "repository": "platforms",
+      "path": "drivers",
+      "documentation": "/explanation/architecture/drivers/",
+      "description": "The lower half of the drivers for each target: Espressif, Nordic, Raspberry Pi, STMicroelectronics, desktop and browser."
+    },
+    {
+      "id": "shared-drivers",
+      "label": "Shared drivers",
+      "layer": "platforms",
+      "repository": "platforms",
+      "path": "drivers/shared",
+      "documentation": "/explanation/architecture/drivers/shared/",
+      "description": "Devices that several targets use, such as the HTTPS client device at /devices/network/https_client."
+    },
+    {
+      "id": "seed-image",
+      "label": "Seed image",
+      "layer": "platforms",
+      "repository": "platforms",
+      "path": "tools/fs_image",
+      "description": "Builds the first file system of a device: directories, shortcuts, bundles and the xila repository with its pinned root key."
+    },
+    {
+      "id": "processor",
+      "label": "Processor and RAM",
+      "layer": "hardware",
+      "documentation": "/reference/supported-hardware/",
+      "description": "The microcontroller. Xila targets devices with as little as 256 KB of RAM."
+    },
+    {
+      "id": "flash",
+      "label": "Flash memory",
+      "layer": "hardware",
+      "documentation": "/reference/supported-hardware/",
+      "description": "Holds the firmware and the storage partition of the root file system."
+    },
+    {
+      "id": "pins",
+      "label": "GPIO pins",
+      "layer": "hardware",
+      "documentation": "/reference/supported-hardware/",
+      "description": "General-purpose input and output lines of the chip."
+    },
+    {
+      "id": "radio",
+      "label": "Radio",
+      "layer": "hardware",
+      "documentation": "/reference/supported-hardware/",
+      "description": "Connects the board to a Wi-Fi network, on chips that have a radio."
+    },
+    {
+      "id": "display",
+      "label": "Display and touch",
+      "layer": "hardware",
+      "documentation": "/reference/supported-hardware/",
+      "description": "The screen and touch panel of boards such as the WT32-SC01 and WT32-SC01 Plus."
+    }
+  ],
+  "edges": [
+    { "from": "guest", "to": "wasi-host" },
+    { "from": "guest", "to": "graphics-host" },
+    { "from": "wasm-runtime", "to": "wasi-host" },
+    { "from": "wasm-runtime", "to": "graphics-host" },
+    { "from": "wasm-runtime", "to": "task" },
+    { "from": "wasm-runtime", "to": "package-verification" },
+    { "from": "wasi-host", "to": "virtual-file-system" },
+    { "from": "graphics-host", "to": "graphics" },
+    { "from": "shells", "to": "authentication" },
+    { "from": "shells", "to": "executable" },
+    { "from": "native-applications", "to": "graphics" },
+    { "from": "native-applications", "to": "virtual-file-system" },
+    { "from": "startup-application", "to": "executable" },
+    { "from": "startup-application", "to": "users" },
+    { "from": "package-installer", "to": "package-verification" },
+    { "from": "package-installer", "to": "shared-drivers" },
+    { "from": "package-installer", "to": "virtual-file-system" },
+    { "from": "package-installer", "to": "registry" },
+    { "from": "package-installer", "to": "release-archives" },
+    { "from": "registry", "to": "release-archives" },
+    { "from": "executable", "to": "task" },
+    { "from": "executable", "to": "virtual-file-system" },
+    { "from": "authentication", "to": "users" },
+    { "from": "authentication", "to": "virtual-file-system" },
+    { "from": "virtual-file-system", "to": "users" },
+    { "from": "virtual-file-system", "to": "little-fs" },
+    { "from": "virtual-file-system", "to": "device-contracts" },
+    { "from": "peripheral-drivers", "to": "device-contracts" },
+    { "from": "peripheral-drivers", "to": "platform-drivers" },
+    { "from": "shared-drivers", "to": "network" },
+    { "from": "network", "to": "platform-drivers" },
+    { "from": "graphics", "to": "platform-drivers" },
+    { "from": "lifecycle", "to": "virtual-file-system" },
+    { "from": "board-crates", "to": "espressif-firmware" },
+    { "from": "board-crates", "to": "platform-drivers" },
+    { "from": "espressif-firmware", "to": "task" },
+    { "from": "espressif-firmware", "to": "virtual-file-system" },
+    { "from": "seed-image", "to": "little-fs" },
+    { "from": "platform-drivers", "to": "processor" },
+    { "from": "platform-drivers", "to": "flash" },
+    { "from": "platform-drivers", "to": "pins" },
+    { "from": "platform-drivers", "to": "radio" },
+    { "from": "platform-drivers", "to": "display" },
+    { "from": "memory", "to": "processor" },
+    { "from": "espressif-firmware", "to": "log" },
+    { "from": "virtual-file-system", "to": "time" },
+    { "from": "crash", "to": "virtual-file-system" },
+    { "from": "bluetooth", "to": "virtual-file-system" }
+  ],
+  "flows": [
+    {
+      "id": "boot",
+      "label": "Boot",
+      "description": "The start of an Espressif board, from the board crate to the login.",
+      "steps": [
+        {
+          "node": "board-crates",
+          "text": "The board crate sets up the chip, the heap and the time driver, then calls the shared firmware."
+        },
+        {
+          "node": "task",
+          "text": "The task manager runs the start-up task of the firmware on an Embassy executor."
+        },
+        {
+          "node": "log",
+          "text": "The serial console starts, and the logger sends every log line to it."
+        },
+        {
+          "node": "time",
+          "text": "The firmware creates the users and time managers. UTC comes from the real-time clock or the build date."
+        },
+        {
+          "node": "little-fs",
+          "text": "LittleFS mounts the storage partition of the internal flash as the root file system."
+        },
+        {
+          "node": "virtual-file-system",
+          "text": "The virtual file system starts, mounts /devices in memory and creates the default directories."
+        },
+        {
+          "node": "platform-drivers",
+          "text": "The drivers mount their device files under /devices, such as the console, the random source and the pins."
+        },
+        {
+          "node": "authentication",
+          "text": "Authentication loads the users and groups. On a new device, the first login creates the first account."
+        },
+        {
+          "node": "executable",
+          "text": "The firmware mounts the shells under /system/executables, and the applications and the WebAssembly runtime under /applications/executables."
+        },
+        {
+          "node": "shells",
+          "text": "Each session runs a shell on its terminal, and the shell asks for a login."
+        },
+        {
+          "node": "startup-application",
+          "text": "When /configuration/system/startup.json names an application, it replaces the graphical session. The serial console stays."
+        },
+        {
+          "node": "lifecycle",
+          "text": "The start-up task waits for a shutdown, restart or sleep request. Then the lifecycle supervisor stops the system."
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "label": "Package install",
+      "description": "This example uses a WT32-SC01 Plus. Build the Espressif firmware with transport_layer_security and set XILA_TLS_ANCHOR_PUBLIC_KEY to the public key of the trust store publisher at build time.",
+      "status": "coming soon",
+      "statusSubject": "Verified HTTPS",
+      "steps": [
+        {
+          "node": "shells",
+          "text": "A member of the sudo group runs sudo package install dev.xila.dashboard."
+        },
+        {
+          "node": "package-installer",
+          "text": "The installer reads its configured repositories. The seed image pins the root key of the xila repository."
+        },
+        {
+          "node": "shared-drivers",
+          "text": "The installer sends requests through /devices/network/https_client. Certificate verification requires signed trust anchors and a network time sample since boot."
+        },
+        {
+          "node": "network",
+          "text": "The network subsystem carries the TLS connection over the Wi-Fi interface."
+        },
+        {
+          "node": "registry",
+          "text": "The pinned root key verifies root.json. root.json lists the repository keys."
+        },
+        {
+          "node": "registry",
+          "text": "The repository key verifies the index and the registry entry. The entry pins the archive URL, SHA-256, size and package key."
+        },
+        {
+          "node": "release-archives",
+          "text": "The installer downloads the archive and checks its SHA-256 and size during the download."
+        },
+        {
+          "node": "package-verification",
+          "text": "The package key verifies the manifest signature. Each extracted file must match its hash in the manifest."
+        },
+        {
+          "node": "virtual-file-system",
+          "text": "A crash-consistent transaction activates the bundle under /applications/bundles."
+        },
+        {
+          "node": "wasm-runtime",
+          "text": "At launch, the runtime checks the size and SHA-256 of the executable against the bundle manifest."
+        },
+        {
+          "node": "guest",
+          "text": "The guest starts. No signature check runs at launch: file permissions protect the installed files."
+        }
+      ]
+    },
+    {
+      "id": "system-call",
+      "label": "Guest system call",
+      "description": "A WebAssembly guest sets a GPIO line high on a WT32-SC01 or WT32-SC01 Plus.",
+      "steps": [
+        {
+          "node": "guest",
+          "text": "The guest calls path_open on /devices/gpio/<name>, under the root directory that the runtime preopens."
+        },
+        {
+          "node": "wasi-host",
+          "text": "The WASI host keeps the path under the preopened directory and gives the new descriptor its rights."
+        },
+        {
+          "node": "virtual-file-system",
+          "text": "The virtual file system finds the device file and checks the permissions of the user of the task."
+        },
+        {
+          "node": "wasi-host",
+          "text": "The guest calls fd_control with the CONFIGURE command. The host requires the write right that the command needs."
+        },
+        {
+          "node": "device-contracts",
+          "text": "The command identifier and its versioned payload come from the GPIO contract of Core."
+        },
+        {
+          "node": "peripheral-drivers",
+          "text": "The guest calls fd_write with the byte 1. The GPIO device file sets the level through the GpioController trait."
+        },
+        {
+          "node": "platform-drivers",
+          "text": "The Espressif GPIO controller of Platforms drives the line through esp-hal."
+        },
+        { "node": "pins", "text": "The pin goes high." }
+      ]
+    }
+  ]
+}
