@@ -1,84 +1,61 @@
 ---
-/*
- * The runtime comparison of the home page (decision record 0026): one
- * documented code loading path for Xila, Zephyr and Linux without a memory
- * management unit, each with its primary source. The joke stays in the
- * introduction. The rows compare loading paths only: the sources give no
- * comparable memory requirements.
- */
+import { NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS } from "../../data/hardware";
 import Arrow from "./Arrow.astro";
 
+// Measurements and build limits from Platforms tools/ci/size_budgets.toml.
+// The two WT32 builds use the WAMR classic interpreter.
 const rows = [
-  {
-    system: "Xila on the WT32-SC01 boards",
-    code: "WebAssembly guest",
-    path: "The WAMR classic interpreter runs a module from the file system.",
-    source: "Xila Wasm runtime",
-    href: "/reference/wasm-runtime/",
-  },
-  {
-    system: "Zephyr with LLEXT",
-    code: "ELF extension",
-    path: "Zephyr loads a precompiled ELF extension and links it with the main binary.",
-    source: "Zephyr documentation",
-    href: "https://docs.zephyrproject.org/latest/services/llext/index.html",
-  },
-  {
-    system: "Linux without an MMU",
-    code: "Executable started with execve()",
-    path: "The binary format driver maps the executable with the mmap() routines of the kernel.",
-    source: "Linux kernel documentation",
-    href: "https://docs.kernel.org/admin-guide/mm/nommu-mmap.html",
-  },
+  { board: NANO_33_BLE, build: "34cc93f", flash: [426052, 458752], ram: [2164, 4096] },
+  { board: WT32_SC01, build: "834e1f30", flash: [2125600, 2949120], ram: [106688, 114688] },
+  { board: WT32_SC01_PLUS, build: "834e1f30", flash: [2822176, 3604480], ram: [236572, 241664] },
 ];
+const format = new Intl.NumberFormat("en-US").format;
 ---
 
 <section class="home-section not-content" aria-labelledby="home-comparison-title">
   <div class="home-wrap home-section-layout">
     <div>
-      <p class="home-kicker">Runtime comparison</p>
-      <h2 id="home-comparison-title">
-        <span class="home-pitch">What happens when you load code?</span><span
-          class="home-technical">Code loading paths</span
-        >
-      </h2>
-      <p class="home-lead home-pitch">
-        We compared three ways to load code. Notice how well we do when we pick
-        the columns.
+      <p class="home-kicker">Build measurements / December 2026</p>
+      <h2 id="home-comparison-title">What fits in flash and RAM?</h2>
+      <p class="home-lead">
+        Each bar shows how much of the build limit the firmware used.
+        Static RAM includes <code>.data</code> and <code>.bss</code>.
+        It excludes the heap and stacks.
       </p>
     </div>
-    <table class="home-comparison">
-      <caption class="sr-only">One documented code loading path for each system</caption>
-      <thead>
-        <tr>
-          <th scope="col">System</th>
-          <th scope="col">Code</th>
-          <th scope="col">Loading path</th>
-          <th scope="col">Source</th>
+    <table class="home-comparison" role="table">
+      <caption class="sr-only">Measured bytes and build limits in bytes</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Board</th>
+          <th role="columnheader" scope="col">Firmware in flash</th>
+          <th role="columnheader" scope="col">Static RAM</th>
+          <th role="columnheader" scope="col">Platforms commit</th>
         </tr>
       </thead>
-      <tbody>
-        {
-          rows.map((row) => (
-            <tr>
-              <th scope="row">{row.system}</th>
-              <td>{row.code}</td>
-              <td>{row.path}</td>
-              <td>
-                <a class="home-line" href={row.href}>
-                  {row.source}
-                  <Arrow />
-                </a>
+      <tbody role="rowgroup">
+        {rows.map(({ board, flash, ram, build }) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{board.name}</th>
+            {[flash, ram].map(([used, limit], index) => (
+              <td role="cell">
+                <span aria-hidden="true">{index ? "Static RAM" : "Firmware in flash"}</span>
+                {format(used)} / {format(limit)} bytes
+                <div class="home-meter" aria-hidden="true" style={`--used: ${100 * used / limit}%`}></div>
               </td>
-            </tr>
-          ))
-        }
+            ))}
+            <td role="cell">
+              <a class="home-line" href={`https://github.com/xila-project/platforms/commit/${build}`}>{build}<Arrow /></a>
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
     <p class="home-note">
-      Each row describes one documented path. LLEXT means Linkable Loadable
-      Extensions. MMU means memory management unit. The sources give no
-      comparable memory requirements, so the table compares none.
+      The Nano build dates from 6 December. Both WT32-SC01 builds used
+      WAMR classic on 13 December. The limits come from the
+      <a href="https://github.com/xila-project/platforms/blob/6493f883447ba1373727df62f077bfacdf575d1a/tools/ci/size_budgets.toml">board budgets</a>.
+      They can be smaller than the physical memory.
     </p>
   </div>
 </section>
@@ -98,7 +75,7 @@ const rows = [
   .home-comparison :is(th, td) {
     padding: 22px 16px 22px 0;
     border-bottom: 1px solid var(--border);
-    vertical-align: top;
+    vertical-align: middle;
   }
 
   .home-comparison thead th {
@@ -107,8 +84,18 @@ const rows = [
     font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
   }
 
-  .home-comparison thead th:nth-child(3) {
-    width: 40%;
+  .home-comparison th:is(:nth-child(2), :nth-child(3)) {
+    width: 29%;
+  }
+
+  .home-comparison td span {
+    display: none;
+  }
+
+  .home-meter {
+    margin-block: 10px;
+    height: 8px;
+    background: linear-gradient(to right, var(--xila-signal) var(--used), var(--border) var(--used));
   }
 
   .home-comparison tr > :last-child {
@@ -127,12 +114,12 @@ const rows = [
     color: var(--muted-foreground);
   }
 
-  .home-comparison td:nth-child(2) {
+  .home-comparison td:not(:last-child) {
     font: 400 var(--xila-text-small) / 1.6 var(--sl-font-mono);
   }
 
   .home-comparison .home-line {
-    min-height: 0;
+    min-height: 44px;
     font-size: var(--xila-text-small);
   }
 
@@ -147,7 +134,7 @@ const rows = [
     }
   }
 
-  /* Below 720 pixels each system is a block. */
+  /* Below 720 pixels each board is a block. */
   @media (max-width: 719px) {
     .home-comparison,
     .home-comparison tbody,
@@ -179,8 +166,13 @@ const rows = [
       border: 0;
     }
 
-    .home-comparison td:nth-child(2) {
-      color: var(--xila-signal-text);
+    .home-comparison td:not(:last-child) {
+      margin-top: 8px;
+    }
+
+    .home-comparison td span {
+      display: block;
+      color: var(--foreground);
     }
 
     .home-note {

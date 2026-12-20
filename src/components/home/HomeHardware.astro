@@ -48,16 +48,15 @@ const columns = [
           ><span class="home-technical">Board specifications</span>
         </h2>
         <p class="home-lead home-pitch">
-          The {NANO_33_BLE.name} boots to a USB login prompt. Finally, an Arduino
-          with trust issues.
+          The {NANO_33_BLE.name} boots to a USB login prompt. It stores files
+          in flash and runs without a display or a WebAssembly runtime.
+        </p>
+        <p class="home-technical">
+          {NANO_33_BLE.name} · {NANO_33_BLE.ram} RAM · USB login · No WebAssembly
         </p>
         <p>
-          <span class="home-pitch"
-            >The firmware of both WT32-SC01 boards starts the boot animation shown
-            above.</span
-          ><span class="home-technical"
-            >{NANO_33_BLE.name} · {NANO_33_BLE.ram} RAM · USB login.</span
-          > The Nano keeps files in flash. It has no display and no WebAssembly runtime.
+          For graphical applications, both WT32-SC01 boards have a touch
+          screen and run the WAMR classic interpreter.
         </p>
         <a class="home-line" href="/reference/supported-hardware/">
           Check board support<Arrow />

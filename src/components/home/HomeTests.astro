@@ -33,7 +33,7 @@ const pullRequestUrl = `https://github.com/xila-project/platforms/pull/${TESTED_
       <div>
         <p class="home-kicker">Hardware tests / {date}</p>
         <h2 id="home-tests-title">
-          <span class="home-pitch">No customer logos. We have boot logs.</span
+          <span class="home-pitch">How many guests ran until reboot?</span
           ><span class="home-technical">Hardware test record</span>
         </h2>
       </div>
@@ -56,7 +56,7 @@ const pullRequestUrl = `https://github.com/xila-project/platforms/pull/${TESTED_
                   {test.keptRunning}
                   <span>/{test.starts}</span>
                 </p>
-                <p>Guest starts that kept running</p>
+                <p>Guests still running at the next reboot</p>
                 <p class="home-mono">
                   {test.reboots} reboots · {test.seconds} seconds
                 </p>
