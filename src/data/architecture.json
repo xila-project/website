@@ -224,7 +224,7 @@
       "repository": "core",
       "path": "subsystems/memory",
       "documentation": "/explanation/architecture/subsystems/memory/",
-      "description": "Allocates from memory regions by capability, not by location, and serves as the Rust global allocator."
+      "description": "Selects memory regions by capability. It provides the Rust global allocator."
     },
     {
       "id": "virtual-file-system",
@@ -372,7 +372,7 @@
       "repository": "platforms",
       "path": "examples/boards",
       "documentation": "/reference/supported-hardware/",
-      "description": "Each board crate sets up the chip, pins and drivers and selects the Cargo features. ESP32 boards then call the shared Espressif firmware. The Raspberry Pi Pico 2 W and STM32F746G use separate firmware."
+      "description": "Each board crate sets up the chip, pins and drivers and selects the Cargo features. ESP32 boards then call the shared Espressif firmware."
     },
     {
       "id": "espressif-firmware",
@@ -441,7 +441,7 @@
       "label": "Display and touch",
       "layer": "hardware",
       "documentation": "/reference/supported-hardware/",
-      "description": "The screen and touch panel of boards such as the WT32-SC01 and WT32-SC01 Plus."
+      "description": "The display shows the application. The touch panel sends input to it."
     }
   ],
   "edges": [
@@ -553,7 +553,7 @@
     {
       "id": "install",
       "label": "Package install",
-      "description": "This example uses a WT32-SC01 Plus. Build the Espressif firmware with transport_layer_security and set XILA_TLS_ANCHOR_PUBLIC_KEY to the public key of the trust store publisher at build time.",
+      "description": "The installer downloads Dashboard over verified HTTPS and checks the signed package before installation.",
       "status": "coming soon",
       "statusSubject": "Verified HTTPS",
       "steps": [
@@ -606,7 +606,7 @@
     {
       "id": "system-call",
       "label": "Guest system call",
-      "description": "A WebAssembly guest sets a GPIO line high on a WT32-SC01 or WT32-SC01 Plus.",
+      "description": "A WebAssembly guest sets a GPIO line high through the Espressif driver.",
       "steps": [
         {
           "node": "guest",

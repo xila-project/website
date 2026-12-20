@@ -1,9 +1,9 @@
 ---
 const stages = [
-  "Copy your signed package and its public key to the board.",
-  "Verify the manifest signature with that key.",
-  "Check each file hash in a private quarantine directory.",
-  "Activate the bundle with one rename. Pin the key.",
+  "Find Dashboard in the signed registry.",
+  "Download the archive and check its size and hash.",
+  "Verify the manifest signature and each file hash.",
+  "Install the bundle and record its signing key.",
   "Start the application from its shortcut.",
 ];
 const sides = [0, 90, 180, 270];
@@ -11,7 +11,7 @@ const sides = [0, 90, 180, 270];
 
 <figure data-journey data-stage="0">
   <div class="drawing home-pitch">
-    <p class="package">HelloXila.xpk<br /><b>Signed with your key</b></p>
+    <p class="package">Dashboard<br /><b>Signed package</b></p>
     <svg viewBox="0 0 600 456" aria-hidden="true">
       <defs>
         <linearGradient id="graphite" x2="0.7" y2="1">
@@ -89,7 +89,7 @@ const sides = [0, 90, 180, 270];
     <p class="firmware">Firmware<br /><b>Unchanged</b></p>
   </div>
   <figcaption>
-    <div>Local installation <button class="home-control home-pitch" type="button" hidden>Pause</button></div>
+    <div>Registry installation <button class="home-control home-pitch" type="button" hidden>Pause</button></div>
     <ol aria-label="Installation sequence">
       {stages.map((stage, index) => <li data-current={index === 0 ? "" : undefined}>{stage}</li>)}
     </ol>
@@ -154,9 +154,9 @@ const sides = [0, 90, 180, 270];
   @media (max-width: 599px) { .drawing p { position: static; margin: 6px; } }
   figcaption { margin-inline: 3%; }
   figcaption div { display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: var(--muted-foreground); }
-  ol { margin: 0; padding: 0; list-style: decimal-leading-zero inside; }
+  ol { margin: 0; padding: 0; list-style: none; }
   li { border-top: 2px solid var(--border); padding-block: 12px; }
-  li::marker { color: var(--xila-signal-text); }
+  li[data-current] { color: var(--foreground); }
   [data-stage="1"] .archive { transform: translateY(28px); }
   [data-stage="2"] .archive { transform: translateY(64px); }
   [data-stage="3"] .archive, [data-stage="4"] .archive { transform: translateY(150px); }

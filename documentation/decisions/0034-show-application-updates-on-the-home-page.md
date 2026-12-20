@@ -8,34 +8,33 @@
 
 ## Context
 
-An embedded developer needs to know which changes require new firmware.
-The home page shows what runs on Xila and how to replace an application.
-The hardware reference records board specifications, test results and limits.
+A product team needs to know which changes require a firmware release.
+A signed package can change the interface of a panel while the firmware
+continues to provide the same drivers and runtime.
 
 ## Decision
 
-Lead with signed WebAssembly updates. Show the tutorial package above a fixed firmware layer.
-The illustration gives the order of operations. It does not measure installation time.
+Show the Dashboard package above a fixed firmware layer.
+The illustration gives the order of operations without timing the installation.
 Use descriptive headings without numbered section labels.
 
-Show the graphical shell and several real applications directly after the introduction.
-Distinguish WebAssembly applications from native programs. Label sample data.
-Name processor architectures and chip families. Link to the native and browser tutorials.
-State the 256 KiB RAM target for the system. The nRF52840 build in Platforms
-(`examples/nano_33_ble/README.md`) is an example of a console on this much RAM.
+Show how the same panel can start Dashboard or Home Assistant under a chosen account.
+Label sample data. Show the commands for a registry installation and an upgrade.
+Explain key rotation, the signature policy and recovery after a power failure.
 
-Keep board names, connector layouts, installation timings, guest limits and firmware budgets off the home page.
-Keep board requirements and test coverage in the hardware reference and tutorials.
-For example, the verified HTTPS build fits either 6 MiB slot in revision 2 of
-`examples/boards/wt32-sc01-plus/layout.toml` in Platforms. Verified HTTPS stays off by default.
-The compiler miscompiles two functions in the `rustls` handshake parser (platforms#432).
-Releases have no official trust store key (platforms#186).
+Embed the schematic of record 0033 at the full content width.
+Use the same model, controls and three flows. Keep keyboard instructions and
+board requirements in the schematic guide. Link the guide and the architecture
+overview to the figure on the home page.
 
-Show the registry trust chain separately from a local installation with an explicit public key.
-Show how a shortcut and an account select the startup application.
-Link the installation instructions for `xila` before the build and transfer commands.
-State that the firmware needs `development_transfer`.
-End with the browser desktop and an exercise with four virtual pins.
+Show native programs and WebAssembly applications with links to their source.
+Name processor architectures and chip families. State the 256 KiB RAM figure
+for a serial console. Keep board names and measurements in the hardware reference.
+
+Show button creation from the Rust template and the package build command.
+Keep local installation with an explicit public key and the board transfer
+procedure in the first application tutorial. End with the graphical shell and
+links to the browser runtime and the board flasher.
 
 Use the colours and faces of 0023. Use the display frame and capture rules of 0025.
 Datasheet mode removes artwork and shows the application list without horizontal scrolling.

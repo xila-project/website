@@ -46,7 +46,7 @@ export const examples: Example[] = [
   [
     "weather",
     "Weather",
-    "Get a forecast over verified HTTPS in the browser. For the native example, supply your trust store key.",
+    "Get a forecast over verified HTTPS in the browser.",
     "WebAssembly",
   ],
   [
@@ -64,7 +64,7 @@ export const examples: Example[] = [
   [
     "serpent",
     "Serpent",
-    "Run a timed game loop with touch and keys. The tick starts at 200 ms.",
+    "Steer the snake with touch controls or a keyboard.",
     "WebAssembly",
   ],
   [
