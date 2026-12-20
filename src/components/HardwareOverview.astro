@@ -77,11 +77,16 @@ const specifications = (board: (typeof boards)[number]) =>
 const sourceOf = (path: string) =>
   `https://github.com/xila-project/platforms/blob/main/${path}`;
 
+// A board without a `release` entry has no Platforms file with its steps:
+// the how-to guide has the command-line steps for every board.
+const BUILD_STEPS = "/how-to/install-on-a-board/#before-you-build-the-firmware";
+const buildStepsOf = (board: (typeof boards)[number]) =>
+  board.instructions ? sourceOf(board.instructions) : BUILD_STEPS;
+
 const counts = [
   [tree.length, "architectures"],
   [CHIPS.length, "chips"],
   [boards.length, "boards"],
-  [flashable.size, "ready to flash"],
 ] as const;
 
 ---
@@ -205,7 +210,7 @@ const counts = [
                       ) : (
                         <>
                           <span class="hardware-soon">Browser flashing coming soon</span>
-                          <a class="home-line" href={sourceOf(board.instructions)}>
+                          <a class="home-line" href={buildStepsOf(board)}>
                             Build and flash<Arrow />
                           </a>
                         </>
@@ -226,8 +231,8 @@ const counts = [
       <div>
         <h2 id="hardware-path-title">From a board to a login prompt</h2>
         <p class="hardware-lead">
-          The flasher runs in Chrome, Edge or Opera and writes a board over
-          USB. It checks the SHA-256 of each file before it writes. It needs no
+          The flasher runs in a computer browser with Web Serial, for example
+          Chrome, Edge, Opera or Zen, and writes a board over USB. It checks the SHA-256 of each file before it writes. It needs no
           Rust toolchain and no build.
         </p>
         <p>
@@ -258,7 +263,7 @@ const counts = [
     <div class="hardware-wrap">
       <h2 id="hardware-also-title">No board on your desk</h2>
       <p class="hardware-lead">
-        Xila also runs <a href={DEMONSTRATION_PAGE}>in a browser tab</a>, <a href="/tutorials/native/">natively on Linux</a> and in Espressif QEMU, which continuous integration boots for the ESP32-S3 and the ESP32-C6.
+        Xila also runs <a href={DEMONSTRATION_PAGE}>in a browser tab</a>, <a href="/tutorials/native/">natively on Linux</a> and in Espressif QEMU, which continuous integration boots for the ESP32-S3, the ESP32-C3 and the ESP32-C6.
       </p>
       <p class="hardware-more">
         Your board is not listed? Platforms describes each board in one small crate.
@@ -292,25 +297,23 @@ const counts = [
   .hardware-first { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
   .hardware .hardware-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-  .hardware-counts { display: grid; grid-template-columns: repeat(4, max-content); gap: 12px 28px; margin: 36px 0 0; padding: 0; }
+  .hardware-counts { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px 28px; margin: 36px 0 0; padding: 0; }
   .hardware-counts div { display: flex; flex-direction: column-reverse; gap: 6px; }
   .hardware-counts dd { margin: 0; font-size: clamp(30px, 3.2vw, 48px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
   .hardware-counts dt { white-space: nowrap; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.4 var(--sl-font-mono); }
 
   .hardware-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: clamp(16px, 2.4vw, 32px); border-radius: var(--xila-radius-large);
     background: radial-gradient(circle at 50% 110%, color-mix(in oklab, var(--xila-signal) 22%, transparent), transparent 60%), #1c1e20; }
-  .hardware-stage-board { display: grid; place-items: center; padding: 10px; transition: transform 400ms var(--xila-ease); }
+  .hardware-stage-board { display: grid; place-items: center; padding: 10px; }
   .hardware-stage-board.large { grid-column: 1 / -1; }
   .hardware-stage-board.large :global(svg) { max-width: 320px; }
-  .hardware-stage:hover .hardware-stage-board { transform: scale(1.02); }
 
   /* The map: the architectures side by side, their chips below. */
   .hardware-map, .hardware-architecture ul, .hardware-cards, .hardware-features, .hardware-steps { margin: 0; padding: 0; list-style: none; }
   .hardware-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: clamp(40px, 4.5vw, 64px); }
   .hardware-architecture { min-width: 0; border-top: 2px solid var(--foreground); }
   .hardware-architecture h2 { padding-block: 18px 14px; font-size: var(--xila-text-title); letter-spacing: -0.03em; }
-  .hardware-chip { display: grid; gap: 2px; padding: 14px 0; border-top: 1px solid var(--border); color: var(--foreground); text-decoration: none; transition: padding var(--xila-duration) var(--xila-ease); }
-  .hardware-chip:hover { padding-left: 6px; }
+  .hardware-chip { display: grid; gap: 2px; padding: 14px 0; border-top: 1px solid var(--border); color: var(--foreground); text-decoration: none; }
   .hardware-chip:hover .hardware-chip-name { text-decoration: underline 2px var(--xila-signal); text-underline-offset: 5px; }
   .hardware-chip-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
   .hardware-chip code { padding: 0; border: 0; background: none; color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
@@ -321,15 +324,13 @@ const counts = [
   .hardware .hardware-group { margin: 48px 0 16px; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono); }
   .hardware-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .hardware-cards[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .hardware-card { display: flex; flex-direction: column; scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); overflow: hidden; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background);
-    transition: transform var(--xila-duration) var(--xila-ease), border-color var(--xila-duration) var(--xila-ease); }
-  .hardware-card:hover { transform: translateY(-2px); border-color: var(--muted-foreground); }
+  .hardware-card { display: flex; flex-direction: column; scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); overflow: hidden; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); }
+  .hardware-card:hover { border-color: var(--muted-foreground); }
   /* The target of a chip link: the card shows the signal color. */
   .hardware-card:target { border-color: var(--xila-signal); box-shadow: 0 0 0 2px var(--xila-signal); }
   .hardware-plate { display: grid; place-items: center; padding: 22px 28px; overflow: hidden;
     background: radial-gradient(circle at 50% 120%, color-mix(in oklab, var(--xila-signal) 16%, transparent), transparent 62%), #2a2d30; }
-  .hardware-plate :global(svg) { max-width: 280px; transition: transform 400ms var(--xila-ease); }
-  .hardware-card:hover .hardware-plate :global(svg) { transform: scale(1.025); }
+  .hardware-plate :global(svg) { max-width: 280px; }
   .hardware-body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 20px 22px 22px; }
   .hardware .hardware-status { display: flex; align-items: center; gap: 8px; font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
   .hardware-status::before { content: ""; width: 8px; height: 8px; border: 1.5px solid var(--muted-foreground); border-radius: 50%; }
@@ -357,8 +358,15 @@ const counts = [
   .hardware-steps code { padding: 0 4px; border-radius: var(--xila-radius-small); background: var(--muted); }
   .hardware .hardware-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; max-width: none; margin-top: 24px; }
 
-  /* The first screen enters once. */
+  /* Motion: the first screen enters once, and the cards, plates and chips react to the pointer. */
   @media (prefers-reduced-motion: no-preference) {
+    .hardware-stage-board, .hardware-plate :global(svg) { transition: transform 400ms var(--xila-ease); }
+    .hardware-stage:hover .hardware-stage-board { transform: scale(1.02); }
+    .hardware-card { transition: transform var(--xila-duration) var(--xila-ease), border-color var(--xila-duration) var(--xila-ease); }
+    .hardware-card:hover { transform: translateY(-2px); }
+    .hardware-card:hover .hardware-plate :global(svg) { transform: scale(1.025); }
+    .hardware-chip { transition: padding var(--xila-duration) var(--xila-ease); }
+    .hardware-chip:hover { padding-left: 6px; }
     .hardware-enter { animation: hardware-enter 600ms var(--xila-ease) both; }
     .hardware-copy .hardware-enter:nth-child(n + 2) { animation-delay: 100ms; }
     .hardware-stage { animation-delay: 200ms; }
@@ -371,9 +379,14 @@ const counts = [
     .hardware-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hardware-first, .hardware-path-layout { grid-template-columns: minmax(0, 1fr); }
   }
+  /* Two columns and an odd number of cards: the last card spans both columns, with its drawing beside the text. */
+  @media (min-width: 720px) and (max-width: 1023px) {
+    .hardware-cards > .hardware-card:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .hardware-cards > .hardware-card:last-child:nth-child(odd) .hardware-plate { align-content: center; }
+  }
   @media (max-width: 899px) { .hardware-map { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
   @media (max-width: 719px) {
-    .hardware-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hardware-counts { grid-template-columns: repeat(3, max-content); gap: 12px 20px; }
     .hardware-cards, .hardware-cards[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
     .hardware-actions .home-button { flex: 1 1 100%; }
   }

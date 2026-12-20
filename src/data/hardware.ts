@@ -172,8 +172,9 @@ export const BOARD_FEATURES: Record<
  * from Supported hardware. BOARD_FEATURES holds the features of the default
  * build. `tested` marks the boards of TESTED_BOARDS. `comingSoon` lists
  * features that the hardware has and the firmware does not drive yet:
- * Platforms issue 456 tracks the network of the Pico 2 W and issue 464 the
- * display of the STM32F746G-DISCO.
+ * Platforms issue 456 tracks the network of the Pico 2 W, issue 464 the
+ * display of the STM32F746G-DISCO and issue 545 the login on the ESP32-P4X,
+ * where no account can sign in on a fresh board.
  */
 export interface BoardProfile {
   tested: boolean;
@@ -191,7 +192,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   "wt32-sc01": {
     tested: true,
     flash: "4 MiB",
-    memory: "4 MiB PSRAM",
+    memory: "8 MiB PSRAM, firmware uses 4 MiB",
     console: "480 × 320 touch screen",
     extras: ["Command-line shell", "GPIO"],
     comingSoon: [],
@@ -224,8 +225,8 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "16 MiB",
     memory: "32 MiB PSRAM",
     console: "UART0",
-    extras: ["Command-line shell"],
-    comingSoon: [],
+    extras: [],
+    comingSoon: ["Login"],
   },
   "raspberry-pi-pico-2-w": {
     tested: false,
