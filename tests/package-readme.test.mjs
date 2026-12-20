@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -300,4 +301,12 @@ test("renders a 32 KiB adversarial README in linear time", () => {
     const elapsed = performance.now() - start;
     assert.ok(elapsed < 100, `${input.slice(0, 4)}: ${elapsed} ms`);
   }
+});
+
+test("the catalog reports a README renderer error", () => {
+  const catalog = readFileSync(
+    new URL("../src/components/PackageCatalog.astro", import.meta.url),
+    "utf8",
+  );
+  assert.match(catalog, /loadReadme\(pkg\)\.then\(show\)\.catch\(report\);/);
 });

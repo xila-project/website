@@ -164,8 +164,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
     groupPackages,
     readCatalogUrlState,
   } from "../../scripts/package-registry.mjs";
-  import { iconTextColor } from "../../scripts/package-presentation.mjs";
+  import {
+    createReadmeLoader,
+    iconTextColor,
+  } from "../../scripts/package-presentation.mjs";
   import { createBoardPanel } from "../../scripts/board-package-panel.mjs";
+  import {
+    parseMarkdown,
+    renderMarkdown,
+  } from "../../scripts/package-readme.mjs";
 
   type RegistryCatalog = Awaited<ReturnType<typeof fetchRegistryCatalog>>;
   type CatalogPackage = RegistryCatalog["packages"][number];
@@ -262,6 +269,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
     let catalog: RegistryCatalog | null = null;
     let packageEntries: { name: string; data: PackageEntries } | null = null;
+    const loadReadme = createReadmeLoader(DEFAULT_REGISTRY_URL);
     let pendingEntriesName: string | null = null;
     let activeController: AbortController | null = null;
     let entriesController: AbortController | null = null;
@@ -756,6 +764,43 @@ const buildDate = new Date().toISOString().slice(0, 10);
       detailView.append(warning);
     };
 
+    const createReadmePanel = (pkg: CatalogPackage) => {
+      const section = createElement("section", "detail-panel detail-readme");
+      section.append(createElement("h3", undefined, "README"));
+      const status = createElement("p", "detail-note", "Loading README…");
+      status.setAttribute("role", "status");
+      section.append(status);
+      const show = (readme: Awaited<ReturnType<typeof loadReadme>>) => {
+        if (!readme) {
+          status.textContent = "This version has no README.";
+          return;
+        }
+        const body = createElement("div", "readme-body");
+        body.append(
+          renderMarkdown(parseMarkdown(readme.text), readme.url, document),
+        );
+        const source = createElement("p", "detail-note");
+        const link = createElement("a", undefined, "README source");
+        link.href = readme.url;
+        link.rel = "noopener noreferrer";
+        source.append(
+          link,
+          document.createTextNode(
+            " at the commit of the release. The README size and SHA-256 match the presentation document. This page does not verify its signature or check images.",
+          ),
+        );
+        status.replaceWith(body, source);
+      };
+      const report = (error: unknown) => {
+        status.textContent = `The README could not be shown. ${
+          error instanceof Error ? error.message : String(error)
+        }`;
+      };
+      // `catch` also handles an error from the Markdown renderer.
+      loadReadme(pkg).then(show).catch(report);
+      return section;
+    };
+
     const renderDetail = (packageName: string, requestedVersion: string) => {
       if (!catalog) return;
       detailView.replaceChildren();
@@ -1025,6 +1070,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
       versionsSection.append(versionList);
       detailView.append(versionsSection);
+
+      // The catalog names the presentation document of the latest version
+      // only (decision record 0035).
+      if (pkg.presentationPath && selectedEntry.version === pkg.latestVersion) {
+        detailView.append(createReadmePanel(pkg));
+      }
 
       if (isLatest && versions.length > 1) {
         // Keep history URL canonical without redundant version param on latest.
@@ -1744,6 +1795,64 @@ const buildDate = new Date().toISOString().slice(0, 10);
     margin: 0;
     color: var(--muted-foreground);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  /* README of the latest version (decision record 0035). README headings
+     start at h4, under the h3 of the panel. */
+  .package-catalog :global(.readme-body) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
+  .package-catalog :global(.readme-body > :first-child) {
+    margin-top: 0;
+  }
+
+  .package-catalog :global(.readme-body :is(h4, h5, h6)) {
+    margin: 1.5rem 0 0.5rem;
+    color: var(--foreground);
+  }
+
+  .package-catalog :global(.readme-body :is(p, ul, ol, pre, blockquote)) {
+    margin: 0.75rem 0;
+  }
+
+  .package-catalog :global(.readme-body img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+  }
+
+  .package-catalog :global(.readme-body pre) {
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+  }
+
+  .package-catalog :global(.readme-body blockquote) {
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+    color: var(--muted-foreground);
+  }
+
+  .package-catalog :global(.readme-table) {
+    overflow-x: auto;
+  }
+
+  .package-catalog :global(.readme-body table) {
+    overflow-wrap: normal;
+    border-collapse: collapse;
+  }
+
+  .package-catalog :global(.readme-body :is(th, td)) {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
   }
 
   .package-catalog :global(.board-form) {
