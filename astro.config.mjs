@@ -100,8 +100,6 @@ export default defineConfig({
       // scripts/search-index.mjs writes the search index of the API items;
       // the search merges it with the index of the pages.
       pagefind: getPagefindOptions(),
-      // Plain code frames: shell blocks get no terminal title bar.
-      expressiveCode: { defaultProps: { frame: "code" } },
       social: [
         {
           icon: "github",
