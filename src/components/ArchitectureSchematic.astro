@@ -161,12 +161,15 @@ const detailsId = `${id}-details`;
             height={band.height}
             rx="8"
           />
-          <text x={band.x + 10} y={band.y + 17}>
-            {band.layer.label}
-          </text>
         </g>
       ))}
       <g class="traces" data-traces />
+      {/* After the traces, so that a trace does not cross a layer name. */}
+      {view.bands.map((band) => (
+        <text class="band-label" x={band.x + 10} y={band.y + 17}>
+          {band.layer.label}
+        </text>
+      ))}
       {view.nodes.map(({ node, ...box }) => {
         const size = sizes[view.name as keyof typeof sizes];
         const centre = labelCentre(node, box, size.status);
@@ -444,7 +447,7 @@ const detailsId = `${id}-details`;
     font-size: 17px;
   }
 
-  .schematic-svg.narrow .band text {
+  .schematic-svg.narrow .band-label {
     font-size: 16px;
   }
 
@@ -462,8 +465,13 @@ const detailsId = `${id}-details`;
     fill: var(--muted);
   }
 
-  .band text {
+  /* A halo in the band colour keeps the name readable over a trace. */
+  .band-label {
     fill: var(--muted-foreground);
+    stroke: var(--muted);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
     font: 400 12px var(--sl-font-mono);
   }
 
