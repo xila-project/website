@@ -24,7 +24,7 @@ Explain key rotation, the signature policy and recovery after a power failure.
 Tag the registry download on boards as coming soon until default firmware
 includes verified HTTPS (xila-project/platforms#432).
 
-Embed the schematic of record 0033 at the full content width.
+Embed the schematic of record 0036 at the full content width.
 Use the same model, controls and three flows. Keep keyboard instructions and
 board requirements in the schematic guide. Link the guide and the architecture
 overview to the figure on the home page.
