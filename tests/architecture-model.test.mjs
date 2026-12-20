@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   checkCodeReference,
   SOURCE_REPOSITORY_NAMES,
+  sourceCheckout,
 } from "../scripts/source-checkouts.mjs";
 
 // Decision record 0036: the architecture schematic draws every block and step
@@ -117,13 +118,71 @@ test("every source path exists in its repository", () => {
     .map((node) => [node.repository, node.path, node.id]);
   for (const source of model.sources) {
     const [repository, ...rest] = source.split("/");
-    if (SOURCE_REPOSITORY_NAMES.includes(repository)) {
-      references.push([repository, rest.join("/"), `source ${source}`]);
-    }
+    // CI does not check out the workspace.
+    if (repository === "workspace") continue;
+    assert.ok(
+      SOURCE_REPOSITORY_NAMES.includes(repository),
+      `source ${source}: unknown repository ${repository}`,
+    );
+    references.push([repository, rest.join("/"), `source ${source}`]);
   }
   for (const [repository, sourcePath, owner] of references) {
     const result = checkCodeReference(repository, sourcePath, { websiteRoot });
     assert.notEqual(result.status, "error", `${owner}: ${result.message}`);
+  }
+});
+
+// The Cargo packages that the features of the model belong to.
+const manifests = {
+  xila: ["core", "core/Cargo.toml"],
+  "xila-firmware-espressif": ["platforms", "firmware/espressif/Cargo.toml"],
+};
+
+// The names in the `[features]` table of a manifest.
+function cargoFeatures(manifest) {
+  const table = manifest.split(/^\[features\]$/m)[1]?.split(/^\[/m)[0] ?? "";
+  return new Set(
+    Array.from(table.matchAll(/^([\w-]+)\s*=/gm), (match) => match[1]),
+  );
+}
+
+// Skips without checkouts, as the source check does.
+test("every Cargo feature exists in its package", () => {
+  for (const { id, feature } of model.nodes) {
+    if (!feature) continue;
+    assert.ok(
+      Object.hasOwn(manifests, feature.package),
+      `${id}: unknown package ${feature.package}`,
+    );
+    const [repository, file] = manifests[feature.package];
+    const result = checkCodeReference(repository, file, { websiteRoot });
+    if (result.status === "skipped") continue;
+    assert.equal(result.status, "checked", `${id}: ${result.message}`);
+    const manifest = fs.readFileSync(
+      path.join(sourceCheckout(repository, { websiteRoot }), file),
+      "utf8",
+    );
+    const features = cargoFeatures(manifest);
+    for (const name of feature.name.split(" or ")) {
+      assert.ok(
+        features.has(name),
+        `${id}: unknown feature ${name} of ${feature.package}`,
+      );
+    }
+  }
+});
+
+test("a status is coming soon, and a flow names the part", () => {
+  for (const item of [...model.nodes, ...model.flows]) {
+    if (item.status === undefined) continue;
+    assert.equal(item.status, "coming soon", item.id);
+  }
+  for (const flow of model.flows) {
+    assert.equal(
+      Boolean(flow.statusSubject),
+      Boolean(flow.status),
+      `${flow.id}: statusSubject`,
+    );
   }
 });
 

@@ -2,9 +2,9 @@
   "checked": {
     "date": "2026-12-20",
     "revisions": {
-      "core": "caaa4de6",
-      "applications": "7768c9ee",
-      "platforms": "cf9b51b8",
+      "core": "4f79eede",
+      "applications": "7b1a938e",
+      "platforms": "9fffd2a6",
       "package_manager": "129bab4",
       "registry": "dd09146"
     }
@@ -65,6 +65,7 @@
     "platforms/examples/boards/wt32-sc01/Cargo.toml",
     "platforms/examples/boards/wt32-sc01/src/firmware.rs",
     "platforms/examples/boards/wt32-sc01-plus/Cargo.toml",
+    "platforms/examples/boards/wt32-sc01-plus/README.md",
     "platforms/examples/boards/wt32-sc01-plus/src/firmware.rs",
     "platforms/tools/fs_image/profiles/bundles.lock.json",
     "registry/packages/dev/xila/dashboard/0.4.1.json"
@@ -277,7 +278,7 @@
       "path": "subsystems/network",
       "documentation": "/explanation/architecture/subsystems/network/",
       "feature": { "name": "network", "package": "xila" },
-      "description": "Runs the smoltcp network stack, the sockets and the time protocol client, and mounts each interface at /devices/network/<name>. On by default."
+      "description": "Runs the smoltcp network stack, the sockets and the time protocol client, and mounts each interface at /devices/network/<name>. The wifi feature of the board firmware enables it."
     },
     {
       "id": "graphics",
@@ -297,7 +298,8 @@
       "path": "subsystems/bluetooth",
       "documentation": "/explanation/architecture/subsystems/bluetooth/",
       "feature": { "name": "bluetooth", "package": "xila" },
-      "description": "A Bluetooth Low Energy host service, mounted at /devices/bluetooth/hci0."
+      "status": "coming soon",
+      "description": "A Bluetooth Low Energy host service for a controller, at /devices/bluetooth/hci0."
     },
     {
       "id": "crash",
@@ -432,7 +434,7 @@
       "label": "Radio",
       "layer": "hardware",
       "documentation": "/reference/supported-hardware/",
-      "description": "Wi-Fi or Bluetooth Low Energy, on chips that have it."
+      "description": "Connects the board to a Wi-Fi network, on chips that have a radio."
     },
     {
       "id": "display",
@@ -551,7 +553,9 @@
     {
       "id": "install",
       "label": "Package install",
-      "description": "This example uses a WT32-SC01 Plus. Build the Espressif firmware with transport_layer_security and set XILA_TLS_ANCHOR_PUBLIC_KEY to the public key of the trust store publisher at build time. No board enables this feature by default.",
+      "description": "This example uses a WT32-SC01 Plus. Build the Espressif firmware with transport_layer_security and set XILA_TLS_ANCHOR_PUBLIC_KEY to the public key of the trust store publisher at build time.",
+      "status": "coming soon",
+      "statusSubject": "Verified HTTPS",
       "steps": [
         {
           "node": "shells",
