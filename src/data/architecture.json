@@ -2,10 +2,10 @@
   "checked": {
     "date": "2026-12-20",
     "revisions": {
-      "core": "4f79eede",
-      "applications": "7b1a938e",
-      "platforms": "9fffd2a6",
-      "package_manager": "129bab4",
+      "core": "2e7f5e0b",
+      "applications": "1fef4485",
+      "platforms": "d4973f0e",
+      "package_manager": "6d2b383",
       "registry": "dd09146"
     }
   },
@@ -68,7 +68,8 @@
     "platforms/examples/boards/wt32-sc01-plus/README.md",
     "platforms/examples/boards/wt32-sc01-plus/src/firmware.rs",
     "platforms/tools/fs_image/profiles/bundles.lock.json",
-    "registry/packages/dev/xila/dashboard/0.4.1.json"
+    "registry/packages/dev/xila/dashboard/0.4.1.json",
+    "applications/executables/dashboard/shortcuts/main.json"
   ],
   "layers": [
     {
@@ -175,7 +176,7 @@
     },
     {
       "id": "wasm-runtime",
-      "label": "Engine",
+      "label": "Runtime",
       "layer": "runtime",
       "repository": "applications",
       "path": "executables/wasm",
@@ -184,7 +185,7 @@
         "name": "wasm-engine-wamr or wasm-engine-wasmi",
         "package": "xila-firmware-espressif"
       },
-      "description": "Runs guests with the WAMR interpreter or with Wasmi. The board crate selects the engine. At each launch, it checks the size and SHA-256 of the executable against its bundle manifest."
+      "description": "Runs guests with the WAMR interpreter or with Wasmi. The board crate selects one of them. At each launch, it checks the size and SHA-256 of the executable against its bundle manifest."
     },
     {
       "id": "wasi-host",
@@ -496,147 +497,224 @@
   ],
   "flows": [
     {
-      "id": "boot",
-      "label": "Boot",
-      "description": "The start of an Espressif board, from the board crate to the login.",
+      "id": "install",
+      "label": "Package install",
+      "description": "Dashboard installation",
+      "status": "coming soon",
+      "statusSubject": "Verified HTTPS on boards",
       "steps": [
         {
-          "node": "board-crates",
-          "text": "The board crate sets up the chip, the heap and the time driver, then calls the shared firmware."
+          "node": "registry",
+          "title": "Registry",
+          "detail": "Signed records",
+          "icon": "registry",
+          "external": true,
+          "signal": "",
+          "text": "The installer requests the signed records for dev.xila.dashboard from the Xila registry."
         },
         {
-          "node": "task",
-          "text": "The task manager runs the start-up task of the firmware on an Embassy executor."
+          "node": "package-installer",
+          "title": "Root key",
+          "detail": "Pinned on device",
+          "icon": "key",
+          "signal": "root.json",
+          "text": "The installer checks the signature on root.json with the pinned root key. This record lists the authorized repository keys.",
+          "verified": true
         },
         {
-          "node": "log",
-          "text": "The serial console starts, and the logger sends every log line to it."
+          "node": "package-installer",
+          "title": "Repository key",
+          "detail": "Index and entry",
+          "icon": "key",
+          "signal": "repository key",
+          "inputs": ["index.json", "signed entry"],
+          "text": "The installer checks the signatures on index.json and the Dashboard entry with the repository key. The entry must match the hash in the signed index.",
+          "verified": true
         },
         {
-          "node": "time",
-          "text": "The firmware creates the users and time managers. UTC comes from the real-time clock or the build date."
+          "node": "release-archives",
+          "title": "Download",
+          "detail": "Dashboard 0.4.1",
+          "icon": "download",
+          "external": true,
+          "signal": "archive URL",
+          "text": "The signed entry gives the installer the URL of the Dashboard archive. The installer downloads the .xpk file over HTTPS."
         },
         {
-          "node": "little-fs",
-          "text": "LittleFS mounts the storage partition of the internal flash as the root file system."
+          "node": "package-installer",
+          "title": "Archive",
+          "detail": "SHA-256 and size",
+          "icon": "archive",
+          "signal": "archive bytes",
+          "text": "The installer compares the archive size and SHA-256 hash with the signed entry while it downloads. For Dashboard 0.4.1, it expects 198,656 bytes.",
+          "verified": true
+        },
+        {
+          "node": "package-verification",
+          "title": "Package key",
+          "detail": "Manifest and files",
+          "icon": "key",
+          "signal": "manifest",
+          "inputs": ["package key"],
+          "text": "The key in the signed entry verifies the manifest signature. The installer checks the SHA-256 hash of each file against the manifest.",
+          "verified": true
         },
         {
           "node": "virtual-file-system",
-          "text": "The virtual file system starts, mounts /devices in memory and creates the default directories."
-        },
-        {
-          "node": "platform-drivers",
-          "text": "The drivers mount their device files under /devices, such as the console, the random source and the pins."
-        },
-        {
-          "node": "authentication",
-          "text": "Authentication loads the users and groups. On a new device, the first login creates the first account."
-        },
-        {
-          "node": "executable",
-          "text": "The firmware mounts the shells under /system/executables, and the applications and the WebAssembly runtime under /applications/executables."
+          "title": "File system",
+          "detail": "Installed bundle",
+          "icon": "folder",
+          "signal": "verified files",
+          "text": "The installer activates the verified bundle under /applications/bundles. It records the package key for future updates."
         },
         {
           "node": "shells",
-          "text": "Each session runs a shell on its terminal, and the shell asks for a login."
+          "title": "Shortcut",
+          "detail": "Graphical shell",
+          "icon": "shortcut",
+          "signal": "main.json",
+          "text": "The shell reads shortcuts/main.json from the Dashboard bundle. The shortcut names the runtime and the file to run."
         },
         {
-          "node": "startup-application",
-          "text": "When /configuration/system/startup.json names an application, it replaces the graphical session. The serial console stays."
-        },
-        {
-          "node": "lifecycle",
-          "text": "The start-up task waits for a shutdown, restart or sleep request. Then the lifecycle supervisor stops the system."
+          "node": "wasm-runtime",
+          "title": "Dashboard",
+          "detail": "WebAssembly",
+          "icon": "screen",
+          "external": true,
+          "signal": "dashboard.wasm",
+          "text": "The runtime checks the size and SHA-256 hash of dashboard.wasm against the installed manifest. Then it starts Dashboard."
         }
       ]
     },
     {
-      "id": "install",
-      "label": "Package install",
-      "description": "The installer downloads Dashboard over verified HTTPS and checks the signed package before installation.",
-      "status": "coming soon",
-      "statusSubject": "Verified HTTPS",
+      "id": "boot",
+      "label": "Boot",
+      "description": "Espressif startup",
       "steps": [
         {
-          "node": "shells",
-          "text": "A member of the sudo group runs sudo package install dev.xila.dashboard."
+          "node": "board-crates",
+          "title": "Bootloader",
+          "detail": "Flash memory",
+          "icon": "chip",
+          "signal": "",
+          "text": "The bootloader transfers control to the board firmware."
         },
         {
-          "node": "package-installer",
-          "text": "The installer reads its configured repositories. The seed image pins the root key of the xila repository."
+          "node": "espressif-firmware",
+          "title": "Firmware",
+          "detail": "Board setup",
+          "icon": "code",
+          "signal": "entry point",
+          "text": "The board prepares the chip, heap and time driver. It passes the board description to the shared firmware."
         },
         {
-          "node": "shared-drivers",
-          "text": "The installer sends requests through /devices/network/https_client. Certificate verification requires signed trust anchors and a network time sample since boot."
+          "node": "task",
+          "title": "Kernel",
+          "detail": "Subsystems",
+          "icon": "kernel",
+          "signal": "board data",
+          "text": "The task manager starts the firmware task. The firmware starts the console, logger, user manager and clock."
         },
         {
-          "node": "network",
-          "text": "The network subsystem carries the TLS connection over the Wi-Fi interface."
+          "node": "little-fs",
+          "title": "File system",
+          "detail": "LittleFS",
+          "icon": "folder",
+          "signal": "flash partition",
+          "text": "The firmware mounts LittleFS as the root file system. It mounts an in-memory file system at /devices."
         },
         {
-          "node": "registry",
-          "text": "The pinned root key verifies root.json. root.json lists the repository keys."
+          "node": "platform-drivers",
+          "title": "Drivers",
+          "detail": "Device files",
+          "icon": "chip",
+          "signal": "/devices",
+          "text": "The firmware mounts device files for the available hardware. It loads the accounts and mounts the executables."
         },
         {
-          "node": "registry",
-          "text": "The repository key verifies the index and the registry entry. The entry pins the archive URL, SHA-256, size and package key."
-        },
-        {
-          "node": "release-archives",
-          "text": "The installer downloads the archive and checks its SHA-256 and size during the download."
-        },
-        {
-          "node": "package-verification",
-          "text": "The package key verifies the manifest signature. Each extracted file must match its hash in the manifest."
-        },
-        {
-          "node": "virtual-file-system",
-          "text": "A crash-consistent transaction activates the bundle under /applications/bundles."
-        },
-        {
-          "node": "wasm-runtime",
-          "text": "At launch, the runtime checks the size and SHA-256 of the executable against the bundle manifest."
-        },
-        {
-          "node": "guest",
-          "text": "The guest starts. No signature check runs at launch: file permissions protect the installed files."
+          "node": "startup-application",
+          "title": "Startup",
+          "detail": "Application",
+          "icon": "screen",
+          "external": true,
+          "signal": "startup.json",
+          "text": "The firmware reads the configured user and shortcut. It starts the application in place of the graphical shell and keeps the serial console."
         }
       ]
     },
     {
       "id": "system-call",
       "label": "Guest system call",
-      "description": "A WebAssembly guest sets a GPIO line high through the Espressif driver.",
+      "description": "GPIO write",
       "steps": [
         {
           "node": "guest",
-          "text": "The guest calls path_open on /devices/gpio/<name>, under the root directory that the runtime preopens."
+          "title": "Guest",
+          "detail": "WebAssembly",
+          "icon": "code",
+          "signal": "",
+          "text": "The guest opens a GPIO device file and configures an output with fd_control. It writes the byte 1 to the open file."
+        },
+        {
+          "node": "wasm-runtime",
+          "title": "Runtime",
+          "detail": "WebAssembly",
+          "icon": "runtime",
+          "signal": "fd_write",
+          "text": "The runtime dispatches the imported WASI function with the file descriptor, buffer addresses and a pointer for the byte count."
         },
         {
           "node": "wasi-host",
-          "text": "The WASI host keeps the path under the preopened directory and gives the new descriptor its rights."
+          "title": "Host function",
+          "detail": "WASI",
+          "icon": "code",
+          "signal": "descriptor",
+          "text": "The host checks write rights on the descriptor. It validates the buffers and the address for the byte count in guest memory."
         },
         {
           "node": "virtual-file-system",
-          "text": "The virtual file system finds the device file and checks the permissions of the user of the task."
-        },
-        {
-          "node": "wasi-host",
-          "text": "The guest calls fd_control with the CONFIGURE command. The host requires the write right that the command needs."
-        },
-        {
-          "node": "device-contracts",
-          "text": "The command identifier and its versioned payload come from the GPIO contract of Core."
+          "title": "File system",
+          "detail": "Kernel subsystem",
+          "icon": "folder",
+          "signal": "file handle",
+          "text": "The virtual file system routes the write to the open GPIO device file."
         },
         {
           "node": "peripheral-drivers",
-          "text": "The guest calls fd_write with the byte 1. The GPIO device file sets the level through the GpioController trait."
+          "title": "GPIO driver",
+          "detail": "Output line",
+          "icon": "chip",
+          "signal": "byte 1",
+          "text": "The driver accepts 0 or 1 for an output. It calls set_high on the output pin provided by the platform driver."
         },
         {
-          "node": "platform-drivers",
-          "text": "The Espressif GPIO controller of Platforms drives the line through esp-hal."
+          "node": "pins",
+          "title": "Hardware",
+          "detail": "GPIO pin",
+          "icon": "wave",
+          "external": true,
+          "signal": "set_high()",
+          "text": "The platform drives the pin high. The GPIO driver then reports one byte written."
         },
-        { "node": "pins", "text": "The pin goes high." }
+        {
+          "node": "wasi-host",
+          "title": "Byte count",
+          "detail": "WASI",
+          "icon": "code",
+          "signal": "1 byte",
+          "text": "The GPIO device file returns the byte count. The virtual file system passes it to the host, which writes the count into guest memory.",
+          "source": 4,
+          "target": 2
+        },
+        {
+          "node": "guest",
+          "title": "Result",
+          "detail": "WebAssembly",
+          "icon": "code",
+          "signal": "result",
+          "text": "The runtime returns the WASI status to the guest. A status of zero means success. The guest reads the byte count from memory.",
+          "target": 0
+        }
       ]
     }
   ]

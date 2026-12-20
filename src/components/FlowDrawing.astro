@@ -1,0 +1,249 @@
+---
+import type architecture from "../data/architecture.json";
+import { drawing, labelSize, symbols } from "../scripts/flow-layout";
+
+interface Props {
+  flow: (typeof architecture.flows)[number];
+  phone: boolean;
+  prefix: string;
+}
+
+const { flow, phone, prefix } = Astro.props;
+const view = drawing(flow.id, phone);
+const { halfWidth } = view;
+const marker = prefix + flow.id + (phone ? "-phone" : "-wide");
+const edges = view.routes.flatMap((route, index) => {
+  const step = flow.steps[index + 1];
+  return [route, ...(view.inputs?.[index + 1] ?? [])].map(
+    ([path, x, y, vertical], extra) => ({
+      path,
+      x,
+      y,
+      index: index + 1,
+      returning: "target" in step,
+      label: extra && "inputs" in step ? step.inputs?.join(" + ") : step.signal,
+      vertical: Boolean(vertical),
+    }),
+  );
+});
+---
+
+<svg
+  class:list={["drawing", phone ? "phone" : "wide"]}
+  viewBox={`0 0 ${view.width} ${view.height}`}
+  aria-hidden="true"
+>
+  <defs>
+    {["idle", "lit"].map((state) => (
+      <marker
+        id={marker + state}
+        markerWidth="8"
+        markerHeight="8"
+        refX="7"
+        refY="4"
+        orient="auto"
+        markerUnits="userSpaceOnUse"
+      >
+        <path class={state} d="M0 0 8 4 0 8Z" />
+      </marker>
+    ))}
+    <pattern
+      id={marker + "stripes"}
+      width="7"
+      height="7"
+      patternUnits="userSpaceOnUse"
+    >
+      <path d="M0 7 7 0" stroke="currentColor" opacity=".12" />
+    </pattern>
+  </defs>
+  {edges.map(({ path, x, y, index, label, vertical, returning }) => (
+    <g data-edge={index} class:list={{ returning }}>
+      <path
+        d={path}
+        marker-end={`url(#${marker}idle)`}
+        style={`--arrow:url(#${marker}lit)`}
+      />
+      <text
+        transform={`translate(${x} ${y}) rotate(${vertical ? -90 : 0})`}
+        style={`font-size:${labelSize}px${
+          /[._()]/.test(label ?? "") ? ";font-family:var(--sl-font-mono)" : ""
+        }`}
+        dy=".32em"
+      >
+        {label}
+      </text>
+    </g>
+  ))}
+  {view.centers.map(([x, y], index) => {
+    const step = flow.steps[index];
+    const external = "external" in step && step.external;
+    const key = step.icon === "key";
+    return (
+      <g
+        transform={`translate(${x} ${y})`}
+        data-stop={index}
+        class:list={{ external, key }}
+      >
+        <rect
+          class="surface"
+          x={-halfWidth}
+          y="-41"
+          rx={key ? 41 : 10}
+          width={halfWidth * 2}
+          height="82"
+        />
+        {key && (
+          <rect
+            x={-halfWidth}
+            y="-41"
+            rx="41"
+            width={halfWidth * 2}
+            height="82"
+            fill={`url(#${marker}stripes)`}
+          />
+        )}
+        <path
+          class="symbol"
+          transform={
+            external ? "translate(-16 -40) scale(1.33)" : "translate(-12 -34)"
+          }
+          d={symbols[step.icon]}
+        />
+        <text class="name" y="9">
+          {step.title}
+        </text>
+        <text class="detail" y="29">
+          {step.detail}
+        </text>
+        {"verified" in step && step.verified && (
+          <g class="seal" transform={`translate(${halfWidth - 14} -30)`}>
+            <circle r="11" />
+            <path d="M-5 0 -1 4 6-4" />
+          </g>
+        )}
+      </g>
+    );
+  })}
+  <circle data-token r="4" cx="-20" />
+</svg>
+
+<style>
+  .drawing {
+    display: block;
+    width: 100%;
+    color: var(--foreground);
+    text-anchor: middle;
+    font: 500 15px var(--sl-font);
+    --wire: color-mix(in srgb, currentColor 50%, transparent);
+  }
+  .phone {
+    padding-inline: 5px;
+    display: none;
+  }
+  @container stage (width < 700px) {
+    .wide {
+      display: none;
+    }
+    .phone {
+      padding-inline: 5px;
+      display: block;
+      max-width: 430px;
+      margin: auto;
+    }
+  }
+  [data-edge] path {
+    fill: none;
+    stroke: var(--wire);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .returning path {
+    stroke-dasharray: 5 4;
+  }
+  .idle {
+    fill: var(--wire);
+  }
+  [data-edge] text {
+    font-family: var(--sl-font);
+    font-weight: 400;
+    stroke: var(--background);
+    stroke-width: 7;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  text {
+    fill: currentColor;
+  }
+  .name {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .external .name {
+    transform: translateY(3px);
+  }
+  .phone .name {
+    font-size: 17px;
+  }
+  .detail {
+    fill: var(--muted-foreground);
+  }
+  .surface {
+    stroke: var(--wire);
+    fill: var(--muted);
+  }
+  .external .surface {
+    fill: transparent;
+    stroke: transparent;
+  }
+  [data-state="active"] .symbol {
+    stroke: var(--xila-signal);
+  }
+  .symbol,
+  .seal path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .seal {
+    display: none;
+  }
+  [data-state="done"] .seal,
+  [data-state="active"] .seal {
+    display: block;
+  }
+  .seal circle {
+    fill: var(--foreground);
+  }
+  .seal path {
+    stroke: var(--background);
+    stroke-width: 2.5;
+  }
+  [data-state="pending"] {
+    opacity: 0.65;
+  }
+  [data-state="active"] .surface {
+    fill: color-mix(in srgb, var(--xila-signal) 9%, var(--background));
+    stroke: var(--xila-signal);
+    stroke-dasharray: none;
+    stroke-width: 2;
+    filter: drop-shadow(
+      0 0 8px color-mix(in srgb, var(--xila-signal) 36%, transparent)
+    );
+  }
+  [data-edge][data-state="active"] path {
+    stroke: var(--xila-signal);
+    stroke-width: 2;
+    marker-end: var(--arrow);
+  }
+  .lit,
+  [data-token] {
+    fill: var(--xila-signal);
+  }
+  [data-token] {
+    stroke: var(--foreground);
+    stroke-width: 1.5;
+  }
+</style>

@@ -13,11 +13,7 @@ import starlightThemeBlack from "starlight-theme-black";
 import sitemap from "@astrojs/sitemap";
 import astroD2 from "astro-d2";
 import { sidebar } from "./scripts/sidebar.mjs";
-import { BOARD_FLASHER_PAGE } from "./src/data/demonstration-entries.ts";
-import { DEMONSTRATION_PAGE } from "./src/data/demonstration-locales.ts";
-
 const site = "https://www.xila.dev";
-const shareImage = `${site}/images/xila-social-1280x640.png`;
 
 // Documentation pages that moved to another URL. Each old URL has a custom
 // redirect page (src/pages/... rendering src/components/LegacyRedirect.astro)
@@ -32,8 +28,6 @@ const movedDocumentation = [
   "/reference/container-runtime",
   "/docs",
 ];
-
-const headerLink = { "data-header-link": "" };
 
 export default defineConfig({
   site,
@@ -75,7 +69,8 @@ export default defineConfig({
     }),
     starlight({
       title: "Xila",
-      description: "An open-source operating system for embedded world",
+      description:
+        "Xila is an open-source operating system for microcontrollers.",
       favicon: "/images/favicon.svg",
       // The horizontal lockup of the brand: the symbol and the name in one
       // reviewed drawing, in place of the symbol and a text title.
@@ -94,33 +89,6 @@ export default defineConfig({
           docs: {
             showMarkdownActions: { agents: { v0: false, scira: false } },
           },
-          // The theme renders a flat list. On desktop, HeaderNav.astro
-          // replaces it with its own header items. The mobile menu keeps this
-          // list, and SiteTitle.astro marks the current item in it: the
-          // data-header-link attribute selects the items to mark.
-          navLinks: [
-            { label: "Why Xila", link: "/why-xila/", attrs: headerLink },
-            {
-              label: "Documentation",
-              link: "/documentation/",
-              attrs: headerLink,
-            },
-            { label: "Tutorials", link: "/tutorials/", attrs: headerLink },
-            { label: "How-to guides", link: "/how-to/", attrs: headerLink },
-            { label: "Reference", link: "/reference/", attrs: headerLink },
-            { label: "Explanation", link: "/explanation/", attrs: headerLink },
-            { label: "Packages", link: "/packages/", attrs: headerLink },
-            {
-              label: "Demonstration",
-              link: DEMONSTRATION_PAGE,
-              attrs: headerLink,
-            },
-            {
-              label: "Demonstration on a board",
-              link: BOARD_FLASHER_PAGE,
-              attrs: headerLink,
-            },
-          ],
         }),
       ],
       customCss: [
@@ -185,16 +153,6 @@ export default defineConfig({
             "data-website-id": "6fc0fbb0-ef68-4fd0-bf13-6a48ef2b68e6",
           },
         },
-        // Share preview for every Starlight page. Social sites need an absolute URL.
-        // Starlight already sets twitter:card to summary_large_image.
-        ...[
-          { property: "og:image", content: shareImage },
-          { property: "og:image:width", content: "1280" },
-          { property: "og:image:height", content: "640" },
-          { property: "og:image:alt", content: "The Xila logo and name" },
-          { name: "twitter:image", content: shareImage },
-          { name: "twitter:image:alt", content: "The Xila logo and name" },
-        ].map((attrs) => ({ tag: "meta", attrs })),
         // The page background of each theme (decision record 0023), one for
         // each colour scheme of the visitor's system.
         {

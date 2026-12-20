@@ -1,6 +1,6 @@
 /*
  * The state of a header item for the current page. Shared by the header
- * components and by the script that marks the theme's mobile menu.
+ * components and by the mobile menu.
  * The site ignores trailing slashes, so the comparison uses whole path
  * segments.
  */

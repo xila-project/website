@@ -1,53 +1,19 @@
 ---
-/*
- * Wraps the theme's site title (the logo and the name). On desktop (1024px
- * and above) the theme's nav bar is hidden here and the header renders its
- * own centered navigation (HeaderNav.astro, placed by Header.astro); below
- * that width the brand and the menu button stay visible, and the mobile
- * menu keeps the flat `navLinks` of astro.config.mjs.
- *
- * The current item is marked with aria-current and an underline, in the
- * header and in the mobile menu. The theme renders the mobile menu without
- * knowledge of the page, so a script marks its items.
- */
-import ThemeSiteTitle from "starlight-theme-black/overrides/SiteTitle.astro";
+import Default from "@astrojs/starlight/components/SiteTitle.astro";
 ---
 
-<div class="site-title-block" data-pathname={Astro.url.pathname}>
-  <ThemeSiteTitle />
+<div class="site-title-block">
+  <Default />
 </div>
 
-<script>
-  import { navigationState } from "../data/navigation-state";
-
-  // The path of the rendered page, not location.pathname: the 404 page is
-  // served at any missing path, and the header items are not marked on it.
-  const pathname =
-    document.querySelector<HTMLElement>(".site-title-block")?.dataset
-      .pathname ?? location.pathname;
-
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    ".mobile-nav a[data-header-link]",
-  )) {
-    const url = new URL(link.href);
-    if (url.origin !== location.origin) continue;
-    const state = navigationState(pathname, url.pathname);
-    if (state) link.setAttribute("aria-current", state);
-  }
-</script>
-
 <style>
-  .site-title-block {
-    display: flex;
-    align-items: center;
-  }
-
   /* The theme otherwise removes the brand entirely below 1024px. The brand
      lockup is 26 pixels high on small screens and 32 pixels from 1024
      pixels (decision record 0024). */
   .site-title-block :global(.site-title) {
     display: flex;
     flex-shrink: 0;
+    min-height: 44px;
   }
 
   /* The theme limits the logo to a 32 pixel square. */
@@ -58,109 +24,9 @@ import ThemeSiteTitle from "starlight-theme-black/overrides/SiteTitle.astro";
     max-height: none;
   }
 
-  @media (max-width: 1023px) {
-    .site-title-block :global(.site-title) {
-      min-height: 2.75rem;
-    }
-
-    .site-title-block {
-      --sl-nav-gap: 0.75rem;
-    }
-  }
-
-  @media (max-width: 25rem) {
-    .site-title-block {
-      --sl-nav-gap: 0.5rem;
-    }
-  }
-
-  @media (max-width: 22rem) {
-    .site-title-block {
-      --sl-nav-gap: 0.25rem;
-    }
-  }
-
-  /* The menu button: a square icon button with a hairline
-     (--xila-header-button). The theme's text label is hidden; the button keeps its
-     screen-reader label. The focus ring is in src/styles/xila.css. */
-  .site-title-block :global(black-menu-button button) {
-    box-sizing: border-box;
-    justify-content: center;
-    width: var(--xila-header-button);
-    height: var(--xila-header-button);
-    /* Room for the focus ring inside the title wrapper, which clips. */
-    margin: 0 0.25rem 0 0;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
-  }
-
-  .site-title-block :global(black-menu-button button:hover) {
-    background-color: var(--xila-hover);
-  }
-
-  .site-title-block :global(black-menu-button .label) {
-    display: none;
-  }
-
-  /* The mobile menu sheet: section labels in the code face, links of 44
-     pixels separated by hairlines. */
-  .site-title-block :global(.mobile-nav-content) {
-    gap: 1.5rem;
-    padding: 1rem var(--sl-nav-pad-x) 2rem;
-  }
-
-  .site-title-block :global(.mobile-nav-section) {
-    gap: 0.25rem;
-  }
-
-  .site-title-block :global(.mobile-nav-label) {
-    color: var(--muted-foreground);
-    font-family: var(--sl-font-mono);
-    font-size: var(--xila-text-label);
-    font-weight: 400;
-  }
-
-  .site-title-block :global(.mobile-nav-links) {
-    gap: 0;
-  }
-
-  .site-title-block :global(.mobile-nav-links a) {
-    min-height: 2.75rem;
-    padding-block: 0.375rem;
-    border-bottom: 1px solid var(--border);
-    font-size: 1.125rem;
-    line-height: 1.5rem;
-  }
-
-  /* The current item of the mobile menu: an underline, which does not rely
-     on colour, and a square of the signal colour. */
-  .site-title-block :global(.mobile-nav-links a[aria-current]),
-  .site-title-block :global(.mobile-nav-links a[data-active="true"]) {
-    text-decoration: underline 2px;
-    text-underline-offset: 0.3em;
-  }
-
-  .site-title-block :global(.mobile-nav-links a[aria-current]::after),
-  .site-title-block :global(.mobile-nav-links a[data-active="true"]::after) {
-    content: "";
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    background-color: var(--xila-signal);
-  }
-
   @media (min-width: 1024px) {
     .site-title-block :global(.site-title img) {
       height: 2rem;
-    }
-
-    /* The theme's links are replaced by the header's centered navigation.
-       Its mobile menu button is hidden by the theme at this width, but the
-       element would still take a gap. */
-    .site-title-block :global(.nav-bar),
-    .site-title-block :global(black-menu-button) {
-      display: none;
     }
   }
 </style>

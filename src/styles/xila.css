@@ -215,32 +215,17 @@ site-search > button > kbd > kbd,
   }
 }
 
-/*
- * The side of the square icon buttons of the header (menu, search, social
- * links, theme): 44 pixels for touch, 40 pixels below 400 pixels and 36
- * pixels below 352 pixels, so that every button fits down to a width of 320
- * pixels with a classic scroll bar, and 40 pixels from 1024 pixels.
- */
 :root {
   --xila-header-button: 2.75rem;
 }
 
-@media (max-width: 25rem) {
-  :root {
-    --xila-header-button: 2.5rem;
-  }
+:where(a, button, summary, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--xila-signal-text);
+  outline-offset: 2px;
 }
 
-@media (max-width: 22rem) {
-  :root {
-    --xila-header-button: 2.25rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  :root {
-    --xila-header-button: 2.5rem;
-  }
+:root {
+  scroll-padding-top: calc(var(--sl-nav-height) + 1rem);
 }
 
 header.header {
@@ -271,15 +256,6 @@ header.header {
 .sidebar-content {
   width: 100%;
   padding-inline-end: 1rem;
-}
-
-/*
- * Mobile menu: the theme paints it 90% opaque with a blur, which leaves the
- * page text readable through it. ":root:root" outranks the theme's scoped
- * selector.
- */
-:root:root .mobile-nav {
-  background-color: var(--background);
 }
 
 /* Table of contents: a guide line with a bar on the current section. */
@@ -728,10 +704,9 @@ starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
   display: none;
 }
 
-/* The mobile Menu button of the theme resets its outline with `all: unset`. */
 .sl-link-button:focus-visible,
 starlight-theme-black-select button:focus-visible,
-black-menu-button button:focus-visible {
+.mobile-menu-button:focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
   box-shadow: none;
@@ -847,4 +822,29 @@ black-menu-button button:focus-visible {
 
 .external-reference-link::after {
   mask-image: var(--xila-icon-external);
+}
+
+main:has(.missing-page) {
+  .hero-actions {
+    margin-top: 1.5rem;
+  }
+
+  .hero-actions a {
+    min-height: 44px;
+    padding-inline: 1.25rem;
+  }
+
+  .sl-markdown-content p {
+    margin: 0.5rem auto;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 30rem) {
+    .hero-actions a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 }
