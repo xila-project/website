@@ -5,6 +5,7 @@
 // the description of a port.
 
 import {
+  SHARED_USB_DEVICES,
   boardsOfDevice,
   findBoard,
   findChip,
@@ -75,9 +76,15 @@ export function describeProgress(event) {
 }
 
 /**
- * Describes the port that the visitor selected for a board: its USB identity
- * and the boards whose manifests list it. `mismatch` names the board of
- * another chip that the port belongs to, when the identity proves it.
+ * Describes the port that the visitor selected for a board, from its USB
+ * identity only:
+ * - `boards`: the boards whose manifests list the identity. A shared
+ *   identity (SHARED_USB_DEVICES) names no board.
+ * - `sharedChips`: the chips that can show a shared identity.
+ * - `mismatch`: `{ board }` when the identity belongs to a board of another
+ *   chip, or `{ chips }` when it is a shared identity that the chip of the
+ *   selected target cannot show. The identity proves the mismatch. A match
+ *   proves nothing: nanoflash checks the chip when it connects.
  */
 export function describePort(devicesByBoard, selectedBoard, info = {}) {
   const { usbVendorId: vendor, usbProductId: product } = info;
@@ -85,16 +92,37 @@ export function describePort(devicesByBoard, selectedBoard, info = {}) {
     vendor === undefined || product === undefined
       ? null
       : usbKey(vendor, product);
-  const boards = boardsOfDevice(devicesByBoard, vendor, product);
   const selected = findBoard(selectedBoard);
+  const sharedChips = (identity && SHARED_USB_DEVICES[identity]) || [];
+  if (sharedChips.length > 0) {
+    const mismatch =
+      selected && !sharedChips.includes(selected.chip)
+        ? { chips: sharedChips }
+        : undefined;
+    return { identity, boards: [], sharedChips, mismatch };
+  }
+  const boards = boardsOfDevice(devicesByBoard, vendor, product);
   let mismatch;
   if (boards.length > 0 && !boards.includes(selectedBoard)) {
     const other = boards
       .map((board) => findBoard(board))
       .find((board) => board && board.chip !== selected?.chip);
-    mismatch = other?.identifier;
+    if (other) mismatch = { board: other.identifier };
   }
-  return { identity, boards, mismatch };
+  return { identity, boards, sharedChips, mismatch };
+}
+
+/** The warning text of a port mismatch from describePort. */
+export function describeMismatch(mismatch, selectedBoard) {
+  const selected = findBoard(selectedBoard);
+  const target = `The selected target is the ${selected.name} (${chipName(selected.chip)})`;
+  if (mismatch.board) {
+    const other = findBoard(mismatch.board);
+    return `The USB identity of this port matches the ${other.name} (${chipName(other.chip)}). ${target}.`;
+  }
+  const chips = mismatch.chips.map(chipName);
+  const list = `${chips.slice(0, -1).join(", ")} or ${chips.at(-1)}`;
+  return `The USB identity of this port is the built-in USB port of an ${list}. ${target}, which has no such port.`;
 }
 
 /** The display name of a chip identifier, or the identifier itself. */

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   boardFileUrl,
   chipName,
+  describeMismatch,
   describePort,
   describeProgress,
   formatSize,
@@ -11,6 +12,7 @@ import {
   summarizeReport,
   UNSUPPORTED_MESSAGE,
 } from "../scripts/board-flasher.mjs";
+import { SHARED_USB_DEVICES, findChip } from "../scripts/board-targets.mjs";
 
 test("gives a next step for the errors that a visitor can fix", () => {
   for (const kind of [
@@ -71,39 +73,65 @@ test("finds a chip mismatch from the USB identity of a port", () => {
     "wt32-sc01": [],
     "wt32-sc01-plus": ["303a:1001"],
   };
-  // The device of the WT32-SC01 Plus while the WT32-SC01 is selected.
-  assert.deepEqual(
-    describePort(devices, "wt32-sc01", {
-      usbVendorId: 0x303a,
-      usbProductId: 0x1001,
-    }),
-    {
-      identity: "303a:1001",
-      boards: ["wt32-sc01-plus"],
-      mismatch: "wt32-sc01-plus",
-    },
-  );
+  const port = (vendor, product) => ({
+    usbVendorId: vendor,
+    usbProductId: product,
+  });
+  // The device of the Nano while the WT32-SC01 is selected.
+  assert.deepEqual(describePort(devices, "wt32-sc01", port(0x2341, 0x805a)), {
+    identity: "2341:805a",
+    boards: ["nano-33-ble"],
+    sharedChips: [],
+    mismatch: { board: "nano-33-ble" },
+  });
   // The device of the selected board.
   assert.equal(
-    describePort(devices, "nano-33-ble", {
-      usbVendorId: 0x2341,
-      usbProductId: 0x5a,
-    }).mismatch,
+    describePort(devices, "nano-33-ble", port(0x2341, 0x5a)).mismatch,
     undefined,
   );
   // A serial bridge that no manifest lists: the chip is known only later.
-  assert.deepEqual(
-    describePort(devices, "wt32-sc01", {
-      usbVendorId: 0x10c4,
-      usbProductId: 0xea60,
-    }),
-    { identity: "10c4:ea60", boards: [], mismatch: undefined },
-  );
+  assert.deepEqual(describePort(devices, "wt32-sc01", port(0x10c4, 0xea60)), {
+    identity: "10c4:ea60",
+    boards: [],
+    sharedChips: [],
+    mismatch: undefined,
+  });
   assert.deepEqual(describePort(devices, "wt32-sc01", {}), {
     identity: null,
     boards: [],
+    sharedChips: [],
     mismatch: undefined,
   });
+});
+
+test("does not take a board from the USB Serial/JTAG identity of Espressif chips", () => {
+  const devices = { "wt32-sc01-plus": ["303a:1001"], "wt32-sc01": [] };
+  const jtag = { usbVendorId: 0x303a, usbProductId: 0x1001 };
+  // An ESP32-C3 board with its own target selected: no board, no mismatch.
+  assert.deepEqual(describePort(devices, "esp32-c3-devkitm-1", jtag), {
+    identity: "303a:1001",
+    boards: [],
+    sharedChips: ["esp32-s3", "esp32-c3", "esp32-p4"],
+    mismatch: undefined,
+  });
+  assert.equal(
+    describePort(devices, "wt32-sc01-plus", jtag).mismatch,
+    undefined,
+  );
+  // The ESP32 has no such port, so the identity proves a mismatch, but
+  // names no board.
+  const { mismatch } = describePort(devices, "wt32-sc01", jtag);
+  assert.deepEqual(mismatch, { chips: ["esp32-s3", "esp32-c3", "esp32-p4"] });
+  assert.equal(
+    describeMismatch(mismatch, "wt32-sc01"),
+    "The USB identity of this port is the built-in USB port of an ESP32-S3, ESP32-C3 or ESP32-P4. The selected target is the WT32-SC01 (ESP32), which has no such port.",
+  );
+  assert.equal(
+    describeMismatch({ board: "nano-33-ble" }, "wt32-sc01"),
+    "The USB identity of this port matches the Arduino Nano 33 BLE (nRF52840). The selected target is the WT32-SC01 (ESP32).",
+  );
+  for (const chips of Object.values(SHARED_USB_DEVICES))
+    for (const chip of chips) assert.ok(findChip(chip), chip);
 });
 
 test("summarizes a flash report with its warnings", () => {

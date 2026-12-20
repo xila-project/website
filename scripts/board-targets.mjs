@@ -123,6 +123,16 @@ export const CHIPS = [
   },
 ];
 
+// USB identities that several chips share. 303a:1001 is the identity of the
+// built-in USB Serial/JTAG port of Espressif chips, among them the ESP32-S3,
+// the ESP32-C3 and the ESP32-P4. The WT32-SC01 Plus uses this port, but a
+// board with another of these chips shows the same identity. Such an
+// identity does not name a board, so the flasher does not take the board or
+// the chip from it.
+export const SHARED_USB_DEVICES = {
+  "303a:1001": ["esp32-s3", "esp32-c3", "esp32-p4"],
+};
+
 /** The architecture of a Rust target triple, from its first component. */
 export function architectureOfTarget(rustTarget) {
   const [first = ""] = rustTarget.split("-");
