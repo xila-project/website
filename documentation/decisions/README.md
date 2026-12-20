@@ -18,11 +18,11 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0012   | Move pages directly and add no redirects while pre-production               | Accepted                                                  | 2026-11-24 |
 | 0013   | Group the sidebar into reader paths with labels equal to page titles        | Accepted                                                  | 2026-11-24 |
 | 0014   | Read the registry catalog summary for the package list                      | Accepted                                                  | 2026-12-01 |
-| 0015   | Flash boards from release files that the build copies                       | Accepted                                                  | 2026-12-06 |
+| 0015   | Flash boards from release files that the build copies                       | Accepted, with the button and loading superseded by 0033  | 2026-12-06 |
 | 0016   | Style every component with one set of design tokens                         | Superseded by 0023                                        | 2026-12-07 |
 | 0017   | Install packages on a board from the catalog over Web Serial                | Accepted                                                  | 2026-12-14 |
 | 0018   | Offer the browser demonstration and the board flasher in one header menu    | Accepted, with the flasher destination superseded by 0019 | 2026-12-15 |
-| 0019   | Give the board flasher its own page                                         | Accepted                                                  | 2026-12-15 |
+| 0019   | Give the board flasher its own page                                         | Accepted, with the board choice superseded by 0033        | 2026-12-15 |
 | 0020   | Show the product and tested facts on the home page                          | Superseded by 0026                                        | 2026-12-15 |
 | 0021   | Limit documentation prose width                                             | Accepted                                                  | 2026-12-15 |
 | 0022   | Keep the recent assets of the previous deployment                           | Accepted                                                  | 2026-12-15 |
@@ -36,3 +36,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0030   | Present the direction of the project to device makers                       | Accepted                                                  | 2026-12-15 |
 | 0031   | Restyle the documentation pages after the "Signal paths" concept            | Accepted                                                  | 2026-12-15 |
 | 0032   | Limit the page weight to 256 KiB                                            | Accepted                                                  | 2026-12-15 |
+| 0033   | Select the flasher target by architecture, chip and board                   | Accepted                                                  | 2026-12-20 |

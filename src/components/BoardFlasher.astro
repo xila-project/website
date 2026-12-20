@@ -4,7 +4,6 @@ import CodeReference from "./CodeReference.astro";
 import {
   BOARDS,
   boardFileNames,
-  manifestFileName,
   readStagedRelease,
 } from "../../scripts/board-release.mjs";
 import {
@@ -12,7 +11,6 @@ import {
   findBoard,
   findChip,
 } from "../../scripts/board-targets.mjs";
-import { boardFileUrl } from "../../scripts/board-flasher.mjs";
 import {
   NANO_33_BLE,
   WT32_SC01,
@@ -21,7 +19,8 @@ import {
 } from "../data/hardware";
 
 // The panel of one target of the flasher (BoardFlasherTool.astro): its facts
-// and, when the build staged its files, its two actions.
+// and, when the build staged its files, its two actions. The script of
+// FlasherDevice.astro runs the actions.
 const { board, selected } = Astro.props;
 const description = findBoard(board);
 if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
@@ -54,7 +53,6 @@ const options = [
       : "Writes the firmware only. Keeps the accounts and files.",
   },
 ];
-const base = import.meta.env.BASE_URL;
 
 // The facts of the tested boards come from the data file of the tested
 // hardware (decision record 0029), so this page and the page Supported
@@ -76,7 +74,6 @@ const titleId = `flasher-target-${board}`;
 <section
   class="flasher-target"
   data-target={board}
-  data-board-flasher={available ? "" : undefined}
   aria-labelledby={titleId}
   hidden={board !== selected}
 >
@@ -151,19 +148,17 @@ const titleId = `flasher-target-${board}`;
                     to keep before you install.
                   </Aside>
                 )}
-                <div
-                  class="flasher-slot"
-                  data-manifest={boardFileUrl(
-                    manifestFileName(board, option.variant),
-                    base,
-                  )}
-                  data-label={option.label}
-                />
+                <button
+                  type="button"
+                  class="flasher-button"
+                  data-action={option.variant}
+                >
+                  {option.label}
+                </button>
               </section>
             );
           })}
         </div>
-        <p class="flasher-hint" role="status" aria-live="polite" data-flasher-hint />
         <p class="flasher-files">
           <span class="flasher-label">Files</span> {images.join(", ")}
         </p>
@@ -172,63 +167,10 @@ const titleId = `flasher-target-${board}`;
   }
 </section>
 
-{available && <script>
-  import "nanoflash/button";
-  import { isSupported } from "nanoflash";
-  import {
-    UNSUPPORTED_MESSAGE,
-    hintForError,
-  } from "../../scripts/board-flasher.mjs";
-
-  // The button reads its manifest and starts to load the WebAssembly module
-  // of its protocol when it joins the page. Create it only when its slot
-  // becomes visible, that is when its target is selected and on screen, so
-  // that a visitor downloads only the module of the board that they select.
-  // Without staged board files the page emits no flasher script at all.
-  function mount(slot: HTMLElement) {
-    const button = document.createElement("nanoflash-button");
-    button.setAttribute("manifest", slot.dataset.manifest ?? "");
-    button.setAttribute("label", slot.dataset.label ?? "Install");
-    slot.append(button);
-  }
-
-  for (const flasher of document.querySelectorAll<HTMLElement>(
-    "[data-board-flasher]",
-  )) {
-    const hint = flasher.querySelector<HTMLElement>("[data-flasher-hint]");
-    const slots = flasher.querySelectorAll<HTMLElement>(".flasher-slot");
-    if (!isSupported()) {
-      if (hint) hint.textContent = UNSUPPORTED_MESSAGE;
-      for (const slot of slots) slot.hidden = true;
-      continue;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        mount(entry.target as HTMLElement);
-      }
-    });
-    for (const slot of slots) observer.observe(slot);
-    flasher.addEventListener("nanoflash-error", (event) => {
-      if (hint)
-        hint.textContent = hintForError((event as CustomEvent).detail) ?? "";
-    });
-    for (const name of ["nanoflash-progress", "nanoflash-done"])
-      flasher.addEventListener(name, () => {
-        if (hint) hint.textContent = "";
-      });
-  }
-</script>}
-
 <style>
   .flasher-target {
     display: grid;
     gap: 1rem;
-    /* The buttons of nanoflash take the ink colour of the page. */
-    --nanoflash-button-background: var(--foreground);
-    --nanoflash-button-color: var(--background);
-    --nanoflash-progress-color: var(--xila-signal);
   }
 
   .flasher-target[hidden] {
@@ -311,14 +253,6 @@ const titleId = `flasher-target-${board}`;
     border-radius: var(--xila-radius-large);
   }
 
-  /* Install erases the accounts and files of the board, so its button uses the
-     theme's red-high token. The red-high token on the background colour
-     reaches a contrast of at least 4.5:1 in the light and dark themes. */
-  .flasher-option[data-variant="install"] {
-    --nanoflash-button-background: var(--sl-color-red-high);
-    --nanoflash-button-color: var(--background);
-  }
-
   .flasher-option h4 {
     color: var(--foreground);
     font-size: 1.125rem;
@@ -329,22 +263,28 @@ const titleId = `flasher-target-${board}`;
     margin: 0;
   }
 
-  /* The button sits at the bottom of each option, at the same height. */
-  .flasher-option > .flasher-slot {
-    min-height: 2.5rem;
+  /* The button sits at the bottom of each option, at the same height. Update
+     uses the ink colour of the page. Install erases the accounts and files of
+     the board, so it uses the theme's red-high token, which reaches a
+     contrast of at least 4.5:1 on the background in both themes. */
+  .flasher-option > [data-action] {
+    align-self: start;
     margin-top: auto;
+    border-color: transparent;
+    background: var(--foreground);
+    color: var(--background);
   }
 
-  .flasher-hint:empty {
-    display: none;
+  .flasher-option > [data-action]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground) 85%, var(--background));
   }
 
-  .flasher-hint {
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--xila-signal);
-    background: var(--muted);
-    color: var(--foreground);
-    font-weight: 600;
+  .flasher-option > [data-action="install"] {
+    background: var(--sl-color-red-high);
+  }
+
+  .flasher-option > [data-action="install"]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--sl-color-red-high) 85%, var(--foreground));
   }
 
   .flasher-files {

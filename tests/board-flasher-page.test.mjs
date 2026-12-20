@@ -20,7 +20,7 @@ const GUIDE = path.join(
   "index.html",
 );
 const ASTRO = path.join(ROOT, "node_modules", "astro", "bin", "astro.mjs");
-const FLASHER_SCRIPT = /<script[^>]*src="[^"]*BoardFlasher\.astro[^"]*\.js"/;
+const FLASHER_SCRIPT = /<script[^>]*src="[^"]*FlasherDevice\.astro[^"]*\.js"/;
 
 /**
  * Runs the board staging and the production build, like `npm run docs:build`,
@@ -60,9 +60,38 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   for (const [name, bytes] of releaseFixture())
     fs.writeFileSync(path.join(artifact, name), bytes);
   const html = buildPage({ XILA_BOARD_RELEASE_DIRECTORY: artifact });
-  assert.match(html, /data-board-flasher/);
-  // Board files are staged, so the flasher script is emitted.
+  // Board files are staged, so the connected board, the log and the flasher
+  // script are emitted. The nanoflash modules load only at the first action,
+  // so no tag of the page names them.
+  assert.match(html, /data-flasher-device=/);
+  assert.match(html, /<div role="log"[^>]*>\s*<ol data-log/);
+  assert.match(html, /<progress[^>]*aria-label="Flash progress"/);
+  // Install asks for a confirmation in the page before it erases a board.
+  assert.match(html, /data-confirm hidden/);
+  assert.match(html, />\s*Erase and install\s*</);
   assert.match(html, FLASHER_SCRIPT);
+  assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);
+  assert.doesNotMatch(html, /\.wasm"/);
+  // The script reads the manifests and the USB devices of each board with
+  // files from the data of the connected board.
+  const data = JSON.parse(
+    html
+      .match(/data-flasher-device="([^"]+)"/)[1]
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#34;", '"'),
+  );
+  assert.deepEqual(Object.keys(data.boards).sort(), Object.keys(BOARDS).sort());
+  for (const board of Object.keys(BOARDS)) {
+    assert.match(
+      data.boards[board].install,
+      new RegExp(`${board}-install\\.json$`),
+    );
+    assert.match(
+      data.boards[board].update,
+      new RegExp(`${board}-update\\.json$`),
+    );
+    assert.ok(Array.isArray(data.devices[board]), board);
+  }
 
   // Every target is in the tree, in the order of the target list, and each
   // chip shows its Rust target.
@@ -75,17 +104,23 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   assert.match(html, /value="wt32-sc01"[^>]*checked/);
   // The boards without release files stay in the tree, without actions.
   assert.equal([...html.matchAll(/Not in this release/g)].length, 4);
-  const actions = [
-    ...html.matchAll(/data-target="([^"]+)" data-board-flasher/g),
-  ].map((match) => match[1]);
+  // Only the panels of the boards with files have the two actions.
+  const panels = html.split(/(?=<section class="flasher-target")/).slice(1);
+  const actions = panels
+    .filter((panel) => panel.includes('data-action="install"'))
+    .map((panel) => panel.match(/data-target="([^"]+)"/)[1]);
   assert.deepEqual(actions.sort(), Object.keys(BOARDS).sort());
+  assert.equal(
+    [...html.matchAll(/data-action="update"/g)].length,
+    actions.length,
+  );
 
-  // The caution comes before the Install slot, and each option section is
+  // The caution comes before the Install button, and each option section is
   // labelled by its own heading.
   const caution = html.indexOf("Install permanently deletes");
-  const slot = html.indexOf("data-manifest");
+  const install = html.indexOf('data-action="install"');
   assert.ok(caution > 0, "the caution is rendered");
-  assert.ok(slot > caution, "the caution comes before the Install slot");
+  assert.ok(install > caution, "the caution comes before the Install button");
   const labels = [
     ...html.matchAll(
       /<section class="flasher-option"[^>]*data-variant="[a-z]+"[^>]*aria-labelledby="([^"]+)"/g,
@@ -99,7 +134,7 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   const guide = fs.readFileSync(GUIDE, "utf8");
   assert.match(guide, /id="flash-from-the-browser"/);
   assert.match(guide, /href="\/board-flasher\/">board flasher<\/a>/);
-  assert.doesNotMatch(guide, /data-board-flasher/);
+  assert.doesNotMatch(guide, /data-flasher-device/);
   assert.doesNotMatch(guide, FLASHER_SCRIPT);
 });
 
@@ -116,7 +151,8 @@ test("without a pinned tag the built page shows the tree without actions", (t) =
     [...html.matchAll(/Not in this release/g)].length,
     listBoards().length,
   );
-  assert.doesNotMatch(html, /data-manifest=/);
+  assert.doesNotMatch(html, /data-action=/);
+  assert.doesNotMatch(html, /data-flasher-device=/);
   assert.doesNotMatch(html, FLASHER_SCRIPT);
   assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);
 });
