@@ -299,6 +299,46 @@ test("reports presentation request errors", async () => {
   }
 });
 
+test("names the request on timeout or network failure, including during a body read", async () => {
+  for (const [name, request] of [
+    [
+      "presentation document",
+      (options) => fetchPresentation({ registryUrl, path, ...options }),
+    ],
+    [
+      "README",
+      (options) => fetchVerifiedReadme(presentation().readme, options),
+    ],
+  ]) {
+    for (const cause of [
+      new DOMException("Expired", "TimeoutError"),
+      new TypeError("Offline"),
+    ]) {
+      const signal =
+        cause.name === "TimeoutError" ? AbortSignal.abort(cause) : undefined;
+      const reason = signal ? "The request timed out." : "Offline";
+      for (const fetchImpl of [
+        async () => {
+          throw cause;
+        },
+        async () =>
+          response(
+            new ReadableStream({
+              start(controller) {
+                controller.error(cause);
+              },
+            }),
+          ),
+      ]) {
+        await assert.rejects(request({ fetchImpl, signal }), {
+          message: `Failed to fetch the ${name}: ${reason}`,
+          cause,
+        });
+      }
+    }
+  }
+});
+
 test("limits the presentation body to 1024 bytes and reports unreadable documents", async () => {
   const read = (body) =>
     fetchPresentation({

@@ -184,33 +184,41 @@ export async function fetchPresentation({
     throw new Error("Invalid presentation document path.");
   }
   const url = new URL(path, `${registryUrl.replace(/\/+$/, "")}/`);
-  let response;
-  try {
-    response = await fetchImpl(url.href, { signal });
-    if (!response.ok) throw new Error(`HTTP ${response.status}.`);
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new Error(
-      `Failed to fetch the presentation document: ${error.message}`,
-    );
-  }
+  const bytes = await fetchBounded(
+    fetchImpl,
+    url.href,
+    { signal },
+    "presentation document",
+    MAXIMUM_PRESENTATION_BYTES,
+  );
   let raw;
   try {
-    const bytes = await readBounded(
-      response,
-      MAXIMUM_PRESENTATION_BYTES,
-      "The presentation document exceeds 1024 bytes.",
-    );
+    if (!bytes)
+      throw new Error("The presentation document exceeds 1024 bytes.");
     raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch (cause) {
-    if (signal?.aborted) throw cause;
     throw new Error("Failed to read the presentation document.", { cause });
   }
   return parsePresentation(raw, expected);
 }
 
-/** Read at most `limit` bytes. Never buffer an unbounded response. */
-async function readBounded(response, limit, message) {
+async function fetchBounded(fetchImpl, url, options, name, limit) {
+  try {
+    const response = await fetchImpl(url, options);
+    if (!response.ok) throw new Error(`HTTP ${response.status}.`);
+    return await readBounded(response, limit);
+  } catch (cause) {
+    const timedOut =
+      cause.name === "TimeoutError" ||
+      options.signal?.reason?.name === "TimeoutError";
+    if (options.signal?.aborted && !timedOut) throw cause;
+    const reason = timedOut ? "The request timed out." : cause.message;
+    throw new Error(`Failed to fetch the ${name}: ${reason}`, { cause });
+  }
+}
+
+/** Read at most `limit` bytes. Return null if the body exceeds the limit. */
+async function readBounded(response, limit) {
   const reader = response.body?.getReader();
   if (!reader) throw new Error("Missing response body.");
   const bytes = new Uint8Array(limit);
@@ -220,7 +228,7 @@ async function readBounded(response, limit, message) {
     if (done) return bytes.subarray(0, length);
     if (length + value.length > limit) {
       await reader.cancel();
-      throw new Error(message);
+      return null;
     }
     bytes.set(value, length);
     length += value.length;
@@ -236,23 +244,18 @@ export async function fetchVerifiedReadme(
   { fetchImpl = fetch, signal, subtle = globalThis.crypto?.subtle } = {},
 ) {
   if (!subtle) throw new Error("This browser cannot compute SHA-256.");
-  let response;
-  try {
-    response = await fetchImpl(readme.url, {
+  const bytes = await fetchBounded(
+    fetchImpl,
+    readme.url,
+    {
       signal,
       credentials: "omit",
       referrerPolicy: "no-referrer",
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}.`);
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new Error(`Failed to fetch the README: ${error.message}`);
-  }
-  const bytes = await readBounded(
-    response,
+    },
+    "README",
     readme.size,
-    "The README is larger than its pinned size.",
   );
+  if (!bytes) throw new Error("The README is larger than its pinned size.");
   if (bytes.length !== readme.size) {
     throw new Error("The README does not have its pinned size.");
   }
