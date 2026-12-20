@@ -1,0 +1,148 @@
+---
+import config from "virtual:starlight/user-config";
+import { Icon } from "@astrojs/starlight/components";
+import MobileLinks from "./MobileLinks.astro";
+import { DEMONSTRATION_ENTRIES } from "../data/demonstration-entries";
+import { navigationState } from "../data/navigation-state";
+
+const destinations = [
+  ...DEMONSTRATION_ENTRIES,
+  { label: "Packages", href: "/packages/" },
+];
+---
+
+<button
+  type="button"
+  class="mobile-menu-button print:hidden"
+  aria-label="Menu"
+  aria-haspopup="dialog"
+  aria-controls="site-menu"
+  aria-expanded="false"
+>
+  <Icon name="bars" size="1.5rem" />
+</button>
+<dialog id="site-menu" aria-label="Site menu">
+  <form method="dialog">
+    Menu
+    <button aria-label="Close menu">
+      <Icon name="close" size="1.25rem" />
+    </button>
+  </form>
+  <nav aria-label="Site">
+    <strong>Try Xila</strong>
+    {destinations.map(({ label, href }) => (
+      <a href={href} aria-current={navigationState(Astro.url.pathname, href)}>
+        {label}
+      </a>
+    ))}
+    <strong>Learn</strong>
+    <MobileLinks entries={Astro.locals.starlightRoute.sidebar} />
+    <strong>Community</strong>
+    {config.social?.map(({ href, label }) => (
+      <a href={href}>{label}</a>
+    ))}
+  </nav>
+</dialog>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>(
+    ".mobile-menu-button",
+  )!;
+  const menu = document.querySelector<HTMLDialogElement>("#site-menu")!;
+  trigger.addEventListener("click", () => {
+    menu.showModal();
+    menu.scrollTop = 0;
+    trigger.setAttribute("aria-expanded", "true");
+  });
+  menu.addEventListener("close", () =>
+    trigger.setAttribute("aria-expanded", "false"),
+  );
+  matchMedia("(min-width: 64rem)").addEventListener("change", () =>
+    menu.close(),
+  );
+</script>
+
+<style>
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: transparent;
+    color: var(--foreground);
+    border: 0;
+    border-radius: var(--xila-radius-control);
+    cursor: pointer;
+  }
+  @media (min-width: 64rem), print {
+    .mobile-menu-button {
+      display: none;
+    }
+  }
+  :global(html:has(#site-menu[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    overscroll-behavior: contain;
+    scroll-padding-top: var(--sl-nav-height);
+  }
+  form {
+    z-index: 1;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--sl-nav-pad-x);
+    height: var(--sl-nav-height);
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  nav {
+    padding: 0 var(--sl-nav-pad-x) 3rem;
+  }
+  strong {
+    display: block;
+    margin: 1.75rem 0 0.5rem;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-small)/1.5 var(--sl-font-mono);
+  }
+  nav :global(:is(a, summary)) {
+    display: block;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+    color: inherit;
+    cursor: pointer;
+    line-height: 1.4;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  dialog :global(:focus-visible) {
+    outline: 2px solid var(--xila-signal-text);
+    outline-offset: -2px;
+  }
+  nav :global(summary) {
+    display: list-item;
+    list-style-position: inside;
+  }
+  nav :global(:is(a, summary):hover),
+  button:hover {
+    background: var(--muted);
+  }
+  nav :global(a[aria-current]) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

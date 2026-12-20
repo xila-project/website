@@ -227,7 +227,8 @@ import Default from "@astrojs/starlight/components/Search.astro";
   }
 
   #starlight__search .pagefind-ui__search-input:focus {
-    outline: none;
+    outline: 2px solid var(--xila-signal-text);
+    outline-offset: -2px;
   }
 
   /* Pagefind reserves 70px on the right of the input for the clear button.

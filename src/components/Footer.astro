@@ -31,14 +31,15 @@ const directory = [
   {
     title: "Contribute",
     links: [
-      { label: "Contribute a Core change", href: "/how-to/contribute-core/" },
+      { label: "Contribute to Core", href: "/how-to/contribute-core/" },
       { label: "Submit a package", href: "/how-to/submit-package/" },
       { label: "Source on GitHub", href: "https://github.com/xila-project" },
     ],
   },
   {
-    title: "Community",
+    title: "Project",
     links: [
+      { label: "About Xila", href: "/about/" },
       { label: "Matrix", href: "https://matrix.to/#/#xila:anneraud.fr" },
       { label: "Packages", href: "/packages/" },
       { label: "Contact", href: `mailto:${CONTACT}` },
@@ -49,44 +50,58 @@ const directory = [
 
 <Default />
 <footer
-  class:list={["xila-closing", "not-content", { "home-section home-ink": isHome }]}
+  class:list={[
+    "xila-closing",
+    "not-content",
+    { "home-section home-ink": isHome },
+  ]}
   data-pagefind-ignore
 >
   <div class:list={{ "home-wrap": isHome }}>
+    <div class="directory-heading">
+      <a href="/" aria-label="Xila home">
+        <img src="/images/favicon.svg" width="36" height="36" alt="" /> Xila
+      </a>
+      <a href="#_top">
+        Back to top <span aria-hidden="true">↑</span>
+      </a>
+    </div>
     <nav class="xila-directory" aria-label="Site directory">
-      {
-        directory.map((group) => (
-          <div>
-            <h3>{group.title}</h3>
-            <ul>
-              {group.links.map((link) => (
-                <li>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+      {directory.map((group) => (
+        <div>
+          <strong>{group.title}</strong>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
     <p class="xila-footer">
-      <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
+      <span>
+        © {new Date().getFullYear()}{" "}
+        <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
+      </span>
       <span aria-hidden="true">·</span>
       <span>
         Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
       </span>
       <span aria-hidden="true">·</span>
-      <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>
+      <a href="https://www.apache.org/licenses/LICENSE-2.0">
+        Apache 2.0 License
+      </a>
       <span aria-hidden="true">·</span>
       <a href="/legal-notice/">Legal notice</a>
-      <span aria-hidden="true">·</span>
-      {new Date().getFullYear()}
     </p>
   </div>
 </footer>
 
 <style>
   .xila-closing {
+    container-type: inline-size;
     margin-top: 3rem;
     padding-top: 2.5rem;
     border-top: 1px solid var(--border);
@@ -104,13 +119,37 @@ const directory = [
     color: var(--foreground);
   }
 
+  .directory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .directory-heading a {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--xila-text-small);
+    text-decoration: none;
+  }
+  .directory-heading a:first-child {
+    font-size: var(--xila-text-title);
+    font-weight: 600;
+    letter-spacing: var(--xila-tracking-display);
+  }
+  .directory-heading a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   .xila-directory {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
   }
 
-  .xila-directory h3 {
+  .xila-directory strong {
+    display: block;
     margin: 0 0 8px;
     color: var(--muted-foreground);
     font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
@@ -129,7 +168,8 @@ const directory = [
   .xila-directory a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 44px;
+    line-height: 1.4;
     font-size: 15px;
     text-decoration: none;
   }
@@ -143,7 +183,7 @@ const directory = [
     max-width: none;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.5rem;
     margin: 32px 0 0;
     padding-top: 1.5rem;
@@ -167,9 +207,30 @@ const directory = [
     outline-offset: 3px;
   }
 
-  @media (max-width: 719px) {
+  @container (max-width: 45rem) {
     .xila-directory {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 30rem) {
+    .xila-footer {
+      flex-direction: column;
+      gap: 0;
+    }
+    .xila-footer > [aria-hidden] {
+      display: none;
+    }
+    .xila-footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @container (max-width: 21rem) {
+    .xila-directory {
+      grid-template-columns: 1fr;
     }
   }
 

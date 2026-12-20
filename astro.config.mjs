@@ -13,9 +13,6 @@ import starlightThemeBlack from "starlight-theme-black";
 import sitemap from "@astrojs/sitemap";
 import astroD2 from "astro-d2";
 import { sidebar } from "./scripts/sidebar.mjs";
-import { BOARD_FLASHER_PAGE } from "./src/data/demonstration-entries.ts";
-import { DEMONSTRATION_PAGE } from "./src/data/demonstration-locales.ts";
-
 const site = "https://www.xila.dev";
 const shareImage = `${site}/images/xila-social-1280x640.png`;
 
@@ -32,8 +29,6 @@ const movedDocumentation = [
   "/reference/container-runtime",
   "/docs",
 ];
-
-const headerLink = { "data-header-link": "" };
 
 export default defineConfig({
   site,
@@ -94,32 +89,6 @@ export default defineConfig({
           docs: {
             showMarkdownActions: { agents: { v0: false, scira: false } },
           },
-          // The theme renders a flat list. On desktop, HeaderNav.astro
-          // replaces it with its own header items. The mobile menu keeps this
-          // list, and SiteTitle.astro marks the current item in it: the
-          // data-header-link attribute selects the items to mark.
-          navLinks: [
-            {
-              label: "Documentation",
-              link: "/documentation/",
-              attrs: headerLink,
-            },
-            { label: "Tutorials", link: "/tutorials/", attrs: headerLink },
-            { label: "How-to guides", link: "/how-to/", attrs: headerLink },
-            { label: "Reference", link: "/reference/", attrs: headerLink },
-            { label: "Explanation", link: "/explanation/", attrs: headerLink },
-            { label: "Packages", link: "/packages/", attrs: headerLink },
-            {
-              label: "Demonstration",
-              link: DEMONSTRATION_PAGE,
-              attrs: headerLink,
-            },
-            {
-              label: "Demonstration on a board",
-              link: BOARD_FLASHER_PAGE,
-              attrs: headerLink,
-            },
-          ],
         }),
       ],
       customCss: [
