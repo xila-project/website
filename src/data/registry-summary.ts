@@ -39,16 +39,19 @@ async function readCatalog(): Promise<Catalog | undefined> {
     });
   } catch (error) {
     console.warn(
-      `[registry-summary] The registry catalog cannot be read, so the pages show no package count and no package size: ${error instanceof Error ? error.message : error}`,
+      `[registry-summary] The registry catalog cannot be read, so the site has no package snapshot: ${error instanceof Error ? error.message : error}`,
     );
     return undefined;
   }
 }
 
-/** Reads the catalog summary once per build. */
+/** Share the same snapshot with the static index and the HTML pages. */
+export function registryCatalog(): Promise<Catalog | undefined> {
+  return (catalog ??= readCatalog());
+}
+
 export async function registrySummary(): Promise<RegistrySummary | undefined> {
-  catalog ??= readCatalog();
-  const result = await catalog;
+  const result = await registryCatalog();
   return result && { packageCount: result.packages.length };
 }
 
@@ -60,8 +63,7 @@ export async function registrySummary(): Promise<RegistrySummary | undefined> {
  * (https://github.com/xila-project/package_manager/issues/147).
  */
 async function readArchiveSizes(): Promise<Record<string, ArchiveSize>> {
-  catalog ??= readCatalog();
-  const result = await catalog;
+  const result = await registryCatalog();
   const sizes: Record<string, ArchiveSize> = {};
   await mapWithConcurrency(
     result?.packages ?? [],

@@ -10,6 +10,7 @@ import Default from "@astrojs/starlight/components/Head.astro";
 const { id, data } = Astro.locals.starlightRoute.entry;
 const image = new URL(`/previews/${id || "index"}.png`, Astro.site);
 const description = `Xila: ${data.title}`;
+const markdownUrl = new URL(id ? `/${id}/index.md` : "/index.md", Astro.site);
 ---
 
 <Default />
@@ -23,3 +24,6 @@ const description = `Xila: ${data.title}`;
 <meta property="og:image:alt" content={description} />
 <meta name="twitter:image" content={image.href} />
 <meta name="twitter:image:alt" content={description} />
+{id !== "404" && (
+  <link rel="alternate" type="text/markdown" href={markdownUrl} />
+)}
