@@ -163,6 +163,10 @@ for (const board of release?.boards ?? []) {
       // The confirmation of Install goes under the Install button of the
       // selected target, and takes the focus.
       const opened = confirm.hidden && Boolean(view.confirm);
+      // A hidden element cannot keep the focus. Without this, the focus goes
+      // to the page body when the confirmation closes.
+      if (!view.confirm && confirm.contains(document.activeElement))
+        status.focus();
       confirm.hidden = !view.confirm;
       if (view.confirm) {
         find("[data-confirm-text]").textContent = view.confirm.text;
@@ -194,7 +198,12 @@ for (const board of release?.boards ?? []) {
       "click",
       () => void controller.confirmInstall(),
     );
-    find("[data-cancel]").addEventListener("click", () => controller.cancel());
+    find("[data-cancel]").addEventListener("click", () => {
+      controller.cancel();
+      find<HTMLButtonElement>(
+        `[data-target="${tool.dataset.selected}"] [data-action="install"]`,
+      ).focus();
+    });
     switchButton.addEventListener("click", () => {
       const radio = radios.find(
         (entry) => entry.value === switchButton.dataset.board,
@@ -202,6 +211,8 @@ for (const board of release?.boards ?? []) {
       if (!radio) return;
       radio.checked = true;
       radio.dispatchEvent(new Event("change"));
+      // The switch button is now hidden: the focus goes to the status line.
+      status.focus();
     });
     tool.addEventListener("click", (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>(
