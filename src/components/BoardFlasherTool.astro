@@ -177,6 +177,7 @@ const targets = tree.flatMap((architecture) =>
     // with the arrow keys keeps it open, so the focus stays visible.
     let pointer = false;
     picker.addEventListener("pointerdown", () => (pointer = true));
+    picker.addEventListener("keydown", () => (pointer = false));
     for (const radio of radios)
       radio.addEventListener("change", () => {
         select(radio, true);
