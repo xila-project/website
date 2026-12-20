@@ -9,7 +9,7 @@ next:
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Build a command-line application that prints a greeting and its arguments. The result is a native executable for the Xila loader on x86-64 Linux.
+Build a command-line application that prints a greeting and its arguments. The result is a native executable for the Xila loader on x86-64 Linux. Only a Xila build with the developer-only `native-dev` feature loads this executable from the file system ([supported hardware](/reference/supported-hardware/#software)).
 
 Native applications share memory with Xila. Use only code you trust. For a sandboxed application, [build a WebAssembly guest](/tutorials/first-application/) instead.
 
@@ -74,7 +74,9 @@ In the same terminal, run the loader checks from the template directory.
 mise run check
 ```
 
-Look for the executable path followed by `: ok`. This checks the file format and the Xila application binary interface (ABI). It does not run the program.
+Look for a line that has `: ok` after the path of the executable. For a C application, this path is absolute. The check tests the file format and the Xila application binary interface (ABI). It does not run the program.
+
+To run the executable, use a Xila runtime built with the developer-only `native-dev` feature. Other builds link native applications into the runtime and do not load this file. The [supported hardware](/reference/supported-hardware/#software) page lists which targets offer the feature.
 
 To change the greeting, edit the application code. Run `mise run build` and `mise run check` again in the same directory.
 

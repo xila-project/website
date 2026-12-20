@@ -550,10 +550,12 @@ header.header {
 }
 
 /* Wrapped commands can have less than 20ch beside a step number and a
- * copy button. Let long paths use the available width on narrow screens. */
+ * copy button. Break lines at spaces only. A long path stays in one piece
+ * and the code block scrolls sideways, so a word never splits in the middle. */
 .sl-markdown-content .expressive-code .frame pre.wrap .ec-line .code {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .expressive-code .frame pre.wrap:has(~ .copy) {
