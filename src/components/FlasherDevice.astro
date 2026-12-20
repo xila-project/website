@@ -147,7 +147,12 @@ for (const board of release?.boards ?? []) {
         "[data-action]",
       ))
         button.disabled = !view.actionsEnabled;
-      for (const radio of radios) radio.disabled = !view.targetsEnabled;
+      for (const radio of radios)
+        radio.disabled = !view.targetsEnabled || radio.dataset.coming === "true";
+      for (const control of tool.querySelectorAll<
+        HTMLButtonElement | HTMLInputElement
+      >("[data-picker-control]"))
+        control.disabled = !view.targetsEnabled;
       bootloader.hidden = !view.bootloader;
       bootloader.disabled = !view.bootloader?.enabled;
       for (const group of tool.querySelectorAll<HTMLElement>("[data-chip]"))

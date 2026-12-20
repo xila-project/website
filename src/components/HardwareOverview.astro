@@ -20,7 +20,7 @@ import {
   targetTree,
 } from "../../scripts/board-targets.mjs";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
-import { BOARD_FEATURES, BOARD_PROFILES } from "../data/hardware";
+import { BOARD_PROFILES, boardFeatureNames } from "../data/hardware";
 
 // The page title is the heading of the page for assistive technology. The
 // headline repeats it in display size.
@@ -43,7 +43,6 @@ const boards = listBoards()
     chipName: findChip(board.chip)!.name,
     architectureName: tree.find((entry) => entry.identifier === board.architecture)!.name,
     profile: BOARD_PROFILES[board.identifier],
-    features: BOARD_FEATURES[board.identifier],
   }))
   .sort((a, b) => Number(b.profile.tested) - Number(a.profile.tested));
 
@@ -57,13 +56,6 @@ const groups = [
     boards: boards.filter((board) => !board.profile.tested),
   },
 ];
-
-const featuresOf = (board: (typeof boards)[number]) => [
-  board.features.graphicalShell && "Graphical shell",
-  board.features.webAssembly && "WebAssembly applications",
-  board.features.wifi && "Wi-Fi",
-  ...board.profile.extras,
-].filter((feature): feature is string => Boolean(feature));
 
 const specifications = (board: (typeof boards)[number]) =>
   [
@@ -193,7 +185,7 @@ const counts = [
                       ))}
                     </dl>
                     <ul class="hardware-features" role="list">
-                      {featuresOf(board).map((feature) => (
+                      {boardFeatureNames(board.identifier).map((feature) => (
                         <li>{feature}</li>
                       ))}
                       {board.profile.comingSoon.map((feature) => (

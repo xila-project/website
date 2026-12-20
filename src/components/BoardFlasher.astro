@@ -1,41 +1,17 @@
 ---
 import { Aside } from "@astrojs/starlight/components";
-import CodeReference from "./CodeReference.astro";
-import {
-  BOARDS,
-  boardFileNames,
-  readStagedRelease,
-} from "../../scripts/board-release.mjs";
-import {
-  ARCHITECTURES,
-  findBoard,
-  findChip,
-} from "../../scripts/board-targets.mjs";
-import {
-  NANO_33_BLE,
-  WT32_SC01,
-  WT32_SC01_PLUS,
-  type TestedBoard,
-} from "../data/hardware";
+import BoardSummary from "./BoardSummary.astro";
+import { BOARDS, boardFileNames } from "../../scripts/board-release.mjs";
+import { findBoard } from "../../scripts/board-targets.mjs";
 
-// The panel of one target of the flasher (BoardFlasherTool.astro): its facts
-// and, when the build staged its files, its two actions. The script of
-// FlasherDevice.astro runs the actions.
+// The panel of one target of the flasher (BoardFlasherTool.astro): its card
+// and its two actions. The script of FlasherDevice.astro runs the actions.
+// BoardFlasherTool.astro renders the panels of the boards with staged files
+// only: a board without files cannot be selected (decision record 0045).
 const { board, selected } = Astro.props;
 const description = findBoard(board);
 if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
-const chip = findChip(description.chip);
-const architecture = ARCHITECTURES.find(
-  (entry) => entry.identifier === description.architecture,
-);
 
-// The build copies the files of one Platforms release to public/boards/
-// (scripts/board-release.mjs). Without staged files, the panel shows the
-// facts and links to the build steps: the command-line method of the guide
-// for a released board, the Platforms instructions for the other boards.
-const release = readStagedRelease();
-const available =
-  BOARDS[board] !== undefined && (release?.boards.includes(board) ?? false);
 const bootloader = BOARDS[board]?.bootloader;
 const options = [
   {
@@ -54,20 +30,11 @@ const options = [
   },
 ];
 
-// The facts of the tested boards come from the data file of the tested
-// hardware (decision record 0029), so this page and the page Supported
-// hardware show the same values.
-const specifications: Record<string, TestedBoard> = {
-  "nano-33-ble": NANO_33_BLE,
-  "wt32-sc01": WT32_SC01,
-  "wt32-sc01-plus": WT32_SC01_PLUS,
-};
-const specification = specifications[board];
 // The images that the flasher writes: the manifests and the layout only
 // describe them.
-const images = available
-  ? boardFileNames(board).filter((name: string) => /\.(bin|img)$/.test(name))
-  : [];
+const images = boardFileNames(board).filter((name: string) =>
+  /\.(bin|img)$/.test(name),
+);
 const titleId = `flasher-target-${board}`;
 ---
 
@@ -78,41 +45,8 @@ const titleId = `flasher-target-${board}`;
   aria-labelledby={titleId}
   hidden={board !== selected}
 >
-  <h3 id={titleId}>{description.name}</h3>
-  <dl class="flasher-facts">
-    <div><dt>Architecture</dt><dd>{architecture?.name}</dd></div>
-    <div><dt>Chip</dt><dd>{chip?.name}</dd></div>
-    <div><dt>Rust target</dt><dd><code>{chip?.rustTarget}</code></dd></div>
-    {specification && <div><dt>Flash</dt><dd>{specification.flash}</dd></div>}
-    {specification?.ram && <div><dt>RAM</dt><dd>{specification.ram}</dd></div>}
-    {specification && <div><dt>Interface</dt><dd>{specification.interface}</dd></div>}
-  </dl>
-  {description.reference && (
-    <p class="flasher-note">The development board of the chip maker.</p>
-  )}
-  {
-    !available ? (
-      <p class="flasher-note">
-        This release has no image for this board.{" "}
-        {description.instructions ? (
-          <>
-            Platforms builds it from source: see the{" "}
-            <CodeReference repo="platforms" path={description.instructions}>
-              build and flash steps of the {description.name}
-            </CodeReference>
-            .
-          </>
-        ) : (
-          <>
-            Build and flash it with the{" "}
-            <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">
-              command-line method
-            </a>
-            .
-          </>
-        )}
-      </p>
-    ) : (
+  <BoardSummary board={board} titleId={titleId} />
+  <div class="flasher-actions">
       <>
         {board === "nano-33-ble" && (
           <p class="flasher-note">
@@ -164,8 +98,7 @@ const titleId = `flasher-target-${board}`;
           <span class="flasher-label">Files</span> {images.join(", ")}
         </p>
       </>
-    )
-  }
+  </div>
 </section>
 
 <style>
@@ -179,48 +112,21 @@ const titleId = `flasher-target-${board}`;
     display: none;
   }
 
-  .flasher-target > *,
+  .flasher-actions {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .flasher-actions > *,
   .flasher-option > * {
     margin: 0;
   }
 
-  .flasher-target h3 {
-    color: var(--foreground);
-    font-size: var(--xila-text-title);
-    font-weight: 600;
-  }
-
-  .flasher-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem 1.5rem;
-  }
-
-  .flasher-facts > div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.5rem;
-    align-items: baseline;
-    min-width: 0;
-  }
-
-  .flasher-facts dt,
   .flasher-label {
     color: var(--muted-foreground);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-
-  .flasher-facts dd {
-    margin: 0;
-    color: var(--foreground);
-    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
-    overflow-wrap: anywhere;
-  }
-
-  .flasher-facts code {
-    padding: 0;
-    background: none;
-    font-size: inherit;
   }
 
   .flasher-note,
@@ -292,6 +198,14 @@ const titleId = `flasher-target-${board}`;
   .flasher-files {
     font: 400 var(--xila-text-label) / 1.6 var(--sl-font-mono);
     overflow-wrap: anywhere;
+  }
+
+  /* The card of the board and its actions side by side. */
+  @media (min-width: 60rem) {
+    .flasher-target:not([hidden]) {
+      grid-template-columns: 19rem minmax(0, 1fr);
+      align-items: start;
+    }
   }
 
   @media (min-width: 44rem) {

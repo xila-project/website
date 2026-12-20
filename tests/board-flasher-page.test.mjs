@@ -57,7 +57,7 @@ const targetsOf = (html) =>
     ),
   ].map((match) => match[1]);
 
-test("the built page shows the target tree, the actions and the caution", (t) => {
+test("the built page shows the board picker, the actions and the caution", (t) => {
   const artifact = createDirectory(t, "xila-flasher-artifact-");
   for (const [name, bytes] of releaseFixture())
     fs.writeFileSync(path.join(artifact, name), bytes);
@@ -104,8 +104,34 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   for (const chip of CHIPS)
     assert.ok(html.includes(`>${chip.rustTarget}</code>`), chip.identifier);
   assert.match(html, /value="wt32-sc01"[^>]*checked/);
-  // The boards without release files stay in the tree, without actions.
-  assert.equal([...html.matchAll(/Not in this release/g)].length, 4);
+  // The boards without release files stay in the picker, tagged Coming soon
+  // and disabled, without a panel.
+  assert.equal(
+    [...html.matchAll(/flasher-unavailable[^>]*>Coming soon</g)].length,
+    4,
+  );
+  assert.equal(
+    [
+      ...html.matchAll(
+        /<input type="radio" name="flasher-target"[^>]*disabled/g,
+      ),
+    ].length,
+    4,
+  );
+  assert.equal(
+    [...html.matchAll(/<section class="flasher-target"/g)].length,
+    3,
+  );
+  // The server markup is a plain list. The picker script sets the roles.
+  assert.doesNotMatch(html, /role="(combobox|listbox|option)"/);
+  assert.match(html, /<input id="flasher-picker-input" type="text" hidden/);
+  // The notice for no JavaScript is above the list and links the build steps.
+  assert.match(
+    html,
+    /needs JavaScript[\s\S]{0,300}#before-you-build-the-firmware[\s\S]*data-picker/,
+  );
+  for (const role of ["combobox", "listbox", "option"])
+    assert.match(html, new RegExp("role:[\"'`]" + role + "[\"'`]"));
   // Only the panels of the boards with files have the two actions.
   const panels = html.split(/(?=<section class="flasher-target")/).slice(1);
   const actions = panels
@@ -146,7 +172,7 @@ test("the built page shows the target tree, the actions and the caution", (t) =>
   assert.doesNotMatch(hardware, /ready to flash/);
 });
 
-test("without a pinned tag the built page shows the tree without actions", (t) => {
+test("without a pinned tag the built page shows the picker without actions", (t) => {
   const directory = createDirectory(t, "xila-flasher-pin-");
   const pin = path.join(directory, "board-release.json");
   fs.writeFileSync(
@@ -156,8 +182,13 @@ test("without a pinned tag the built page shows the tree without actions", (t) =
   const html = buildPage({ XILA_BOARD_RELEASE_PIN: pin });
   assert.equal(targetsOf(html).length, listBoards().length);
   assert.equal(
-    [...html.matchAll(/Not in this release/g)].length,
+    [...html.matchAll(/flasher-unavailable[^>]*>Coming soon</g)].length,
     listBoards().length,
+  );
+  // Without a release the note keeps a route to the build steps.
+  assert.match(
+    html,
+    /class="picker-note"[\s\S]*?href="\/how-to\/install-on-a-board\/#before-you-build-the-firmware"/,
   );
   assert.doesNotMatch(html, /data-action=/);
   assert.doesNotMatch(html, /data-flasher-device=/);
