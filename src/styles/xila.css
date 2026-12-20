@@ -549,6 +549,36 @@ header.header {
   }
 }
 
+/* Wrapped commands can have less than 20ch beside a step number and a
+ * copy button. Let long paths use the available width on narrow screens. */
+.sl-markdown-content .expressive-code .frame pre.wrap .ec-line .code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.expressive-code .frame pre.wrap:has(~ .copy) {
+  border-inline-end-width: 3.5rem;
+}
+
+.expressive-code .frame pre.wrap[data-language]::after {
+  display: none;
+}
+
+.expressive-code .frame pre.wrap ~ .copy {
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.375rem;
+}
+
+.expressive-code .frame pre.wrap ~ .copy button::after {
+  margin: 0.75rem;
+}
+
+.expressive-code .frame pre.wrap ~ .copy button {
+  width: 2.75rem;
+  height: 2.75rem;
+  opacity: 1;
+}
+
 /*
  * Tab groups: the theme draws a group as a filled panel with pill tabs when a
  * panel starts with a code block, and as underlined tabs otherwise. Every

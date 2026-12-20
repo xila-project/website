@@ -2,6 +2,9 @@
 title: "Build a native application"
 docType: how-to
 description: "Build a native Xila executable from the Rust or C template on Linux and check it against the Xila loader."
+next:
+  label: How the native loader works
+  link: /explanation/architecture/libraries/abi/#loading-native-executables
 ---
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
@@ -26,14 +29,14 @@ Choose a language. Run the commands in a Linux terminal.
 
     1. In a directory for your projects, clone the [Rust template](https://github.com/xila-project/native_rust_application_template).
 
-       ```sh
+       ```sh wrap
        git clone https://github.com/xila-project/native_rust_application_template.git
        cd native_rust_application_template
        ```
 
     2. In the template directory, review `mise.toml`. Trust the configuration and build the executable.
 
-       ```sh
+       ```sh wrap
        mise trust
        mise run build
        ```
@@ -45,14 +48,14 @@ Choose a language. Run the commands in a Linux terminal.
 
     1. In a directory for your projects, clone the [C template](https://github.com/xila-project/native_c_application_template).
 
-       ```sh
+       ```sh wrap
        git clone https://github.com/xila-project/native_c_application_template.git
        cd native_c_application_template
        ```
 
     2. In the template directory, review `mise.toml`. Trust the configuration and build the software development kit (SDK) and the executable.
 
-       ```sh
+       ```sh wrap
        mise trust
        mise run sdk:build
        mise run build
@@ -67,7 +70,7 @@ Choose a language. Run the commands in a Linux terminal.
 
 In the same terminal, run the loader checks from the template directory.
 
-```sh
+```sh wrap
 mise run check
 ```
 
