@@ -18,7 +18,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0012   | Move pages directly and add no redirects while pre-production               | Accepted                                                  | 2026-11-24 |
 | 0013   | Group the sidebar into reader paths with labels equal to page titles        | Accepted                                                  | 2026-11-24 |
 | 0014   | Read the registry catalog summary for the package list                      | Accepted                                                  | 2026-12-01 |
-| 0015   | Flash boards from release files that the build copies                       | Accepted, with the loading moment superseded by 0033      | 2026-12-06 |
+| 0015   | Flash boards from release files that the build copies                       | Accepted, with the button and loading superseded by 0033  | 2026-12-06 |
 | 0016   | Style every component with one set of design tokens                         | Superseded by 0023                                        | 2026-12-07 |
 | 0017   | Install packages on a board from the catalog over Web Serial                | Accepted                                                  | 2026-12-14 |
 | 0018   | Offer the browser demonstration and the board flasher in one header menu    | Accepted, with the flasher destination superseded by 0019 | 2026-12-15 |
