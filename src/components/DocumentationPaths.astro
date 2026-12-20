@@ -272,6 +272,15 @@ const shortcuts = [
       grid-template-columns: auto auto;
     }
   }
+  /* Keep the guide links easy to select when they wrap on a phone. */
+  @media (max-width: 48rem) {
+    .start ~ :global(ul > li > a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      vertical-align: middle;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .path {
       transition:
