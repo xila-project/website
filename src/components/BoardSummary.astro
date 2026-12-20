@@ -1,0 +1,50 @@
+---
+/*
+ * The compact card of the selected board in the board flasher (decision
+ * record 0040): its drawing, name, chip, Rust target and the features of the
+ * default build. The values come from the same data as the hardware page.
+ */
+import BoardIllustration from "./BoardIllustration.astro";
+import { findBoard, findChip } from "../../scripts/board-targets.mjs";
+import { BOARD_PROFILES, boardFeatureNames } from "../data/hardware";
+
+const { board, titleId } = Astro.props;
+const description = findBoard(board)!;
+const chip = findChip(description.chip)!;
+const profile = BOARD_PROFILES[board];
+const architecture = { xtensa: "Xtensa", riscv: "RISC-V", arm: "Arm" }[
+  description.architecture as "xtensa" | "riscv" | "arm"
+];
+---
+
+<div class="summary-frame"><div class="summary">
+  <div class="summary-plate"><BoardIllustration board={board} /></div>
+  <div class="summary-body">
+    <h3 id={titleId}>{description.name}</h3>
+    <p class="summary-chip">{chip.name}, {architecture}</p>
+    <code>{chip.rustTarget}</code>
+    <ul class="summary-features" role="list">
+      {boardFeatureNames(board).map((name) => <li>{name}</li>)}
+    </ul>
+    <p class="summary-more">
+      {profile.flash} flash{profile.memory && `, ${profile.memory}`}.{" "}
+      <a href={`/hardware/#board-${board}`}>All specifications</a>
+    </p>
+  </div>
+</div></div>
+
+<style>
+  .summary-frame { container-type: inline-size; }
+  .summary { display: grid; gap: 1rem; align-items: center; padding: 1rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); }
+  .summary-plate { padding: 0.75rem; border-radius: var(--xila-radius-control); background: #2a2d30; }
+  .summary-body { display: grid; gap: 0.375rem; min-width: 0; }
+  .summary-body > * { margin: 0; }
+  .summary h3 { color: var(--foreground); font-size: var(--xila-text-title); font-weight: 600; }
+  .summary-chip { color: var(--foreground); font-size: var(--xila-text-small); }
+  .summary code { padding: 0; background: none; color: var(--muted-foreground); font-size: 0.75rem; overflow-wrap: anywhere; }
+  .summary-features { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
+  .summary-features li { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
+  .summary-more { color: var(--muted-foreground); font-size: var(--xila-text-label); }
+  .summary-more a { color: var(--foreground); text-underline-offset: 0.2em; }
+  @container (min-width: 30rem) { .summary { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); } }
+</style>

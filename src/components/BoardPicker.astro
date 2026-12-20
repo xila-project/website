@@ -1,0 +1,282 @@
+---
+/*
+ * The target picker of the board flasher (decision record 0041): a search
+ * field with a list of boards, grouped by chip, and one filter button for each
+ * architecture. It follows the ARIA combobox pattern with a listbox popup.
+ * Without JavaScript the list stays on the page as a plain list.
+ *
+ * The state is a group of radio buttons that the script keeps in sync, so
+ * FlasherDevice.astro and the selection by URL fragment need no knowledge of
+ * the picker. A board without files in the release is in the list, tagged
+ * "Coming soon", and cannot be selected.
+ */
+const { tree, selected } = Astro.props;
+const boards = tree.flatMap((architecture: any) =>
+  architecture.chips.flatMap((chip: any) =>
+    chip.boards.map((board: any) => ({ board, chip, architecture })),
+  ),
+);
+---
+
+<div class="picker" data-picker>
+  <label class="flasher-label" id="flasher-picker-label" for="flasher-picker-input">
+    Board
+  </label>
+  <div class="picker-filters" role="group" aria-label="Filter by architecture">
+    {
+      tree.map((architecture: any) => (
+        <button type="button" aria-pressed="false" data-architecture={architecture.identifier} data-picker-control>
+          {architecture.name}
+        </button>
+      ))
+    }
+  </div>
+  <div class="picker-field">
+    <input
+      id="flasher-picker-input"
+      type="text"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="flasher-picker-list"
+      aria-autocomplete="list"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search by board, chip, architecture or target"
+      data-picker-control
+      data-input
+    />
+    <div class="picker-list" id="flasher-picker-list" role="listbox" aria-labelledby="flasher-picker-label" data-list>
+      {
+        tree.flatMap((architecture: any) =>
+          architecture.chips.map((chip: any) => (
+            <div class="picker-group" role="group" aria-labelledby={`flasher-group-${chip.identifier}`} data-chip={chip.identifier}>
+              <p class="picker-group-name" id={`flasher-group-${chip.identifier}`} role="presentation">
+                {architecture.name} · {chip.name}
+                <code>{chip.rustTarget}</code>
+                <span class="flasher-usb-match">USB match</span>
+              </p>
+              {chip.boards.map((board: any) => (
+                <div
+                  class="picker-option"
+                  role="option"
+                  id={`flasher-option-${board.identifier}`}
+                  aria-selected={board.identifier === selected}
+                  aria-disabled={board.available ? undefined : "true"}
+                  data-value={board.identifier}
+                  data-architecture={architecture.identifier}
+                  data-text={`${board.name} ${board.identifier} ${chip.name} ${architecture.name} ${chip.rustTarget}`.toLowerCase()}
+                >
+                  {board.name}
+                  {!board.available && <span class="flasher-unavailable">Coming soon</span>}
+                </div>
+              ))}
+            </div>
+          )),
+        )
+      }
+      <p class="picker-empty" data-empty hidden>No board matches.</p>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-count></p>
+  <p class="picker-note">
+    A board tagged Coming soon has no firmware in this release. The{" "}
+    <a href="/hardware/">hardware page</a> has its build steps.
+  </p>
+  <div hidden>
+    {
+      boards.map(({ board }: any) => (
+        <input
+          type="radio"
+          name="flasher-target"
+          value={board.identifier}
+          checked={board.identifier === selected}
+          disabled={!board.available}
+          data-coming={String(!board.available)}
+          data-name={board.name}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  // The selection of the target. The radio buttons hold the choice. The
+  // selection shows the panel of the target, sets the fragment of the URL for
+  // links, and stores the board name under the key of the board tabs of the
+  // installation guide, so the two pages keep the same board.
+  const STORAGE_KEY = "starlight-synced-tabs__board";
+  const tool = document.querySelector<HTMLElement>("[data-flasher-tool]");
+  const picker = tool?.querySelector<HTMLElement>("[data-picker]");
+  if (tool && picker) {
+    const input = picker.querySelector<HTMLInputElement>("[data-input]")!;
+    const list = picker.querySelector<HTMLElement>("[data-list]")!;
+    const count = picker.querySelector<HTMLElement>("[data-count]")!;
+    const empty = picker.querySelector<HTMLElement>("[data-empty]")!;
+    const filters = [...picker.querySelectorAll<HTMLButtonElement>("[data-architecture][aria-pressed]")];
+    const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+    const groups = [...list.querySelectorAll<HTMLElement>('[role="group"]')];
+    const radios = [...picker.querySelectorAll<HTMLInputElement>('input[name="flasher-target"]')];
+    const optionOf = (value: string) => options.find((option) => option.dataset.value === value);
+    const selectable = () => options.filter((option) => !option.hidden && !option.hasAttribute("aria-disabled"));
+    let query = "";
+    let active: HTMLElement | undefined;
+    picker.dataset.enhanced = "";
+
+    const nameOf = () => radios.find((radio) => radio.checked)?.dataset.name ?? "";
+    const open = (state: boolean) => {
+      input.setAttribute("aria-expanded", String(state));
+      picker.dataset.open = String(state);
+      if (!state) setActive(undefined);
+    };
+    const setActive = (option?: HTMLElement) => {
+      active?.classList.remove("active");
+      active = option;
+      option?.classList.add("active");
+      if (option) {
+        input.setAttribute("aria-activedescendant", option.id);
+        option.scrollIntoView({ block: "nearest" });
+      } else input.removeAttribute("aria-activedescendant");
+    };
+
+    // The words of the query must all be in the text of the board, in any order.
+    const refresh = () => {
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+      const architecture = filters.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.architecture;
+      for (const option of options)
+        option.hidden =
+          !words.every((word) => option.dataset.text!.includes(word)) ||
+          (architecture !== undefined && option.dataset.architecture !== architecture);
+      for (const group of groups) group.hidden = !group.querySelector('[role="option"]:not([hidden])');
+      empty.hidden = options.some((option) => !option.hidden);
+      const shown = options.filter((option) => !option.hidden).length;
+      count.textContent = `${shown} ${shown === 1 ? "board" : "boards"}`;
+      if (picker.dataset.open === "true")
+        setActive(selectable().find((option) => option.getAttribute("aria-selected") === "true") ?? selectable()[0]);
+    };
+
+    const select = (radio: HTMLInputElement, remember: boolean) => {
+      radio.checked = true;
+      tool.dataset.selected = radio.value;
+      for (const option of options) option.setAttribute("aria-selected", String(option.dataset.value === radio.value));
+      input.value = radio.dataset.name ?? "";
+      for (const panel of tool.querySelectorAll<HTMLElement>("[data-target]"))
+        panel.hidden = panel.dataset.target !== radio.value;
+      if (remember) {
+        history.replaceState(null, "", `#${radio.value}`);
+        try {
+          localStorage.setItem(STORAGE_KEY, radio.dataset.name ?? "");
+        } catch {
+          // The selection works when storage is unavailable.
+        }
+      }
+      tool.dispatchEvent(new CustomEvent("flasher-select"));
+    };
+    const choose = (option?: HTMLElement) => {
+      const radio = radios.find((entry) => entry.value === option?.dataset.value);
+      if (radio && !radio.disabled) select(radio, true);
+      close();
+    };
+    const close = () => {
+      query = "";
+      input.value = nameOf();
+      open(false);
+      refresh();
+    };
+    const move = (step: number) => {
+      const choices = selectable();
+      if (!choices.length) return;
+      open(true);
+      const index = active ? choices.indexOf(active) : -1;
+      setActive(choices[(index + step + choices.length) % choices.length]);
+    };
+
+    input.addEventListener("input", () => {
+      query = input.value;
+      open(true);
+      refresh();
+    });
+    input.addEventListener("focus", () => input.select());
+    input.addEventListener("click", () => open(true));
+    input.addEventListener("blur", close);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") move(1);
+      else if (event.key === "ArrowUp") move(-1);
+      else if (event.key === "Home" && picker.dataset.open === "true") setActive(selectable()[0]);
+      else if (event.key === "End" && picker.dataset.open === "true") setActive(selectable().at(-1));
+      else if (event.key === "Enter" && picker.dataset.open === "true") choose(active);
+      else if (event.key === "Escape" && picker.dataset.open === "true") close();
+      else return;
+      event.preventDefault();
+    });
+    // A press on an option must not blur the field before the choice.
+    list.addEventListener("mousedown", (event) => event.preventDefault());
+    list.addEventListener("click", (event) => {
+      const option = (event.target as Element).closest<HTMLElement>('[role="option"]');
+      if (option && !option.hasAttribute("aria-disabled")) choose(option);
+    });
+    for (const button of filters)
+      button.addEventListener("click", () => {
+        const pressed = button.getAttribute("aria-pressed") === "true";
+        for (const other of filters) other.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-pressed", String(!pressed));
+        open(true);
+        refresh();
+        input.focus();
+      });
+    // FlasherDevice.astro switches the target with a change event.
+    for (const radio of radios) radio.addEventListener("change", () => select(radio, true));
+
+    // A fragment such as #wt32-sc01-plus selects its target. Otherwise the
+    // board of the installation guide does, when it has release files.
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Keep the default target.
+    }
+    const fragment = decodeURIComponent(location.hash.slice(1));
+    const initial =
+      radios.find((radio) => radio.value === fragment && !radio.disabled) ??
+      radios.find((radio) => radio.dataset.name === stored && !radio.disabled);
+    if (initial) select(initial, false);
+    else input.value = nameOf();
+    refresh();
+  }
+</script>
+
+<style>
+  .picker { position: relative; display: grid; gap: 0.5rem; min-width: 0; }
+  .picker > p, .picker-group-name { margin: 0; }
+  .picker-filters { display: none; flex-wrap: wrap; gap: 0.5rem; }
+  .picker-filters button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 500 var(--xila-text-small) / 1 var(--sl-font); cursor: pointer; }
+  .picker-filters button[aria-pressed="true"] { border-color: var(--foreground); box-shadow: inset 0 -3px 0 var(--xila-signal); }
+  .picker-filters button:hover:not(:disabled) { background: var(--muted); }
+  .picker-filters button:disabled, .picker input:disabled { opacity: 0.45; cursor: not-allowed; }
+  .picker-field { position: relative; }
+  .picker input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 400 1rem / 1.4 var(--sl-font); }
+  .picker input:focus-visible, .picker-filters button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  /* Without the script the list is a plain list below the field. */
+  .picker-list { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+  .picker-group { display: grid; gap: 0.125rem; }
+  .picker-group-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
+  .picker-group-name code { padding: 0; background: none; color: inherit; font-size: inherit; overflow-wrap: anywhere; }
+  .picker-option { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 1px solid transparent; border-radius: var(--xila-radius-control); color: var(--foreground); font-size: var(--xila-text-small); }
+  .picker-option[aria-disabled="true"] { color: var(--muted-foreground); cursor: not-allowed; }
+  .picker-option[aria-selected="true"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--xila-signal); }
+  .picker-empty { padding: 0.75rem; color: var(--muted-foreground); font-size: var(--xila-text-small); }
+  .picker-note { color: var(--muted-foreground); font-size: var(--xila-text-label); }
+  .picker-note a { color: var(--foreground); text-underline-offset: 0.2em; }
+  .flasher-unavailable, .flasher-usb-match { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); color: var(--muted-foreground); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
+  /* FlasherDevice.astro marks the chips of the boards whose manifests list the USB identity of the connected port. */
+  .flasher-usb-match { display: none; border-color: var(--xila-signal); color: var(--foreground); }
+  [data-usb-match="true"] > .picker-group-name .flasher-usb-match { display: inline; }
+
+  /* With the script the list is a popup under the field. */
+  .picker[data-enhanced] .picker-filters { display: flex; }
+  .picker[data-enhanced] .picker-list { position: absolute; z-index: 5; inset-inline: 0; top: 100%; max-height: min(24rem, 60vh); margin-top: 0.25rem; padding: 0.5rem; overflow-y: auto; border: 1px solid var(--foreground); border-radius: var(--xila-radius-control); background: var(--background); box-shadow: 0 0.5rem 1.5rem color-mix(in oklab, var(--foreground) 16%, transparent); }
+  .picker[data-enhanced]:not([data-open="true"]) .picker-list { display: none; }
+  .picker[data-enhanced] .picker-option:not([aria-disabled="true"]) { cursor: pointer; }
+  .picker-option.active { background: var(--muted); box-shadow: inset 0 0 0 2px var(--foreground); }
+  .picker-option.active[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--foreground), inset 6px 0 0 var(--xila-signal); }
+  [hidden] { display: none !important; }
+</style>
