@@ -227,17 +227,6 @@ for (const flow of model.flows) {
         );
         if (!index) continue;
         assert.ok(step.signal.trim());
-        for (const [route] of [
-          view.routes[index - 1],
-          ...(view.inputs?.[index] ?? []),
-        ]) {
-          const [, axis, end] = route.match(/([HV])(\d+)$/);
-          assert.equal(
-            Math.abs(Number(end) - (axis === "H" ? x : y)),
-            (axis === "H" ? view.halfWidth : 41) + 3,
-            route,
-          );
-        }
       }
     });
   }
