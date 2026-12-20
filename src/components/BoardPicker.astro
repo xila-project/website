@@ -64,8 +64,8 @@ const boards = tree.flatMap((architecture: any) =>
   </div>
   <p class="sr-only" data-count></p>
   <p class="picker-note">
-    A board tagged Coming soon has no firmware in this release. The
-    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line installation guide</a>
+    A board tagged Coming soon has no firmware in this release. The{" "}
+    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line installation guide</a>{" "}
     has the build steps of every board. The <a href="/hardware/">hardware page</a> shows what each board does.
   </p>
   <div hidden>
@@ -183,8 +183,15 @@ const boards = tree.flatMap((architecture: any) =>
     const move = (step: number) => {
       const choices = shown();
       if (!choices.length) return;
-      open(true);
-      const index = active ? choices.indexOf(active) : -1;
+      // From a closed list, start at the selected board, else at the first
+      // board for Down and the last board for Up.
+      if (picker.dataset.open !== "true") {
+        open(true);
+        const current = choices.find((option) => option.getAttribute("aria-selected") === "true");
+        setActive(current ?? choices[step > 0 ? 0 : choices.length - 1]);
+        return;
+      }
+      const index = active ? choices.indexOf(active) : step > 0 ? -1 : choices.length;
       setActive(choices[(index + step + choices.length) % choices.length]);
     };
 
