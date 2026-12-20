@@ -129,10 +129,12 @@ const detailsId = `${id}-details`;
     </div>
   </div>
 
-  <p class="schematic-caption" data-caption>
-    Select a block to read what it does, or choose a flow to follow it step by
-    step.
-  </p>
+  <div class="schematic-caption">
+    <p data-caption>
+      Select a block to read what it does, or choose a flow to follow it step by
+      step.
+    </p>
+  </div>
 
   <span class="sr-only" role="status" data-announcement></span>
 
@@ -382,14 +384,32 @@ const detailsId = `${id}-details`;
   }
 
   .schematic-counter {
+    /* A wider step number must not wrap the controls. */
+    min-width: 13ch;
     margin-inline-start: 0.25rem;
     color: var(--muted-foreground);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
   .schematic-caption {
+    display: grid;
+    align-content: start;
     min-height: 3em;
     margin: 0.75rem 0 0.5rem;
+  }
+
+  .schematic-caption > :global(p) {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  /* The script adds a copy of each step text to reserve its height. */
+  .schematic-caption > :global([data-reserved]) {
+    visibility: hidden;
+  }
+
+  .schematic-caption:not([data-flow-view]) > :global([data-reserved]) {
+    display: none;
   }
 
   .schematic-svg {
@@ -605,6 +625,22 @@ const detailsId = `${id}-details`;
   .schematic-details p,
   .schematic-details ul {
     margin: 0.5rem 0 0;
+  }
+
+  /* The blocks share one cell, so the panel keeps one height. */
+  .schematic[data-ready] .schematic-details {
+    display: grid;
+  }
+
+  .schematic[data-ready] .schematic-details section {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .schematic[data-ready] .schematic-details section[hidden] {
+    display: block;
+    visibility: hidden;
   }
 
   .schematic-layer {

@@ -40,6 +40,10 @@ function setup(root: HTMLElement) {
   const details = root.querySelector<HTMLElement>("[data-details]")!;
   const introduction = caption.textContent ?? "";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Hidden copies of every step text share the cell of the caption. In a flow
+  // view, the caption keeps the height of the longest one, so the drawing does
+  // not move during playback.
+  const reserve = caption.parentElement!;
 
   let flow = "";
   let step = 0;
@@ -56,6 +60,10 @@ function setup(root: HTMLElement) {
     button.dataset.node = item.dataset.node;
     button.addEventListener("click", () => go(Number(item.dataset.step), true));
     item.replaceChildren(button);
+    const copy = document.createElement("p");
+    copy.dataset.reserved = "";
+    copy.textContent = button.textContent;
+    reserve.append(copy);
   }
 
   const stepButtons = () => [
@@ -86,12 +94,11 @@ function setup(root: HTMLElement) {
     );
   }
 
-  function boxOf(svg: SVGSVGElement, node: string): Box | null {
-    const element = svg.querySelector<SVGGElement>(`[data-node="${node}"]`);
-    const [x, y, width, height] = (element?.dataset.box ?? "")
+  function boxOf(element: SVGGElement): Box {
+    const [x, y, width, height] = (element.dataset.box ?? "")
       .split(" ")
       .map(Number);
-    return element ? { x, y, width, height } : null;
+    return { x, y, width, height };
   }
 
   function trace(
@@ -100,11 +107,15 @@ function setup(root: HTMLElement) {
     to: string,
     current: boolean,
   ) {
-    const a = boxOf(svg, from);
-    const b = boxOf(svg, to);
+    const elements = [...svg.querySelectorAll<SVGGElement>("[data-node]")];
+    const boxes = elements.map(boxOf);
+    const boxFor = (node: string) =>
+      boxes[elements.findIndex((element) => element.dataset.node === node)];
+    const a = boxFor(from);
+    const b = boxFor(to);
     if (!a || !b || from === to) return;
     const path = document.createElementNS(SVG, "path");
-    path.setAttribute("d", route(a, b, Number(svg.dataset.gap)));
+    path.setAttribute("d", route(a, b, Number(svg.dataset.gap), boxes));
     if (current) path.setAttribute("data-current", "");
     svg.querySelector("[data-traces]")?.append(path);
   }
@@ -114,7 +125,9 @@ function setup(root: HTMLElement) {
     const section = details.querySelector(`[data-details-of="${node}"]`);
     const name = section?.querySelector(":is(h2, h3, h4)")?.textContent;
     const text = section?.querySelector("p:not([class])")?.textContent;
-    return name && text ? `${name}: ${text}` : "";
+    const status = section?.querySelector("[data-status]")?.textContent?.trim();
+    const title = status ? `${name} (${status})` : name;
+    return name && text ? `${title}: ${text}` : "";
   }
 
   function render() {
@@ -176,6 +189,7 @@ function setup(root: HTMLElement) {
     details.toggleAttribute("data-open", selected !== "");
 
     player.hidden = flow === "";
+    reserve.toggleAttribute("data-flow-view", flow !== "");
     play.hidden = reducedMotion.matches;
     play.textContent = canPlay() ? "Pause" : "Play";
     counter.textContent = flow ? `Step ${step + 1} of ${list.length}` : "";
@@ -257,6 +271,9 @@ function setup(root: HTMLElement) {
       clearTimeout(timer);
     }
     render();
+    // A screen reader in browse mode sends a click and no key, so the focus
+    // stays on the block: the status region gives the result.
+    announcement.textContent = summary(selected);
   }
 
   for (const button of flowButtons) {
