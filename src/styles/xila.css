@@ -165,7 +165,7 @@ site-search > button > kbd > kbd,
  * tabs use Geist Mono at the label size, in sentence case.
  */
 .right-sidebar-panel starlight-toc h2,
-.expressive-code .frame pre[data-language]::after {
+.expressive-code .frame:not(.has-title) pre[data-language]::after {
   color: var(--muted-foreground);
   font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   letter-spacing: 0;
@@ -492,9 +492,8 @@ header.header {
 }
 
 /*
- * Code blocks: a small language badge in the top corner. It gives way to
- * the copy button, which appears on hover; on touch screens the copy button
- * is always shown, so the badge is hidden there.
+ * Use the title bar for the copy button. Only untitled blocks need room
+ * beside the code for the language label and the copy button.
  */
 .expressive-code .frame {
   position: relative;
@@ -511,8 +510,72 @@ header.header {
   border: 0;
 }
 
-/* Reserve space outside the code scroll area for the copy button and badge. */
-.expressive-code .frame pre:has(~ .copy) {
+.expressive-code .frame.has-title .header {
+  min-height: 2.75rem;
+  padding-inline-end: 3.5rem;
+}
+
+.expressive-code .frame.is-terminal .header {
+  justify-content: start;
+  padding-inline-start: 3rem;
+}
+
+.expressive-code .frame.is-terminal .header::before {
+  width: 1.25rem;
+  height: 1rem;
+}
+
+/* The default 20ch minimum can exceed the space beside the gutter. */
+.expressive-code .frame pre.wrap .ec-line .code {
+  min-width: 0;
+}
+
+.expressive-code .ec-line:is(.ins, .del) .code {
+  padding-inline-start: 1.625rem;
+}
+
+.expressive-code .frame.has-title .title {
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+  .expressive-code .frame .gutter .ln {
+    padding-inline: 1ch;
+  }
+
+  .expressive-code .frame.has-title:not(.is-terminal) .header .title {
+    padding-inline: 0.625rem;
+  }
+}
+
+.expressive-code .frame.has-title .copy {
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.expressive-code .frame.has-title .copy button {
+  background: transparent;
+  width: 2.75rem;
+  height: 2.75rem;
+  opacity: 1;
+}
+
+.expressive-code .frame.has-title .copy button::before {
+  border: none;
+}
+
+.expressive-code .frame.has-title .copy button::after {
+  margin: 0.8125rem;
+}
+
+.expressive-code .frame.has-title .copy button:focus-visible {
+  outline: 2px solid var(--xila-signal-text);
+  outline-offset: -3px;
+}
+
+.expressive-code .frame:not(.has-title) pre:has(~ .copy) {
   border-inline-end: 4.5rem solid var(--code-background);
 }
 
@@ -520,19 +583,13 @@ header.header {
   padding-inline-end: var(--ec-codePadInl);
 }
 
-.expressive-code .frame pre[data-language]::after {
+.expressive-code .frame:not(.has-title) pre[data-language]::after {
   content: attr(data-language);
   position: absolute;
   top: 0.625rem;
   right: 0.75rem;
   pointer-events: none;
   transition: opacity 0.15s;
-}
-
-.expressive-code
-  .frame
-  pre:is([data-language="sh"], [data-language="bash"])::after {
-  content: "shell";
 }
 
 .expressive-code
@@ -546,13 +603,45 @@ header.header {
 }
 
 @media (hover: none) {
-  .expressive-code .frame pre:has(~ .copy) {
+  .expressive-code .frame:not(.has-title) pre:has(~ .copy) {
     border-inline-end-width: 3.5rem;
   }
 
   .expressive-code .frame pre::after {
     display: none;
   }
+}
+
+/* Wrapped commands can have less than 20ch beside a step number and a
+ * copy button. Break lines at spaces only. A long path stays in one piece
+ * and the code block scrolls sideways, so a word never splits in the middle. */
+.sl-markdown-content .expressive-code .frame pre.wrap .ec-line .code {
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.expressive-code .frame pre.wrap:has(~ .copy) {
+  border-inline-end-width: 3.5rem;
+}
+
+.expressive-code .frame pre.wrap[data-language]::after {
+  display: none;
+}
+
+.expressive-code .frame pre.wrap ~ .copy {
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.375rem;
+}
+
+.expressive-code .frame pre.wrap ~ .copy button::after {
+  margin: 0.75rem;
+}
+
+.expressive-code .frame pre.wrap ~ .copy button {
+  width: 2.75rem;
+  height: 2.75rem;
+  opacity: 1;
 }
 
 /*
@@ -631,7 +720,7 @@ starlight-tabs [role="tabpanel"] > .expressive-code:first-child {
   margin-top: 0;
 }
 
-starlight-tabs [role="tabpanel"] .expressive-code :is(.frame, pre) {
+starlight-tabs [role="tabpanel"] .expressive-code .frame:not(.has-title) pre {
   border-radius: var(--xila-radius-large);
 }
 

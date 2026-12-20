@@ -1,0 +1,88 @@
+---
+title: "Build a native application"
+docType: how-to
+description: "Build a native Xila executable from the Rust or C template on Linux and check it against the Xila loader."
+next:
+  label: How the native loader works
+  link: /explanation/architecture/libraries/abi/#loading-native-executables
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+Build a command-line application that prints a greeting and its arguments. The result is a native executable for the Xila loader on x86-64 Linux. Only a Xila build with the developer-only `native-dev` feature loads this executable from the file system ([supported hardware](/reference/supported-hardware/#software)).
+
+Native applications share memory with Xila. Use only code you trust. For a sandboxed application, [build a WebAssembly guest](/tutorials/first-application/) instead.
+
+## Before you begin
+
+- Use an x86-64 Linux computer with Git, [mise](https://mise.jdx.dev/), Python 3 and an internet connection.
+- Leave `XILA_SDK_TARGET` unset to use the default target. Use the default build directory.
+- For Rust, install [Rustup](https://rustup.rs/). The template selects the nightly toolchain that matches its version of Xila.
+- For C, install the [C template prerequisites](https://github.com/xila-project/native_c_application_template#requirements). These include Clang, LLD, LLVM, CMake, Make, GNU tar, Zstandard and Python 3.12 or later.
+
+## Steps
+
+Choose a language. Run the commands in a Linux terminal.
+
+<Tabs>
+  <TabItem label="Rust">
+
+    1. In a directory for your projects, clone the [Rust template](https://github.com/xila-project/native_rust_application_template).
+
+       ```sh wrap
+       git clone https://github.com/xila-project/native_rust_application_template.git
+       cd native_rust_application_template
+       ```
+
+    2. In the template directory, review `mise.toml`. Trust the configuration and build the executable.
+
+       ```sh wrap
+       mise trust
+       mise run build
+       ```
+
+    The application code is in `src/lib.rs`. The executable is `target/x86_64-unknown-linux-gnu/release/hello`.
+
+  </TabItem>
+  <TabItem label="C">
+
+    1. In a directory for your projects, clone the [C template](https://github.com/xila-project/native_c_application_template).
+
+       ```sh wrap
+       git clone https://github.com/xila-project/native_c_application_template.git
+       cd native_c_application_template
+       ```
+
+    2. In the template directory, review `mise.toml`. Trust the configuration and build the software development kit (SDK) and the executable.
+
+       ```sh wrap
+       mise trust
+       mise run sdk:build
+       mise run build
+       ```
+
+    The application code is in `src/main.c`. The executable is `target/sdk/x86_64-unknown-linux-gnu/current/build/hello.elf`.
+
+  </TabItem>
+</Tabs>
+
+## Verify the result
+
+In the same terminal, run the loader checks from the template directory.
+
+```sh wrap
+mise run check
+```
+
+Look for a line that has `: ok` after the path of the executable. For a C application, this path is absolute. The check tests the file format and the Xila application binary interface (ABI). It does not run the program.
+
+To run the executable, use a Xila runtime built with the developer-only `native-dev` feature. Other builds link native applications into the runtime and do not load this file. The [supported hardware](/reference/supported-hardware/#software) page lists which targets offer the feature.
+
+To change the greeting, edit the application code. Run `mise run build` and `mise run check` again in the same directory.
+
+## Related
+
+- [How the native loader starts an executable](/explanation/architecture/libraries/abi/#loading-native-executables)
+- [Platforms that support the native loader](/reference/supported-hardware/#software)
+- [Link a Rust application into firmware](https://github.com/xila-project/native_rust_application_template#two-native-modes)
+- [Link a C application into firmware](https://github.com/xila-project/native_c_application_template#two-output-modes)

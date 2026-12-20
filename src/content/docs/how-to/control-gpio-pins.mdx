@@ -19,7 +19,7 @@ Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`
 
 1. In the Xila shell, list the mounted GPIO devices:
 
-```text
+```sh title="Xila shell"
 ls /devices/gpio
 ```
 
@@ -87,7 +87,7 @@ The output lists the devices of your board:
 
     1. In the Xila shell, read the device file of the pin to read its state:
 
-    ```text
+    ```sh title="Xila shell"
     cat /devices/gpio/d13
     ```
 
@@ -95,7 +95,7 @@ The output lists the devices of your board:
 
     2. Write to the device file of the pin to update its output level:
 
-    ```text
+    ```sh title="Xila shell"
     # Turn on the yellow LED:
     echo 1 > /devices/gpio/d13
 
@@ -105,7 +105,7 @@ The output lists the devices of your board:
 
     For the active-low RGB LEDs, writing `0` turns the LED on, and writing `1` turns it off:
 
-    ```text
+    ```sh title="Xila shell"
     # Turn on the red LED:
     echo 0 > /devices/gpio/led_red
 

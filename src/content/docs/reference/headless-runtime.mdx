@@ -18,14 +18,14 @@ The image runs as UID/GID **10001**. It keeps its mutable disk in `/var/lib/xila
 
 The executable accepts this syntax:
 
-```text
+```text title="Command syntax"
 xila-runtime shell [OPTIONS]
 xila-runtime run [OPTIONS] -- <Xila executable> [arguments...]
 ```
 
 Both modes accept these options:
 
-```text
+```text title="Options"
 [--disk PATH] [--seed PATH] [--network=none]
 [--mount host=PATH,xila=PATH,ro|rw[,uid=N,gid=N,file_mode=OCTAL,directory_mode=OCTAL]]
 [--env KEY=VALUE]...

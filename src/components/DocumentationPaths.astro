@@ -1,0 +1,294 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+import { DEMONSTRATION_PAGE } from "@/data/demonstration-locales";
+
+const paths = [
+  {
+    title: "Run Xila in the browser",
+    description: "Open the desktop in a new tab.",
+    href: DEMONSTRATION_PAGE,
+    symbol: "browser",
+  },
+  {
+    title: "Install Xila on a board",
+    description: "Flash the firmware and log in to the Xila shell.",
+    href: "/how-to/install-on-a-board/",
+    symbol: "board",
+  },
+  {
+    title: "WebAssembly applications",
+    description: "Build and sign a Rust application.",
+    href: "/tutorials/first-application/",
+    symbol: "application",
+  },
+  {
+    title: "Native applications",
+    description: "Build and check Rust or C code on Linux.",
+    href: "/how-to/build-native/",
+    symbol: "native",
+  },
+];
+
+const shortcuts = [
+  ["Shell commands", "/reference/shell/"],
+  ["Hardware", "/reference/supported-hardware/"],
+  ["Rust APIs", "/api/"],
+  ["Architecture", "/explanation/architecture/schematic/"],
+];
+---
+
+<nav id="first-experience" class="start not-content" aria-label="Get started">
+  <div class="paths">
+    {paths.map(({ title, description, href, symbol }) => (
+      <a
+        class="path"
+        href={href}
+        target={symbol === "browser" ? "_blank" : undefined}
+      >
+        <span class="drawing">
+          <svg
+            viewBox="0 0 96 80"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path stroke="var(--xila-signal)" d="M0 49h7l9-9h9m46 0h9l9-9h7" />
+            {symbol === "browser" && (
+              <>
+                <rect
+                  x="18"
+                  y="17"
+                  width="60"
+                  height="46"
+                  rx="4"
+                  fill="var(--background)"
+                />
+                <path d="M18 29h60M25 23h1m5 0h1m5 0h1" />
+                <path class="signal" d="M43 38v16l13-8z" />
+              </>
+            )}
+            {symbol === "application" && (
+              <>
+                <rect
+                  x="17"
+                  y="21"
+                  width="52"
+                  height="46"
+                  rx="4"
+                  fill="var(--background)"
+                />
+                <rect
+                  x="27"
+                  y="13"
+                  width="52"
+                  height="46"
+                  rx="4"
+                  fill="var(--background)"
+                />
+                <path d="M44 29l-7 7 7 7m18-14 7 7-7 7" />
+                <path stroke="var(--xila-signal)" d="M56 25l-6 22" />
+              </>
+            )}
+            {symbol === "board" && (
+              <>
+                <rect
+                  x="18"
+                  y="17"
+                  width="60"
+                  height="46"
+                  rx="4"
+                  fill="var(--background)"
+                />
+                <path
+                  stroke-dasharray="1 6"
+                  stroke-width="3"
+                  d="M23 23h50M23 57h50"
+                />
+                <rect
+                  x="13"
+                  y="33"
+                  width="13"
+                  height="14"
+                  fill="var(--background)"
+                />
+                <path d="M33 36h5m-5 8h5m18-8h5m-5 8h5m-18-17v5m8-5v5m-8 16v5m8-5v5" />
+                <rect x="38" y="32" width="18" height="16" rx="1" />
+                <circle class="signal" cx="69" cy="40" r="3" />
+              </>
+            )}
+            {symbol === "native" && (
+              <>
+                <path d="M18 28h8m-8 8h8m-8 8h8m-8 8h8m44-24h8m-8 8h8m-8 8h8m-8 8h8M36 10v8m8-8v8m8-8v8m8-8v8M36 62v8m8-8v8m8-8v8m8-8v8" />
+                <rect
+                  x="26"
+                  y="18"
+                  width="44"
+                  height="44"
+                  rx="4"
+                  fill="var(--background)"
+                />
+                <path d="M37 33l8 7-8 7" />
+                <path
+                  stroke="var(--xila-signal)"
+                  stroke-width="3"
+                  d="M49 47h10"
+                />
+              </>
+            )}
+          </svg>
+        </span>
+        <strong>{title}</strong>
+        <span class="summary">{description}</span>
+        <Icon
+          name={symbol === "browser" ? "external" : "right-arrow"}
+          size="1.125rem"
+        />
+      </a>
+    ))}
+  </div>
+  <div class="shortcuts">
+    {shortcuts.map(([title, href]) => (
+      <a href={href}>{title}</a>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .start {
+    container-type: inline-size;
+    scroll-margin-top: calc(var(--sl-nav-height) + 2rem);
+  }
+  .paths {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .path {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0.375rem 0.75rem;
+    padding: 1rem 0.75rem;
+    border-radius: var(--xila-radius-large);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+  .drawing {
+    grid-row: 1 / -1;
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    margin: -1rem 0 -1rem -0.75rem;
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+    background: radial-gradient(var(--border) 1px, transparent 1px) center /
+      10px 10px var(--muted);
+    border-inline-end: 1px solid var(--border);
+  }
+  .drawing svg {
+    width: 100%;
+  }
+  .signal {
+    stroke: var(--xila-signal);
+    fill: var(--xila-signal);
+  }
+  .path strong {
+    font-size: var(--sl-text-base);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .summary {
+    grid-column: 2 / -1;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.5;
+  }
+  .path > svg {
+    grid-area: 1 / 3;
+    color: var(--xila-signal-text);
+    margin-block-start: 0.125rem;
+  }
+  .path:is(:hover, :focus-visible) {
+    border-color: var(--xila-signal);
+  }
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .shortcuts a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--xila-text-small);
+    font-weight: 500;
+    color: var(--foreground);
+    text-underline-offset: 0.3em;
+    text-decoration-color: var(--border);
+  }
+  .shortcuts a:is(:hover, :focus-visible) {
+    text-decoration-color: var(--xila-signal);
+  }
+  @container (max-width: 22rem) {
+    .path {
+      padding-block: 0.75rem;
+      gap: 0.25rem 0.625rem;
+      grid-template-columns: 2.875rem 1fr auto;
+    }
+    .drawing {
+      margin-block: -0.75rem;
+    }
+    .path strong {
+      font-size: 0.9375rem;
+    }
+  }
+  @container (min-width: 39rem) {
+    .paths {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 47rem) {
+    .path {
+      grid-template-columns: 4.75rem 1fr auto;
+      gap: 0.5rem 1rem;
+      padding-block: 1.25rem;
+    }
+    .drawing {
+      margin-block: -1.25rem;
+    }
+  }
+  @container (max-width: 35rem) {
+    .shortcuts {
+      display: grid;
+      grid-template-columns: auto auto;
+    }
+  }
+  /* Keep the guide links easy to select when they wrap on a phone. */
+  @media (max-width: 48rem) {
+    .start ~ :global(ul > li > a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      vertical-align: middle;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .path {
+      transition:
+        border-color var(--xila-duration),
+        transform var(--xila-duration) var(--xila-ease);
+    }
+    .path:hover {
+      transform: translateY(-2px);
+    }
+  }
+</style>
