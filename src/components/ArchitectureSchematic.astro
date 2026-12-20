@@ -1,0 +1,555 @@
+---
+/*
+ * The interactive architecture schematic (decision record 0033). It draws
+ * the layers and blocks of src/data/architecture.json as inline SVG, in a
+ * wide and a narrow layout; a container query shows one of them. It draws
+ * the controls, the step lists and the details of every block, and a script
+ * sets their state. Without the script, the figure, the step lists and the
+ * links stay readable.
+ *
+ * Props:
+ * - `id`: a unique prefix, for pages that show the schematic twice;
+ * - `headingLevel`: the level of the headings of the step lists and details;
+ * - `flows`: the identifiers of the flows to offer, all by default.
+ */
+import model from "../data/architecture.json";
+import {
+  layout,
+  NARROW,
+  WIDE,
+  type Box,
+  type Model,
+} from "../scripts/architecture-layout";
+import { getSourceHref } from "../../scripts/source-reference.mjs";
+
+interface Props {
+  id?: string;
+  headingLevel?: 2 | 3 | 4;
+  flows?: string[];
+}
+
+const { id = "architecture", headingLevel = 3, flows: flowIds } = Astro.props;
+const data = model as Model;
+const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
+const flows = flowIds
+  ? data.flows.filter((flow) => flowIds.includes(flow.id))
+  : data.flows;
+const layerLabels = new Map(
+  data.layers.map((layer) => [layer.id, layer.label]),
+);
+const labels = new Map(data.nodes.map((node) => [node.id, node.label]));
+const related = new Map<string, string[]>();
+for (const { from, to } of data.edges) {
+  related.set(from, [...(related.get(from) ?? []), to]);
+  related.set(to, [...(related.get(to) ?? []), from]);
+}
+const layouts = [
+  { name: "wide", options: WIDE, ...layout(data, WIDE) },
+  { name: "narrow", options: NARROW, ...layout(data, NARROW) },
+];
+
+// Shapes follow the vocabulary of the diagrams: a hexagon is hardware, a
+// cylinder is stored data, and a dashed border is an optional part.
+function shape(layer: string, { x, y, width, height }: Box) {
+  if (layer === "hardware") {
+    const inset = 10;
+    return `M${x + inset} ${y}H${x + width - inset}L${x + width} ${y + height / 2}L${x + width - inset} ${y + height}H${x + inset}L${x} ${y + height / 2}Z`;
+  }
+  if (layer === "outside") {
+    const rim = 5;
+    return `M${x} ${y + rim}Q${x} ${y} ${x + width / 2} ${y}Q${x + width} ${y} ${x + width} ${y + rim}V${y + height - rim}Q${x + width} ${y + height} ${x + width / 2} ${y + height}Q${x} ${y + height} ${x} ${y + height - rim}ZM${x} ${y + rim}Q${x} ${y + 2 * rim} ${x + width / 2} ${y + 2 * rim}Q${x + width} ${y + 2 * rim} ${x + width} ${y + rim}`;
+  }
+  return "";
+}
+// Keep long labels inside their blocks when the figure scales down.
+function lines(label: string, narrow: boolean) {
+  if (label.length < (narrow ? 12 : 16)) return [label];
+  const split = label.search(/[ _]/);
+  if (split < 0) return [label];
+  return [label.slice(0, split + 1).trimEnd(), label.slice(split + 1)];
+}
+const detailsId = `${id}-details`;
+---
+
+<figure
+  class="schematic"
+  id={id}
+  data-architecture-schematic
+  aria-labelledby={`${id}-title`}
+>
+  <figcaption id={`${id}-title`} class="sr-only">
+    Architecture of Xila: {data.layers.length} layers from the services outside
+    the device to the hardware. The block descriptions and connections follow
+    the figure.
+  </figcaption>
+
+  <div class="schematic-controls">
+    <div class="schematic-flows" role="group" aria-label="View">
+      <button type="button" aria-pressed="true" data-flow="">
+        Layers
+      </button>
+      {flows.map((flow) => (
+        <button type="button" aria-pressed="false" data-flow={flow.id}>
+          {flow.label}
+        </button>
+      ))}
+    </div>
+    <div class="schematic-player" data-player hidden>
+      <button type="button" data-previous aria-label="Previous step">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" />
+        </svg>
+      </button>
+      <button type="button" data-play>
+        Play
+      </button>
+      <button type="button" data-next aria-label="Next step">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m6 3 5 5-5 5" />
+        </svg>
+      </button>
+      <span class="schematic-counter" data-counter></span>
+    </div>
+  </div>
+
+  <p class="schematic-caption" data-caption>
+    Select a block to read what it does, or choose a flow to follow it step by
+    step.
+  </p>
+
+  <span class="sr-only" role="status" data-announcement></span>
+
+  {layouts.map((view) => (
+    <svg
+      class:list={["schematic-svg", view.name]}
+      viewBox={`0 0 ${view.width} ${view.height}`}
+      role="group"
+      aria-label="Blocks of the architecture"
+      data-layout={view.name}
+      data-gap={view.options.gap}
+    >
+      {view.bands.map((band) => (
+        <g class="band">
+          <rect
+            x={band.x}
+            y={band.y}
+            width={band.width}
+            height={band.height}
+            rx="8"
+          />
+          <text x={band.x + 10} y={band.y + 17}>
+            {band.layer.label}
+          </text>
+        </g>
+      ))}
+      <g class="traces" data-traces />
+      {view.nodes.map(({ node, ...box }) => (
+        <g
+          class="node"
+          data-node={node.id}
+          data-box={`${box.x} ${box.y} ${box.width} ${box.height}`}
+          data-neighbours={(related.get(node.id) ?? []).join(" ")}
+          data-optional={node.feature ? "" : undefined}
+          data-state="on"
+          aria-label={`${node.label}, ${layerLabels.get(node.layer)}${node.feature ? ", optional" : ""}`}
+        >
+          {shape(node.layer, box) ? (
+            <path class="shape" d={shape(node.layer, box)} />
+          ) : (
+            <rect class="shape" {...box} rx="6" />
+          )}
+          <text>
+            {lines(node.label, view.name === "narrow").map(
+              (line, index, parts) => (
+                <tspan
+                  x={box.x + box.width / 2}
+                  y={box.y + box.height / 2}
+                  dy={`${0.33 + (index - (parts.length - 1) / 2) * 1.1}em`}
+                >
+                  {line}
+                </tspan>
+              ),
+            )}
+          </text>
+        </g>
+      ))}
+      <circle class="pulse" r="4.5" cx="-10" cy="-10" data-pulse />
+    </svg>
+  ))}
+
+  <p class="schematic-legend">
+    <span class="legend-optional" aria-hidden="true"></span> Dashed border:
+    optional, behind a Cargo feature. Facts checked on {data.checked.date}{" "}
+    against the
+    <code>main</code> branches.
+  </p>
+
+  <div class="schematic-panels">
+    {flows.map((flow) => (
+      <section class="schematic-steps" data-steps={flow.id}>
+        <Heading>{flow.label}</Heading>
+        <p>{flow.description}</p>
+        <ol>
+          {flow.steps.map((step, index) => (
+            <li data-step={index} data-node={step.node}>
+              {step.text}
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <div class="schematic-details" id={detailsId} data-details>
+      {data.nodes.map((node) => (
+        <section data-details-of={node.id}>
+          <Heading tabindex="-1">{node.label}</Heading>
+          <p class="schematic-layer">{layerLabels.get(node.layer)}</p>
+          <p>{node.description}</p>
+          {node.feature && (
+            <p>
+              Optional: Cargo feature{" "}
+              {node.feature.name.split(" or ").map((name, index) => (
+                <>
+                  {index > 0 && " or "}
+                  <code>{name}</code>
+                </>
+              ))}{" "}
+              of <code>{node.feature.package}</code>.
+            </p>
+          )}
+          <p>
+            Connected to{" "}
+            {related
+              .get(node.id)
+              ?.map((other) => labels.get(other))
+              .join(", ")}
+            .
+          </p>
+          <ul>
+            {node.path && node.repository && (
+              <li>
+                <a
+                  href={getSourceHref(node.repository, node.path)}
+                  class="source-reference-link"
+                >
+                  <code>
+                    {node.repository}/{node.path}
+                  </code>
+                  <span class="sr-only">(source on GitHub)</span>
+                </a>
+              </li>
+            )}
+            {node.documentation && (
+              <li>
+                <a href={node.documentation}>Documentation</a>
+              </li>
+            )}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</figure>
+
+<style>
+  .schematic {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    margin: 1.5rem 0;
+  }
+
+  .schematic-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .schematic-flows,
+  .schematic-player {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .schematic button {
+    margin: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .schematic-controls button {
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
+    background: var(--background);
+    color: var(--foreground);
+    font: 500 var(--xila-text-small) / 1 var(--sl-font);
+  }
+
+  .schematic-controls button:hover {
+    background: var(--xila-hover);
+  }
+
+  .schematic-flows button[aria-pressed="true"] {
+    border-color: var(--foreground);
+    box-shadow: inset 0 -2px 0 var(--xila-signal);
+  }
+
+  .schematic-player[hidden],
+  .schematic-player button[hidden] {
+    display: none;
+  }
+
+  .schematic-player button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  .schematic-player svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .schematic-player [data-play] {
+    width: 4.5rem;
+  }
+
+  .schematic-counter {
+    margin-inline-start: 0.25rem;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .schematic-caption {
+    min-height: 3em;
+    margin: 0.75rem 0 0.5rem;
+  }
+
+  .schematic-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    font-family: var(--sl-font);
+  }
+
+  .schematic-svg.narrow {
+    display: none;
+  }
+
+  .schematic-svg.narrow .node text {
+    font-size: 17px;
+  }
+
+  .schematic-svg.narrow .band text {
+    font-size: 16px;
+  }
+
+  @container (width < 40rem) {
+    .schematic-svg.wide {
+      display: none;
+    }
+
+    .schematic-svg.narrow {
+      display: block;
+    }
+  }
+
+  .band rect {
+    fill: var(--muted);
+  }
+
+  .band text {
+    fill: var(--muted-foreground);
+    font: 400 12px var(--sl-font-mono);
+  }
+
+  .node[role="button"] {
+    cursor: pointer;
+  }
+
+  .node .shape {
+    fill: var(--background);
+    stroke: var(--gray-3);
+    stroke-width: 1;
+    transition:
+      fill var(--xila-duration) var(--xila-ease),
+      stroke var(--xila-duration) var(--xila-ease);
+  }
+
+  .node[data-optional] .shape {
+    stroke-dasharray: 4 3;
+  }
+
+  .node text {
+    fill: var(--foreground);
+    font-size: 14px;
+    font-weight: 500;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .node[role="button"]:hover .shape,
+  .node[data-related] .shape {
+    stroke: var(--foreground);
+  }
+
+  .node:is([data-state="off"], [data-state="pending"]) text {
+    fill: var(--muted-foreground);
+  }
+
+  .node[data-state="off"]:not(:hover) .shape {
+    stroke: var(--muted-foreground);
+  }
+
+  .node[data-state="active"] .shape,
+  .node[data-selected] .shape {
+    fill: color-mix(in oklab, var(--xila-signal) 14%, var(--background));
+    stroke: var(--xila-signal);
+    stroke-width: 2;
+  }
+
+  .node:focus-visible {
+    outline: 3px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  /* The script creates the trace paths, so they carry no scope attribute. */
+  .traces :global(path) {
+    fill: none;
+    stroke: color-mix(in oklab, var(--xila-signal) 45%, var(--background));
+    stroke-width: 1.5;
+  }
+
+  .traces :global(path[data-current]) {
+    stroke: var(--xila-signal);
+    stroke-width: 2.5;
+  }
+
+  .pulse {
+    fill: var(--xila-signal);
+    stroke: var(--background);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+
+  .schematic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+  }
+
+  .legend-optional {
+    display: inline-block;
+    width: 1.5rem;
+    height: 0.75rem;
+    border: 1px dashed currentColor;
+    border-radius: 3px;
+  }
+
+  .schematic-panels {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .schematic-panels > * {
+    min-width: 0;
+  }
+
+  .schematic-details code,
+  .schematic-steps :global(button) {
+    overflow-wrap: anywhere;
+  }
+
+  @container (width >= 40rem) {
+    .schematic[data-ready] .schematic-panels {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+  }
+
+  .schematic-steps ol {
+    padding-inline-start: 2rem;
+  }
+
+  .schematic-steps :global(button) {
+    display: block;
+    width: 100%;
+    margin: 0;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.125rem 0.25rem;
+    border: 0;
+    border-radius: var(--xila-radius-small);
+    background: none;
+    color: inherit;
+    text-align: start;
+  }
+
+  .schematic-steps :global(button:hover) {
+    background: var(--xila-hover);
+  }
+
+  .schematic-steps :global(button[aria-current="step"]) {
+    background: var(--muted);
+    box-shadow: inset 3px 0 0 var(--xila-signal);
+  }
+
+  .schematic-details {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+  }
+
+  .schematic-details :is(h2, h3, h4) {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+  }
+
+  .schematic-details p,
+  .schematic-details ul {
+    margin: 0.5rem 0 0;
+  }
+
+  .schematic-layer {
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .schematic:not([data-ready]) .schematic-details section + section {
+    margin-top: 1.5rem;
+  }
+
+  .schematic:not([data-ready]) .schematic-controls,
+  .schematic:not([data-ready]) .schematic-caption,
+  .schematic[data-ready] .schematic-steps:not([data-current]),
+  .schematic[data-ready] .schematic-details:not([data-open]) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node,
+    .node .shape {
+      transition: none;
+    }
+
+    .pulse {
+      display: none;
+    }
+  }
+</style>
