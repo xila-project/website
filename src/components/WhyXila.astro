@@ -1,0 +1,412 @@
+---
+import CodeReference from "./CodeReference.astro";
+import Screen from "./Screen.astro";
+import WhyXilaHero from "./WhyXilaHero.astro";
+import Arrow from "./home/Arrow.astro";
+import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+
+const approaches = [
+  {
+    name: "Xila",
+    file: "Signed WebAssembly package",
+    action:
+      "The installer verifies the signature and file hashes. It replaces the application bundle and keeps user data.",
+    source: "Package management",
+    href: "/explanation/package-management/",
+  },
+  {
+    name: "Zephyr",
+    file: "ELF extension",
+    action:
+      "The running application can load an extension, link it to the main binary and unload it later.",
+    source: "Linkable Loadable Extensions",
+    href: "https://docs.zephyrproject.org/latest/services/llext/index.html",
+  },
+  {
+    name: "Apache NuttX",
+    file: "ELF executable",
+    action:
+      "The binary loader can load a separate executable file as a program.",
+    source: "Binary loader",
+    href: "https://nuttx.apache.org/docs/latest/components/binfmt.html",
+  },
+  {
+    name: "ESP-IDF",
+    file: "Application firmware image",
+    action:
+      "The device writes the image to an inactive slot. After verification, it selects that slot for the next boot.",
+    source: "Over-the-air updates",
+    href: "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html",
+  },
+  {
+    name: "FreeRTOS with AWS IoT",
+    file: "Signed firmware image",
+    action:
+      "The update agent checks the signature and installs valid firmware. The service can also deliver other files.",
+    source: "FreeRTOS updates",
+    href: "https://docs.aws.amazon.com/freertos/latest/userguide/freertos-ota-dev.html",
+  },
+];
+---
+
+<WhyXilaHero />
+
+<section class="home-section home-ink not-content" aria-labelledby="release">
+  <div class="home-wrap split">
+    <div>
+      <h2 id="release">
+        Which changes need a <span>firmware release?</span>
+      </h2>
+      <p class="home-lead">
+        Suppose a factory wants a different alarm display on each production
+        line. Build each human-machine interface as a WebAssembly application.
+        Keep the drivers in one firmware build for all the panels.
+      </p>
+      <a class="home-line" href="/explanation/architecture/schematic/">
+        Trace an installation <Arrow />
+      </a>
+    </div>
+    <dl>
+      <div>
+        <dt>New chart or alarm screen</dt>
+        <dd>
+          Sign the new package with the existing package key. To change keys,
+          sign a rotation record with the previous key. The installer preserves
+          the operator’s settings.
+        </dd>
+      </div>
+      <div>
+        <dt>Different startup application</dt>
+        <dd>
+          Set the shortcut and user account in{" "}
+          <CodeReference
+            repo="platforms"
+            path="firmware/startup_application/README.md"
+          >
+            startup.json
+          </CodeReference>
+          . At the next boot, Xila opens the installed application directly.
+        </dd>
+      </div>
+      <div>
+        <dt>New display driver</dt>
+        <dd>
+          Rebuild the firmware to include the driver. The same applies when you
+          change a native application linked into the firmware, such as the{" "}
+          <CodeReference repo="applications" path="executables/c_demo">
+            native C example
+          </CodeReference>
+          .
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="home-section not-content" aria-labelledby="uses">
+  <div class="home-wrap">
+    <div class="home-spread">
+      <h2 id="uses">Classroom kits and on-device inference</h2>
+      <a class="home-line" href={DEMONSTRATION_PAGE}>
+        Run Xila in your browser <Arrow />
+      </a>
+    </div>
+    <div class="examples">
+      <div>
+        <h3>A classroom electronics kit</h3>
+        <p>
+          Start a lesson in the browser. Students can inspect a virtual pin in
+          Hardware Lab, then run the same WebAssembly program on a board to read
+          a physical input.
+        </p>
+        <Screen
+          src="/screens/hardware-lab.webp"
+          alt="Hardware Lab lists the capabilities of a virtual pin in the browser."
+          maximumScale={1}
+        />
+      </div>
+      <div>
+        <h3>Offline handwriting recognition</h3>
+        <p>
+          Build an arithmetic tutor for classrooms without a network. The Digits
+          application runs a neural network on the device to read a handwritten
+          number from 0 to 9.
+        </p>
+        <Screen
+          src="/screens/digits.webp"
+          alt="In the browser, Digits gives the highest score to the handwritten three."
+          maximumScale={1}
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="home-section home-paper not-content" aria-labelledby="hardware">
+  <div class="home-wrap split">
+    <div>
+      <h2 id="hardware">How small can the hardware be?</h2>
+      <p class="home-lead">
+        Xila runs on Arm, RISC-V and Xtensa processors. Choose the drivers and
+        services for each firmware build.
+      </p>
+      <a class="home-line" href="/reference/supported-hardware/">
+        Check the hardware requirements <Arrow />
+      </a>
+    </div>
+    <div>
+      <h3>Serial console</h3>
+      <p class="memory">
+        256 KiB RAM
+        <br />1 MiB flash
+      </p>
+      <p>
+        A microcontroller with this much internal memory can run the console and
+        store its file system.
+      </p>
+      <h3>Touch panel</h3>
+      <p>
+        Budget additional memory for the display buffers, the WebAssembly
+        runtime and any neural network models. Leave unused features out of the
+        build to save flash space.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="home-section not-content" aria-labelledby="comparison">
+  <div class="home-wrap">
+    <h2 id="comparison">What do you ship when code changes?</h2>
+    <p class="home-lead">
+      Each row shows one documented option. If your team releases the interface
+      more often than the firmware, look for a way to load application code
+      separately.
+    </p>
+    <table>
+      <caption class="sr-only">
+        One way to deliver or load code on each system
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">System</th>
+          <th scope="col">What you ship</th>
+          <th scope="col">What the device does</th>
+          <th scope="col">Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        {approaches.map(({ name, file, action, source, href }) => (
+          <tr>
+            <th scope="row">{name}</th>
+            <td>{file}</td>
+            <td>{action}</td>
+            <td>
+              <a
+                href={href}
+                class:list={{
+                  "external-reference-link": href.startsWith("https:"),
+                }}
+              >
+                {source}
+                {href.startsWith("https:") && (
+                  <span class="sr-only">(external site)</span>
+                )}
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note">ELF stands for Executable and Linkable Format.</p>
+    <a class="home-button" href="/tutorials/first-application/">
+      Build your first package <Arrow />
+    </a>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(3rem, 7.5vw, 8rem);
+    font-size: clamp(1rem, 1.25vw, 1.1875rem);
+    line-height: 1.55;
+  }
+  .split,
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 6%;
+    align-items: start;
+  }
+  .home-paper p:not(.memory) {
+    color: var(--foreground);
+  }
+  h2 span,
+  .home-paper p.memory {
+    color: var(--xila-signal-text);
+  }
+  h3,
+  dt {
+    font-size: clamp(1.375rem, 2.1vw, 2rem);
+    font-weight: 550;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    margin: 0;
+  }
+  .home-lead + a {
+    margin-top: 1.5rem;
+  }
+  dl,
+  dd {
+    margin: 0;
+  }
+  dl div {
+    border-top: 1px solid var(--border);
+    padding-block: 1.5rem;
+  }
+  dl div:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+  dd {
+    color: var(--muted-foreground);
+  }
+  dd,
+  h3 + p {
+    margin-top: 0.875rem;
+  }
+  dd :global(a) {
+    color: var(--foreground);
+  }
+  .examples {
+    margin-top: 3rem;
+    row-gap: 1.25rem;
+  }
+  .examples > div {
+    display: grid;
+    align-self: stretch;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  .examples p {
+    margin: 0;
+    color: var(--foreground);
+  }
+  .memory {
+    font-size: clamp(2.5rem, 5.4vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.055em;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  p + h3 {
+    margin-top: 2rem;
+  }
+  #comparison {
+    max-width: none;
+    scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    table-layout: fixed;
+    margin-top: 2rem;
+    font-size: 1rem;
+  }
+  th,
+  td {
+    padding: 1.25rem 1rem 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  thead th:first-child {
+    width: 17%;
+  }
+  thead th:nth-child(3) {
+    width: 39%;
+  }
+  tr > :last-child {
+    padding-right: 0;
+  }
+  thead th,
+  .note {
+    font: 400 0.875rem/1.5 var(--sl-font-mono);
+    color: var(--muted-foreground);
+  }
+  tbody th {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  td:nth-child(3) {
+    color: var(--muted-foreground);
+  }
+  td a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  td a:hover {
+    color: var(--xila-signal-text);
+  }
+  .note {
+    margin-block: 1rem 2rem;
+  }
+
+  @media (max-width: 60rem) {
+    .home-wrap {
+      max-width: 40rem;
+    }
+    .split,
+    .examples {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .examples > div + div {
+      margin-top: 1.5rem;
+    }
+    table,
+    tbody,
+    tr,
+    td,
+    th {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+      height: 1px;
+      width: 1px;
+      overflow: hidden;
+    }
+    tr {
+      border-top: 1px solid var(--border);
+      padding-block: 1rem;
+    }
+    th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+    tbody th {
+      font-size: 1.375rem;
+    }
+    td:nth-child(2) {
+      margin-block: 0.375rem;
+      font-weight: 500;
+    }
+    td a {
+      display: inline-block;
+      padding-block: 0.75rem;
+    }
+    .note {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 30rem) {
+    .home-button {
+      width: 100%;
+    }
+  }
+</style>
