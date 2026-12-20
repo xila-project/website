@@ -88,10 +88,14 @@ function setup(root: HTMLElement) {
     });
   }
 
-  function announceStep() {
-    announcement.textContent = [counter.textContent, caption.textContent].join(
-      " ",
-    );
+  function announceStep(prefix = "") {
+    announcement.textContent = [
+      prefix,
+      counter.textContent,
+      caption.textContent,
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 
   function boxOf(element: SVGGElement): Box {
@@ -255,7 +259,11 @@ function setup(root: HTMLElement) {
     paused = false;
     selected = id ? (steps()[0]?.node ?? "") : "";
     render();
-    announceStep();
+    // A flow that is not ready says so first.
+    const status = root
+      .querySelector(`[data-flow="${id}"] .schematic-tag`)
+      ?.textContent?.trim();
+    announceStep(status && `${status}.`);
     pulse();
     schedule();
   }
