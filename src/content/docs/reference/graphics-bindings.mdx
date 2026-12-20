@@ -13,7 +13,7 @@ The graphics bindings connect WebAssembly (Wasm) guest applications to the LVGL 
 
 Both WebAssembly hosts, Wasmi and WAMR, register the same single multiplexer import in the `"host"` namespace (<CodeReference repo="applications" path="executables/wasm/src/host/graphics/wasmi.rs" />, <CodeReference repo="applications" path="executables/wasm/src/host/wamr/graphics.rs" />):
 
-```rust
+```rust title="Host import" showLineNumbers
 fn xila_graphics_call_retry(
     function: i32,
     a: usize,

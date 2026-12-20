@@ -15,15 +15,15 @@ This guide shows how to run a WebAssembly (Wasm) guest application from Xila's t
 
 1. In Xila, open the terminal from the application drawer or desktop.
 2. In Xila's terminal, run the Wasm executable followed by the absolute VFS path to the guest binary:
-   ```text
+   ```sh title="Xila shell"
    /applications/executables/wasm /applications/bundles/dev.xila.calculator/executables/calculator.wasm
    ```
 3. Optional: Pass command-line arguments to the guest application by appending them after a `--` separator:
-   ```text
+   ```sh title="Xila shell"
    /applications/executables/wasm /applications/bundles/dev.xila.calculator/executables/calculator.wasm -- arg1 arg2
    ```
 4. Optional: Set a custom fuel instruction quantum per execution slice with `--instruction-limit`:
-   ```text
+   ```sh title="Xila shell"
    /applications/executables/wasm --instruction-limit 50000 /applications/bundles/dev.xila.calculator/executables/calculator.wasm
    ```
 

@@ -73,7 +73,7 @@ Network interfaces are configured by sending typed control commands to their `/d
 
 In the `xila` façade crate, networking is gated behind the `network` Cargo feature:
 
-```toml
+```toml title="Cargo.toml"
 [features]
 default = ["network"]
 network = ["dep:network", "executable/network"]

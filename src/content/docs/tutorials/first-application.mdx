@@ -55,20 +55,20 @@ This tutorial builds a Wasm application. The Xila project also has a [Rust nativ
 
 2. In the project directory, open `Cargo.toml` and change the name of the Cargo package:
 
-   ```toml
+   ```toml title="Cargo.toml" ins={1}
    name = "hello-xila"
    ```
 
 3. In the same file, in `[package.metadata.xila]`, set the package identifier and the path of the executable. Replace `example` with your GitHub account name in lowercase. The registry gives a package identifier only to the developer key that holds its namespace.
 
-   ```toml
+   ```toml title="Cargo.toml" ins={1-2}
    name = "io.github.example.hello-xila"
    artifact = "target/{target}/release/hello-xila.wasm"
    ```
 
 4. At the end of `Cargo.toml`, add the catalog metadata. Replace the source URL with the URL of your repository.
 
-   ```toml
+   ```toml title="Cargo.toml" ins={1-4}
    [package.metadata.xila.metadata]
    summary = "Counts button presses."
    license = "MIT"
@@ -77,20 +77,20 @@ This tutorial builds a Wasm application. The Xila project also has a [Rust nativ
 
 5. In `shortcuts/main.json`, set the name and the path of the executable. This file is the entry of your application on the Xila desktop.
 
-   ```json
+   ```json title="shortcuts/main.json" ins={1-2}
    "name": "Hello Xila",
    "arguments": ["@bundle/executables/hello-xila.wasm"],
    ```
 
 6. In `src/main.rs`, set the name of the running application:
 
-   ```rust
+   ```rust title="src/main.rs" ins={1}
    const NAME: &CStr = c"Hello Xila";
    ```
 
 7. In the same file, set the text of the button:
 
-   ```rust
+   ```rust title="src/main.rs" ins={1}
    label_set_text(button_label, c"Deploy to production".as_ptr())?;
    ```
 
@@ -192,7 +192,7 @@ Do these steps inside the Xila window. Drag with the left mouse button held.
 2. On the desktop, click **Terminal**.
 3. In the Terminal, install your package:
 
-   ```text
+   ```sh title="Xila shell"
    sudo package install /guest/HelloXila.xpk --public-key /guest/public.key
    ```
 
@@ -222,7 +222,7 @@ xila device --port "$PORT" push ../hello-xila-keys/public.key /temporary/public.
 
 Reconnect the terminal. In the Xila shell, disable transfers and install the local package with your public key.
 
-```text
+```sh title="Xila shell"
 sudo transfer disable
 sudo package install /temporary/HelloXila.xpk --public-key /temporary/public.key
 ```
