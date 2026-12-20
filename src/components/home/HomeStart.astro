@@ -37,7 +37,7 @@ const routes: Route[] = [
       "Open the browser version.",
       "On a fresh disk, fill User name, New password and Confirm the new password.",
       "Choose Create account.",
-      "Open the application drawer and select Calculator.",
+      "Open Calculator and enter 1 + 2 =. The display shows 3.",
     ],
   },
   {
@@ -93,7 +93,7 @@ const routes: Route[] = [
     id: "package",
     tab: "Package",
     title: "Install Clock from the registry",
-    text: "Use the Xila shell with a network connection and sudo access. No board has run an install from the live registry yet.",
+    text: "Use the Xila shell with a network connection and sudo access. The local installation test does not cover this path.",
     action: "Read the installer guide",
     href: "https://github.com/xila-project/applications/tree/main/executables/package",
     commands: ["package list", "sudo package install dev.xila.clock"],
@@ -106,13 +106,13 @@ const routes: Route[] = [
     <div>
       <p class="home-kicker">Get started</p>
       <h2 id="home-start-title">
-        <span class="home-pitch">Your first boot can skip the board.</span><span
+        <span class="home-pitch">Try Calculator in your browser.</span><span
           class="home-technical">Setup and build commands</span
         >
       </h2>
       <p class="home-lead home-pitch">
-        Xila runs in a browser. Your charge-only cable can keep its little
-        secret.
+        Create an account and open Calculator. To run Xila on hardware,
+        select Board for the USB installation steps.
       </p>
     </div>
     <div class="home-start">

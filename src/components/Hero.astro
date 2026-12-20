@@ -7,7 +7,7 @@
  * route entry without actions; the shared content entry is not modified.
  *
  * The home page has its own first screen and sections (decision record
- * 0026).
+ * 0033).
  */
 import { LinkButton } from "starlight-theme-black/components";
 import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
@@ -37,11 +37,11 @@ if (hero && actions.length > 0) {
   isHome ? (
     <>
       <HomeHero />
-      <HomeHardware />
-      <HomeTests />
       <HomeApplications />
-      <HomePackages />
+      <HomeHardware />
       <HomeComparison />
+      <HomeTests />
+      <HomePackages />
       <HomeDeviceMakers />
       <HomeStart />
     </>

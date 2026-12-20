@@ -1,8 +1,6 @@
 ---
 /*
- * The applications section of the home page (decision record 0026): a
- * gallery of browser captures in tabs, and four numbered reasons to build for
- * Xila (P01 to P04).
+ * The Clock source and the gallery start on the same application.
  *
  * The tab icons are the 48 pixel shortcut icons of the desk capture, which
  * the first screen already loads: each icon is a part of that image, so the
@@ -13,6 +11,12 @@ import Arrow from "./Arrow.astro";
 
 /* Position of each shortcut icon in public/screens/desk.webp. */
 const captures = [
+  {
+    id: "clock",
+    label: "Clock",
+    alt: "Clock shows the time and the date in UTC.",
+    icon: [264, 42],
+  },
   {
     id: "story-writer",
     label: "Story Writer",
@@ -26,12 +30,6 @@ const captures = [
     icon: [72, 42],
   },
   {
-    id: "clock",
-    label: "Clock",
-    alt: "Clock shows the time and the date in UTC.",
-    icon: [264, 42],
-  },
-  {
     id: "serpent",
     label: "Serpent",
     alt: "Serpent shows its board before the start of a game.",
@@ -39,32 +37,8 @@ const captures = [
   },
 ];
 
-const pillars = [
-  {
-    title: "Load applications from disk",
-    text: "Xila runs WebAssembly guests from its file system, apart from the firmware image.",
-    link: "WebAssembly runtime",
-    href: "/reference/wasm-runtime/",
-  },
-  {
-    title: "Choose a board",
-    text: "Use the USB shell on the Nano 33 BLE or the desktop on either WT32-SC01.",
-    link: "Supported hardware",
-    href: "/reference/supported-hardware/",
-  },
-  {
-    title: "Check the publisher",
-    text: "Before it installs a package, the package command checks the manifest signature and the hash of each file. A registry install also checks the chain from the root key.",
-    link: "Package management",
-    href: "/explanation/package-management/",
-  },
-  {
-    title: "Build on Rust",
-    text: "Xila is written in Rust. It keeps the kernel services apart from the board drivers and the applications.",
-    link: "Architecture",
-    href: "/explanation/architecture/",
-  },
-];
+// Applications ef5fa66e, executables/clock/src/interface.rs, lines 269-270.
+const source = "https://github.com/xila-project/applications/blob/ef5fa66e479bbb6e1f1b7e8f66d6a9966671f9e9/executables/clock/src/interface.rs#L269-L270";
 ---
 
 <section
@@ -73,37 +47,29 @@ const pillars = [
 >
   <div class="home-wrap home-section-layout">
     <div>
-      <p class="home-kicker">Applications / Why Xila</p>
-      <h2 id="home-applications-title">
-        <span class="home-pitch">A desktop with a bedtime story.</span><span
-          class="home-technical">Application runtime</span
-        >
-      </h2>
-      <p class="home-lead home-pitch">
-        Story Writer ships in the WT32-SC01 Plus image with a 260,000-parameter
-        language model. It writes fiction, so we kept it away from the test
-        results.
-      </p>
-      <p class="home-technical">
-        Story Writer · WT32-SC01 Plus image and browser · 260,000 parameters
-      </p>
+      <p class="home-kicker">Application development / Rust</p>
+      <h2 id="home-applications-title">How Clock opens a window</h2>
     </div>
     <div class="home-applications-grid">
-      <ol class="home-pillars">
-        {
-          pillars.map((pillar, index) => (
-            <li>
-              <p class="home-pillar-number">P0{index + 1}</p>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.text}</p>
-              <a class="home-line" href={pillar.href}>
-                {pillar.link}
-                <Arrow />
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+      <div class="home-example">
+        <p class="home-lead">
+          Clock runs as a WebAssembly guest. It asks Xila to draw its
+          interface through the LVGL graphics bindings.
+        </p>
+        <p>
+          Clock checks the host API version and the graphics features
+          before it requests a window.
+        </p>
+        <pre><code>{`require_graphics(GUEST_MINIMUM_MINOR, FEATURE_GRAPHICS)?;
+let window = window_create()?;`}</code></pre>
+        <a class="home-line" href={source}>Read the Clock source<Arrow /></a>
+        <p>
+          Build for <code>wasm32-wasip1</code> and package the executable
+          with its desktop shortcut. The first application tutorial takes you
+          from a button in Rust to a signed package on Linux.
+        </p>
+        <a class="home-line" href="/tutorials/first-application/">Build your first application<Arrow /></a>
+      </div>
       <div class="home-gallery home-pitch">
         <div class="home-gallery-scope">
           <span>Browser captures</span>
@@ -156,56 +122,27 @@ const pillars = [
 <style>
   .home-applications-grid {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 1fr) minmax(540px, 1fr);
     align-items: start;
     gap: clamp(24px, 4vw, 64px);
   }
 
-  /* Each reason starts on the left edge: number, heading, text, link. */
-  .home-pillars {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .home-example .home-lead {
+    margin-top: 0;
   }
 
-  .home-pillars li {
-    margin: 0;
-    padding-block: 20px;
-    border-top: 1px solid var(--border);
+  .home-example pre {
+    margin: 24px 0 0;
+    padding: 20px;
+    background: var(--background);
+    border-left: 3px solid var(--xila-signal);
+    font: 400 var(--xila-text-small) / 1.8 var(--sl-font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
-  .home-pillars li:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .home-pillars li:last-child {
-    padding-bottom: 0;
-  }
-
-  .home-pillar-number {
-    margin: 0 0 6px;
-    color: var(--xila-signal-text);
-    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
-  }
-
-  h3 {
-    margin: 0;
-    color: var(--foreground);
-    font-size: clamp(18px, 1.52vw, 22px);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .home-pillars p:not(.home-pillar-number) {
-    margin-top: 6px;
-  }
-
-  .home-pillars .home-line {
-    min-height: 40px;
-    margin-top: 4px;
-    font-size: var(--xila-text-small);
+  .home-example a + p {
+    margin-top: 24px;
   }
 
   .home-gallery {
@@ -278,7 +215,7 @@ const pillars = [
 
   /*
    * Below 1024 pixels the gallery comes first and takes the whole width, so
-   * the captures stay large next to the text of the reasons.
+   * the captures stay large next to the source.
    */
   @media (max-width: 1023px) {
     .home-applications-grid {
@@ -297,38 +234,10 @@ const pillars = [
       padding: 0 8px 4px;
       border-radius: 0;
     }
-
-    .home-pillars li {
-      padding-block: 12px;
-    }
-
-    .home-pillars p:not(.home-pillar-number) {
-      font-size: 15px;
-      line-height: 1.5;
-    }
   }
 
-  /* Datasheet mode hides the gallery: the reasons take the whole width. */
   :global(:root[data-datasheet="on"]) .home-applications-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (min-width: 720px) {
-    :global(:root[data-datasheet="on"]) .home-pillars {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 32px;
-    }
-
-    :global(:root[data-datasheet="on"]) .home-pillars li {
-      padding-block: 16px;
-      border-top: 1px solid var(--border);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    :global(:root[data-datasheet="on"]) .home-pillars {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
   }
 </style>
 
