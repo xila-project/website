@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import {
+  checkCodeReference,
+  SOURCE_REPOSITORY_NAMES,
+} from "../scripts/source-checkouts.mjs";
+
+// Decision record 0036: the architecture schematic draws every block and step
+// from one data file, so the file must stay consistent and point to real code.
+const websiteRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const model = JSON.parse(
+  fs.readFileSync(path.join(websiteRoot, "src/data/architecture.json"), "utf8"),
+);
+
+const layerIds = new Set(model.layers.map((layer) => layer.id));
+const nodeIds = new Set(model.nodes.map((node) => node.id));
+
+function documentationPageExists(route) {
+  const base = path.join(
+    websiteRoot,
+    "src/content/docs",
+    route.replace(/^\/|\/$/g, ""),
+  );
+  return [".md", ".mdx", "/index.md", "/index.mdx"].some((suffix) =>
+    fs.existsSync(base + suffix),
+  );
+}
+
+test("identifiers are unique and every reference resolves", () => {
+  assert.equal(layerIds.size, model.layers.length, "duplicate layer");
+  assert.equal(nodeIds.size, model.nodes.length, "duplicate node");
+  for (const node of model.nodes) {
+    assert.ok(
+      layerIds.has(node.layer),
+      `${node.id}: unknown layer ${node.layer}`,
+    );
+  }
+  for (const edge of model.edges) {
+    assert.ok(nodeIds.has(edge.from), `edge from unknown node ${edge.from}`);
+    assert.ok(nodeIds.has(edge.to), `edge to unknown node ${edge.to}`);
+  }
+  const flowIds = new Set();
+  for (const flow of model.flows) {
+    assert.ok(!flowIds.has(flow.id), `duplicate flow ${flow.id}`);
+    flowIds.add(flow.id);
+    assert.ok(flow.steps.length > 1, `${flow.id}: a flow needs two steps`);
+    for (const step of flow.steps) {
+      assert.ok(
+        nodeIds.has(step.node),
+        `${flow.id}: unknown node ${step.node}`,
+      );
+      assert.ok(step.text.trim(), `${flow.id}: empty step text`);
+    }
+  }
+});
+
+test("every layer holds a node and every node has a description and a link", () => {
+  for (const layer of model.layers) {
+    assert.ok(
+      model.nodes.some((node) => node.layer === layer.id),
+      `empty layer ${layer.id}`,
+    );
+  }
+  for (const node of model.nodes) {
+    assert.ok(node.label.trim(), `${node.id}: empty label`);
+    assert.ok(node.description.trim(), `${node.id}: empty description`);
+    assert.ok(node.path || node.documentation, `${node.id}: no source or page`);
+    if (node.path) {
+      assert.ok(
+        SOURCE_REPOSITORY_NAMES.includes(node.repository),
+        `${node.id}: unknown repository ${node.repository}`,
+      );
+    }
+    if (node.feature) {
+      assert.ok(
+        node.feature.name && node.feature.package,
+        `${node.id}: feature`,
+      );
+    }
+  }
+});
+
+test("every documentation link names a page of the site", () => {
+  for (const node of model.nodes) {
+    if (!node.documentation) continue;
+    assert.match(node.documentation, /^\/.+\/$/, `${node.id}: route form`);
+    assert.ok(
+      documentationPageExists(node.documentation),
+      `${node.id}: missing page ${node.documentation}`,
+    );
+  }
+});
+
+// Without checkouts, local runs skip this check, as `npm run docs:validate`
+// does. CI checks out the five repositories and sets
+// XILA_STRICT_SOURCE_REFERENCES, so a missing path fails the pull request.
+test("every source path exists in its repository", () => {
+  const references = model.nodes
+    .filter((node) => node.path)
+    .map((node) => [node.repository, node.path, node.id]);
+  for (const source of model.sources) {
+    const [repository, ...rest] = source.split("/");
+    if (SOURCE_REPOSITORY_NAMES.includes(repository)) {
+      references.push([repository, rest.join("/"), `source ${source}`]);
+    }
+  }
+  for (const [repository, sourcePath, owner] of references) {
+    const result = checkCodeReference(repository, sourcePath, { websiteRoot });
+    assert.notEqual(result.status, "error", `${owner}: ${result.message}`);
+  }
+});
+
+test("the text uses no em or en dash", () => {
+  const text = fs.readFileSync(
+    path.join(websiteRoot, "src/data/architecture.json"),
+    "utf8",
+  );
+  assert.doesNotMatch(text, /[\u2013\u2014]/);
+});
