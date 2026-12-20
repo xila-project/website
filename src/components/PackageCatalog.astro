@@ -323,10 +323,13 @@ const buildDate = new Date().toISOString().slice(0, 10);
       return known?.version === pkg.latestVersion ? known.size : undefined;
     };
 
-    // The icon that the desk shows for the package, or a neutral icon with
-    // the first two letters of the last part of the identifier.
-    const createPackageIcon = (name: string) => {
-      const known = packageIcons[name];
+    // The icon that the desk shows for the package: the icon of the catalog
+    // (from the presentation document of the latest version), else the icon
+    // that the build copied, else a neutral icon with the first two letters
+    // of the last part of the identifier.
+    const createPackageIcon = (pkg: CatalogPackage) => {
+      const name = pkg.name;
+      const known = pkg.icon ?? packageIcons[name];
       const lastPart = name.slice(name.lastIndexOf(".") + 1);
       const icon = createElement(
         "span",
@@ -446,7 +449,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const titleLink = createElement("a", "package-card-title", pkg.name);
       titleLink.dataset.packageName = pkg.name;
       followLink(titleLink, pkg);
-      header.append(createPackageIcon(pkg.name), titleLink);
+      header.append(createPackageIcon(pkg), titleLink);
 
       const summary = createElement(
         "p",
@@ -791,7 +794,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const title = createElement("h2", "detail-title", pkg.name);
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
-      titleRow.append(createPackageIcon(pkg.name), title);
+      titleRow.append(createPackageIcon(pkg), title);
       titleWrap.append(titleRow);
 
       const versionPill = createElement(

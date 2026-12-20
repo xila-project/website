@@ -1,3 +1,5 @@
+import { isPresentationPath, parseIcon } from "./package-presentation.mjs";
+
 export const DEFAULT_REGISTRY_URL = "https://registry.xila.dev";
 export const DEFAULT_FETCH_CONCURRENCY = 6;
 // Top-level registry catalog summary read by the package list view.
@@ -362,6 +364,22 @@ export function parseCatalogPackage(raw) {
   if (!isValidEntryPath(raw.entry_path)) {
     throw new Error(`Catalog package ${raw.name} has an invalid entry_path.`);
   }
+  // Optional fields of package_manager decision record 0027: the path of the
+  // presentation document of the latest version and its desk icon.
+  const presentationPath = raw.presentation_path ?? null;
+  if (presentationPath !== null && !isPresentationPath(presentationPath)) {
+    throw new Error(
+      `Catalog package ${raw.name} has an invalid presentation_path.`,
+    );
+  }
+  let icon = null;
+  if (raw.icon !== undefined && raw.icon !== null) {
+    try {
+      icon = parseIcon(raw.icon);
+    } catch {
+      throw new Error(`Catalog package ${raw.name} has an invalid icon.`);
+    }
+  }
 
   return {
     name: raw.name,
@@ -375,6 +393,8 @@ export function parseCatalogPackage(raw) {
     latestVersion: raw.latest_version,
     versions: [...raw.versions],
     entryPath: raw.entry_path,
+    presentationPath,
+    icon,
   };
 }
 
