@@ -22,7 +22,6 @@ const targets = [
   <div class="home-wrap spread">
     <div>
       <div class="identity">
-        <p class="home-kicker">Xila / Embedded operating system</p>
         <DatasheetSwitch placement="page" />
       </div>
       <h1 id="_top" data-page-title>Install and update signed applications on a microcontroller <span>without reflashing the firmware.</span></h1>
@@ -192,8 +191,8 @@ const targets = [
   @media (min-width: 900px) { :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); } }
   .home-hero .spread { grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 2%; align-items: center; }
   .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
-  .identity { justify-content: space-between; margin-bottom: 30px; }
-  .identity p, pre, dl, dd { margin: 0; }
+  .identity { justify-content: flex-end; margin-bottom: 30px; }
+  pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
   h1 { margin: 0; font-size: clamp(38px, 4.23vw, 65px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
   h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
@@ -235,7 +234,6 @@ const targets = [
     .home-hero { padding-block: 26px; }
     .home-hero .actions { margin-top: 20px; gap: 6px 16px; }
     .home-hero .spread { gap: 16px; }
-    .home-hero .identity p { font-size: 13px; }
     .identity { margin-bottom: 20px; gap: 4px; }
     .caption { font-size: 13px; }
 
