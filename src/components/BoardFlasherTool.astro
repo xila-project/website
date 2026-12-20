@@ -1,0 +1,469 @@
+---
+import BoardFlasher from "./BoardFlasher.astro";
+import { LOCAL_TAG, readStagedRelease } from "../../scripts/board-release.mjs";
+import {
+  findBoard,
+  firstAvailableBoard,
+  targetTree,
+} from "../../scripts/board-targets.mjs";
+
+// The board flasher as a device tool (decision record 0033): the targets in
+// the order of a Rust target triple (architecture, chip, board) in a side
+// panel, and the panel of the selected target in the main area. Every target
+// of scripts/board-targets.mjs is in the tree. Only the boards with staged
+// release files get actions.
+const release = readStagedRelease();
+const tree = targetTree(release?.boards ?? []);
+const selected =
+  firstAvailableBoard(tree) ?? tree[0].chips[0].boards[0].identifier;
+const releaseUrl =
+  release && release.tag !== LOCAL_TAG
+    ? `https://github.com/${release.repository}/releases/tag/${release.tag}`
+    : undefined;
+
+// The selected target in one line, for the summary of the folded tree.
+const summary = (identifier: string) => {
+  const board = findBoard(identifier)!;
+  const architecture = tree.find(
+    (entry) => entry.identifier === board.architecture,
+  )!;
+  const chip = architecture.chips.find(
+    (entry) => entry.identifier === board.chip,
+  )!;
+  return `${architecture.name} / ${chip.name} / ${board.name}`;
+};
+const targets = tree.flatMap((architecture) =>
+  architecture.chips.flatMap((chip) => chip.boards),
+);
+---
+
+<div class="flasher not-content" data-flasher-tool data-selected={selected}>
+  <div class="flasher-body">
+    <details class="flasher-picker" open data-picker>
+      <summary>
+        <span class="flasher-label">Target</span>
+        <span data-summary>{summary(selected)}</span>
+      </summary>
+      <fieldset class="flasher-targets">
+        <legend class="flasher-label">Target</legend>
+        {
+          tree.map((architecture) => (
+            <div
+              class="flasher-architecture"
+              role="group"
+              aria-labelledby={`flasher-architecture-${architecture.identifier}`}
+            >
+              <p
+                class="flasher-architecture-name"
+                id={`flasher-architecture-${architecture.identifier}`}
+              >
+                {architecture.name}
+              </p>
+              {architecture.chips.map((chip) => (
+                <div
+                  class="flasher-chip-group"
+                  role="group"
+                  aria-labelledby={`flasher-chip-${chip.identifier}`}
+                  data-chip={chip.identifier}
+                >
+                  <p class="flasher-chip-name" id={`flasher-chip-${chip.identifier}`}>
+                    {chip.name}
+                  </p>
+                  <code class="flasher-triple">{chip.rustTarget}</code>
+                  {chip.boards.map((board) => (
+                    <label class="flasher-board" data-available={board.available}>
+                      <input
+                        type="radio"
+                        name="flasher-target"
+                        value={board.identifier}
+                        checked={board.identifier === selected}
+                        data-summary={summary(board.identifier)}
+                        data-name={board.name}
+                      />
+                      <span>{board.name}</span>
+                      {!board.available && (
+                        <span class="flasher-unavailable">Not in this release</span>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </fieldset>
+    </details>
+
+    <div class="flasher-main">
+      {
+        targets.map((board) => (
+          <BoardFlasher board={board.identifier} selected={selected} />
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="flasher-release">
+    <p>
+      <span class="flasher-label">Release</span>
+      {
+        !release ? (
+          "none in this build of the site"
+        ) : releaseUrl ? (
+          <a href={releaseUrl}>{release.tag}</a>
+        ) : (
+          "local files staged with XILA_BOARD_RELEASE_DIRECTORY, not a release"
+        )
+      }
+      {release?.development && <span class="flasher-chip">Development build</span>}
+      {release && <span class="flasher-label">SHA-256 of each file checked before it writes</span>}
+    </p>
+    {
+      release?.development && (
+        <p>
+          The development release workflow published these files from the
+          main branch of Platforms
+          {release.commit && <>, commit <code>{release.commit}</code></>}. It is
+          not a release: its behavior may change.
+        </p>
+      )
+    }
+    <noscript>
+      <p>The flasher needs JavaScript. Use the command-line method linked above.</p>
+    </noscript>
+  </div>
+</div>
+
+<script>
+  // The selection of the target. The radio buttons hold the choice, so the
+  // tree works with the keyboard as one radio group. The selection shows the
+  // panel of the target, sets the fragment of the URL for links, and stores
+  // the board name under the key of the board tabs of the installation
+  // guide, so the two pages keep the same board.
+  const STORAGE_KEY = "starlight-synced-tabs__board";
+  const root = document.querySelector<HTMLElement>("[data-flasher-tool]");
+  if (root) {
+    const radios = [
+      ...root.querySelectorAll<HTMLInputElement>('input[name="flasher-target"]'),
+    ];
+    const summary = root.querySelector<HTMLElement>("span[data-summary]")!;
+    // The tree stays open in its side panel on wide screens. On narrow
+    // screens it folds under the selected target, so the actions stay near
+    // the top of the tool.
+    const picker = root.querySelector<HTMLDetailsElement>("[data-picker]")!;
+    const wide = matchMedia("(min-width: 60rem)");
+    const fold = () => (picker.open = wide.matches);
+    wide.addEventListener("change", fold);
+    fold();
+
+    const select = (radio: HTMLInputElement, remember: boolean) => {
+      radio.checked = true;
+      root.dataset.selected = radio.value;
+      summary.textContent = radio.dataset.summary ?? "";
+      for (const panel of root.querySelectorAll<HTMLElement>("[data-target]"))
+        panel.hidden = panel.dataset.target !== radio.value;
+      if (remember) {
+        history.replaceState(null, "", `#${radio.value}`);
+        try {
+          localStorage.setItem(STORAGE_KEY, radio.dataset.name ?? "");
+        } catch {
+          // The selection works when storage is unavailable.
+        }
+      }
+      root.dispatchEvent(new CustomEvent("flasher-select"));
+    };
+
+    // A choice with the pointer folds the tree on narrow screens. A choice
+    // with the arrow keys keeps it open, so the focus stays visible.
+    let pointer = false;
+    picker.addEventListener("pointerdown", () => (pointer = true));
+    for (const radio of radios)
+      radio.addEventListener("change", () => {
+        select(radio, true);
+        if (pointer) fold();
+        pointer = false;
+      });
+
+    // A fragment such as #wt32-sc01-plus selects its target. Otherwise the
+    // board of the installation guide does, when it has release files.
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Keep the default target.
+    }
+    const fragment = decodeURIComponent(location.hash.slice(1));
+    const initial =
+      radios.find((radio) => radio.value === fragment) ??
+      radios.find(
+        (radio) =>
+          radio.dataset.name === stored &&
+          radio.closest("[data-available='true']"),
+      );
+    if (initial) select(initial, false);
+  }
+</script>
+
+<style>
+  /*
+   * The tool in the "Signal paths" look (decision record 0023): one frame,
+   * the target tree in a side panel on wide screens and folded above the
+   * panel of the target on narrow screens.
+   */
+  .flasher {
+    margin-block: 1.25rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+    background: var(--background);
+  }
+
+  .flasher p {
+    margin: 0;
+  }
+
+  .flasher :global(.flasher-label),
+  .flasher legend {
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+  }
+
+  .flasher a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--xila-signal);
+    text-underline-offset: 0.2em;
+  }
+
+  .flasher-chip,
+  .flasher-unavailable {
+    padding: 0 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-small);
+    color: var(--muted-foreground);
+    font: 400 0.75rem / 1.5 var(--sl-font-mono);
+  }
+
+  .flasher-body {
+    display: grid;
+  }
+
+  .flasher-picker {
+    min-width: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* The summary names the selected target when the tree is folded. */
+  .flasher-picker summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.75rem 1.25rem;
+    color: var(--foreground);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .flasher-picker summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .flasher-picker summary::after {
+    content: "Change";
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .flasher-picker[open] summary::after {
+    content: "Close";
+  }
+
+  .flasher-picker summary:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -2px;
+  }
+
+  .flasher-targets {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
+    margin: 0;
+    padding: 0 1.25rem 1.25rem;
+    border: 0;
+  }
+
+  /* The summary names the tree on narrow screens; the legend stays for
+     assistive technology. */
+  .flasher-targets legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .flasher-architecture {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .flasher-architecture-name {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .flasher-chip-group {
+    display: grid;
+    gap: 0.125rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .flasher-chip-name {
+    color: var(--foreground);
+    font-size: var(--xila-text-small);
+    font-weight: 600;
+  }
+
+  .flasher-triple {
+    padding: 0;
+    background: none;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* The mark, then the name; the release note goes under the name. */
+  .flasher-board {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.125rem 0.625rem;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--xila-radius-control);
+    color: var(--foreground);
+    font-size: var(--xila-text-small);
+    cursor: pointer;
+    transition:
+      border-color var(--xila-duration) var(--xila-ease),
+      background-color var(--xila-duration) var(--xila-ease);
+  }
+
+  .flasher-board[data-available="false"] {
+    color: var(--muted-foreground);
+  }
+
+  .flasher-board:hover {
+    background: var(--muted);
+  }
+
+  /* The square mark of the board choice (decision record 0019), filled for
+     the selected target. */
+  .flasher-board input {
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: 0;
+    border: 1.5px solid var(--muted-foreground);
+    border-radius: 0;
+  }
+
+  .flasher-board input:checked {
+    border-color: var(--foreground);
+    background: var(--foreground);
+  }
+
+  .flasher-board:has(input:checked) {
+    border-color: var(--foreground);
+    box-shadow: inset 3px 0 0 var(--xila-signal);
+    font-weight: 600;
+  }
+
+  .flasher-board:has(input:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .flasher-board:has(input:disabled) {
+    cursor: not-allowed;
+  }
+
+  .flasher-unavailable {
+    grid-column: 2;
+    justify-self: start;
+    font-weight: 400;
+  }
+
+  .flasher-main {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    min-width: 0;
+    padding: 1.25rem;
+  }
+
+  .flasher-release {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.55;
+  }
+
+  .flasher-release p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    overflow-wrap: anywhere;
+    font-family: var(--sl-font-mono);
+  }
+
+  .flasher-release code {
+    color: var(--foreground);
+  }
+
+  /* The target tree takes a side panel on wide screens. */
+  @media (min-width: 60rem) {
+    .flasher-body {
+      grid-template-columns: 17rem minmax(0, 1fr);
+    }
+
+    .flasher-picker {
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--border);
+    }
+
+    .flasher-picker summary {
+      display: none;
+    }
+
+    .flasher-targets {
+      padding-top: 1.25rem;
+    }
+
+    .flasher-targets legend {
+      position: static;
+      float: left;
+      width: 100%;
+      height: auto;
+      clip-path: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flasher-board {
+      transition: none;
+    }
+  }
+</style>
