@@ -1,6 +1,6 @@
 # 0033. Select the flasher target by architecture, chip and board
 
-- Status: Accepted
+- Status: Accepted, with the picker superseded by 0045
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/289)
 - Crates: none

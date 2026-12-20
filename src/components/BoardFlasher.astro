@@ -7,7 +7,7 @@ import { findBoard } from "../../scripts/board-targets.mjs";
 // The panel of one target of the flasher (BoardFlasherTool.astro): its card
 // and its two actions. The script of FlasherDevice.astro runs the actions.
 // BoardFlasherTool.astro renders the panels of the boards with staged files
-// only: a board without files cannot be selected (decision record 0041).
+// only: a board without files cannot be selected (decision record 0045).
 const { board, selected } = Astro.props;
 const description = findBoard(board);
 if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
