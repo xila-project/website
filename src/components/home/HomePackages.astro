@@ -8,6 +8,7 @@
  * package_manager (`crates/verification/README.md`), which the registry
  * requires for every key (`package_policy` of `root.json`).
  */
+import { TILE_MERGE_CHECK } from "../../data/hardware";
 import Arrow from "./Arrow.astro";
 import { registrySummary } from "../../data/registry-summary";
 
@@ -24,7 +25,7 @@ const chain = [
   },
   {
     title: "Registry entry",
-    text: "It pins the archive URL, size and SHA-256 digest, and the package key.",
+    text: "It pins the archive URL, size and SHA-256 digest, and the package key with its generation.",
   },
   {
     title: "Package key",
@@ -50,16 +51,15 @@ const chain = [
       <div>
         <p class="home-kicker">Package verification</p>
         <h2 id="home-packages-title">
-          <span class="home-pitch">Even Clock needs a signature.</span><span
+          <span class="home-pitch">Who can publish an update?</span><span
             class="home-technical">Registry verification</span
           >
         </h2>
-        <p class="home-lead home-pitch">
-          The signature alone takes 7,921 bytes. That is a lot of paperwork to
-          tell the time.
+        <p class="home-lead">
+          Each registry entry pins a key for that package. To change it, the
+          publisher needs a rotation record signed by the previous key.
         </p>
-        <p class="home-technical">Signature size · 7,921 bytes</p>
-        <p class="home-suite">Ed25519 + SLH-DSA-SHA2-128s</p>
+        <p class="home-suite">Ed25519 + SLH-DSA-SHA2-128s · 7,921 bytes</p>
         <a class="home-line" href="/packages/">
           {
             registry
@@ -85,18 +85,12 @@ const chain = [
       </figure>
     </div>
     <p class="home-note">
-      So far, a board has run only the last two checks of this chain: the
-      package signature and the file hashes. On 9 December 2026, on a WT32-SC01
-      with Platforms 75cd32d, the package command installed a local archive with
-      a pinned hybrid key: the signature check took 183.6 ms (<a
-        href="https://github.com/xila-project/package_manager/issues/123"
-        >package_manager issue 123</a
-      >). The full chain runs in an install from the registry, which no board
-      has run yet, and the HTTPS client of the boards does not verify server
-      certificates yet (<a
-        href="https://github.com/xila-project/platforms/issues/186"
-        >Platforms issue 186</a
-      >).
+      On 9 December 2026, a WT32-SC01 running Platforms 75cd32d installed a
+      local copy of Tile Merge with a pinned hybrid key. The signature check
+      averaged {TILE_MERGE_CHECK} over two runs. This test covered the manifest
+      signature and file hashes. It did not contact the registry.
+      <a href="https://github.com/xila-project/package_manager/issues/123"
+        >Read the measurements</a>.
     </p>
   </div>
 </section>
