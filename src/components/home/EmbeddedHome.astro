@@ -49,6 +49,29 @@ const targets = [
   </div>
 </section>
 
+<section id="inference" class="home-section home-ink not-content" aria-labelledby="inference-heading">
+  <div class="home-wrap">
+    <div class="home-spread">
+      <h2 id="inference-heading"><strong>AI inference</strong> on a microcontroller.</h2>
+      <a class="home-line" href={DEMONSTRATION_PAGE}>Try it in your browser <Arrow /></a>
+    </div>
+    <div class="models">
+      <div>
+        <h3>Digits</h3>
+        <p>Draw a digit. The neural network built into Digits classifies it offline. Digits shows the inference time and any backends the device reports.</p>
+        <div class="home-pitch"><Screen src="/screens/digits.webp" alt="Digits gives the highest score to the number 3 in the browser." maximumScale={1} /></div>
+      </div>
+      <div>
+        <h3>Story Writer</h3>
+        <p>On a board with PSRAM, stories260K completes your story one token at a time. The language model has <strong>260,000 parameters</strong> and was trained on TinyStories.</p>
+        <div class="home-pitch"><Screen src="/screens/story-writer.webp" alt="Story Writer continues the prompt Once upon a time in the browser." maximumScale={1} /></div>
+      </div>
+    </div>
+    <p class="home-pitch">Both screens show timings from the browser runtime.</p>
+    <p>Any WebAssembly application can use Xila’s neural network device on supported boards. Write a model to the loader at <code>/devices/nn/cpu</code>. Send <code>LOAD</code> to prepare it and <code>COMPUTE</code> to run it. Nanoglia uses accelerated <code>esp-nn</code> or <code>cmsis-nn</code> kernels where available and falls back to portable Rust kernels.</p>
+  </div>
+</section>
+
 <section class="home-section home-paper not-content" aria-labelledby="keys">
   <div class="home-wrap spread">
     <div>
@@ -150,6 +173,15 @@ const targets = [
   .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
   .home-hero { display: grid; align-items: center; padding-block: clamp(44px, 5vw, 80px); }
   #startup .spread, #browser .spread { align-items: center; }
+  #inference { padding-block: 64px; }
+  #inference h2 { max-width: none; }
+  .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 6%; margin-top: 32px; }
+  .models > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; border-top: 1px solid var(--border); }
+  .models h3 { margin: 20px 0 0; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.04em; }
+  .models p:not(.home-kicker) { margin: 0; }
+  #inference .home-wrap > p { max-width: none; }
+  #inference p.home-pitch { color: var(--muted-foreground); font: 14px/1.5 var(--sl-font-mono); text-align: center; }
+  @media (max-width: 760px) { .models { grid-template-columns: minmax(0, 1fr); } }
   #how-it-works { padding-bottom: 0; }
   #how-it-works > div > p { max-width: 76ch; }
   #how-it-works :global(.schematic-legend) { display: block; max-width: none; }

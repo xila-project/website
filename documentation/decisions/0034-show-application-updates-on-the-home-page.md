@@ -24,6 +24,10 @@ Explain key rotation, the signature policy and recovery after a power failure.
 Tag the registry download on boards as coming soon until default firmware
 includes verified HTTPS (xila-project/platforms#432).
 
+Show Digits and Story Writer together. Both load their own models through
+the same neural network device. Identify browser timings at the captures
+so readers can distinguish them from measurements on a board.
+
 Embed the schematic of record 0036 at the full content width.
 Use the same model, controls and three flows. Keep keyboard instructions and
 board requirements in the schematic guide. Link the guide and the architecture
