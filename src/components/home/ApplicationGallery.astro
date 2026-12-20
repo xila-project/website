@@ -11,7 +11,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   <div class="home-wrap">
     <div class="home-spread">
       <div>
-        <p class="home-kicker">Application gallery / Browser captures</p>
+        <p class="home-kicker">07 / Application gallery</p>
         <h2 id="gallery-title">What can an application do?</h2>
       </div>
       <div class="controls home-script" data-gallery-controls>
@@ -21,12 +21,12 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
     </div>
     <a class="skip" href="#browser">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
-      {examples.map(([file, title, description, runtime = "WebAssembly"]) => (
+      {examples.map(([file, title, description, origin]) => (
         <li>
           <div class="home-pitch">
             <Screen src={`/screens/${file}.webp`} alt={title + " in the browser example"} maximumScale={1} />
           </div>
-          <small>{runtime}</small>
+          <small>{typeof origin === "number" ? `WebAssembly / ${origin.toLocaleString("en-US")}-byte archive` : origin}</small>
           <a class="home-line" href={source + file.replaceAll("-", "_")}>{title} <Arrow /></a>
           <p>{description}</p>
         </li>
@@ -67,7 +67,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
   .skip { color: inherit; }
   button { width: 52px; height: 52px; color: var(--foreground); border: 1px solid var(--border); background: transparent; cursor: pointer; }
-  button:first-child { transform: rotate(180deg); }
+  button:first-child :global(svg) { transform: rotate(180deg); }
   button[aria-disabled="true"] { opacity: .42; cursor: default; }
   button[aria-disabled="false"]:hover { background: var(--muted); }
   :focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }

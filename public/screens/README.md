@@ -19,7 +19,6 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `terminal.webp`     | Terminal listing the entries of `/devices`                                    |
 | `activity.webp`     | Activity with the uptime, the tasks, the memory in use and the processor load |
 | `clock.webp`        | Clock with the time and the date in UTC                                       |
-| `serpent.webp`      | Serpent before the start of a game                                            |
 
 The values on these screens (memory, time, token rate) are values of the browser demonstration at capture time. They are not measurements on a board.
 
@@ -41,8 +40,11 @@ The deployment record identifies the revision.
 - `digits.webp` shows a handwritten 3. The displayed score applies to that drawing only.
 - `synth.webp` shows the keyboard after audio was enabled.
 - `pixel-painter.webp` shows a drawing made with the brush.
-- `file-manager.webp` shows the root directory. `text-editor.webp` shows an empty document.
+- `file-manager.webp` shows the root directory.
 - `tile-merge.webp` shows a game in progress. `weather.webp` shows a search for Paris.
 
 At 15:10 a local browser build of [Platforms 0189913](https://github.com/xila-project/platforms/commit/01899139961e99171d22346d46dde0ec25435c32) used the same browser disk image.
 `hardware-lab.webp` shows the [Hardware Lab guest](https://github.com/xila-project/applications/tree/ef5fa66e479bbb6e1f1b7e8f66d6a9966671f9e9/executables/hardware_lab) in developer mode. It queried the virtual pin without changing it.
+
+From 16:04 to 16:08 the published browser example ran [Platforms 6493f88](https://github.com/xila-project/platforms/commit/6493f883447ba1373727df62f077bfacdf575d1a). The deployment record identifies the revision.
+`serpent.webp` shows a game in progress at score 4. `text-editor.webp` shows four typed lines in an unsaved document.
