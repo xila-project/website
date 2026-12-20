@@ -7,11 +7,17 @@
  * downloads the README with a check of its size and SHA-256.
  */
 
+const REQUEST_TIMEOUT_MILLISECONDS = 15_000;
+const MAXIMUM_PRESENTATION_BYTES = 1024;
+const PRESENTATION_SCHEMA =
+  "https://raw.githubusercontent.com/xila-project/package_manager/main/schemas/package-presentation.schema.json";
+
 /** Largest README that a presentation document can pin. */
 export const MAXIMUM_README_BYTES = 32 * 1024;
 const MAXIMUM_URL_BYTES = 256;
 const MAXIMUM_ICON_CHARACTERS = 8;
-const PACKAGE_NAME_RE = /^[a-z0-9_-]{1,63}(?:\.[a-z0-9_-]{1,63}){2,}$/;
+const PACKAGE_NAME_RE =
+  /^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?){2,}$/;
 const PACKAGE_VERSION_RE = /^[A-Za-z0-9.+-]{1,64}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const REVISION_RE = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -21,47 +27,64 @@ export const PRESENTATION_PATH_RE =
   /^presentation\/[a-z0-9_-]+(?:\/[a-z0-9_-]+){2,}\/[A-Za-z0-9.+-]{1,64}\.json$/;
 export const MAXIMUM_PRESENTATION_PATH_LENGTH = 512;
 
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function hasOnlyFields(value, fields) {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).every((key) => fields.includes(key))
+  );
 }
 
-/** Index of the path segment of `url` that is a full commit identifier. */
+/** The commit follows the owner and repository in a pinned URL. */
 export function revisionSegment(url) {
-  return url.pathname
-    .split("/")
-    .findIndex((segment) => REVISION_RE.test(segment));
+  return REVISION_RE.test(url.pathname.split("/")[3]) ? 3 : -1;
 }
 
-/**
- * Check a README URL with the rules of xila-package: HTTPS, at most 256
- * bytes, no query, fragment or backslash, and one path segment that is a
- * full commit identifier.
- */
+/** Check the literal path before URL parsing can remove dot segments. */
 export function isPinnedReadmeUrl(value) {
   if (
     typeof value !== "string" ||
-    new TextEncoder().encode(value).length > MAXIMUM_URL_BYTES ||
-    /[?#\\\s]/.test(value) ||
+    value.length > MAXIMUM_URL_BYTES ||
     !value.startsWith("https://")
   ) {
     return false;
   }
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      url.hostname !== "" &&
-      revisionSegment(url) > 0
-    );
-  } catch {
-    return false;
-  }
+  const [host, ...path] = value.slice("https://".length).split("/");
+  // The format permits only ASCII, so the length in bytes equals the string length.
+  return (
+    /^[a-z0-9.-]+$/.test(host) &&
+    path.length >= 4 &&
+    REVISION_RE.test(path[2]) &&
+    path.every(
+      (segment) =>
+        segment !== "." &&
+        segment !== ".." &&
+        /^[A-Za-z0-9._~!$&'()*+,;=:@-]+$/.test(segment),
+    ) &&
+    URL.canParse(value) &&
+    new URL(value).hostname === host
+  );
+}
+
+/** Select the text with the higher contrast from the relative luminance. */
+export function iconTextColor(color) {
+  const [red, green, blue] = [1, 3, 5].map((offset) => {
+    const channel = Number.parseInt(color.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
+    ? "black"
+    : "white";
 }
 
 /** Parse a desk icon: 1 to 8 characters and an RGB color, as `#rrggbb`. */
 export function parseIcon(raw) {
   if (
-    !isRecord(raw) ||
+    !hasOnlyFields(raw, ["text", "color"]) ||
     typeof raw.text !== "string" ||
     raw.text.trim() === "" ||
     [...raw.text].length > MAXIMUM_ICON_CHARACTERS ||
@@ -94,11 +117,23 @@ export function isPresentationPath(value) {
  * and version that the catalog names; the document must match them.
  */
 export function parsePresentation(raw, expected = {}) {
-  if (!isRecord(raw) || raw.format_version !== 1) {
+  if (
+    !hasOnlyFields(raw, [
+      "$schema",
+      "format_version",
+      "name",
+      "version",
+      "readme",
+      "icon",
+    ]) ||
+    (raw.$schema != null && raw.$schema !== PRESENTATION_SCHEMA) ||
+    raw.format_version !== 1
+  ) {
     throw new Error("Unsupported presentation document.");
   }
   if (
     typeof raw.name !== "string" ||
+    raw.name.length > 96 ||
     !PACKAGE_NAME_RE.test(raw.name) ||
     typeof raw.version !== "string" ||
     !PACKAGE_VERSION_RE.test(raw.version)
@@ -113,7 +148,13 @@ export function parsePresentation(raw, expected = {}) {
   }
   let readme = null;
   if (raw.readme !== undefined && raw.readme !== null) {
-    const { url, size, sha256 } = isRecord(raw.readme) ? raw.readme : {};
+    const { url, size, sha256 } = hasOnlyFields(raw.readme, [
+      "url",
+      "size",
+      "sha256",
+    ])
+      ? raw.readme
+      : {};
     if (
       !isPinnedReadmeUrl(url) ||
       !Number.isInteger(size) ||
@@ -153,36 +194,37 @@ export async function fetchPresentation({
       `Failed to fetch the presentation document: ${error.message}`,
     );
   }
-  return parsePresentation(await response.json(), expected);
+  let raw;
+  try {
+    const bytes = await readBounded(
+      response,
+      MAXIMUM_PRESENTATION_BYTES,
+      "The presentation document exceeds 1024 bytes.",
+    );
+    raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch (cause) {
+    if (signal?.aborted) throw cause;
+    throw new Error("Failed to read the presentation document.", { cause });
+  }
+  return parsePresentation(raw, expected);
 }
 
-/** Read at most `limit` bytes of a response body, or throw. */
-async function readBounded(response, limit) {
-  if (!response.body?.getReader) {
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length > limit) throw new Error("The README is too large.");
-    return bytes;
-  }
-  const reader = response.body.getReader();
-  const chunks = [];
+/** Read at most `limit` bytes. Never buffer an unbounded response. */
+async function readBounded(response, limit, message) {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("Missing response body.");
+  const bytes = new Uint8Array(limit);
   let length = 0;
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) break;
-    length += value.length;
-    if (length > limit) {
+    if (done) return bytes.subarray(0, length);
+    if (length + value.length > limit) {
       await reader.cancel();
-      throw new Error("The README is larger than its pinned size.");
+      throw new Error(message);
     }
-    chunks.push(value);
+    bytes.set(value, length);
+    length += value.length;
   }
-  const bytes = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return bytes;
 }
 
 /**
@@ -206,7 +248,11 @@ export async function fetchVerifiedReadme(
     if (signal?.aborted) throw error;
     throw new Error(`Failed to fetch the README: ${error.message}`);
   }
-  const bytes = await readBounded(response, readme.size);
+  const bytes = await readBounded(
+    response,
+    readme.size,
+    "The README is larger than its pinned size.",
+  );
   if (bytes.length !== readme.size) {
     throw new Error("The README does not have its pinned size.");
   }
@@ -222,4 +268,31 @@ export async function fetchVerifiedReadme(
   } catch {
     throw new Error("The README is not UTF-8.");
   }
+}
+
+/** Share pending and successful loads within one catalog. Retry failures on the next visit. */
+export function createReadmeLoader(registryUrl, fetchImpl = fetch) {
+  const readmes = new Map();
+  return ({ name, latestVersion: version, presentationPath: path }) => {
+    const key = JSON.stringify([name, version, path]);
+    if (!readmes.has(key)) {
+      const pending = fetchPresentation({
+        registryUrl,
+        path,
+        expected: { name, version },
+        fetchImpl,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
+      }).then(async ({ readme }) => {
+        if (!readme) return null;
+        const text = await fetchVerifiedReadme(readme, {
+          fetchImpl,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
+        });
+        return { text, url: readme.url };
+      });
+      readmes.set(key, pending);
+      pending.catch(() => readmes.delete(key));
+    }
+    return readmes.get(key);
+  };
 }

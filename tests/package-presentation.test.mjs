@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 
 import {
+  createReadmeLoader,
+  iconTextColor,
   fetchPresentation,
   fetchVerifiedReadme,
   isPinnedReadmeUrl,
@@ -216,5 +218,155 @@ test("returns a README only when its size and SHA-256 match the pin", async () =
   await assert.rejects(
     fetchVerifiedReadme(pin, { fetchImpl: async () => response("", 404) }),
     /Failed to fetch the README: HTTP 404/,
+  );
+});
+
+test("rejects unknown fields and a different package name", () => {
+  const { readme, icon } = presentation();
+  for (const fields of [
+    { unknown: true },
+    { $schema: "other" },
+    { readme: { ...readme, unknown: true } },
+    { icon: { ...icon, unknown: true } },
+  ])
+    assert.throws(() => parsePresentation(presentation(fields)));
+  assert.throws(
+    () => parsePresentation(presentation(), { name: "dev.xila.clock" }),
+    /another package version/,
+  );
+});
+
+test("checks the literal host and revision path before URL normalization", () => {
+  for (const host of [
+    "",
+    "Example.com",
+    "example.com:443",
+    "user@example.com",
+  ]) {
+    assert.equal(
+      isPinnedReadmeUrl(README_URL.replace("raw.githubusercontent.com", host)),
+      false,
+    );
+  }
+  for (const segment of [
+    "",
+    ".",
+    "..",
+    "%2e",
+    ".%2E",
+    "%2e%2e",
+    "a\\b",
+    "a%20b",
+  ]) {
+    assert.equal(
+      isPinnedReadmeUrl(README_URL.replace("calculator", segment)),
+      false,
+    );
+  }
+  assert.equal(
+    isPinnedReadmeUrl(README_URL.replace(COMMIT, "main/" + COMMIT)),
+    false,
+  );
+  assert.equal(
+    isPinnedReadmeUrl(README_URL.replace(COMMIT, "a".repeat(64))),
+    true,
+  );
+});
+
+test("selects contrasting icon text", () => {
+  assert.equal(iconTextColor("#ffff00"), "black");
+  assert.equal(iconTextColor("#0000ff"), "white");
+  assert.equal(
+    parseIcon({ text: "WWWWWWWW", color: [255, 255, 255] }).text,
+    "WWWWWWWW",
+  );
+});
+
+const registryUrl = "https://registry.xila.dev";
+const path = "presentation/dev/xila/calculator/0.6.0.json";
+
+test("reports presentation request errors", async () => {
+  for (const fetchImpl of [
+    async () => response("", 404),
+    async () => {
+      throw new Error("Offline");
+    },
+  ]) {
+    await assert.rejects(
+      fetchPresentation({ registryUrl, path, fetchImpl }),
+      /Failed to fetch the presentation document: (HTTP 404|Offline)/,
+    );
+  }
+});
+
+test("limits the presentation body to 1024 bytes and reports unreadable documents", async () => {
+  const read = (body) =>
+    fetchPresentation({
+      registryUrl,
+      path,
+      fetchImpl: async () => response(body),
+    });
+  const full = JSON.stringify(presentation()).padEnd(1024);
+  assert.equal((await read(full)).readme.url, README_URL);
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(full));
+      controller.enqueue(new Uint8Array([32]));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  await assert.rejects(
+    read(stream),
+    /Failed to read the presentation document/,
+  );
+  assert.equal(cancelled, true);
+  await assert.rejects(read("{"), /Failed to read the presentation document/);
+  await assert.rejects(
+    read(new Uint8Array([255])),
+    /Failed to read the presentation document/,
+  );
+});
+
+test("rejects invalid UTF-8 even when size and SHA-256 match", async () => {
+  const bytes = new Uint8Array([255]);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  await assert.rejects(
+    fetchVerifiedReadme(
+      { url: README_URL, size: 1, sha256 },
+      { fetchImpl: async () => response(bytes) },
+    ),
+    /not UTF-8/,
+  );
+});
+
+test("limits both requests, retries failures and caches only for the same package version", async () => {
+  const item = {
+    name: "dev.xila.calculator",
+    latestVersion: "0.6.0",
+    presentationPath: path,
+  };
+  const signals = [];
+  const load = createReadmeLoader(registryUrl, async (url, { signal }) => {
+    signals.push(signal);
+    if (signals.length === 1 || signals.length === 3)
+      throw new Error("Offline");
+    return response(
+      url === README_URL ? README_BYTES : JSON.stringify(presentation()),
+    );
+  });
+  await assert.rejects(load(item), /Offline/);
+  await assert.rejects(load(item), /Offline/);
+  const pending = load(item);
+  assert.equal(load(item), pending);
+  assert.deepEqual(await pending, { text: README_TEXT, url: README_URL });
+  assert.equal(load(item), pending);
+  assert.equal(signals.length, 5);
+  assert.ok(signals.every((signal) => signal instanceof AbortSignal));
+  await assert.rejects(
+    load({ ...item, name: "dev.xila.clock" }),
+    /another package version/,
   );
 });
