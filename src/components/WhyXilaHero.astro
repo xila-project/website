@@ -11,7 +11,7 @@ const applications = [
   {
     name: "Smart home",
     id: "home-assistant",
-    alt: "Home Assistant shows lights and media controls.",
+    alt: "Home Assistant shows switches, a temperature, a garden pump and media controls.",
   },
 ];
 ---
@@ -52,7 +52,7 @@ const applications = [
               type="radio"
               name="application"
               value={id}
-              aria-describedby={id}
+              aria-describedby={`why-xila-${id}`}
               checked={index === 0}
             />
             {name}
@@ -68,7 +68,7 @@ const applications = [
             maximumScale={1}
             priority={index === 0}
           />
-          <div class="selection" id={id}>
+          <div class="selection" id={`why-xila-${id}`}>
             <span>Startup shortcut</span>
             <code>dev.xila.{id}/main</code>
           </div>
