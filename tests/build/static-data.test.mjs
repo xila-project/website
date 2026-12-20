@@ -134,8 +134,6 @@ test("catalog entries link to their detail pages and report snapshot availabilit
     "[data-package-catalog]",
     fromHtml(read("packages/index.html")),
   );
-  for (const name of Object.keys(
-    JSON.parse(catalog.properties.dataArchiveSizes),
-  ))
+  for (const name of Object.keys(JSON.parse(catalog.properties.dataCardFacts)))
     assert.ok(names.has(name), name);
 });
