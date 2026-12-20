@@ -53,7 +53,8 @@ const targets = [
     <div>
       <h2 id="keys">Who can sign an application update?</h2>
       <p>Each package has its own signing key. Xila records it at installation. A change of key needs a rotation record signed by the previous key.</p>
-      <p>With verified HTTPS and the Xila registry configured, the device downloads the signed package by name.</p>
+      <p>Xila finds the signed package by name in the registry and downloads it.</p>
+      <p><span class="home-tag">Download on boards: coming soon</span></p>
       <div class="source home-ink">
         <div class="caption">Xila shell / First installation</div>
         <pre><code>sudo package <mark>install</mark> dev.xila.dashboard</code></pre>

@@ -89,7 +89,7 @@ const sides = [0, 90, 180, 270];
     <p class="firmware">Firmware<br /><b>Unchanged</b></p>
   </div>
   <figcaption>
-    <div>Registry installation <button class="home-control home-pitch" type="button" hidden>Pause</button></div>
+    <div><span>Registry installation <span class="home-tag">Download on boards: coming soon</span></span> <button class="home-control home-pitch" type="button" hidden>Pause</button></div>
     <ol aria-label="Installation sequence">
       {stages.map((stage, index) => <li data-current={index === 0 ? "" : undefined}>{stage}</li>)}
     </ol>
@@ -153,7 +153,8 @@ const sides = [0, 90, 180, 270];
   [data-stage="4"] .firmware { outline: 2px solid var(--xila-signal); outline-offset: 6px; }
   @media (max-width: 599px) { .drawing p { position: static; margin: 6px; } }
   figcaption { margin-inline: 3%; }
-  figcaption div { display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: var(--muted-foreground); }
+  figcaption div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding-bottom: 6px; color: var(--muted-foreground); }
+  figcaption .home-tag { display: inline-block; }
   ol { margin: 0; padding: 0; list-style: none; }
   li { border-top: 2px solid var(--border); padding-block: 12px; }
   li[data-current] { color: var(--foreground); }

@@ -149,6 +149,15 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   max-width: none;
 }
 
+/* The status of a part that is not ready, as in the schematic. */
+.home-tag {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--muted-foreground);
+  border-radius: var(--xila-radius-small);
+  color: var(--muted-foreground);
+  font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+}
+
 /* A label above a heading: Geist Mono with a square of the signal colour. */
 .home-kicker {
   display: flex;

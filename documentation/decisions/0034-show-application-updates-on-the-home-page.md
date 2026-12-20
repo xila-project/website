@@ -21,6 +21,8 @@ Use descriptive headings without numbered section labels.
 Show how the same panel can start Dashboard or Home Assistant under a chosen account.
 Label sample data. Show the commands for a registry installation and an upgrade.
 Explain key rotation, the signature policy and recovery after a power failure.
+Tag the registry download on boards as coming soon until default firmware
+includes verified HTTPS (xila-project/platforms#432).
 
 Embed the schematic of record 0033 at the full content width.
 Use the same model, controls and three flows. Keep keyboard instructions and
