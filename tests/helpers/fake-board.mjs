@@ -31,6 +31,9 @@ export function fakeBoard({
   transferEnabled = true,
   installed = {},
   available = "0.2.0",
+  // Milliseconds before the first prompt. Keys sent before it wait in the
+  // input, as in the receive buffer of a board that starts.
+  bootTime = 0,
 } = {}) {
   const queue = [];
   const board = {
@@ -38,7 +41,7 @@ export function fakeBoard({
     uploads: new Map(),
     chunkSizes: [],
     installed,
-    state: loggedInAs ? "shell" : "userName",
+    state: bootTime ? "starting" : loggedInAs ? "shell" : "userName",
     userName: loggedInAs,
     transferEnabled,
   };
@@ -164,6 +167,47 @@ export function fakeBoard({
     }
   }
 
+  function process() {
+    if (board.state === "starting") return;
+    const end = board.state === "transfer" ? "\n" : "\r";
+    for (;;) {
+      const cancel = input.indexOf("\x03");
+      const index = input.indexOf(end);
+      if (
+        board.state !== "transfer" &&
+        cancel >= 0 &&
+        (index < 0 || cancel < index)
+      ) {
+        // Control+C ends the login attempt and asks for the user name again.
+        input = input.slice(cancel + 1);
+        if (board.state === "userName" || board.state === "password") {
+          board.state = "userName";
+          send("^C\r\nUser name: ");
+        }
+        continue;
+      }
+      if (index < 0) return;
+      const text = input.slice(0, index);
+      input = input.slice(index + 1);
+      if (end === "\n") {
+        const payload = atob(text.slice(FRAME_PREFIX.length));
+        request(
+          Uint8Array.from(payload.slice(0, -4), (byte) => byte.charCodeAt(0)),
+        );
+      } else {
+        line(text);
+      }
+    }
+  }
+
+  if (bootTime) {
+    setTimeout(() => {
+      board.state = "userName";
+      send("Xila started.\r\nUser name: ");
+      process();
+    }, bootTime);
+  }
+
   board.transport = {
     async read() {
       while (queue.length === 0) {
@@ -175,20 +219,7 @@ export function fakeBoard({
     },
     async write(bytes) {
       input += new TextDecoder().decode(bytes);
-      const end = board.state === "transfer" ? "\n" : "\r";
-      let index;
-      while ((index = input.indexOf(end)) >= 0) {
-        const text = input.slice(0, index);
-        input = input.slice(index + 1);
-        if (end === "\n") {
-          const payload = atob(text.slice(FRAME_PREFIX.length));
-          request(
-            Uint8Array.from(payload.slice(0, -4), (byte) => byte.charCodeAt(0)),
-          );
-        } else {
-          line(text);
-        }
-      }
+      process();
     },
   };
   return board;
