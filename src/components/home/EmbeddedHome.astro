@@ -69,7 +69,7 @@ const targets = [
         <li><b>Repository key</b>The signed registry entry identifies the exact archive and the package key for this release.</li>
         <li><b>Package key</b>Xila verifies the manifest signature and checks each file against its signed hash.</li>
       </ol>
-      <p>Xila records the minimum signature requirements for each key role. The official registry requires both Ed25519 and SLH-DSA signatures on packages.</p>
+      <p>Xila records the minimum signature requirements for each key role. The official registry requires Ed25519 plus SLH-DSA for the root, repository and package keys. SLH-DSA is a post-quantum signature.</p>
       <p>The installer records each update in a journal. If power fails, <code>package recover</code> finishes the update or restores the previous version.</p>
       <a class="home-line" href="/explanation/package-management/">Review the signature checks <Arrow /></a>
     </div>
