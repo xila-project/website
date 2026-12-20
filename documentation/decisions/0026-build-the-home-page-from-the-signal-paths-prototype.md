@@ -1,6 +1,6 @@
 # 0026. Build the home page from the approved "Signal paths" prototype
 
-- Status: Accepted
+- Status: Superseded in part by [0033](0033-lead-with-the-application-workflow.md)
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none

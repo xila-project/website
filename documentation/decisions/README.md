@@ -29,10 +29,11 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0023   | Base the visual design on the "Signal paths" concept with one set of tokens | Accepted                                                  | 2026-12-15 |
 | 0024   | Restyle the header after the "Signal paths" concept                         | Accepted                                                  | 2026-12-15 |
 | 0025   | Show captures of the shell at an integer scale                              | Accepted                                                  | 2026-12-15 |
-| 0026   | Build the home page from the approved "Signal paths" prototype              | Accepted                                                  | 2026-12-15 |
-| 0027   | Play the boot animation of Xila on the home page                            | Accepted                                                  | 2026-12-15 |
+| 0026   | Build the home page from the approved "Signal paths" prototype              | Superseded in part by 0033                                | 2026-12-15 |
+| 0027   | Play the boot animation of Xila on the home page                            | Superseded in part by 0033                                | 2026-12-15 |
 | 0028   | Offer a Datasheet mode on the home page                                     | Accepted                                                  | 2026-12-15 |
 | 0029   | Publish the hardware test record from one data file                         | Accepted                                                  | 2026-12-15 |
 | 0030   | Present the direction of the project to device makers                       | Accepted                                                  | 2026-12-15 |
 | 0031   | Restyle the documentation pages after the "Signal paths" concept            | Accepted                                                  | 2026-12-15 |
 | 0032   | Limit the page weight to 256 KiB                                            | Accepted                                                  | 2026-12-15 |
+| 0033   | Lead with the application workflow on the home page                         | Accepted                                                  | 2026-12-20 |
