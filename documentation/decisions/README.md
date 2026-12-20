@@ -40,4 +40,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0034   | Show application updates on the home page                                   | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
 | 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
-| 0042   | Compare application updates for device makers                               | In review                                                 | 2026-12-20 |
+| 0044   | Compare application updates for device makers                               | Proposed                                                  | 2026-12-20 |
