@@ -144,6 +144,19 @@ export function parsePin(value) {
         fail(`"sha256" holds no valid SHA-256 digest for "${name}"`);
     }
   }
+  // A board that awaits a release stays "Coming soon" until it gets release
+  // settings. Digests for its files mean that the pin moved to a release that
+  // holds them, so the board must get its settings in the same change.
+  for (const board of listBoards().filter((entry) => entry.awaitingRelease)) {
+    const names = ["install.json", "update.json", "layout.toml"].map(
+      (suffix) => `${board.identifier}-${suffix}`,
+    );
+    if (names.some((name) => digests?.[name] !== undefined))
+      fail(
+        `"sha256" holds files of ${board.identifier}, which awaits a release: ` +
+          "replace its awaitingRelease with release settings",
+      );
+  }
   if (tag === null) {
     if (digests !== null && Object.keys(digests).length > 0)
       fail('"sha256" is only needed while a tag is pinned');

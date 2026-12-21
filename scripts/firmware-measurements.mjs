@@ -15,19 +15,26 @@ const kibibyte = 1024;
 
 // These jobs select the measured builds. The reports carry the sizes, while
 // the board source defines the primary heap and build features.
-const c3Build = {
-  features: "Default UART console, log ring, watchdog and Wi-Fi",
-  heap: 188,
-};
 const builds = {
-  "esp32-c3-devkitm-1": {
-    ...c3Build,
-    ciJob: "Build / ESP32-C3-DevKitM-1 firmware",
+  "esp32-generic": {
+    ciJob: "Build / ESP32 development board firmware",
+    features: "Default UART console, log ring, watchdog and WebAssembly",
+    heap: 96,
+  },
+  "esp32-s3-generic": {
+    ciJob: "Build / ESP32-S3 development board firmware",
+    features: "Default UART console, log ring, watchdog, WebAssembly and Wi-Fi",
+    heap: 188,
   },
   "esp32-c3-generic": {
-    ...c3Build,
-    name: "Generic ESP32-C3",
-    ciJob: /^Build \/ .*ESP32-C3.* firmware$/i,
+    ciJob: "Build / ESP32-C3 development board firmware",
+    features: "Default UART console, log ring, watchdog and Wi-Fi",
+    heap: 188,
+  },
+  "esp32-c6-generic": {
+    ciJob: "Build / ESP32-C6 development board firmware",
+    features: "Default UART console, log ring, watchdog and WebAssembly",
+    heap: 256,
   },
   "esp32-c3-qemu": {
     name: "ESP32-C3 QEMU",
@@ -181,15 +188,10 @@ try {
     .filter((entry) => entry.startsWith(prefix))
     .map((entry) => entry.slice(prefix.length))
     .sort();
-  const expected = Object.keys(builds).filter(
-    (board) => board !== "esp32-c3-generic" && board !== "esp32-c3-devkitm-1",
-  );
+  const expected = Object.keys(builds);
   if (
-    boards.length !== expected.length + 1 ||
-    !expected.every((board) => boards.includes(board)) ||
-    !boards.some(
-      (board) => board === "esp32-c3-generic" || board === "esp32-c3-devkitm-1",
-    )
+    boards.length !== expected.length ||
+    !expected.every((board) => boards.includes(board))
   ) {
     throw new Error(
       "The set of Platforms size reports has changed. Check the build list before updating the snapshot.",
