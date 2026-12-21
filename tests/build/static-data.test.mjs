@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { toString } from "hast-util-to-string";
-import { BOARD_PROFILES, TESTED_BOARDS } from "../../src/data/hardware.ts";
+import {
+  BOARD_FEATURES,
+  BOARD_PROFILES,
+  TESTED_BOARDS,
+} from "../../src/data/hardware.ts";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { readStagedRelease } from "../../scripts/board-release.mjs";
@@ -144,9 +148,10 @@ test("the overview, home page and reference share the board targets", () => {
   const overview = fromHtml(read("hardware/index.html"));
   const home = fromHtml(read("index.html"));
   const reference = fromHtml(read("reference/supported-hardware/index.html"));
-  const chips = selectAll("#platforms .targets dd", home).flatMap((cell) =>
-    toString(cell).split(", "),
-  );
+  const [hardware, builds, guests] = selectAll(
+    "#platforms .targets dd",
+    home,
+  ).map((cell) => toString(cell).split(", "));
   const rows = selectAll("tbody tr", select("table", reference)).map((row) =>
     selectAll("th, td", row).map((cell) => toString(cell).trim()),
   );
@@ -154,7 +159,11 @@ test("the overview, home page and reference share the board targets", () => {
   for (const board of listBoards()) {
     const chip = findChip(board.chip).name;
     const profile = BOARD_PROFILES[board.identifier];
-    assert.ok(chips.includes(chip), chip);
+    assert.ok(hardware.includes(chip) !== builds.includes(chip), chip);
+    if (profile.status === "Tested on hardware")
+      assert.ok(hardware.includes(chip), chip);
+    if (BOARD_FEATURES[board.identifier].webAssembly)
+      assert.ok(guests.includes(chip), chip);
     const card = select(`#board-${board.identifier}`, overview);
     assert.ok(toString(card).includes(board.name), board.name);
     assert.equal(

@@ -3,10 +3,26 @@ type Example = [
   file: string,
   title: string,
   description: string,
-  origin: "WebAssembly" | "Native Rust" | "WebAssembly / built from source",
+  origin:
+    | "WebAssembly"
+    | "WebAssembly / package"
+    | "Native Rust"
+    | "WebAssembly / built from source",
 ];
 
 export const examples: Example[] = [
+  [
+    "dashboard",
+    "Dashboard",
+    "Plot Grafana panel values over time through the HTTP client. Sample data.",
+    "WebAssembly / package",
+  ],
+  [
+    "home-assistant",
+    "Home Assistant",
+    "Control lights, switches and a media player through the HTTP client device. Sample data.",
+    "WebAssembly / package",
+  ],
   [
     "synth",
     "Synth",
@@ -26,22 +42,10 @@ export const examples: Example[] = [
     "Native Rust",
   ],
   [
-    "home-assistant",
-    "Home Assistant",
-    "Control lights, switches and a media player through the HTTP client device. Sample data.",
-    "WebAssembly",
-  ],
-  [
     "hardware-lab",
     "Hardware Lab",
     "Configure and read a virtual pin through the GPIO device files.",
     "WebAssembly / built from source",
-  ],
-  [
-    "dashboard",
-    "Dashboard",
-    "Plot Grafana panel values over time through the HTTP client. Sample data.",
-    "WebAssembly",
   ],
   [
     "weather",
