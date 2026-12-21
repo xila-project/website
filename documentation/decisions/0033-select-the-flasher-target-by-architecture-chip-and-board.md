@@ -1,6 +1,6 @@
 # 0033. Select the flasher target by architecture, chip and board
 
-- Status: Accepted, with the picker superseded by 0045
+- Status: Accepted, with the picker superseded by 0045 and the rule about generic boards superseded by 0046
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/289)
 - Crates: none
@@ -41,7 +41,7 @@ Select the target in the order of a Rust target triple: architecture, then chip,
 - **Radio buttons.** The tree is one group of radio buttons, so the keyboard moves through the targets with the arrow keys and the choice works as a form control. The square mark of record 0019 stays and is filled for the selected target.
 - **Narrow screens.** Below 960 pixels, the tree folds into a disclosure element above the panel. Its summary names the selected target as `Architecture / Chip / Board`. A choice with the pointer folds the tree again. A choice with the arrow keys keeps it open, so the focus stays visible.
 - **Links and the guide.** A fragment such as `#wt32-sc01-plus` selects its target. The choice is stored under the key of the board tabs of the installation guide, so a board chosen in the guide is preselected on the flasher when it has release files.
-- **The QEMU boards are not targets.** Platforms builds ESP32-S3, ESP32-C3 and ESP32-C6 boards for QEMU. They are emulator targets, not boards to flash, so the tree leaves them out. No chip family gets an invented "generic board": a chip shows only the boards that Platforms builds.
+- **The QEMU boards are not targets.** Platforms builds ESP32-S3, ESP32-C3 and ESP32-C6 boards for QEMU. They are emulator targets, not boards to flash, so the tree leaves them out. No chip family gets an invented "generic board": a chip shows only the boards that Platforms builds. [Record 0046](0046-offer-generic-boards-for-each-espressif-chip.md) supersedes this rule: Platforms now builds a generic board for each Espressif chip.
 
 Record 0015 stays in force for the release files: the build copies the pinned files, and the flasher checks their digests before it writes. This record replaces two details of 0015: the `<nanoflash-button>` element and the moment when nanoflash loads. In 0015, each `<nanoflash-button>` held its own port and loaded its manifest and protocol module when its slot became visible. Now the page uses its own buttons, imports nanoflash and reads the manifest at the first Install or Update firmware action, so a visitor who only reads or only connects a board downloads no nanoflash code. The page names no nanoflash or WebAssembly file in a script tag.
 
