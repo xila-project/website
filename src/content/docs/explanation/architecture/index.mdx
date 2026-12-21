@@ -24,7 +24,7 @@ Xila runs asynchronous tasks on Embassy executors. Tasks on the same executor yi
 
 On embedded targets, interrupt priority controls which handler runs first. Platforms sets no interrupt priorities. Each hardware abstraction layer uses its default priority. An interrupt can wake an Embassy task, but the task still runs in thread mode with the other tasks on that executor. The Espressif executor keeps the other application core parked. See the <CodeReference repo="platforms" path="drivers/espressif/src/executor/mod.rs">Espressif executor</CodeReference>, the <CodeReference repo="platforms" path="drivers/shared/src/executor/cortex_m.rs">Cortex-M executor</CodeReference> and [Core decision 0360](https://github.com/xila-project/core/blob/main/documentation/decisions/0360-yield-during-file-system-operations.md).
 
-The delay starts at the board interrupt and ends when the corresponding task starts to run. [Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks measurements at idle and under concurrent display updates and storage writes. This measurement does not apply to host threads or browser callbacks.
+The delay starts at the board interrupt and ends when the corresponding task starts to run. [Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks the first measurement, on the WT32-SC01 Plus. The test runs at idle and under concurrent display updates and storage writes. No result is published. This measurement does not apply to host threads or browser callbacks.
 
 The USB console on the Arduino Nano 33 BLE shows how a board interrupt completes a pending virtual file system (VFS) read.
 
@@ -47,7 +47,11 @@ When a USB packet arrives, the console runner resumes on the executor. The drive
 
 ## Memory protection
 
-**Product releases.** Run untrusted applications as [WebAssembly guests](/explanation/architecture/guest-applications/). Reserve `native-dev` for development with trusted ELF files. Native executables, including built-in Rust and linked C programs, share the kernel's address space on every target that runs them. An invalid write can corrupt kernel memory.
+Native executables, including built-in Rust programs, linked C programs and loaded ELF files, share the kernel's address space on every target that runs them. A fault or an invalid write in native code can stop Xila or corrupt kernel memory.
+
+**Product releases.** Run untrusted applications only as [WebAssembly guests](/explanation/architecture/guest-applications/). A guest has its own linear memory. It shares the executor, the allocator and the devices that it can open. The runner [limits each execution slice](/explanation/architecture/executables/wasm/#cooperative-fuel-slicing) by instruction count, not by time. A build without a WebAssembly engine cannot run untrusted applications. See [Supported hardware](/reference/supported-hardware/#software).
+
+Build trusted native code into the firmware or runtime. The installer also accepts native packages for a compatible target, but Xila can launch them only in a build with the `native-dev` Cargo feature. This feature is for developers and does not sandbox the code. Enable it only if every package that the device can install holds trusted code.
 
 Asynchronous tasks use the executor stack while the executor polls them. Native programs that use stackful coroutines have separate heap allocations for their stacks. Core checks a 64-byte software guard on each coroutine stack at context switches. The guard detects damage after a write. See the <CodeReference path="libraries/stackful/src/stack.rs">Core stack implementation</CodeReference>.
 
