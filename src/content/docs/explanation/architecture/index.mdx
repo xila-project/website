@@ -9,7 +9,22 @@ import Api from "@/components/Api.astro";
 
 ## Execution model
 
-Xila runs asynchronous tasks on Embassy executors. Tasks on the same executor yield cooperatively. An interrupt can wake a task. The executor polls that task when it regains control, for example when the current task waits for input.
+Xila runs asynchronous tasks on Embassy executors. Tasks on the same executor yield cooperatively. An interrupt can wake a task. The executor can poll the woken task when the running task returns `Pending` or completes. A task that keeps running without yielding blocks every other task on its executor.
+
+| Target                                                                                      | Embassy executors                     | Work on the executor                                                   | Interrupt priority model                                                                          |
+| ------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| WT32-SC01 and WT32-SC01 Plus                                                                | One, on the boot core                 | Core services, console, graphical shell, display and application tasks | esp-hal hardware interrupt handlers can preempt the executor.                                     |
+| ESP32-C3-DevKitM-1, ESP32-P4X-Function-EV-Board and ESP32-C3, ESP32-C6 and ESP32-S3 in QEMU | One, on the boot core                 | Core services, console, shell and any enabled guest runner             | esp-hal hardware interrupt handlers can preempt the executor.                                     |
+| Arduino Nano 33 BLE                                                                         | One, in thread mode                   | Core services, USB console and shell                                   | The Cortex-M Nested Vectored Interrupt Controller (NVIC) handles peripheral interrupt priorities. |
+| Raspberry Pi Pico 2 W                                                                       | One, in thread mode on core 0         | Core services, console and shell                                       | The NVIC handles peripheral interrupt priorities.                                                 |
+| STM32F746G-DISCO                                                                            | One, in thread mode                   | Core services, USART console and shell                                 | The NVIC handles peripheral interrupt priorities.                                                 |
+| Native graphical example                                                                    | One, on a host thread                 | Core services, graphics, event loop and application tasks              | Host threads and events supply wake-ups.                                                          |
+| Native headless command-line runtime                                                        | One, on a host thread                 | Core services and command-line execution                               | The host operating system schedules the thread.                                                   |
+| Browser                                                                                     | One, driven by the browser event loop | Core services, graphics, application tasks and disk autosave           | Browser callbacks and timers supply wake-ups.                                                     |
+
+On embedded targets, interrupt priority controls which handler runs first. An interrupt can wake an Embassy task, but the task still runs in thread mode with the other tasks on that executor. The Espressif executor keeps the other application core parked. See the <CodeReference repo="platforms" path="drivers/espressif/src/executor/mod.rs">Espressif executor</CodeReference>, the <CodeReference repo="platforms" path="drivers/shared/src/executor/cortex_m.rs">Cortex-M executor</CodeReference> and [Core decision 0360](https://github.com/xila-project/core/blob/main/documentation/decisions/0360-yield-during-file-system-operations.md).
+
+[Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks the longest observed interrupt-to-task delay with display and storage load. There is no published result for that test yet.
 
 The USB console on the Arduino Nano 33 BLE shows how a board interrupt completes a pending virtual file system (VFS) read.
 
@@ -30,7 +45,21 @@ interrupt -> task -> driver -> read
 
 When a USB packet arrives, the console runner resumes on the executor. The driver queues the bytes and wakes the task waiting on the console device. The pending VFS read then returns the bytes to the shell. See the <CodeReference repo="platforms" path="drivers/shared/src/serial_console/usb.rs">USB console runner</CodeReference>, the <CodeReference repo="platforms" path="drivers/shared/src/serial_console/device.rs">console device</CodeReference> and the <CodeReference path="subsystems/virtual_file_system/src/file.rs">VFS file operations</CodeReference>.
 
-Native code shares memory with Xila. Each WebAssembly guest has isolated linear memory. The runner exposes host operations through imports. The devices a guest can open depend on the target's mounts and the guest's permissions. See [Wasm runtime target support](/reference/wasm-runtime/#supported-targets).
+## Memory protection
+
+Native executables (built-in Rust and linked C programs) share memory with Xila on targets that run them. A fault or invalid write in native code can affect the runtime. Asynchronous tasks use the executor stack while the executor polls them. Native programs that use stackful coroutines have separate heap allocations for their stacks. Core checks a 64-byte software guard on each coroutine stack at context switches. The guard detects damage after a write. See the <CodeReference path="libraries/stackful/src/stack.rs">Core stack implementation</CodeReference>.
+
+**Espressif.** The firmware puts loadable native executables in a dedicated arena on targets that support them. The RISC-V targets use physical memory protection for execute permissions. These permissions do not isolate native writes from the kernel. A loadable native executable uses a 16 KiB coroutine stack. The esp-hal stack guard applies to the shared main stack, which the linker sizes. Both WT32 boards enforce a minimum of 40 KiB. See the <CodeReference repo="platforms" path="firmware/espressif/src/native.rs">native executable setup</CodeReference> and <CodeReference repo="platforms" path="drivers/espressif/src/console.rs">main stack measurement</CodeReference>.
+
+**Arduino Nano 33 BLE.** The firmware uses a 32 KiB main stack and sets no memory protection unit (MPU) guard for it. A native executable loaded with `native-dev` has an 8 KiB coroutine stack and the Core software guard. An optional fault handler records faults across reset. See the <CodeReference repo="platforms" path="examples/nano_33_ble/build.rs">linker setup</CodeReference> and <CodeReference repo="platforms" path="examples/nano_33_ble/src/firmware.rs">firmware entry point</CodeReference>.
+
+**Raspberry Pi Pico 2 W.** The main stack has 32 KiB. The processor's main stack limit register faults on overflow into the heap. This firmware sets no per-task MPU regions. See the <CodeReference repo="platforms" path="examples/boards/raspberry-pi-pico-2-w/build.rs">linker setup</CodeReference>.
+
+**STM32F746G-DISCO.** The MPU uses a 32 KiB region with no access below the 32 KiB main stack. A write into the guard faults. The MPU also configures external memory access. It sets no per-task regions. See the <CodeReference repo="platforms" path="drivers/stmicroelectronics/src/memory_protection.rs">MPU setup</CodeReference>.
+
+**Native Linux.** The host protects the Xila process from other processes. Core and native executables in that process share an address space. The native executable loader uses 256 KiB coroutine stacks with the Core software guard. See the <CodeReference repo="platforms" path="examples/native/src/native_executables.rs">native executable setup</CodeReference>.
+
+**Browser.** The browser bounds the Xila runtime's WebAssembly linear memory. Built-in executables and Core share that memory and use the runtime's stack. Separately loaded WebAssembly guests have their own linear memory and share host resources. See [Guest applications](/explanation/architecture/guest-applications/).
 
 ## How it works
 
