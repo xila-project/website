@@ -96,7 +96,7 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
 
 `require_graphics` checks that the runtime supports the guest graphics interface. `window_create` opens a window and the flex calls arrange its children in a centered column. A button label is a child of its button. Pass the object handles returned by the graphics API and keep each NUL-terminated string valid for the duration of its call. See [Graphics functions](/reference/guest/#graphics-functions) and the [graphics bindings reference](/reference/graphics-bindings/).
 
-`wait_for_window_event` suspends the guest until an event arrives. Return when Xila requests that the window close. For a click, compare the event target with the button handles, update the count and call `label_set_text` to redraw the counter. To add another button, create it inside the window, create a label inside the button and handle its target in the same loop. See the [`wait_for_window_event`](rust:guest:wasm::wait_for_window_event).
+`wait_for_window_event` suspends the guest until an event arrives. Return when Xila requests that the window close. For a click, compare the event target with the button handles, update the count and call `label_set_text` to redraw the counter. To add another button, create it inside the window, create a label inside the button and handle its target in the same loop. See [`wait_for_window_event`](rust:guest:wasm::wait_for_window_event).
 
 ## Run your application in the browser
 
@@ -109,7 +109,7 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
    Cargo creates `target/wasm32-wasip1/release/hello-xila.wasm`.
 
 2. Open the [browser demonstration](/demonstration/). Create an account on a new disk or log in to an existing account. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
-3. Open **Xila Help** with **Toggle Help Panel**. Select **Choose application file**, then select `hello-xila.wasm` from the release directory. The upload limit is 4 MiB.
+3. Select the arrow button that opens the Help panel (screen readers announce it as **Toggle Help Panel**). Select **Choose application file**, then select `hello-xila.wasm` from the release directory. The upload limit is 4 MiB.
 4. Select **Run in developer mode**. This runs the raw module with your Xila user's permissions. Close the Help panel to see the window.
 5. The window shows `Button presses: 0`. Select **Count a press**. The label changes to `Button presses: 1`. Select **Reset counter** to return it to `0`.
 
@@ -143,7 +143,7 @@ Continue here to test installation or publish the application. This example uses
 
 ## Build and sign the package
 
-Use [Package Builder 0.7.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.7.0) for this example. The template’s default Ed25519 key is for local testing only. Use the hybrid key recipe below to publish to the official registry.
+Use [Package Builder 0.7.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.7.0) for this example. The key recipe in the template README makes an Ed25519 key, which is for local testing only. Use the hybrid key recipe below to publish to the official registry.
 
 1. In the project directory, install the `xila-package` tool:
 
@@ -275,7 +275,7 @@ The runtime imports the seed only when the live disk does not exist. The new pat
 :::note[Optional installation on a board]
 This tutorial uses the native runtime. The following transfer procedure has not been tested on physical hardware.
 
-Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. The installer must enable its `slh-dsa-sha2-128s` Cargo feature to verify the hybrid signature used here. That feature is off by default. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
+Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. The board crate must enable `package-slh-dsa-sha2-128s`, which turns on the installer's `slh-dsa-sha2-128s` feature to verify the hybrid signature used here. Check the default features of the board. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
 
 In the Xila shell, run `sudo transfer enable`. Leave the session at an empty prompt. Disconnect the terminal without resetting the board or logging out.
 
@@ -354,7 +354,7 @@ Sign in to the [GitHub CLI](https://cli.github.com/) with the account that owns 
 4. Open the registry's [Submit a package form](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) with the GitHub account used in the identifier. Enter the key text and the archive URL, and confirm that you control the key. Choose the archive URL based on where users will install it:
 
    - **Device only.** Use the release URL, for example `https://github.com/example/hello-xila/releases/download/v0.1.0/io.github.example.hello-xila-0.1.0.xpk`.
-   - **Browser and device.** Copy the same archive to `packages/io.github.example.hello-xila/0.1.0/` on the branch that GitHub Pages serves. Use its Pages URL, for example `https://example.github.io/hello-xila/packages/io.github.example.hello-xila/0.1.0/io.github.example.hello-xila-0.1.0.xpk`. GitHub Pages permits cross-origin downloads. GitHub release assets do not. To automate this, enable `publish-pages` in the [Package Manager workflow](https://github.com/xila-project/package_manager/blob/main/documentation/reusable-wasm-package-workflow.md#archives-on-github-pages) and submit its `pages-url` output.
+   - **Browser and device.** Copy the same archive to `packages/io.github.example.hello-xila/0.1.0/` on the branch that GitHub Pages serves. Use its Pages URL, for example `https://example.github.io/hello-xila/packages/io.github.example.hello-xila/0.1.0/io.github.example.hello-xila-0.1.0.xpk`. GitHub Pages permits cross-origin downloads. GitHub release assets do not. To automate this, enable `publish-pages` together with `publish-release` in the [Package Manager workflow](https://github.com/xila-project/package_manager/blob/main/documentation/reusable-wasm-package-workflow.md#archives-on-github-pages) and submit its `pages-url` output.
 
    The workflow reads `io.github.example.hello-xila` and `0.1.0` from the signed archive. It checks the signature and creates a registry pull request. A maintainer reviews the first publication for this identifier. Follow the result on your submission issue.
 
@@ -386,11 +386,11 @@ This preview uses the tutorial files in the catalog before publication. Select t
 [![Example Hello Xila catalog listing with its X icon, summary and README panel](/images/tutorials/hello-xila-catalog.png)](/images/tutorials/hello-xila-catalog.png)
 
 - **Package name and version** come from `[package.metadata.xila]` in `Cargo.toml`.
-- **Summary, license and source link** come from `[package.metadata.xila.metadata]` in `Cargo.toml`.
+- **Summary** comes from `[package.metadata.xila.metadata]` in `Cargo.toml`.
 - **The blue X icon** comes from `icon_string` and `icon_color` in `shortcuts/main.json`. The `presentation.icon` entry of the presentation manifest names this file.
 - **The README and window screenshot** come from `README.md` and its relative link to `screenshots/main.png`.
 
-If the latest version has no presentation document, the catalog lists its package metadata without the README panel. New packages without a known icon use initials. While a submission or deployment is pending, the catalog keeps the last published version, if one exists. Check your submission issue and the [registry publication workflow](https://github.com/xila-project/registry/actions/workflows/publish.yml) before looking for the new version.
+If the latest version has no presentation document, the catalog lists its package metadata without the README panel. New packages without a known icon show the first two letters of the last part of the identifier. While a submission or deployment is pending, the catalog keeps the last published version, if one exists. Check your submission issue and the [registry publication workflow](https://github.com/xila-project/registry/actions/workflows/publish.yml) before looking for the new version.
 
 Keep the key files in `../hello-xila-keys` for later versions. See [Submit a package](/how-to/submit-package/) for the review and publication rules.
 
