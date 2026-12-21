@@ -13,7 +13,7 @@ All rows come from the <a href={`https://github.com/xila-project/platforms/actio
 
 All sizes are in bytes. Partition is the flash capacity available to the application firmware. RAM region is the internal RAM region that the report uses. Static RAM counts initialized data, zero-initialized data and code that the report classifies as data RAM. Subtract **Heap in static RAM** from **Static RAM** to compare static use without the primary heap reservation.
 
-The primary heap on Espressif targets is a static reservation. It excludes reclaimed SRAM and external RAM. On Cortex-M boards, the linker puts the primary heap between static data and the 32 KiB main stack. The table marks those heap sizes as estimates because the reports omit linker padding and other small reservations.
+The primary heap on Espressif targets is a static reservation. It excludes reclaimed SRAM and external RAM. On the Nano 33 BLE and the Pico 2 W, the heap fills the gap between static data and the 32 KiB main stack at the top of RAM. On the STM32F746G-DISCO, the 32 KiB main stack is at the bottom of SRAM and the heap fills the RAM above static data. The table marks those heap sizes as estimates because the reports omit linker padding and other small reservations.
 
 Scroll the table horizontally to see all columns.
 

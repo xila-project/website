@@ -6,7 +6,6 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findBoard } from "./board-targets.mjs";
 
@@ -111,8 +110,10 @@ function readMeasurement(directory, board, jobs) {
   }
 
   const heapReservation = (build.heap ?? 0) * kibibyte;
-  // Cortex-M boards use the linker gap after static data and leave 32 KiB
-  // for the main stack. The report does not account for linker alignment.
+  // On Cortex-M boards, the heap fills the RAM that static data and the
+  // 32 KiB main stack leave free. The main stack is at the top of RAM on the
+  // Nano 33 BLE and the Pico 2 W, and at the bottom of SRAM on the
+  // STM32F746G-DISCO. The report does not account for linker alignment.
   const primaryHeap = heapReservation || ram - staticRam - 32 * kibibyte;
   if (heapReservation > bss || primaryHeap <= 0) {
     throw new Error(`Invalid primary heap for ${board}`);
@@ -159,7 +160,13 @@ if (conclusion !== "success" || headBranch !== "main" || event !== "push") {
   throw new Error("Select a successful Platforms CI run for a push to main.");
 }
 
-const directory = mkdtempSync(join(tmpdir(), "xila-firmware-measurements-"));
+const temporaryRoot = process.env.TMPDIR;
+if (!temporaryRoot) {
+  throw new Error("Set TMPDIR to a directory for the downloaded size reports.");
+}
+const directory = mkdtempSync(
+  join(temporaryRoot, "xila-firmware-measurements-"),
+);
 try {
   github(
     "run",

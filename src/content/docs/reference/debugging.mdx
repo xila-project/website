@@ -35,7 +35,7 @@ The native graphical example on Unix provides a local socket for `xila-debug`. H
 
 ### On-target debugging
 
-Platforms documents logs and, where available, the retained crash information above for boards without a probe procedure. A USB Serial/JTAG console connection carries logs. See the [Espressif watchdog note](https://github.com/xila-project/platforms/blob/main/firmware/espressif/README.md#watchdog) for the effect of OpenOCD breakpoints on the watchdog.
+Boards without a probe procedure have logs and, where the table says so, retained crash reports. On chips with USB Serial/JTAG, the same USB connection carries the console. See the [Espressif firmware notes](https://github.com/xila-project/platforms/blob/main/firmware/espressif/README.md#other-features) for the effect of OpenOCD breakpoints on the watchdog.
 
 | Board                       | JTAG or Serial Wire Debug (SWD) procedure in Platforms                                                                                                                                                          | Documented diagnostics                   |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
