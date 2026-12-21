@@ -12,7 +12,7 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 - **Native Rust.** Use the [Rust template](https://github.com/xila-project/native_rust_application_template#two-native-modes) to reuse the same Rust application code in a loadable executable and in firmware.
 - **Native C.** Use the [C template](https://github.com/xila-project/native_c_application_template) for standard C functions such as `getenv`.
 
-Loading either native executable from the file system requires a developer build with `native-dev`. Native applications share memory with Xila.
+Loading either native executable from the file system requires a developer build with `native-dev`. Native applications are trusted code. They run in the same address space as Xila, without the isolation of WebAssembly guests.
 
 Xila has no TypeScript guest workflow.
 
