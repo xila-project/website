@@ -60,6 +60,10 @@ for (const board of release?.boards ?? []) {
       Select the board in bootloader mode
     </button>
   </div>
+  <p class="connection-help">
+    Use Web Serial on a computer. Connect a USB data cable and select the port.
+    Keep the cable connected until <strong>Done</strong>.
+  </p>
   <div class="flasher-warning" data-warning hidden>
     <p role="alert" data-warning-text></p>
     <button type="button" class="flasher-button" data-switch></button>
@@ -90,8 +94,7 @@ for (const board of release?.boards ?? []) {
   <div role="log" aria-live="polite">
     <ol data-log>
       <li>
-        Select a target, connect the board with a USB data cable, then choose
-        Install or Update firmware.
+        Waiting for a board. Selecting a port does not write to the board.
       </li>
     </ol>
   </div>
@@ -247,6 +250,17 @@ for (const board of release?.boards ?? []) {
     padding: 1rem 1.25rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
+  }
+
+  .connection-help {
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+  }
+  @media (min-width: 48rem) {
+    .flasher-device { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; }
+    .flasher-device > * { grid-column: 1 / -1; }
+    .flasher-device > :is(.flasher-status, .flasher-facts) { grid-column: 1; }
+    .flasher-device > .flasher-buttons { grid-column: 2; grid-row: 1 / 3; align-self: center; max-width: 17rem; }
   }
 
   .flasher-device p,

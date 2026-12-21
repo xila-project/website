@@ -192,7 +192,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   "wt32-sc01": {
     tested: true,
     flash: "4 MiB",
-    memory: "8 MiB PSRAM, firmware uses 4 MiB",
+    memory: "8 MiB PSRAM, 4 MiB available to the firmware",
     console: "480 × 320 touch screen",
     extras: ["Command-line shell", "GPIO"],
     comingSoon: [],

@@ -23,15 +23,6 @@ const boards = tree.flatMap((architecture: any) =>
   <label class="flasher-label" id="flasher-picker-label" for="flasher-picker-input">
     Board
   </label>
-  <div class="picker-filters" role="group" aria-label="Filter by architecture">
-    {
-      tree.map((architecture: any) => (
-        <button type="button" aria-pressed="false" data-architecture={architecture.identifier} data-picker-control>
-          {architecture.name}
-        </button>
-      ))
-    }
-  </div>
   <div class="picker-field">
     <input id="flasher-picker-input" type="text" hidden autocomplete="off" spellcheck="false"
       placeholder="Search by board, chip, architecture or target" data-picker-control data-input />
@@ -52,7 +43,7 @@ const boards = tree.flatMap((architecture: any) =>
                   data-text={`${board.name} ${board.identifier} ${chip.name} ${architecture.name} ${chip.rustTarget}`.toLowerCase()}
                   >
                   {board.name}
-                  {!board.available && <span class="flasher-unavailable">Coming soon</span>}
+                  {board.available ? <span class="flasher-available">Flash now</span> : <span class="flasher-unavailable">Coming soon</span>}
                 </div>
               ))}
             </div>
@@ -62,11 +53,19 @@ const boards = tree.flatMap((architecture: any) =>
       <p class="picker-empty" data-empty hidden>No board matches.</p>
     </div>
   </div>
+  <div class="picker-filters" role="group" aria-label="Filter by architecture">
+    {
+      tree.map((architecture: any) => (
+        <button type="button" aria-pressed="false" data-architecture={architecture.identifier} data-picker-control>
+          {architecture.name}
+        </button>
+      ))
+    }
+  </div>
   <p class="sr-only" data-count></p>
   <p class="picker-note">
-    A board tagged Coming soon has no firmware in this release. The{" "}
-    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line installation guide</a>{" "}
-    has the build steps of every board. The <a href="/hardware/">hardware page</a> shows what each board does.
+    Search by board, chip or Rust target. <a href="/hardware/">Compare boards</a> or use the{" "}
+    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line guide</a>.
   </p>
   <div hidden>
     {
@@ -247,11 +246,17 @@ const boards = tree.flatMap((architecture: any) =>
   .picker { position: relative; display: grid; gap: 0.5rem; min-width: 0; }
   .picker > p, .picker-group-name { margin: 0; }
   .picker-filters { display: none; flex-wrap: wrap; gap: 0.5rem; }
-  .picker-filters button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 500 var(--xila-text-small) / 1 var(--sl-font); cursor: pointer; }
+  .picker-filters button { min-height: 2.75rem; padding: 0 clamp(0.625rem, 2vw, 1rem); border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 500 var(--xila-text-small) / 1 var(--sl-font); cursor: pointer; }
   .picker-filters button[aria-pressed="true"] { border-color: var(--foreground); box-shadow: inset 0 -3px 0 var(--xila-signal); }
   .picker-filters button:hover:not(:disabled) { background: var(--muted); }
   .picker-filters button:disabled, .picker input:disabled { opacity: 0.45; cursor: not-allowed; }
-  .picker-field { position: relative; }
+  .picker-field { position: relative; min-width: 0; }
+  @media (min-width: 48rem) {
+    .picker[data-enhanced] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .picker label, .picker-note { grid-column: 1 / -1; }
+    .picker-field { grid-column: 1; grid-row: 2; }
+    .picker-filters { grid-column: 2; grid-row: 2; }
+  }
   .picker input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 400 1rem / 1.4 var(--sl-font); }
   .picker input:focus-visible, .picker-filters button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
   /* Without the script the list is a plain list: the field stays hidden. */
@@ -266,6 +271,8 @@ const boards = tree.flatMap((architecture: any) =>
   .picker-empty { padding: 0.75rem; color: var(--muted-foreground); font-size: var(--xila-text-small); }
   .picker-note { color: var(--muted-foreground); font-size: var(--xila-text-label); }
   .picker-note a { color: var(--foreground); text-underline-offset: 0.2em; }
+  .flasher-available { margin-inline-start: auto; font: 500 0.75rem / 1.5 var(--sl-font-mono); }
+  .flasher-unavailable { margin-inline-start: auto; }
   .flasher-unavailable, .flasher-usb-match { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); color: var(--muted-foreground); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
   /* FlasherDevice.astro marks the chips of the boards whose manifests list the USB identity of the connected port. */
   .flasher-usb-match { display: none; border-color: var(--xila-signal); color: var(--foreground); }

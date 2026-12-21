@@ -143,6 +143,25 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     actions.length,
   );
 
+  assert.equal(html.match(/>Flash now</g)?.length, actions.length);
+  for (const panel of panels) {
+    const board = panel.match(/data-target="([^"]+)"/)[1];
+    assert.match(panel, /Local build/);
+    assert.ok(panel.includes(`content of ${board}-layout.toml`));
+    assert.ok(panel.includes(`#build-the-firmware-${board}`));
+    assert.ok(
+      panel.includes(
+        board === "nano-33-ble"
+          ? `#recover-the-board-${board}`
+          : `#troubleshooting-${board}`,
+      ),
+    );
+    assert.ok(
+      panel.indexOf("Partition layout") <
+        panel.indexOf('data-action="install"'),
+    );
+  }
+
   // The caution comes before the Install button, and each option section is
   // labelled by its own heading.
   const caution = html.indexOf("Install permanently deletes");

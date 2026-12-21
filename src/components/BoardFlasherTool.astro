@@ -2,7 +2,7 @@
 import BoardFlasher from "./BoardFlasher.astro";
 import BoardPicker from "./BoardPicker.astro";
 import FlasherDevice from "./FlasherDevice.astro";
-import { LOCAL_TAG, readStagedRelease } from "../../scripts/board-release.mjs";
+import { readStagedRelease } from "../../scripts/board-release.mjs";
 import { firstAvailableBoard, targetTree } from "../../scripts/board-targets.mjs";
 
 // The board flasher as a device tool (decision record 0045): a searchable
@@ -12,10 +12,6 @@ import { firstAvailableBoard, targetTree } from "../../scripts/board-targets.mjs
 const release = readStagedRelease();
 const tree = targetTree(release?.boards ?? []);
 const selected = firstAvailableBoard(tree);
-const releaseUrl =
-  release && release.tag !== LOCAL_TAG
-    ? `https://github.com/${release.repository}/releases/tag/${release.tag}`
-    : undefined;
 const targets = tree
   .flatMap((architecture) => architecture.chips.flatMap((chip) => chip.boards))
   .filter((board) => board.available);
@@ -36,39 +32,12 @@ const targets = tree
           (
             <FlasherDevice>
               {targets.map((board) => (
-                <BoardFlasher board={board.identifier} selected={selected} />
+                <BoardFlasher board={board.identifier} selected={selected} release={release} />
               ))}
             </FlasherDevice>
           )
       }
     </div>
-  </div>
-
-  <div class="flasher-release">
-    <p>
-      <span class="flasher-label">Release</span>
-      {
-        !release ? (
-          "none in this build of the site"
-        ) : releaseUrl ? (
-          <a href={releaseUrl}>{release.tag}</a>
-        ) : (
-          "local files staged with XILA_BOARD_RELEASE_DIRECTORY, not a release"
-        )
-      }
-      {release?.development && <span class="flasher-chip">Development build</span>}
-      {release && <span class="flasher-label">SHA-256 of each file checked before it writes</span>}
-    </p>
-    {
-      release?.development && (
-        <p>
-          The development release workflow published these files from the
-          main branch of Platforms
-          {release.commit && <>, commit <code>{release.commit}</code></>}. It is
-          not a release: its behavior may change.
-        </p>
-      )
-    }
   </div>
 </div>
 
@@ -77,8 +46,10 @@ const targets = tree
    * The tool in the "Signal paths" look (decision record 0023): one frame,
    * the target picker above the panel of the target.
    */
+  :global(main:has([data-flasher-tool]) .page-title) { padding-top: 1.5rem; }
+
   .flasher {
-    margin-block: 1.25rem 0;
+    margin-block: 0;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
     background: var(--background);
@@ -93,25 +64,17 @@ const targets = tree
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
-  .flasher a {
+  .flasher :global(a) {
     color: var(--foreground);
     text-decoration: underline;
     text-decoration-color: var(--xila-signal);
     text-underline-offset: 0.2em;
   }
 
-  .flasher-chip {
-    padding: 0 0.375rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
-    color: var(--muted-foreground);
-    font: 400 0.75rem / 1.5 var(--sl-font-mono);
-  }
-
   .flasher-body {
     display: grid;
     gap: 1.25rem;
-    padding: 1.25rem;
+    padding: clamp(0.75rem, 2vw, 1.25rem);
   }
 
   /* The actions need the script: without it the page shows the list only. */
@@ -156,29 +119,6 @@ const targets = tree
   .flasher :global(.flasher-button:disabled) {
     opacity: 0.45;
     cursor: not-allowed;
-  }
-
-  .flasher-release {
-    display: grid;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.55;
-  }
-
-  .flasher-release p:first-child {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.75rem;
-    overflow-wrap: anywhere;
-    font-family: var(--sl-font-mono);
-  }
-
-  .flasher-release code {
-    color: var(--foreground);
   }
 
   @media (prefers-reduced-motion: reduce) {
