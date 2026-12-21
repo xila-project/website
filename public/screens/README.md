@@ -6,8 +6,8 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 
 - Build: a local build of the browser demonstration (`examples/wasm` of Platforms), in English. No deployment shows these revisions yet.
 - Revisions:
-  - [Applications b5df271](https://github.com/xila-project/applications/commit/b5df2719acf157e06b00f0ba57cb2e9b07c0c9d8), the head of xila-project/applications#559. It contains the application layout changes of #560, #561 and #562.
-  - [Core 2e7f5e0](https://github.com/xila-project/core/commit/2e7f5e0b890486135650dcc31cb6bf34ee117ced) and [Platforms 66e096d](https://github.com/xila-project/platforms/commit/66e096d0d2bbda77bd3a100150ca7d3bf8ba67a9), the `main` branches on 21 December 2026.
+  - [Applications e5c30e7](https://github.com/xila-project/applications/commit/e5c30e79ee08cf93bed07d2f29a0b4ea303569a1), the merge of xila-project/applications#559 on `main`. It contains the application layout changes of #560, #561 and #562. The build used `b5df271`, the last commit of that pull request, which has the same source tree.
+  - [Core 2e7f5e0](https://github.com/xila-project/core/commit/2e7f5e0b890486135650dcc31cb6bf34ee117ced) and [Platforms 66e096d](https://github.com/xila-project/platforms/commit/66e096d0d2bbda77bd3a100150ca7d3bf8ba67a9), commits of the `main` branches on 21 December 2026.
   - A Cargo patch replaced the Git dependencies of Platforms on Core and Applications with these commits. The WebAssembly guests are built in Applications with its lock file, which selects [Core 8b6ffb3](https://github.com/xila-project/core/commit/8b6ffb338cd4f1502dba66487fd409c600a7f0e6).
 - Time: from 20:28 to 20:39 UTC on 21 December 2026. All captures come from this one build.
 - Browser: headless Chromium, viewport 480 x 320 pixels, device scale factor 1. 480 x 320 pixels is the display size of the WT32-SC01 boards. Chromium starts with `--autoplay-policy=no-user-gesture-required`, so that Synth can start the browser audio.
