@@ -50,7 +50,7 @@ The `xila-wasm` package provides the following Cargo features (<CodeReference re
 
 ## WASI Preview 1 imports
 
-The host runtime registers the following `wasi_snapshot_preview1` functions in the module linker (<CodeReference repo="applications" path="executables/wasm/src/host/wasi/register.rs" />):
+The table lists the main `wasi_snapshot_preview1` functions that the host runtime registers in the module linker. The linker also registers other functions, for example socket stubs. See <CodeReference repo="applications" path="executables/wasm/src/host/wasi/register.rs" /> for the full list.
 
 | Function                | Domain      | Description                                                                 |
 | ----------------------- | ----------- | --------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ The Platforms browser example compiles the Xila host for `wasm32-unknown-unknown
 | Fuel quantum per slice    | 100,000 instructions                                                                                                             | `instruction_limit` in `executables/wasm/src/host/main.rs`              |
 | Function translation      | Eager by default, lazy with the `lazy_translation` feature or `--translation lazy`; Wasmi only, WAMR classic interprets bytecode | `Translation` in `executables/wasm/src/host/engine.rs`                  |
 | Preopened descriptors     | fd 0 (stdin), 1 (stdout), 2 (stderr), 3 (`/`)                                                                                    | `wasi::context` in `executables/wasm/src/host/main.rs`                  |
-| Clock poll subscriptions  | 64                                                                                                                               | `MAX_SUBSCRIPTIONS` in `executables/wasm/src/host/wasi/poll_memory.rs`  |
+| Clock poll subscriptions  | 64                                                                                                                               | Check `count > 64` in `executables/wasm/src/host/wasi/poll_memory.rs`   |
 | Polling sleep interval    | 50 ms max per sleep chunk                                                                                                        | `executables/wasm/src/host/execution.rs`                                |
 | Control command payload   | 256 bytes                                                                                                                        | `MAX_CONTROL_PAYLOAD` in `executables/wasm/src/host/wasi/file.rs`       |
 | Control command alignment | 16 bytes                                                                                                                         | `CONTROL_PAYLOAD_ALIGNMENT` in `executables/wasm/src/host/wasi/file.rs` |
