@@ -11,7 +11,7 @@ The `debug_protocol` crate defines typed data contracts, validation rules, and p
 
 ## Context
 
-Test runners, diagnostic tools, and automation clients such as `xila-debug` inspect system state, capture framebuffers, and simulate user input. They need a consistent, portable protocol. The `debug_protocol` library defines this wire format independently of the network and transport layers. Headless testing then works across desktop environments, continuous integration pipelines, and embedded targets.
+Test runners, diagnostic tools, and automation clients such as `xila-debug` inspect system state, capture framebuffers, and simulate user input. They need a consistent, portable protocol. The `debug_protocol` library defines this wire format independently of the network and transport layers. The native graphical example exposes this protocol over a Unix socket. See [Debugging](/reference/debugging/) for target availability.
 
 ## How it works
 

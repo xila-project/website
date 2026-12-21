@@ -39,6 +39,7 @@ const sidebar = [
           page("Install Xila on a board", "/how-to/install-on-a-board/"),
           page("Control GPIO pins", "/how-to/control-gpio-pins/"),
           page("Run Xila with Docker", "/how-to/run-xila-with-docker/"),
+          page("Debug Xila on a native host", "/how-to/debug-native/"),
           page("Manage browser disks", "/how-to/manage-browser-disks/"),
         ],
       },
@@ -80,6 +81,8 @@ const sidebar = [
         collapsed: true,
         items: [
           page("Supported hardware", "/reference/supported-hardware/"),
+          page("Firmware size", "/reference/firmware-size/"),
+          page("Debugging", "/reference/debugging/"),
           page("Shell commands", "/reference/shell/"),
           page("Headless Xila runtime", "/reference/headless-runtime/"),
         ],

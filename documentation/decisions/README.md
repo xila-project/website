@@ -48,3 +48,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |
 | 0044   | Compare application updates for device makers                               | Proposed                                                  | 2026-12-20 |
 | 0045   | Pick the flasher board with a searchable combobox                           | Accepted                                                  | 2026-12-20 |
+| 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |

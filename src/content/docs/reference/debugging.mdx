@@ -1,0 +1,33 @@
+---
+title: "Debugging"
+docType: reference
+description: "Look up where Xila sends logs, which targets retain crash information, and where the native Debug transport runs."
+---
+
+For the native graphical runtime, start with [Debug Xila on a native host](/how-to/debug-native/). The guide uses `--display-driver headless` and `xila-debug diagnostics`.
+
+## Logs
+
+| Target                                                  | Live output                                                                       |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Native example and native headless command-line runtime | Host standard output                                                              |
+| Browser runtime                                         | Browser developer console                                                         |
+| Espressif boards and emulators                          | Board console, usually UART0. The WT32-SC01 Plus uses USB Serial/JTAG by default. |
+| Arduino Nano 33 BLE and Raspberry Pi Pico 2 W           | USB serial. The Pico 2 W can use UART0 with `uart-console`.                       |
+| STM32F746G-DISCO                                        | USART1 through the ST-LINK virtual serial port                                    |
+
+The default builds above enable `log-ring`. The `log` shell command reads recent lines from RAM through `/devices/log`. The root user and members of the `sudo` group can read the ring. See [Platforms pull request 560](https://github.com/xila-project/platforms/pull/560) for the ring sizes and the console filters.
+
+## Retained crash information
+
+- **Native graphical example.** With `crash`, the runtime imports a pending file from beside the disk image. Unix builds can also capture fatal signals.
+- **WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU.** With `crash`, firmware imports the retained XCR1 report into `/system/crashes/`. The board must keep power between the crash and the next boot.
+- **Arduino Nano 33 BLE and Raspberry Pi Pico 2 W.** With `crash-report`, firmware prints the retained panic or fault message once in the next boot log.
+
+For the other targets in the logs table, use the live output or the log ring while the runtime is up.
+
+The options are off by default. In a build that imports XCR1 reports, run `crash list` or `crash show latest` in the Xila shell as root or as a member of the `sudo` group. See the [native crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/native/README.md#crash-reports) and the [Espressif crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#crash-reports).
+
+## Debug transport
+
+The native graphical example on Unix provides a local socket for `xila-debug`. Headless display mode starts the Debug application automatically. The socket supports diagnostics, screen capture, user interface inspection and input. Browser builds, board firmware and the native headless command-line runtime use their own log channels and provide no `xila-debug` socket. See [Debug protocol](/explanation/architecture/libraries/debug_protocol/) for the request format and limits.

@@ -1,0 +1,61 @@
+---
+title: "Firmware size"
+docType: reference
+description: "Look up the measured firmware image size and static internal RAM for the Xila board builds."
+---
+
+import measurements from "@/data/firmware-measurements.json";
+import { findBoard } from "../../../../scripts/board-targets.mjs";
+
+## Measured builds
+
+All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. Each board link opens the Cargo manifest. The build or emulator job follows the board name.
+
+All sizes are in bytes. Image size counts the application firmware. Static internal RAM counts initialized data, zero-initialized data and any code the size reporter classifies as data RAM. It includes a heap reservation when the linker places it in static data. It measures the linked build and gives no measure of live heap or stack use.
+
+<table style={{ overflowWrap: "anywhere" }}>
+  <thead>
+    <tr>
+      <th scope="col">Target and build</th>
+      <th scope="col">Image</th>
+      <th scope="col">Static RAM</th>
+    </tr>
+  </thead>
+  <tbody>
+    {measurements.measurements.map((row) => (
+      <tr>
+        <th scope="row">
+          <a
+            href={`https://github.com/xila-project/platforms/blob/${measurements.revision}/${row.manifest}`}
+          >
+            {findBoard(row.board)?.name ?? "ESP32-C3 QEMU"}
+          </a>
+          <br />
+          <small style={{ fontWeight: "normal" }}>
+            {row.features}
+            <br />
+            <a
+              href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}/job/${row.job}`}
+            >
+              {row.workload}
+            </a>
+          </small>
+        </th>
+        <td style={{ whiteSpace: "nowrap" }}>
+          {row.image.toLocaleString("en-US")}
+        </td>
+        <td style={{ whiteSpace: "nowrap" }}>
+          {row.staticRam.toLocaleString("en-US")}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+The [Platforms size budgets](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/tools/ci/size_budgets.toml) give the CI limits and record earlier measurements. The [size reporter](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/tools/ci/size_report.py) defines how it counts sections. The linked jobs describe CI verification. The figures come from build artifacts.
+
+## Runtime limits
+
+Peak heap use and peak internal RAM and PSRAM with two guests active have no published board measurements. [Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks those measurements and the longest observed interrupt-to-task delay with display and storage load.
+
+See [Supported hardware](/reference/supported-hardware/) for board capabilities and hardware test results.
