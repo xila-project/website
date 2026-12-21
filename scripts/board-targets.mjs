@@ -11,7 +11,10 @@
 // development release workflow of Platforms
 // (.github/workflows/development-release.yml) publishes its files. A board
 // without release files has `instructions`: the Platforms file with the steps
-// to build and flash it.
+// to build and flash it. A board with `awaitingRelease` is in the release
+// matrix of Platforms, but the pinned tag was published before that matrix
+// entry. It has no `release` settings until a pinned tag holds its files,
+// because the build stages the files of every board with `release`.
 // tests/board-targets.test.mjs compares this list with a Platforms checkout
 // in both directions: each value here must be in Platforms, and each board
 // directory of examples/boards and each board of the release matrix must be
@@ -39,6 +42,14 @@ export const CHIPS = [
         package: "xila-board-wt32-sc01",
         release: { bootloader: true },
       },
+      {
+        identifier: "esp32-generic",
+        name: "ESP32 generic board",
+        package: "xila-board-esp32-generic",
+        reference: true,
+        awaitingRelease: true,
+        instructions: "examples/boards/README.md",
+      },
     ],
   },
   {
@@ -53,6 +64,14 @@ export const CHIPS = [
         package: "xila-board-wt32-sc01-plus",
         release: { bootloader: true },
       },
+      {
+        identifier: "esp32-s3-generic",
+        name: "ESP32-S3 generic board",
+        package: "xila-board-esp32-s3-generic",
+        reference: true,
+        awaitingRelease: true,
+        instructions: "examples/boards/README.md",
+      },
     ],
   },
   {
@@ -62,10 +81,27 @@ export const CHIPS = [
     source: "tools/dev/build_espressif_image.sh",
     boards: [
       {
-        identifier: "esp32-c3-devkitm-1",
-        name: "ESP32-C3-DevKitM-1",
-        package: "xila-board-esp32-c3-devkitm-1",
+        identifier: "esp32-c3-generic",
+        name: "ESP32-C3 generic board",
+        package: "xila-board-esp32-c3-generic",
         reference: true,
+        awaitingRelease: true,
+        instructions: "examples/boards/README.md",
+      },
+    ],
+  },
+  {
+    identifier: "esp32-c6",
+    name: "ESP32-C6",
+    rustTarget: "riscv32imac-unknown-none-elf",
+    source: "tools/dev/build_espressif_image.sh",
+    boards: [
+      {
+        identifier: "esp32-c6-generic",
+        name: "ESP32-C6 generic board",
+        package: "xila-board-esp32-c6-generic",
+        reference: true,
+        awaitingRelease: true,
         instructions: "examples/boards/README.md",
       },
     ],
@@ -134,14 +170,14 @@ export const CHIPS = [
 // USB identities that several chips share. Such an identity does not name a
 // board, so the flasher does not take the board or the chip from it.
 // - 303a:1001 is the built-in USB Serial/JTAG port of Espressif chips, among
-//   them the ESP32-S3, the ESP32-C3 and the ESP32-P4. The WT32-SC01 Plus uses
-//   this port.
+//   them the ESP32-S3, the ESP32-C3, the ESP32-C6 and the ESP32-P4. The
+//   WT32-SC01 Plus uses this port.
 // - 1209:0001 is the pid.codes test identity. The USB console of the Xila
 //   firmware uses it (drivers/shared/src/serial_console/usb.rs in Platforms)
 //   on the Arduino Nano 33 BLE, the Raspberry Pi Pico 2 W and the WT32-SC01
 //   Plus builds with the usb-serial feature.
 export const SHARED_USB_DEVICES = {
-  "303a:1001": ["esp32-s3", "esp32-c3", "esp32-p4"],
+  "303a:1001": ["esp32-s3", "esp32-c3", "esp32-c6", "esp32-p4"],
   "1209:0001": ["nrf52840", "rp2350", "esp32-s3"],
 };
 

@@ -108,10 +108,10 @@ test("does not take a board from the USB Serial/JTAG identity of Espressif chips
   const devices = { "wt32-sc01-plus": ["303a:1001"], "wt32-sc01": [] };
   const jtag = { usbVendorId: 0x303a, usbProductId: 0x1001 };
   // An ESP32-C3 board with its own target selected: no board, no mismatch.
-  assert.deepEqual(describePort(devices, "esp32-c3-devkitm-1", jtag), {
+  assert.deepEqual(describePort(devices, "esp32-c3-generic", jtag), {
     identity: "303a:1001",
     boards: [],
-    sharedChips: ["esp32-s3", "esp32-c3", "esp32-p4"],
+    sharedChips: ["esp32-s3", "esp32-c3", "esp32-c6", "esp32-p4"],
     mismatch: undefined,
   });
   assert.equal(
@@ -123,11 +123,11 @@ test("does not take a board from the USB Serial/JTAG identity of Espressif chips
   const { mismatch } = describePort(devices, "wt32-sc01", jtag);
   assert.deepEqual(mismatch, {
     identity: "303a:1001",
-    chips: ["esp32-s3", "esp32-c3", "esp32-p4"],
+    chips: ["esp32-s3", "esp32-c3", "esp32-c6", "esp32-p4"],
   });
   assert.equal(
     describeMismatch(mismatch, "wt32-sc01"),
-    "The USB identity of this port, 303a:1001, belongs to boards with an ESP32-S3, ESP32-C3 or ESP32-P4. The selected target is the WT32-SC01 (ESP32).",
+    "The USB identity of this port, 303a:1001, belongs to boards with an ESP32-S3, ESP32-C3, ESP32-C6 or ESP32-P4. The selected target is the WT32-SC01 (ESP32).",
   );
   assert.equal(
     describeMismatch({ board: "nano-33-ble" }, "wt32-sc01"),
