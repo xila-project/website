@@ -7,10 +7,12 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 ## Choose a language and runtime
 
-- **Rust WebAssembly (recommended).** [Build Hello Xila](/tutorials/first-application/) and run it in the Xila guest runtime in your browser.
-- **C WebAssembly.** Use the [C bindings](/reference/guest/#cargo-features) with the Xila guest runtime. The [guest SDK build compiles this C example](https://github.com/xila-project/applications/blob/main/executables/wasm/tests/graphics_header.c).
-- **Native Rust.** Build the [Rust greeting and loader test](https://github.com/xila-project/native_rust_application_template#run-through-cores-host-loader). Use a compatible Xila build with the native loader.
-- **Native C.** Build the [C greeting and loader test](https://github.com/xila-project/native_c_application_template#run-through-cores-host-loader). Use a compatible Xila build with the native loader.
+- **Rust WebAssembly (recommended).** [Build Hello Xila](/tutorials/first-application/) and run it as a sandboxed guest in your browser without rebuilding firmware.
+- **C WebAssembly.** Use the [C bindings](/reference/guest/#cargo-features) to call the graphics interface from a sandboxed C application. See the [C example that checks the graphics header](https://github.com/xila-project/applications/blob/main/executables/wasm/tests/graphics_header.c).
+- **Native Rust.** Use the [Rust template](https://github.com/xila-project/native_rust_application_template#two-native-modes) to reuse the same Rust application code in a loadable executable and in firmware.
+- **Native C.** Use the [C template](https://github.com/xila-project/native_c_application_template) for standard C functions such as `getenv`.
+
+Loading either native executable from the file system requires a developer build with `native-dev`. Native applications share memory with Xila.
 
 Xila has no TypeScript guest workflow.
 

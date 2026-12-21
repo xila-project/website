@@ -8,9 +8,10 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
 
 ## Before you begin
 
-- A Debian-based Linux computer, a desktop browser and an internet connection.
-- A GitHub account, [Git](https://git-scm.com/) and [Rustup](https://www.rust-lang.org/tools/install). The template selects Rust 1.100.0 and the `wasm32-wasip1` target.
-- A C compiler and `libclang` to build the graphics bindings. On Debian or Ubuntu, run `sudo apt-get install build-essential libclang-dev` in a host shell.
+- **Build and package the application.** Use a Debian-based Linux computer with an internet connection, a GitHub account, [Git](https://git-scm.com/) and [Rustup](https://www.rust-lang.org/tools/install) with Cargo. The template selects Rust 1.100.0 and the `wasm32-wasip1` target. Install the C compiler and `libclang` for the graphics bindings with `sudo apt-get install build-essential libclang-dev`.
+- **Test in the browser.** Use a desktop browser with a keyboard and an internet connection.
+- **Test package installation on Linux.** Use x86-64 Linux with an active Wayland or X11 session, [mise](https://mise.jdx.dev/) and [Node.js](https://nodejs.org/) 24 with npm. The [runtime setup](#build-the-xila-runtime) installs the required system packages, including the ALSA, Wayland and X11 development packages. The first runtime build takes several minutes.
+- **Publish the package.** Use a public application repository and sign in to the [GitHub command line](https://cli.github.com/) with the account that owns it.
 
 ## Create the project
 
@@ -99,6 +100,8 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
 `wait_for_window_event` suspends the guest until an event arrives. Return when Xila requests that the window close. For a click, compare the event target with the button handles, update the count and call `label_set_text` to redraw the counter. To add another button, create it inside the window, create a label inside the button and handle its target in the same loop. See [`wait_for_window_event`](rust:guest:wasm::wait_for_window_event).
 
 ## Run your application in the browser
+
+By default, the browser demonstration discards disk changes when you reload or close the tab. Turn on **Keep my files between visits** in the **Xila Help** panel to [use a saved disk across visits](/explanation/browser-storage/).
 
 1. In a host shell in the project directory, build the release module:
 
