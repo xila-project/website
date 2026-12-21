@@ -21,7 +21,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
       </div>
     </div>
     <p class="home-lead">These browser captures show WebAssembly applications and native tools. Select an application name to read its source code. <a href="/packages/">{registry ? `Browse ${registry.packageCount} packages in the catalog` : "Browse the package catalog"}</a>.</p>
-    <a class="skip" href="#inference">Skip application examples</a>
+    <a class="skip" href="#tools">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
       {examples.map(([file, title, description, origin]) => (
         <li>

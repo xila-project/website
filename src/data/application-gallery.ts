@@ -8,6 +8,18 @@ type Example = [
 
 export const examples: Example[] = [
   [
+    "dashboard",
+    "Dashboard",
+    "Plot Grafana panel values over time through the HTTP client. Sample data.",
+    "WebAssembly",
+  ],
+  [
+    "home-assistant",
+    "Home Assistant",
+    "Control lights, switches and a media player through the HTTP client device. Sample data.",
+    "WebAssembly",
+  ],
+  [
     "synth",
     "Synth",
     "Play an eight-voice instrument through the audio playback device with a fixed memory budget.",
@@ -26,22 +38,10 @@ export const examples: Example[] = [
     "Native Rust",
   ],
   [
-    "home-assistant",
-    "Home Assistant",
-    "Control lights, switches and a media player through the HTTP client device. Sample data.",
-    "WebAssembly",
-  ],
-  [
     "hardware-lab",
     "Hardware Lab",
     "Read a virtual pin through the GPIO device files.",
     "WebAssembly / built from source",
-  ],
-  [
-    "dashboard",
-    "Dashboard",
-    "Plot Grafana panel values over time through the HTTP client. Sample data.",
-    "WebAssembly",
   ],
   [
     "weather",

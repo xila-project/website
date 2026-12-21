@@ -1,5 +1,5 @@
 ---
-import { targetTree } from "../../../scripts/board-targets.mjs";
+import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
 import ArchitectureSchematic from "../ArchitectureSchematic.astro";
 import DatasheetSwitch from "../DatasheetSwitch.astro";
 import ApplicationGallery from "./ApplicationGallery.astro";
@@ -9,9 +9,25 @@ import Screen from "../Screen.astro";
 import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
+import { BOARD_FEATURES, BOARD_PROFILES } from "../../data/hardware";
 
 const tutorial = "/tutorials/first-application/";
-const targets = targetTree();
+const testRecord = "/reference/supported-hardware/#hardware-test-record";
+const template = "https://github.com/xila-project/wasm_application_template";
+const boards = listBoards();
+
+/** The names of the chips with a board that meets the condition. */
+function chipNames(condition: (identifier: string) => boolean) {
+  return CHIPS.filter((chip) =>
+    boards.some((board) => board.chip === chip.identifier && condition(board.identifier)),
+  ).map((chip) => chip.name);
+}
+const tested = chipNames((board) => BOARD_PROFILES[board].status === "Tested on hardware");
+const chipGroups = [
+  ["Runs on hardware", tested],
+  ["Firmware builds", CHIPS.map((chip) => chip.name).filter((name) => !tested.includes(name))],
+  ["WebAssembly applications", chipNames((board) => BOARD_FEATURES[board].webAssembly)],
+] as const;
 ---
 
 <section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
@@ -21,11 +37,11 @@ const targets = targetTree();
         <DatasheetSwitch placement="page" />
       </div>
       <h1 id="_top" data-page-title>An operating system for <span>microcontrollers.</span></h1>
-      <p class="introduction">Sign in to Xila. Launch applications by touch, browse your files and open a terminal.</p>
+      <p class="introduction">Build touch panels on one firmware image. Run isolated WebAssembly applications and update them separately.</p>
       <div class="actions">
-        <a class="home-button" href={tutorial}>Get started <Arrow /></a>
-        <a class="home-line" href={tutorial}>First application tutorial</a>
-        <a class="home-line" href={DEMONSTRATION_PAGE}>Try in browser <Arrow /></a>
+        <a class="home-button" href={DEMONSTRATION_PAGE}>Try in browser <Arrow /></a>
+        <a class="home-line" href={tutorial}>Get started <Arrow /></a>
+        <a class="home-line" href={testRecord}>See tested hardware</a>
       </div>
     </div>
     <ProductScreens />
@@ -36,9 +52,11 @@ const targets = targetTree();
   <div class="home-wrap spread">
     <div>
       <h2 id="startup-heading">One file system for <strong>storage and hardware.</strong></h2>
-      <p>On an Espressif touch panel, the same file operations let an application read a document from a memory card or write a byte to an output pin.</p>
+      <p>On an Espressif touch panel, an application reads a document from a memory card and sets a configured output pin through the same file interface.</p>
       <p>Sign in with a local account. Members of the <code>sudo</code> group can run commands as an administrator with their own password.</p>
-      <a class="home-line" href="/explanation/architecture/">Explore the operating system <Arrow /></a>
+      <h3>Cooperative tasks</h3>
+      <p>Tasks run on Embassy executors and yield cooperatively. Interrupts wake them. With the <code>watchdog</code> feature, a hardware watchdog resets the board if the executor stalls.</p>
+      <a class="home-line" href="/explanation/architecture/">See how Xila runs tasks <Arrow /></a>
     </div>
     <dl class="paths" aria-label="Paths on an Espressif touch panel">
       <div><dt>/</dt><dd>LittleFS stores files in internal flash memory.</dd></div>
@@ -54,7 +72,7 @@ const targets = targetTree();
       <h2 id="sandbox-heading">Inside the <strong>WebAssembly sandbox.</strong></h2>
       <a class="home-line" href="/explanation/architecture/guest-applications/">See how Xila isolates applications <Arrow /></a>
     </div>
-    <p>Write a guest application in Rust or C. Each guest has its own linear memory. Follow a write to an output pin. Xila checks the guest’s memory addresses and its right to write before the driver sets the pin high.</p>
+    <p>Write a guest application in Rust or C. Each guest has its own linear memory and the permissions of its user. Follow a guest that asks for an account record. The file system refuses, and the guest receives an error instead of the file.</p>
     <a class="skip" href="#applications">Skip the schematic</a>
     <ArchitectureSchematic />
     <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
@@ -62,6 +80,22 @@ const targets = targetTree();
 </section>
 
 <ApplicationGallery />
+
+<section id="tools" class="home-section not-content" aria-labelledby="build">
+  <div class="home-wrap spread">
+    <div>
+      <h2 id="build">Run your own application <strong>without a board.</strong></h2>
+      <p>The <a href={template}>Rust template</a> opens a window and counts button presses. Build it on Linux. Then select your <code>.wasm</code> file in the browser demonstration and run it. The same file runs on a board with the graphics and runtime features it needs.</p>
+      <a class="home-line" href={tutorial}>Build your first application <Arrow /></a>
+    </div>
+    <div class="source home-ink">
+      <div class="caption">Excerpt from an unsafe block / <a href={template + "/blob/main/src/main.rs"}>Full src/main.rs</a></div>
+      <pre><code><mark>let</mark> button = button_create(window)?;{"\n"}<mark>let</mark> button_label = label_create(button)?;{"\n"}label_set_text(button_label, c"Press me".as_ptr())?;</code></pre>
+      <div class="caption">Host shell / Build the .wasm file</div>
+      <pre><code><mark>cargo</mark> build --release</code></pre>
+    </div>
+  </div>
+</section>
 
 <section id="inference" class="home-section home-ink not-content" aria-labelledby="inference-heading">
   <div class="home-wrap">
@@ -92,17 +126,21 @@ const targets = targetTree();
       <h2 id="processors">From a serial console to a touch panel.</h2>
       <p>A microcontroller with <strong>256 KiB of RAM</strong> runs the Xila shell over a serial connection, with user accounts and a LittleFS file system in flash.</p>
       <p>For a touch panel, add graphics and display drivers. The browser demonstration and the native Linux runtime use the same Xila Core and graphical shell as the panel.</p>
-      <p>Xila boots on Xtensa and Arm hardware. The RISC-V tests run in QEMU. <span class="home-tag">RISC-V hardware tests coming soon</span></p>
-      <a class="home-line" href="https://github.com/xila-project/core/blob/main/license.md">Xila Core under the Apache License 2.0 <Arrow /></a>
+      <p>Xila Core is written in Rust and open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>.</p>
+      <a class="home-line" href="https://github.com/xila-project/core">View on GitHub <Arrow /></a>
     </div>
     <div>
-      <div class="kernel">Board <span>targets</span></div>
+      <div class="kernel">Xtensa, Arm <span class="option">and RISC-V</span></div>
       <dl class="targets">
-        {targets.map(({ name, chips }) => (
-          <div><dt>{name}</dt><dd>{chips.map((chip) => chip.name).join(", ")}</dd></div>
+        {chipGroups.map(([label, names]) => (
+          <div><dt>{label}</dt><dd>{names.map((name, index) => <Fragment>{index > 0 && ", "}<span class="option">{name}</span></Fragment>)}</dd></div>
         ))}
       </dl>
-      <a class="home-line" href="/reference/supported-hardware/#hardware-test-record">Read the hardware test record <Arrow /></a>
+      <p><span class="home-tag">RISC-V hardware tests coming soon</span></p>
+      <div class="links">
+        <a class="home-line" href={testRecord}>See tested hardware <Arrow /></a>
+        <a class="home-line" href="/reference/firmware-size/">Compare firmware sizes <Arrow /></a>
+      </div>
     </div>
   </div>
 </section>
@@ -112,7 +150,7 @@ const targets = targetTree();
     <div>
       <h2 id="diagnostics-heading">Read a crash report <strong>after a reset.</strong></h2>
       <p>On supported Espressif boards, enable the optional <code>crash</code> feature to keep a report in memory across a reset. At the next boot, Xila saves it under <code>/system/crashes</code>.</p>
-      <p>Some touch panels enable two more features by default. <code>log-ring</code> keeps recent messages in RAM. <code>watchdog</code> resets the board if the executor stalls.</p>
+      <p>The <code>log-ring</code> feature keeps recent messages in RAM. Read them with <code>log</code>.</p>
       <a class="home-line" href="https://github.com/xila-project/platforms/blob/main/examples/boards/README.md#crash-reports">Check the firmware options <Arrow /></a>
     </div>
     <div class="source">
@@ -130,36 +168,16 @@ const targets = targetTree();
       <h2 id="keys">Update an application <strong>without reflashing.</strong></h2>
       <p>Two panels can share one firmware image. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to start one in Dashboard and the other in Home Assistant.</p>
       <p>On a board with the package installer, copy the new <code>.xpk</code> file to the device. Upgrade offline with the trusted publisher key you used at installation.</p>
+      <p>The installer replaces the bundle and keeps user files. After a power loss, <code>sudo package recover</code> uses the journal to finish or undo the update.</p>
+    </div>
+    <div>
       <div class="source home-ink">
         <div class="caption">Xila shell / Offline update</div>
         <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
       </div>
-      <p>The installer replaces the bundle and keeps user files. After a power loss, <code>sudo package recover</code> uses the journal to finish or undo the update.</p>
-    </div>
-    <div>
-      <h3>Who can sign an update?</h3>
-      <ol class="trust" aria-label="Registry signature checks">
-        <li><b>Offline root key</b>The offline key signs only <code>root.json</code>. The device uses its pinned root public key to verify this list of authorized repository keys.</li>
-        <li><b>Repository key</b>The signed registry entry identifies the exact archive and the package key for that release.</li>
-        <li><b>Package key</b>Xila verifies the manifest signature and each file hash. It records the key. A new key needs a rotation record signed by the previous key.</li>
-      </ol>
-      <p>The official registry sets <code>hybrid-required</code> for all three roles. Each requires both Ed25519 and SLH-DSA signatures.</p>
-      <p>Xila on Linux installs by name from the registry. <a href="https://github.com/xila-project/platforms/issues/186">Registry downloads in released board firmware</a> need verified HTTPS. <span class="home-tag">Coming soon</span></p>
-      <a class="home-line" href="/explanation/package-management/">Review the signature checks <Arrow /></a>
-    </div>
-  </div>
-</section>
-
-<section id="tools" class="home-section not-content" aria-labelledby="build">
-  <div class="home-wrap spread">
-    <div>
-      <h2 id="build">Build your first panel on Linux.</h2>
-      <p>The <a href="https://github.com/xila-project/wasm_application_template">Rust template</a> opens a window and counts button presses. Test it in the <a href="/tutorials/native/">native Xila runtime</a>. Run the same WebAssembly application on a board with the graphics and runtime features it needs.</p>
-      <a class="home-line" href={tutorial}>Build and install the application <Arrow /></a>
-    </div>
-    <div class="source home-ink">
-      <div class="caption">Rust template / src/main.rs</div>
-      <pre><code><mark>let</mark> button = button_create(window)?;{"\n"}<mark>let</mark> button_label = label_create(button)?;{"\n"}label_set_text(button_label, c"Press me".as_ptr())?;</code></pre>
+      <p>Xila checks the signature and the hash of each file before it replaces the application. A new package key needs a record signed by the previous key.</p>
+      <p>Xila on Linux installs by name from the registry. <span class="home-tag">Registry installation on boards coming soon</span> <a href="https://github.com/xila-project/platforms/issues/186">Follow verified HTTPS for boards</a>.</p>
+      <a class="home-line" href="/explanation/package-management/">See how the signing keys work <Arrow /></a>
     </div>
   </div>
 </section>
@@ -188,8 +206,7 @@ const targets = targetTree();
   #inference h2 { max-width: none; }
   .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 6%; margin-top: 32px; }
   .models > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; border-top: 1px solid var(--border); }
-  h3 { margin: 20px 0 0; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.04em; }
-  #updates h3 { margin: 0 0 24px; }
+  h3 { margin: 20px 0 0; line-height: 1.2; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.04em; }
   .models p:not(.home-kicker) { margin: 0; }
   .models .aside { color: var(--muted-foreground); }
   #inference .home-wrap > p { max-width: none; }
@@ -198,12 +215,12 @@ const targets = targetTree();
   #how-it-works .home-wrap > .home-line { margin-top: 16px; }
   #how-it-works > div > p { max-width: 76ch; }
   :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); }
-  .home-hero .spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4%; align-items: center; }
+  .home-hero .spread { align-items: center; }
   .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
   .identity { justify-content: flex-end; }
   pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
-  h1 { margin: 0; font-size: clamp(38px, 5.1vw, 74px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
+  h1 { margin: 0; font-size: clamp(38px, 4.8vw, 70px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
   h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
   p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p.introduction { max-width: 46ch; color: var(--muted-foreground); }
@@ -221,12 +238,13 @@ const targets = targetTree();
   dt { color: var(--xila-signal-text); }
   a:not(.home-line,.home-button) { color: inherit; text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 4px; }
-  .kernel { font-size: clamp(42px, 6vw, 88px); letter-spacing: -.06em; line-height: 1; font-weight: 600; }
+  .kernel { font-size: clamp(28px, 4.4vw, 64px); letter-spacing: -.06em; line-height: 1; font-weight: 600; }
   .kernel span { color: var(--xila-signal-text); }
   .targets { margin: 32px 0 18px; border-top: 1px solid var(--border); }
-  .targets div { grid-template-columns: 35% 1fr; align-items: baseline; }
-  .targets dt { font: 500 clamp(20px, 2.2vw, 34px)/1.2 var(--sl-font); letter-spacing: -.04em; color: var(--foreground); }
+  .targets div { grid-template-columns: 40% 1fr; gap: 16px; align-items: baseline; }
+  .targets dt { font: 500 clamp(17px, 1.6vw, 24px)/1.2 var(--sl-font); letter-spacing: -.04em; color: var(--foreground); }
   .home-tag { display: inline-block; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; }
   .targets dd { font: 400 clamp(13px, 1.2vw, 17px)/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
   .paths { border-top: 1px solid var(--border); }
   .paths div { grid-template-columns: 1fr; gap: 8px; padding-block: 22px; }
@@ -235,11 +253,6 @@ const targets = targetTree();
   #diagnostics .source { background: var(--muted); }
   #updates code { overflow-wrap: anywhere; }
   .option { white-space: nowrap; }
-  .trust { list-style: none; margin: 0; padding: 0 0 0 9px; }
-  .trust li { position: relative; padding: 0 0 26px 34px; line-height: 1.5; }
-  .trust li::before { content: ""; position: absolute; left: -7px; top: 9px; width: 14px; height: 14px; background: var(--xila-signal-text); }
-  .trust li:not(:last-child)::after { content: ""; position: absolute; left: -1px; top: 22px; bottom: -10px; width: 2px; background: var(--xila-signal-text); }
-  .trust b { display: block; font-size: 22px; letter-spacing: -.03em; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
   :global(:root[data-datasheet="on"]) :is(.home-hero,#browser) .spread { display: block; }
   :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: clamp(26px, 6vw, 36px); }

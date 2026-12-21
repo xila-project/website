@@ -5,7 +5,7 @@ const screens = [
   ["desk", "Desktop", "Application shortcuts on the Xila desktop"],
   ["file-manager", "Files", "File manager showing the root directory"],
   ["terminal", "Terminal", "The Xila shell listing device files under /devices"],
-  ["activity", "Activity", "Activity showing tasks, processor load and memory use in the browser"],
+  ["home-assistant", "Controls", "Home Assistant controls for lights, a pump and a television, with sample data"],
 ];
 ---
 
@@ -19,6 +19,7 @@ const screens = [
       </label>
       <div class="preview" id={file + "-preview"}>
         <Screen src={`/screens/${file}.webp`} alt={description} maximumScale={1} priority={index === 0} />
+        <p>Captured in the browser demonstration.{file === "home-assistant" && " Sample data."}</p>
       </div>
     </Fragment>
   ))}
@@ -28,17 +29,19 @@ const screens = [
   fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; margin: 0; border: 0; padding: 0; isolation: isolate; position: relative; }
   legend { position: absolute; clip-path: inset(50%); }
   fieldset::before { content: ""; position: absolute; inset: -18% -6% 0; z-index: -1; background: radial-gradient(var(--xila-signal) 1px, transparent 1.5px) center / 12px 12px; mask-image: radial-gradient(ellipse, black 30%, transparent 72%); }
+  .preview p { width: fit-content; margin: 20px auto 0; padding-inline: 8px; background: var(--background); color: var(--muted-foreground); font: 14px/1.5 var(--sl-font-mono); text-align: center; }
   label { grid-row: 2; display: grid; place-items: center; position: relative; min-height: 52px; border-top: 2px solid var(--border); color: var(--muted-foreground); font-size: clamp(14px, 1.15vw, 17px); font-weight: 500; }
   input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; appearance: none; background: transparent; border: 0; cursor: pointer; }
   label:hover, label:has(:checked) { color: var(--foreground); border-color: var(--xila-signal); }
   label:has(:checked) { font-weight: 700; }
   input:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: -3px; }
-  .preview { grid-area: 1 / 1 / 2 / -1; padding-block: 32px 48px; }
+  .preview { grid-area: 1 / 1 / 2 / -1; padding-block: 32px 24px; }
   label:not(:has(:checked)) + .preview { display: none; }
   @media (max-width: 899px) { fieldset::before { top: 0; } }
   @media (max-width: 520px) {
+    .preview p { margin-top: 8px; font-size: 12px; }
     label { min-height: 44px; font-size: clamp(13px, 3.5vw, 16px); }
-    .preview { padding-block: 10px 18px; }
+    .preview { padding-block: 10px 6px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .preview { animation: reveal .4s var(--xila-ease); }
