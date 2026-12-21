@@ -36,16 +36,18 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0030   | Present the direction of the project to device makers                       | Superseded by 0034                                        | 2026-12-15 |
 | 0031   | Restyle the documentation pages after the "Signal paths" concept            | Accepted                                                  | 2026-12-15 |
 | 0032   | Limit the page weight to 256 KiB                                            | Accepted                                                  | 2026-12-15 |
-| 0033   | Select the flasher target by architecture, chip and board                   | Accepted, with the picker superseded by 0045              | 2026-12-20 |
+| 0033   | Select the flasher target by architecture, chip and board                   | Accepted, with parts superseded by 0045 and 0046          | 2026-12-20 |
 | 0034   | Show application updates on the home page                                   | Accepted                                                  | 2026-12-20 |
 | 0035   | Show the package README from the presentation document                      | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
 | 0037   | Present the package catalog as an application store                         | Proposed                                                  | 2026-12-20 |
-| 0038   | Start the documentation with a browser exercise                             | Proposed                                                  | 2026-12-20 |
+| 0038   | Start the documentation with a browser exercise                             | Proposed, with the entry paths changed by 0048            | 2026-12-20 |
 | 0039   | Build the hardware overview from flasher targets                            | Accepted                                                  | 2026-12-20 |
 | 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
 | 0042   | Publish static documentation and data for tools                             | Proposed                                                  | 2026-12-20 |
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |
 | 0044   | Compare application updates for device makers                               | Proposed                                                  | 2026-12-20 |
 | 0045   | Pick the flasher board with a searchable combobox                           | Accepted                                                  | 2026-12-20 |
+| 0046   | Offer a generic board for each Espressif chip in the flasher                | Accepted                                                  | 2026-12-21 |
 | 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |
+| 0048   | Offer three get started paths on the documentation start page               | Proposed                                                  | 2026-12-21 |

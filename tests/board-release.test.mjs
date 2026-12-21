@@ -115,6 +115,19 @@ function pinWithDigests(files, tag = DEVELOPMENT_TAG) {
   };
 }
 
+test("refuses digests of a board that awaits a release", () => {
+  const digests = digestsOf(releaseFixture());
+  assert.throws(
+    () =>
+      parsePin({
+        repository: REPOSITORY,
+        tag: DEVELOPMENT_TAG,
+        sha256: { ...digests, "esp32-s3-generic-install.json": "0".repeat(64) },
+      }),
+    /esp32-s3-generic, which awaits a release/,
+  );
+});
+
 test("requires the digests of every manifest while a tag is pinned", () => {
   const files = releaseFixture();
   const digests = digestsOf(files);

@@ -14,6 +14,30 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 
 Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware.
 
+## Install on a generic development board
+
+A generic development board has an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6 chip and only a serial console, for example the ESP32-DevKitC or the ESP32-S3-DevKitC-1. Platforms builds one headless image for each chip. The image needs no board wiring. [Supported hardware](/reference/supported-hardware/) lists the features of each image. No generic image has run on a board yet.
+
+The [board flasher](/board-flasher/) lists the generic boards as "Coming soon" until a release holds their files. Until then, build and flash the image from the command line. The work happens in the root of the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>.
+
+1. Connect the UART port of the board, the one behind the USB-to-UART bridge. The native USB port shows no console and cannot reset the board for flashing.
+2. Build the image. Replace `CHIP` with `esp32`, `esp32-s3`, `esp32-c3` or `esp32-c6`:
+
+   ```sh
+   mise run build:CHIP-generic
+   ```
+
+3. Name the serial port of the board and flash the image. The task writes the bootloader, the partition table and the application. It keeps the storage partition when the layout does not change:
+
+   ```sh
+   export FLASH_PORT=/dev/serial/by-id/BOARD-NAME
+   mise run flash:CHIP-generic
+   ```
+
+4. Open a serial terminal on the same port at 115200 baud. The console shows the shell login prompt. The first login creates the first account.
+
+The image uses 4 MiB of flash. A module with more flash works, and Xila leaves the rest unused. Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported. The ESP32-S3 image leaves PSRAM unused by default.
+
 ## Before you build the firmware
 
 - An x86_64 Linux development system with [Git](https://git-scm.com/) and [mise](https://mise.jdx.dev/). The WT32 boards need a Debian-based distribution, because their native package step uses `apt`.
