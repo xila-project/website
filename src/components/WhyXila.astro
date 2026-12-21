@@ -18,10 +18,10 @@ const approaches = [
   {
     name: "Zephyr",
     file: "ELF extension",
-    check: "The application can verify the extension.",
+    check: "The loader checks the ELF file type, byte order and processor architecture.",
     action: "Load the extension and link it to the running program.",
-    source: "Linkable Loadable Extensions",
-    href: "https://docs.zephyrproject.org/latest/services/llext/index.html",
+    source: "Zephyr extension loader",
+    href: "https://github.com/zephyrproject-rtos/zephyr/blob/69b0171c0427674907680d92fcfbca3603b885f9/subsys/llext/llext_load.c#L163-L206",
   },
   {
     name: "Apache NuttX",
@@ -42,10 +42,10 @@ const approaches = [
   {
     name: "FreeRTOS",
     file: "Firmware image",
-    check: "Your orchestrator adds the signature check.",
-    action: "Download the image and install it, often with a bootloader.",
-    source: "Modular updates",
-    href: "https://www.freertos.org/Documentation/03-Libraries/07-Modular-over-the-air-updates/01-Over-the-air-updates",
+    check: "The AWS IoT update agent verifies the firmware signature.",
+    action: "Download the image and install it after verification.",
+    source: "AWS IoT updates",
+    href: "https://docs.aws.amazon.com/freertos/latest/userguide/freertos-ota-dev.html",
   },
 ];
 ---
@@ -159,7 +159,7 @@ const approaches = [
         For a shared device, include the graphical shell so users can switch
         between applications.
       </p>
-      <p>Xila boots on Arm and Xtensa hardware.</p>
+      <p>Xila boots on Arm and Xtensa hardware. You can try RISC-V in QEMU.</p>
       <p>
         RISC-V boards <span class="home-tag">coming soon</span>
       </p>
@@ -169,7 +169,7 @@ const approaches = [
     </div>
     <Screen
       src="/screens/desk.webp"
-      alt="The graphical shell in the browser offers shortcuts to twelve applications."
+      alt="The browser desktop shows application shortcuts, including Calculator and Terminal."
       maximumScale={1}
     />
   </div>

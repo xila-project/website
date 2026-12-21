@@ -2,8 +2,10 @@
 import Screen from "../Screen.astro";
 import Arrow from "./Arrow.astro";
 
+import { registrySummary } from "../../data/registry-summary";
 import { examples } from "../../data/application-gallery";
 
+const registry = await registrySummary();
 const source = "https://github.com/xila-project/applications/tree/main/executables/";
 ---
 
@@ -11,14 +13,14 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   <div class="home-wrap">
     <div class="home-spread">
       <div>
-        <h2 id="gallery-title">{examples.length} applications running on Xila.</h2>
+        <h2 id="gallery-title">Applications running on Xila.</h2>
       </div>
       <div class="controls home-script" data-gallery-controls>
         <button type="button" aria-controls="application-examples" aria-label="Previous application"><Arrow /></button>
         <button type="button" aria-controls="application-examples" aria-label="Next application"><Arrow /></button>
       </div>
     </div>
-    <p class="home-lead">These browser captures show WebAssembly applications and native tools. Select an application name to read its source code.</p>
+    <p class="home-lead">These browser captures show WebAssembly applications and native tools. Select an application name to read its source code. <a href="/packages/">{registry ? `Browse ${registry.packageCount} packages in the catalog` : "Browse the package catalog"}</a>.</p>
     <a class="skip" href="#platforms">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
       {examples.map(([file, title, description, origin]) => (
