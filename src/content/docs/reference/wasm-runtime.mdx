@@ -6,19 +6,12 @@ description: "Reference for the host WebAssembly runtime, CLI options, WASI impo
 
 import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
-import { BOARD_FEATURES } from "@/data/hardware";
-import { listBoards } from "../../../../scripts/board-targets.mjs";
 
 The `xila-wasm` crate in the Applications repository (<CodeReference repo="applications" path="executables/wasm/src/host/mod.rs" />) implements the WebAssembly (Wasm) host runtime for Xila. One build compiles one of two engines, selected by a Cargo feature: the <DocsRsReference crate="wasmi" /> 2.0.6 engine (`engine_wasmi`, the default of the crate) or the WAMR classic interpreter (`engine_wamr`).
 
 ## Supported targets
 
-- **WAMR classic by default.** {listBoards().filter(({ identifier }) => BOARD_FEATURES[identifier]?.webAssembly).map(({ name }) => name).join(", ")} and ESP32-S3 QEMU.
-- **Wasmi by default.** Native Linux and the browser. The browser builds the Xila host for `wasm32-unknown-unknown` and runs `wasm32-wasip1` guests inside it.
-- **Optional Wasmi.** Enable `wasm-engine-wasmi` explicitly for ESP32-C6 QEMU or the ESP32-P4 Function EV Board.
-- **Without a runner.** Arduino Nano 33 BLE, ESP32-C3 QEMU, ESP32-C3-DevKitM-1, Raspberry Pi Pico 2 W and STM32F746G-DISCO.
-
-Device access depends on what the firmware mounts and what the guest's user can open. See the [Platforms board guide](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#webassembly-launch-limits) and [Supported hardware](/reference/supported-hardware/).
+See [Supported hardware](/reference/supported-hardware/#software) for the default engine and build options by target. Device access depends on what the firmware mounts and what the guest's user can open. See the [Platforms board guide](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#webassembly-launch-limits) for board launch limits.
 
 ## Command syntax
 

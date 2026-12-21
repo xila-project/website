@@ -67,7 +67,7 @@ Xila uses asynchronous cooperative multitasking. To prevent a guest module from 
 ## Design choices and trade-offs
 
 - Translation mode: The `--translation` option chooses eager or lazy function translation on Wasmi. WAMR classic interprets bytecode, so loading a module needs no translation.
-- Isolated engine per execution: A distinct engine and store per guest run prevents state leakage between executions. A crash or memory corruption in one application cannot affect another.
+- Guest memory: Each guest run has its own linear memory. Guests share host resources, including the executor, allocator and devices they have permission to open. See [Guest applications](/explanation/architecture/guest-applications/).
 - Monotonic descriptor tables: Descriptors within a guest execution are allocated monotonically, avoiding use-after-free bugs from reused descriptor numbers.
 
 ## Limits
