@@ -36,13 +36,14 @@ The environment variable `XILA_BOARD_RELEASE_DIRECTORY` stages the complete boar
 
 ## Consequences
 
-Until the first Platforms pre-release is published, the pin keeps `tag: null`, the build stages nothing, and the page shows the command-line steps only. Each development pre-release then needs one pull request that sets the tag and the digests of its manifest and layout files; at the 0.1 release, one pull request switches the pin to the release tag. To write the pin of a tag, run the following command with the tag as its argument and save its output as `src/data/board-release.json`:
+Until the first Platforms pre-release is published, the pin keeps `tag: null`, the build stages nothing, and the page shows the command-line steps only. Each development pre-release then needs one pull request that sets the tag and the digests of its manifest and layout files; at the 0.1 release, one pull request switches the pin to the release tag. To write the pin of a tag, run the following command with the tag and its full source commit as arguments and save its output as `src/data/board-release.json`:
 
 ```sh
 node --input-type=module -e "
 import crypto from 'node:crypto';
 const repository = 'xila-project/platforms';
 const tag = process.argv[1];
+const commit = process.argv[2];
 const boards = ['nano-33-ble', 'wt32-sc01', 'wt32-sc01-plus'];
 const names = boards.flatMap((board) => [
   board + '-install.json',
@@ -58,8 +59,8 @@ for (const name of names) {
   const bytes = Buffer.from(await response.arrayBuffer());
   sha256[name] = crypto.createHash('sha256').update(bytes).digest('hex');
 }
-console.log(JSON.stringify({ repository, tag, sha256 }, null, 2));
-" "development-YYYY-MM-DD-<short commit>"
+console.log(JSON.stringify({ repository, tag, commit, sha256 }, null, 2));
+" "development-YYYY-MM-DD-<short commit>" "<full commit>"
 ```
 
 The flasher needs a Chromium-based browser (Web Serial). Other browsers see a message and the command-line steps. The bundle contains the WebAssembly modules of the AVR protocol and of the layout checker, which no page loads, so they only add to the published size.
@@ -70,3 +71,11 @@ The flasher needs a Chromium-based browser (Web Serial). Other browsers see a me
 - https://github.com/xila-project/website/issues/196.
 - https://github.com/xila-project/platforms/issues/304.
 - https://github.com/xila-project/platforms/pull/310.
+
+## Update on 21 December 2026
+
+[Issue 336](https://github.com/xila-project/website/issues/336) moves the build identity above Install and Update firmware. Record 0045 still controls selection. The picker marks boards with staged files as **Flash now**. The other boards keep **Coming soon**.
+
+The pin includes the full Platforms commit. Check the commit against the release tag when updating the pin. The build checks the format and the prefix of a development tag. A version tag has no commit prefix. A local build has no source link.
+
+Show the staged partition file verbatim. The current Platforms layout can differ from the one in the release. A second layout parser could omit fields. Link each board to its build and recovery instructions. A full install restores the displayed build and replaces storage.

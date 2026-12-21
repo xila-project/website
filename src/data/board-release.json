@@ -1,6 +1,7 @@
 {
   "repository": "xila-project/platforms",
   "tag": "development-2026-12-15-05eb248319",
+  "commit": "05eb248319279bc5a4d5635e5e6bef542e0b223e",
   "sha256": {
     "nano-33-ble-install.json": "c1d59c2174c3676567762ddd687c7f2e946464e4706ab8c3c18ff628f122f516",
     "nano-33-ble-update.json": "72d2d9b753fce4d5390e4df2e16c6c3ff5e1f72e2d014b754efe4aafc7720985",
