@@ -25,6 +25,12 @@ import {
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const RELEASED = ["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"];
+const GENERIC_BOARDS = [
+  "esp32-generic",
+  "esp32-s3-generic",
+  "esp32-c3-generic",
+  "esp32-c6-generic",
+];
 
 test("takes the architecture from the first part of the Rust target", () => {
   assert.equal(architectureOfTarget("xtensa-esp32-none-elf"), "xtensa");
@@ -45,7 +51,10 @@ test("puts every board under its chip and architecture", () => {
   };
   assert.deepEqual(path("wt32-sc01"), ["xtensa", "esp32"]);
   assert.deepEqual(path("wt32-sc01-plus"), ["xtensa", "esp32-s3"]);
-  assert.deepEqual(path("esp32-c3-devkitm-1"), ["riscv", "esp32-c3"]);
+  assert.deepEqual(path("esp32-generic"), ["xtensa", "esp32"]);
+  assert.deepEqual(path("esp32-s3-generic"), ["xtensa", "esp32-s3"]);
+  assert.deepEqual(path("esp32-c3-generic"), ["riscv", "esp32-c3"]);
+  assert.deepEqual(path("esp32-c6-generic"), ["riscv", "esp32-c6"]);
   assert.deepEqual(path("nano-33-ble"), ["arm", "nrf52840"]);
   assert.deepEqual(path("stm32f746g-discovery"), ["arm", "stm32f746"]);
   // Each chip appears once, under one architecture.
@@ -81,7 +90,13 @@ test("takes the boards with release files from the target list", () => {
   assert.deepEqual(Object.keys(BOARDS).sort(), [...RELEASED].sort());
   assert.equal(BOARDS["nano-33-ble"].bootloader, false);
   assert.equal(BOARDS["wt32-sc01-plus"].name, "WT32-SC01 Plus");
-  assert.equal(findBoard("esp32-c3-devkitm-1").release, undefined);
+  // The generic boards wait for a pinned tag that holds their files: they
+  // have no release settings, so the build stages nothing for them.
+  for (const board of GENERIC_BOARDS) {
+    assert.equal(findBoard(board).release, undefined, board);
+    assert.equal(findBoard(board).awaitingRelease, true, board);
+  }
+  assert.equal(findBoard("wt32-sc01").awaitingRelease, undefined);
 });
 
 test("finds the boards of a USB device in the manifests", () => {
@@ -170,6 +185,14 @@ test("agrees with the Rust targets of Platforms", (t) => {
   }
 });
 
+test("gives a board either release settings or a wait for its release, not both", () => {
+  for (const board of listBoards())
+    assert.ok(
+      !(board.release && board.awaitingRelease),
+      `${board.identifier}: release and awaitingRelease`,
+    );
+});
+
 test("gives build steps to each board without release files", (t) => {
   for (const board of listBoards())
     assert.equal(
@@ -225,12 +248,16 @@ test("agrees with the release matrix of Platforms", (t) => {
     .map((entry) => entry?.board)
     .filter((board) => typeof board === "string");
   assert.ok(released.length > 0, `Platforms ${RELEASE}: no matrix boards`);
+  // A board that the matrix releases has release settings, or waits for a
+  // pinned tag that holds its files (`awaitingRelease`).
   for (const board of released)
     assert.ok(
-      findBoard(board)?.release,
-      `Platforms ${RELEASE}: the matrix releases "${board}". Give it release settings in scripts/board-targets.mjs`,
+      findBoard(board)?.release || findBoard(board)?.awaitingRelease,
+      `Platforms ${RELEASE}: the matrix releases "${board}". Give it release settings or awaitingRelease in scripts/board-targets.mjs`,
     );
-  for (const board of listBoards().filter((entry) => entry.release))
+  for (const board of listBoards().filter(
+    (entry) => entry.release || entry.awaitingRelease,
+  ))
     assert.ok(
       released.includes(board.identifier),
       `Platforms ${RELEASE}: expected a matrix entry "board: ${board.identifier}", or remove its release settings`,

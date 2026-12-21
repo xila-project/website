@@ -139,11 +139,14 @@ export const BOARD_FEATURES: Record<
   "wt32-sc01": { graphicalShell: true, webAssembly: true, wifi: false },
   "wt32-sc01-plus": { graphicalShell: true, webAssembly: true, wifi: true },
   "nano-33-ble": { graphicalShell: false, webAssembly: false, wifi: false },
-  "esp32-c3-devkitm-1": {
+  "esp32-generic": { graphicalShell: false, webAssembly: true, wifi: false },
+  "esp32-s3-generic": { graphicalShell: false, webAssembly: true, wifi: true },
+  "esp32-c3-generic": {
     graphicalShell: false,
     webAssembly: false,
     wifi: true,
   },
+  "esp32-c6-generic": { graphicalShell: false, webAssembly: true, wifi: false },
   "esp32-p4-function-ev-board": {
     graphicalShell: false,
     webAssembly: false,
@@ -169,6 +172,9 @@ export const BOARD_FEATURES: Record<
  * `comingSoon` lists features that the firmware does not drive yet.
  * Platforms issue 456 tracks the network of the Pico 2 W.
  * Issue 464 tracks the display of the STM32F746G-DISCO.
+ * The ESP32-C6 generic board has no Wi-Fi because `drivers/espressif` has no
+ * ESP32-C6 radio support yet. The generic boards (Platforms decision 0080)
+ * keep their PSRAM unused by default.
  */
 export interface BoardProfile {
   status: "Tested on hardware" | "Renode emulator" | "Build only";
@@ -207,12 +213,35 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     extras: ["Command-line shell", "GPIO"],
     comingSoon: [],
   },
-  "esp32-c3-devkitm-1": {
+  "esp32-generic": {
     status: "Build only",
     flash: "4 MiB",
-    console: "UART0 through the Micro-USB bridge",
+    memory: "Internal RAM only, PSRAM unused",
+    console: "UART0 through the USB-to-UART bridge",
+    extras: ["Command-line shell", "Package installer"],
+    comingSoon: [],
+  },
+  "esp32-s3-generic": {
+    status: "Build only",
+    flash: "4 MiB",
+    memory: "Internal RAM only, PSRAM unused",
+    console: "UART0 through the USB-to-UART bridge",
+    extras: ["Command-line shell", "Package installer"],
+    comingSoon: [],
+  },
+  "esp32-c3-generic": {
+    status: "Build only",
+    flash: "4 MiB",
+    console: "UART0 through the USB-to-UART bridge",
     extras: ["Command-line shell"],
     comingSoon: [],
+  },
+  "esp32-c6-generic": {
+    status: "Build only",
+    flash: "4 MiB",
+    console: "UART0 through the USB-to-UART bridge",
+    extras: ["Command-line shell", "Package installer"],
+    comingSoon: ["Wi-Fi"],
   },
   "esp32-p4-function-ev-board": {
     status: "Build only",

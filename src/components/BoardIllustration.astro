@@ -4,8 +4,9 @@
  * 0039). The repositories hold no photograph of a board that the project can
  * publish, so each drawing shows the real layout in simple shapes: the
  * connectors, the modules, the pin headers and, on a board with a display, the
- * screen. The shapes use fixed colors, because a board is a dark object in
- * both colour themes. The drawing is decorative: the card names the board.
+ * screen. The four generic development boards share one drawing: a module
+ * with a USB connector, two buttons and two rows of pin holes. The shapes use
+ * fixed colors, because a board is a dark object in both colour themes. The drawing is decorative: the card names the board.
  */
 interface Props {
   board: string;
@@ -67,7 +68,10 @@ const holes = (x: number, y: number, count: number, step = 8) =>
     )
   }
   {
-    board === "esp32-c3-devkitm-1" && (
+    (board === "esp32-generic" ||
+      board === "esp32-s3-generic" ||
+      board === "esp32-c3-generic" ||
+      board === "esp32-c6-generic") && (
       <>
         <rect class="pcb" x="14" y="38" width="212" height="74" rx="5" />
         <rect class="metal" x="6" y="62" width="34" height="26" rx="2" />
