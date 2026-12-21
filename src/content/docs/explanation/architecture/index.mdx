@@ -1,27 +1,36 @@
 ---
 title: "Architecture overview"
 docType: explanation
-description: "Understand repository layering, crate roles, and runtime assembly across Core, Applications, and Platforms."
+description: "See how Xila schedules tasks, handles device input and assembles a runtime from Core, Applications and Platforms."
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
-Xila is structured across independent repositories. The repositories separate portable kernel services, user-space applications, platform drivers, and packaging tools. This separation enforces clear dependency directions and keeps core operating system logic independent of hardware targets.
+## Execution model
 
-## Context
+Xila runs asynchronous tasks on Embassy executors. Tasks on the same executor yield cooperatively. An interrupt can wake a task. The executor polls that task when it regains control, for example when the current task waits for input.
 
-Embedded operating systems often tangle driver implementations, kernel primitives, and user applications together. This tight coupling makes testing difficult and prevents running system services across different hardware targets.
+The USB console on the Arduino Nano 33 BLE shows how a board interrupt completes a pending virtual file system (VFS) read.
 
-Xila addresses this challenge by isolating portable abstractions from platform runtimes. The same operating system services compile and run on bare-metal microcontrollers, native desktop environments, and web browsers without modifying kernel logic.
+<div className="diagram">
 
-Dependencies follow a strict unidirectional hierarchy:
+```d2 title="From a USB interrupt to completion of a console read"
+direction: down
 
-- `core` is consumed by `applications` and `platforms`.
-- `package_manager` is a leaf repository consumed by `applications` and `platforms`.
-- `applications` is consumed by `platforms`.
-- `platforms` integrates all repositories to produce bootable target binaries.
-- `registry` contains signed package release metadata and holds no code dependencies.
+interrupt: "Board interrupt\nUSB packet arrives" { class: io }
+task: "Embassy task\nConsole runner resumes" { class: component }
+driver: "Console driver\nQueue bytes and wake the reader" { class: hardware }
+read: "Virtual file system read\nDeliver bytes to the shell" { class: component }
+
+interrupt -> task -> driver -> read
+```
+
+</div>
+
+When a USB packet arrives, the console runner resumes on the executor. The driver queues the bytes and wakes the task waiting on the console device. The pending VFS read then returns the bytes to the shell. See the <CodeReference repo="platforms" path="drivers/shared/src/serial_console/usb.rs">USB console runner</CodeReference>, the <CodeReference repo="platforms" path="drivers/shared/src/serial_console/device.rs">console device</CodeReference> and the <CodeReference path="subsystems/virtual_file_system/src/file.rs">VFS file operations</CodeReference>.
+
+Native code shares memory with Xila. Each WebAssembly guest has isolated linear memory. The runner exposes host operations through imports. The devices a guest can open depend on the target's mounts and the guest's permissions. See [Wasm runtime target support](/reference/wasm-runtime/#supported-targets).
 
 ## How it works
 
@@ -122,7 +131,7 @@ Platforms integrates Core subsystems with concrete drivers and Applications exec
 
 - [Architecture schematic](/#how-it-works) - interactive schematic of the boot, a package install and a guest system call, with a list of the layers and blocks.
 - [Component map](/explanation/architecture/components/) - complete inventory of crates and packages.
-- [Guest applications](/explanation/architecture/guest-applications/) - sandboxed Wasm applications that run on every Xila target.
+- [Guest applications](/explanation/architecture/guest-applications/) - the guest memory boundary and access to host devices.
 - [Subsystems](/explanation/architecture/subsystems/) - kernel-managed runtime services.
 - [Libraries](/explanation/architecture/libraries/) - reusable system libraries and contracts.
 - [Drivers](/explanation/architecture/drivers/) - platform hardware and simulation drivers.

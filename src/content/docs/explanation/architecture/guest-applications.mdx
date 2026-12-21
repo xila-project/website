@@ -7,13 +7,13 @@ description: "What WebAssembly guest applications are, how Xila packages, launch
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
-Xila applications are guest applications: sandboxed WebAssembly (Wasm) modules compiled to `wasm32-wasip1` instead of native machine code. They live in the Applications repository. The Wasm executable, the `xila-wasm` host runtime, loads each guest module from the virtual file system (VFS) and runs it with the Wasm engine of the target: the WAMR classic interpreter on the WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU targets, Wasmi on the other targets.
+A WebAssembly (Wasm) guest is an application compiled to `wasm32-wasip1`. The `xila-wasm` runner loads the module from the virtual file system (VFS) and starts it in the target's Wasm engine. See [Wasm runtime target support](/reference/wasm-runtime/#supported-targets) for the targets that include a runner.
 
 ## Context
 
-Running applications as sandboxed Wasm modules isolates application memory from the kernel and gives all host CPU architectures one binary format. Applications run identically on microcontroller development boards, native desktop builds, and browser platforms.
+A guest uses the same binary format on each target that provides its imports. Its behavior also depends on the devices and services the host makes available. For example, a guest that uses the graphics imports needs a graphics-enabled runner.
 
-Guest applications run in an isolated linear memory space. They cannot dereference host pointers, inspect host memory, or call native C libraries directly.
+Each guest has its own linear memory. Guest instructions can access that memory within its bounds. Host functions validate guest memory ranges before transferring data.
 
 ## How it works
 
@@ -46,16 +46,15 @@ The shortcut starts the Wasm runner with the bundle entrypoint. The runner start
 
 Xila maintains a strict separation between guest code and the host environment:
 
-- Guest applications compile to `wasm32-wasip1`. They interact solely through WASI system calls and the safe guest API, that is through typed Xila device paths and graphics ABI calls. They cannot invoke arbitrary host system calls.
-- Each guest runs in its own isolated engine instance (WASI Preview 1), so one guest cannot inspect host memory or affect another guest.
+- Guest applications compile to `wasm32-wasip1`. They use WASI imports and Xila host imports. Access to device files follows the permissions and mounts of the target.
+- Each guest runs in its own module instance. Guests can still interact with shared resources through host operations that their permissions allow.
 - The browser runtime compiles the Xila host kernel and drivers to `wasm32-unknown-unknown`. The browser then runs the Xila host, which executes `wasm32-wasip1` guest applications in Wasmi.
 
 Graphical operations cross an explicit foreign function interface boundary; see [Graphics bindings](/explanation/architecture/executables/bindings/).
 
 ## Design choices and trade-offs
 
-- **Strict guest isolation via WASI Preview 1:** guests cannot inspect host memory or invoke arbitrary host system calls. All interactions go through typed Xila device paths and graphics ABI calls.
-- **One binary format for every target:** one `wasm32-wasip1` module runs on microcontrollers, native desktops, and browsers, so application builds do not depend on the host CPU architecture.
+- **Portable binaries.** The guest build does not depend on the host CPU instruction set. The module still needs the imports and devices it uses.
 
 ## API reference
 
