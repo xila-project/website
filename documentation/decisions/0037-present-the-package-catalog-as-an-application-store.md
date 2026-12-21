@@ -53,3 +53,19 @@ A card needs more than an identifier. A reader must see what the application is,
 ## Consequences
 
 The list makes no additional registry requests. A missing build entry leaves the live package searchable. A new capture requires a website change.
+
+## Update on 21 December 2026
+
+[Issue 337](https://github.com/xila-project/website/issues/337) replaces the four-application selector and desk initials with browser captures on the cards and detail pages. A filtered list keeps the previews. All captures use the same 3:2 frame. The detail page shows up to 480 by 320 pixels. The browser loads each capture as it approaches the viewport. The source is [the browser demonstration](../../public/screens/README.md). A missing or failed capture leaves a neutral frame.
+
+Match a capture by the full package identifier. A package without a capture has no preview frame. Show additional requirements only for the versions checked against the application READMEs at [Applications a72caea](https://github.com/xila-project/applications/tree/a72caea9352dffd59565b77ba165d87a6bdb7fdf/executables). For example, Dashboard needs a network connection to Grafana. It can use Wi-Fi, but the application does not require that particular interface. The Dashboard, Home Assistant and Weather captures show sample data, and the page says so.
+
+A card holds the capture, the title, the summary, the requirements, one line with the version, the compatible Xila version and the archive size, and one action: **Copy install command**. The title is larger than the summary. The identifier, the namespace, the target, the license and the key fingerprint move to the package details. This replaces the card fields and the card fingerprint of the decision above. The size bars are removed: a reader took them for download progress. A compatible version reads `Xila 0.1`, not `Xila >= 0.1`: before 1.0, a package runs only on the minor version that it declares (`compatible` in `crates/manifest/src/xila_version.rs` of `package_manager`). The detail view states the rule in words, for example "Runs on Xila 0.1 releases only", and links the board flasher for a Xila image. The requirements line links the README of the application in Applications, which gives the setup.
+
+On a narrow screen the cards come first. Above the grid there are only the search field and the count. **Registry data** and **Submit a package** follow the grid. **Registry data** holds the index date, the source of the previews and the date of the archive sizes.
+
+The release README of record 0035 precedes the installation forms. It keeps its size and digest checks.
+
+A failed request for the catalog, package entries or README offers a retry and a link to the registry.
+
+The website adds no device code. A new package needs no website change to appear. Review the additional requirements when the application version changes.
