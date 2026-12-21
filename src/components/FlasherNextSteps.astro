@@ -35,7 +35,9 @@ import Screen from "./Screen.astro";
     <h3>Open a shell</h3>
     <p>
       Open the application drawer and select <strong>Terminal</strong> to open a
-      shell.
+      shell. Then{" "}
+      <a href="/how-to/control-gpio-pins/">read and write the GPIO pins</a> of
+      the board from the shell, under <code>/devices/gpio</code>.
     </p>
     <Screen
       src="/screens/desk.webp"
@@ -46,15 +48,14 @@ import Screen from "./Screen.astro";
     </Screen>
   </li>
   <li class="flasher-next-step">
-    <h3>
-      Install more applications <span class="flasher-status">Experimental</span>
-    </h3>
+    <h3>Install more applications</h3>
     <p>
-      On a WT32-SC01 Plus with a network connection, the development build can
-      install packages. Open a package in the{" "}
-      <a href="/packages/">package catalog</a> and use the <strong
-        >Install on a connected board</strong
-      > panel. This works only with the development build for now.
+      Open a package in the <a href="/packages/">package catalog</a>. It shows
+      the commands that install the package.
+    </p>
+    <p>
+      Install from the browser on a connected board{" "}
+      <span class="flasher-status">Coming soon</span>
     </p>
   </li>
 </ol>
@@ -67,7 +68,6 @@ import Screen from "./Screen.astro";
     margin: 1.25rem 0 0;
     padding: 0;
     list-style: none;
-    counter-reset: flasher-step;
   }
 
   .flasher-next-step {
@@ -78,14 +78,6 @@ import Screen from "./Screen.astro";
     padding: 1.5rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
-    counter-increment: flasher-step;
-  }
-
-  /* The step number, in the measured-value face. */
-  .flasher-next-step::before {
-    content: counter(flasher-step, decimal-leading-zero);
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
   .flasher-next-step h3 {

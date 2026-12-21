@@ -23,19 +23,11 @@ const boards = tree.flatMap((architecture: any) =>
   <label class="flasher-label" id="flasher-picker-label" for="flasher-picker-input">
     Board
   </label>
-  <div class="picker-filters" role="group" aria-label="Filter by architecture">
-    {
-      tree.map((architecture: any) => (
-        <button type="button" aria-pressed="false" data-architecture={architecture.identifier} data-picker-control>
-          {architecture.name}
-        </button>
-      ))
-    }
-  </div>
   <div class="picker-field">
     <input id="flasher-picker-input" type="text" hidden autocomplete="off" spellcheck="false"
       placeholder="Search by board, chip, architecture or target" data-picker-control data-input />
     <div class="picker-list" id="flasher-picker-list" data-list>
+      <p class="picker-empty" data-empty hidden>No board matches.</p>
       {
         tree.flatMap((architecture: any) =>
           architecture.chips.map((chip: any) => (
@@ -48,25 +40,35 @@ const boards = tree.flatMap((architecture: any) =>
               {chip.boards.map((board: any) => (
                 <div class="picker-option" id={`flasher-option-${board.identifier}`} data-option
                   data-selected={String(board.identifier === selected)} data-available={String(board.available)}
-                  data-value={board.identifier} data-architecture={architecture.identifier}
+                  data-value={board.identifier} data-architecture={architecture.identifier} data-name={board.name}
                   data-text={`${board.name} ${board.identifier} ${chip.name} ${architecture.name} ${chip.rustTarget}`.toLowerCase()}
                   >
                   {board.name}
-                  {!board.available && <span class="flasher-unavailable">Coming soon</span>}
+                  {board.available ? <span class="flasher-available">Flash now</span> : <span class="flasher-unavailable">Coming soon</span>}
                 </div>
               ))}
             </div>
           )),
         )
       }
-      <p class="picker-empty" data-empty hidden>No board matches.</p>
     </div>
+  </div>
+  <div class="picker-filters" role="group" aria-label="Filter by architecture">
+    {
+      tree.map((architecture: any) => (
+        <button type="button" aria-pressed="false" data-architecture={architecture.identifier} data-picker-control>
+          {architecture.name}
+        </button>
+      ))
+    }
   </div>
   <p class="sr-only" data-count></p>
   <p class="picker-note">
-    A board tagged Coming soon has no firmware in this release. The{" "}
-    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line installation guide</a>{" "}
-    has the build steps of every board. The <a href="/hardware/">hardware page</a> shows what each board does.
+    Boards tagged <strong>Flash now</strong> have browser images in this
+    release. A matching chip alone does not mean support: the pins, screen and
+    flash size can differ from board to board. <a href="/hardware/">Compare
+    boards</a> or use the{" "}
+    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line guide</a>.
   </p>
   <div hidden>
     {
@@ -136,19 +138,48 @@ const boards = tree.flatMap((architecture: any) =>
       } else input.removeAttribute("aria-activedescendant");
     };
 
+    // The nearest board of a query without a match: the board whose text
+    // holds the longest start (three characters or more) of the most words.
+    // "Pico 1" then finds the Raspberry Pi Pico 2 W.
+    const nearestOf = (words: string[], candidates: HTMLElement[]) => {
+      let best: HTMLElement | undefined;
+      let bestScore = 0;
+      for (const option of candidates) {
+        let score = 0;
+        for (const word of words)
+          for (let length = word.length; length >= 3; length--)
+            if (option.dataset.text!.includes(word.slice(0, length))) {
+              score += length;
+              break;
+            }
+        if (score > bestScore) [best, bestScore] = [option, score];
+      }
+      return best;
+    };
+    const statusOf = (option: HTMLElement) => (isDisabled(option) ? "coming soon" : "flash now");
+
     // The words of the query must all be in the text of the board, in any
-    // order. The count goes to the live region only after an action.
+    // order. Without a match, the list shows the nearest board. The count
+    // goes to the live region only after an action.
     const refresh = (announce = false) => {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const architecture = filters.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.architecture;
+      const candidates = options.filter(
+        (option) => architecture === undefined || option.dataset.architecture === architecture,
+      );
       for (const option of options)
         option.hidden =
-          !words.every((word) => option.dataset.text!.includes(word)) ||
-          (architecture !== undefined && option.dataset.architecture !== architecture);
+          !candidates.includes(option) || !words.every((word) => option.dataset.text!.includes(word));
+      const nearest = shown().length === 0 ? nearestOf(words, candidates) : undefined;
+      if (nearest) nearest.hidden = false;
       for (const group of groups) group.hidden = !group.querySelector("[data-option]:not([hidden])");
       const total = shown().length;
-      empty.hidden = total > 0;
-      if (announce) count.textContent = `${total} ${total === 1 ? "board" : "boards"}`;
+      empty.hidden = total > 0 && !nearest;
+      empty.textContent = nearest ? "No exact match. Nearest board:" : "No board matches.";
+      if (announce)
+        count.textContent = nearest
+          ? `No exact match. Nearest board: ${nearest.dataset.name}, ${statusOf(nearest)}`
+          : `${total} ${total === 1 ? "board" : "boards"}`;
       if (picker.dataset.open === "true") {
         const choices = shown().filter((option) => !isDisabled(option));
         setActive(choices.find((option) => option.getAttribute("aria-selected") === "true") ?? choices[0] ?? shown()[0]);
@@ -247,11 +278,17 @@ const boards = tree.flatMap((architecture: any) =>
   .picker { position: relative; display: grid; gap: 0.5rem; min-width: 0; }
   .picker > p, .picker-group-name { margin: 0; }
   .picker-filters { display: none; flex-wrap: wrap; gap: 0.5rem; }
-  .picker-filters button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 500 var(--xila-text-small) / 1 var(--sl-font); cursor: pointer; }
+  .picker-filters button { min-height: 2.75rem; padding: 0 clamp(0.625rem, 2vw, 1rem); border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 500 var(--xila-text-small) / 1 var(--sl-font); cursor: pointer; }
   .picker-filters button[aria-pressed="true"] { border-color: var(--foreground); box-shadow: inset 0 -3px 0 var(--xila-signal); }
   .picker-filters button:hover:not(:disabled) { background: var(--muted); }
   .picker-filters button:disabled, .picker input:disabled { opacity: 0.45; cursor: not-allowed; }
-  .picker-field { position: relative; }
+  .picker-field { position: relative; min-width: 0; }
+  @media (min-width: 48rem) {
+    .picker[data-enhanced] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .picker label, .picker-note { grid-column: 1 / -1; }
+    .picker-field { grid-column: 1; grid-row: 2; }
+    .picker-filters { grid-column: 2; grid-row: 2; }
+  }
   .picker input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: var(--background); color: var(--foreground); font: 400 1rem / 1.4 var(--sl-font); }
   .picker input:focus-visible, .picker-filters button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
   /* Without the script the list is a plain list: the field stays hidden. */
@@ -265,7 +302,9 @@ const boards = tree.flatMap((architecture: any) =>
   .picker-option[aria-selected="true"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--xila-signal); }
   .picker-empty { padding: 0.75rem; color: var(--muted-foreground); font-size: var(--xila-text-small); }
   .picker-note { color: var(--muted-foreground); font-size: var(--xila-text-label); }
-  .picker-note a { color: var(--foreground); text-underline-offset: 0.2em; }
+  .picker-note a, .picker-note strong { color: var(--foreground); text-underline-offset: 0.2em; }
+  .flasher-available { margin-inline-start: auto; font: 500 0.75rem / 1.5 var(--sl-font-mono); }
+  .flasher-unavailable { margin-inline-start: auto; }
   .flasher-unavailable, .flasher-usb-match { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); color: var(--muted-foreground); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
   /* FlasherDevice.astro marks the chips of the boards whose manifests list the USB identity of the connected port. */
   .flasher-usb-match { display: none; border-color: var(--xila-signal); color: var(--foreground); }

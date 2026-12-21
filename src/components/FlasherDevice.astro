@@ -44,6 +44,17 @@ for (const board of release?.boards ?? []) {
   data-flasher-device={JSON.stringify({ boards, devices })}
   data-state="idle"
 >
+  <p class="connection-help">
+    Use Chrome, Edge, Opera or Zen on a computer: these browsers have Web
+    Serial. Connect a USB data cable, then select the port. Keep the cable
+    connected until <strong>Done</strong>.
+  </p>
+  <p class="connection-missing">
+    This browser has no Web Serial. Open this page in Chrome, Edge, Opera or
+    Zen on a computer, or{" "}
+    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">build
+    and flash from the command line</a>.
+  </p>
   <p class="flasher-status">
     <span class="flasher-light" aria-hidden="true"></span>
     <span role="status" tabindex="-1" data-status>Not connected</span>
@@ -90,8 +101,7 @@ for (const board of release?.boards ?? []) {
   <div role="log" aria-live="polite">
     <ol data-log>
       <li>
-        Select a target, connect the board with a USB data cable, then choose
-        Install or Update firmware.
+        Waiting for a board. Selecting a port does not write to the board.
       </li>
     </ol>
   </div>
@@ -247,6 +257,30 @@ for (const board of release?.boards ?? []) {
     padding: 1rem 1.25rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
+  }
+
+  .connection-help,
+  .connection-missing {
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+  }
+  .connection-missing strong,
+  .connection-help strong {
+    color: var(--foreground);
+  }
+  /* Without Web Serial the panel shows the other routes, not the browsers. */
+  .connection-missing,
+  [data-state="unsupported"] .connection-help {
+    display: none;
+  }
+  [data-state="unsupported"] .connection-missing {
+    display: block;
+  }
+  @media (min-width: 48rem) {
+    .flasher-device { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; }
+    .flasher-device > * { grid-column: 1 / -1; }
+    .flasher-device > :is(.flasher-status, .flasher-facts) { grid-column: 1; }
+    .flasher-device > .flasher-buttons { grid-column: 2; grid-row: 2 / 4; align-self: center; max-width: 17rem; }
   }
 
   .flasher-device p,

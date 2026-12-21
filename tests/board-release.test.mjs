@@ -28,6 +28,7 @@ import { createDirectory } from "./helpers/rustdoc-fixture.mjs";
 
 const REPOSITORY = "xila-project/platforms";
 const DEVELOPMENT_TAG = "development-2026-12-12-f6fb655c9d";
+const COMMIT = "f6fb655c9d" + "0".repeat(30);
 const RELEASE_TAG = "v0.1.0";
 
 test("lists the six or five files of each board", () => {
@@ -59,15 +60,36 @@ test("reads a pin without a tag and a pin with a tag", () => {
   assert.deepEqual(parsePin({ repository: REPOSITORY, tag: null }), {
     repository: REPOSITORY,
     tag: null,
+    commit: null,
     sha256: null,
   });
   assert.deepEqual(
-    parsePin({ repository: REPOSITORY, tag: DEVELOPMENT_TAG, sha256: digests }),
-    { repository: REPOSITORY, tag: DEVELOPMENT_TAG, sha256: digests },
+    parsePin({
+      repository: REPOSITORY,
+      tag: DEVELOPMENT_TAG,
+      commit: COMMIT,
+      sha256: digests,
+    }),
+    {
+      repository: REPOSITORY,
+      tag: DEVELOPMENT_TAG,
+      commit: COMMIT,
+      sha256: digests,
+    },
   );
   assert.deepEqual(
-    parsePin({ repository: REPOSITORY, tag: RELEASE_TAG, sha256: digests }),
-    { repository: REPOSITORY, tag: RELEASE_TAG, sha256: digests },
+    parsePin({
+      repository: REPOSITORY,
+      tag: RELEASE_TAG,
+      commit: COMMIT,
+      sha256: digests,
+    }),
+    {
+      repository: REPOSITORY,
+      tag: RELEASE_TAG,
+      commit: COMMIT,
+      sha256: digests,
+    },
   );
 });
 
@@ -85,7 +107,12 @@ function digestsOf(files) {
 
 /** A pin whose digests fix the manifests and layout files of the files. */
 function pinWithDigests(files, tag = DEVELOPMENT_TAG) {
-  return { repository: REPOSITORY, tag, sha256: digestsOf(files) };
+  return {
+    repository: REPOSITORY,
+    tag,
+    commit: COMMIT,
+    sha256: digestsOf(files),
+  };
 }
 
 test("requires the digests of every manifest while a tag is pinned", () => {
@@ -98,6 +125,7 @@ test("requires the digests of every manifest while a tag is pinned", () => {
       parsePin({
         repository: REPOSITORY,
         tag: DEVELOPMENT_TAG,
+        commit: COMMIT,
         sha256: missing,
       }),
     /must hold the digest of wt32-sc01-plus-install\.json/,
@@ -107,6 +135,7 @@ test("requires the digests of every manifest while a tag is pinned", () => {
       parsePin({
         repository: REPOSITORY,
         tag: DEVELOPMENT_TAG,
+        commit: COMMIT,
         sha256: { ...digests, "wt32-sc01-plus-install.json": "abc" },
       }),
     /no valid SHA-256 digest/,
@@ -116,6 +145,7 @@ test("requires the digests of every manifest while a tag is pinned", () => {
       parsePin({
         repository: REPOSITORY,
         tag: DEVELOPMENT_TAG,
+        commit: COMMIT,
         sha256: { ...digests, "../evil": digests["nano-33-ble-install.json"] },
       }),
     /invalid file name/,
@@ -124,6 +154,7 @@ test("requires the digests of every manifest while a tag is pinned", () => {
   assert.deepEqual(parsePin({ repository: REPOSITORY, tag: null }), {
     repository: REPOSITORY,
     tag: null,
+    commit: null,
     sha256: null,
   });
   assert.throws(
@@ -137,6 +168,15 @@ test("requires the digests of every manifest while a tag is pinned", () => {
       }),
     /only needed while a tag is pinned/,
   );
+});
+
+test("requires a full commit that matches the development tag", () => {
+  for (const commit of [undefined, "f6fb655c9d", "1".repeat(40)]) {
+    assert.throws(
+      () => parsePin({ ...pinWithDigests(releaseFixture()), commit }),
+      /full source commit/,
+    );
+  }
 });
 
 test("rejects a pin that does not name a verifiable tag", () => {
@@ -170,20 +210,27 @@ test("tells development tags from release tags and reads their commit", () => {
   assert.equal(isDevelopmentTag(RELEASE_TAG), false);
   assert.equal(commitOfTag(RELEASE_TAG), null);
   assert.deepEqual(
-    describeTag({ repository: REPOSITORY, tag: DEVELOPMENT_TAG }),
+    describeTag({
+      repository: REPOSITORY,
+      tag: DEVELOPMENT_TAG,
+      commit: COMMIT,
+    }),
     {
       repository: REPOSITORY,
       tag: DEVELOPMENT_TAG,
-      commit: "f6fb655c9d",
+      commit: COMMIT,
       development: true,
     },
   );
-  assert.deepEqual(describeTag({ repository: REPOSITORY, tag: RELEASE_TAG }), {
-    repository: REPOSITORY,
-    tag: RELEASE_TAG,
-    commit: null,
-    development: false,
-  });
+  assert.deepEqual(
+    describeTag({ repository: REPOSITORY, tag: RELEASE_TAG, commit: COMMIT }),
+    {
+      repository: REPOSITORY,
+      tag: RELEASE_TAG,
+      commit: COMMIT,
+      development: false,
+    },
+  );
 });
 
 test("parses a manifest and rejects an invalid one", () => {
@@ -477,7 +524,7 @@ test("stages the files of the pinned development tag", async (t) => {
   assert.deepEqual(readStagedRelease(destination), {
     repository: REPOSITORY,
     tag: DEVELOPMENT_TAG,
-    commit: "f6fb655c9d",
+    commit: COMMIT,
     development: true,
     boards: ["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"],
   });

@@ -130,8 +130,15 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     html,
     /needs JavaScript[\s\S]{0,300}#before-you-build-the-firmware[\s\S]*data-picker/,
   );
+  // The build inlines a small script and emits a larger one as a file.
+  const picker = html.match(
+    /<script[^>]*src="\/(_astro\/BoardPicker\.astro[^"]*\.js)"/,
+  );
+  const pickerScript = picker
+    ? fs.readFileSync(path.join(ROOT, "dist", picker[1]), "utf8")
+    : html;
   for (const role of ["combobox", "listbox", "option"])
-    assert.match(html, new RegExp("role:[\"'`]" + role + "[\"'`]"));
+    assert.match(pickerScript, new RegExp("role:[\"'`]" + role + "[\"'`]"));
   // Only the panels of the boards with files have the two actions.
   const panels = html.split(/(?=<section class="flasher-target")/).slice(1);
   const actions = panels
@@ -142,6 +149,28 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     [...html.matchAll(/data-action="update"/g)].length,
     actions.length,
   );
+
+  assert.equal(
+    html.match(/flasher-available[^>]*>Flash now</g)?.length,
+    actions.length,
+  );
+  for (const panel of panels) {
+    const board = panel.match(/data-target="([^"]+)"/)[1];
+    assert.match(panel, /Local build/);
+    assert.ok(panel.includes(`content of ${board}-layout.toml`));
+    assert.ok(panel.includes(`#build-the-firmware-${board}`));
+    assert.ok(
+      panel.includes(
+        board === "nano-33-ble"
+          ? `#recover-the-board-${board}`
+          : `#troubleshooting-${board}`,
+      ),
+    );
+    assert.ok(
+      panel.indexOf("Partition layout") <
+        panel.indexOf('data-action="install"'),
+    );
+  }
 
   // The caution comes before the Install button, and each option section is
   // labelled by its own heading.

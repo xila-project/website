@@ -48,7 +48,7 @@ test("builds the URL of a staged file under the site base", () => {
 });
 
 test("names the supported browsers when Web Serial is missing", () => {
-  assert.match(UNSUPPORTED_MESSAGE, /Chrome, Edge or Opera/);
+  assert.match(UNSUPPORTED_MESSAGE, /Chrome, Edge, Opera or Zen/);
 });
 
 test("names the stage and the percentage of a progress event", () => {

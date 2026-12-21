@@ -10,17 +10,11 @@ showMarkdownActions: false
 import BoardFlasherTool from "@/components/BoardFlasherTool.astro";
 import FlasherNextSteps from "@/components/FlasherNextSteps.astro";
 
-This page writes Xila to a board over USB. No Rust toolchain, no build, and no Espressif toolchain download eating your afternoon. The [hardware page](/hardware/) compares the boards and their features.
-
-## Flash the board
-
-Use a computer browser with Web Serial, for example Chrome, Edge, Opera or Zen, or use the [command-line method](/how-to/install-on-a-board/#before-you-build-the-firmware).
-
-Search for your board by name, chip, architecture or Rust target, or filter the list by architecture, then select it. Connect the board with a USB data cable. Choose **Connect a board** to select its port, or choose **Install** or **Update firmware** and select the port when the browser asks. Install asks for a confirmation first, because it erases the board. Keep the board connected until the flasher shows `Done:`.
+<h2 class="sr-only" id="flash-the-board">
+  Flash the board
+</h2>
 
 <BoardFlasherTool />
-
-If the boot stops after an update with `Cannot mount the storage`, see the troubleshooting of [the WT32-SC01](/how-to/install-on-a-board/#troubleshooting-wt32-sc01) or [the WT32-SC01 Plus](/how-to/install-on-a-board/#troubleshooting-wt32-sc01-plus).
 
 ## Start Xila
 

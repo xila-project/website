@@ -1,14 +1,22 @@
 ---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { boardFileUrl } from "../../scripts/board-flasher.mjs";
 import { Aside } from "@astrojs/starlight/components";
 import BoardSummary from "./BoardSummary.astro";
-import { BOARDS, boardFileNames } from "../../scripts/board-release.mjs";
+import { BOARDS, boardFileNames, getStagingDirectory, LOCAL_TAG } from "../../scripts/board-release.mjs";
 import { findBoard } from "../../scripts/board-targets.mjs";
 
 // The panel of one target of the flasher (BoardFlasherTool.astro): its card
 // and its two actions. The script of FlasherDevice.astro runs the actions.
 // BoardFlasherTool.astro renders the panels of the boards with staged files
 // only: a board without files cannot be selected (decision record 0045).
-const { board, selected } = Astro.props;
+const { board, selected, release } = Astro.props;
+const source = `https://github.com/${release.repository}`;
+const layout = `${board}-layout.toml`;
+const partitions = readFileSync(join(getStagingDirectory(), layout), "utf8");
+const guide = "/how-to/install-on-a-board/#";
+const recovery = board === "nano-33-ble" ? "recover-the-board" : "troubleshooting";
 const description = findBoard(board);
 if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
 
@@ -47,57 +55,90 @@ const titleId = `flasher-target-${board}`;
 >
   <BoardSummary board={board} titleId={titleId} />
   <div class="flasher-actions">
-      <>
-        {board === "nano-33-ble" && (
-          <p class="flasher-note">
-            The Arduino appears as a second USB device when it enters its
-            bootloader. Choose <strong>Select the board in bootloader
-            mode</strong>, then select its port.
-          </p>
+    <div class="build">
+      <div class="build-row">
+        {release.tag === LOCAL_TAG ? <strong>Local build</strong> : (
+          <>
+            <strong>{release.development ? "Development build" : "Release"}</strong>
+            <a href={`${source}/releases/tag/${release.tag}`}>{release.tag}</a>
+            <a class="commit" href={`${source}/commit/${release.commit}`}>Commit {release.commit}</a>
+          </>
         )}
-        <div class="flasher-options">
-          {options.map((option) => {
-            const optionId = `flasher-${board}-${option.variant}`;
-            return (
-              <section
-                class="flasher-option"
-                data-variant={option.variant}
-                aria-labelledby={optionId}
-              >
-                <h4 id={optionId}>{option.label}</h4>
-                <p>{option.summary}</p>
-                {option.variant === "update" && bootloader && (
-                  <Aside type="caution">
-                    The update cannot read the partition table of the board. It
-                    writes the firmware at the offset of this release's layout.
-                    If the board has another layout, for example after a release
-                    that changed it, the board does not start: use Install
-                    instead. A layout change always deletes the accounts and
-                    files.
-                  </Aside>
-                )}
-                {option.variant === "install" && (
-                  <Aside type="caution">
-                    Install permanently deletes the user accounts, configurations,
-                    applications and files of the board. Back up files you want
-                    to keep before you install.
-                  </Aside>
-                )}
-                <button
-                  type="button"
-                  class="flasher-button"
-                  data-action={option.variant}
-                >
-                  {option.label}
-                </button>
-              </section>
-            );
-          })}
-        </div>
-        <p class="flasher-files">
-          <span class="flasher-label">Files</span> {images.join(", ")}
-        </p>
-      </>
+      </div>
+      <details>
+        <summary>Partition layout · {layout}</summary>
+        <pre tabindex="0" role="group" aria-label={`Partition layout of ${description.name}`}>{partitions}</pre>
+        <a href={boardFileUrl(layout, import.meta.env.BASE_URL)} download>Download the layout</a>
+      </details>
+    </div>
+    {board === "nano-33-ble" && (
+      <p class="flasher-note">
+        The Arduino appears as a second USB device when it enters its
+        bootloader. Choose <strong>Select the board in bootloader
+        mode</strong>, then select its port.
+      </p>
+    )}
+    <div class="flasher-options">
+      {options.map((option) => {
+        const optionId = `flasher-${board}-${option.variant}`;
+        return (
+          <section
+            class="flasher-option"
+            data-variant={option.variant}
+            aria-labelledby={optionId}
+          >
+            <h4 id={optionId}>{option.label}</h4>
+            <p>{option.summary}</p>
+            {option.variant === "update" && bootloader && (
+              <Aside type="caution">
+                The update cannot read the partition table of the board. It
+                writes the firmware at the offset of the partition layout
+                above. If the board has another layout, for example after a
+                release that changed it, the board does not start: use
+                Install instead. A layout change always deletes the accounts
+                and files.
+              </Aside>
+            )}
+            {option.variant === "install" && (
+              <Aside type="caution">
+                Install permanently deletes the user accounts, configurations,
+                applications and files of the board. Back up files you want
+                to keep before you install.
+              </Aside>
+            )}
+            <button
+              type="button"
+              class="flasher-button"
+              data-action={option.variant}
+            >
+              {option.label}
+            </button>
+          </section>
+        );
+      })}
+    </div>
+    <section class="flasher-recovery" aria-labelledby={`${titleId}-recovery`}>
+      <h4 id={`${titleId}-recovery`}>If something goes wrong</h4>
+      <ul>
+        <li>
+          <strong>No port appears:</strong> use a USB data cable, connect the
+          board directly to the computer and close other programs that use
+          the serial port.{board === "nano-33-ble" && " Double-tap the reset button to start the bootloader."}
+        </li>
+        <li>
+          <strong>The board does not start after an update:</strong> choose
+          Install. Install erases the accounts, configurations, applications
+          and files of the board.
+        </li>
+      </ul>
+      <div class="guide">
+        <a href={`${guide}${recovery}-${board}`}>Recovery steps for {description.name}</a>
+        <a href={`${guide}build-the-firmware-${board}`}>Build from the command line</a>
+      </div>
+    </section>
+    <p class="flasher-files">
+      <span class="flasher-label">Files checked with SHA-256 before writing</span> {images.join(", ")}
+    </p>
   </div>
 </section>
 
@@ -136,15 +177,35 @@ const titleId = `flasher-target-${board}`;
     line-height: 1.55;
   }
 
-  .flasher-note strong {
+  .flasher-note strong,
+  .flasher-recovery strong {
     color: var(--foreground);
   }
 
-  .flasher-note a {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-decoration-color: var(--xila-signal);
-    text-underline-offset: 0.2em;
+  .flasher-recovery {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.55;
+  }
+  .flasher-recovery > * { margin: 0; }
+  .flasher-recovery h4 { color: var(--foreground); font-size: 1rem; font-weight: 600; }
+  .flasher-recovery ul { margin: 0; padding-inline-start: 1.25rem; }
+
+  .build, .guide {
+    font-size: var(--xila-text-small);
+    overflow-wrap: anywhere;
+  }
+  .build { padding: 0.875rem 1rem 0.25rem; background: var(--muted); border-radius: var(--xila-radius-control); }
+  .build-row, .guide { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem 1rem; }
+  .commit, summary { font: 400 var(--xila-text-label) / 1.6 var(--sl-font-mono); }
+  summary { cursor: pointer; padding-block: 0.75rem; }
+  pre { margin: 0; padding: 0.75rem; background: var(--background); max-height: 18rem; overflow: auto; }
+  .build details[open] { padding-bottom: 0.75rem; }
+  @media (max-width: 30rem) {
+    .guide a { display: flex; align-items: center; min-height: 2.75rem; }
+    .flasher-option > button { width: 100%; }
   }
 
   .flasher-options {

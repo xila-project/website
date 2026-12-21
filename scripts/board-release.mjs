@@ -148,6 +148,13 @@ export function parsePin(value) {
     if (digests !== null && Object.keys(digests).length > 0)
       fail('"sha256" is only needed while a tag is pinned');
   } else {
+    const prefix = commitOfTag(tag);
+    if (
+      typeof value.commit !== "string" ||
+      !/^[a-f0-9]{40}$/.test(value.commit) ||
+      (prefix && !value.commit.startsWith(prefix))
+    )
+      fail('"commit" must be a full source commit that matches the tag');
     // While a tag is pinned, the pin fixes the digest of every manifest, so a
     // replaced release asset fails the build instead of passing silently.
     const missing = pinnedFileNames().filter(
@@ -156,7 +163,12 @@ export function parsePin(value) {
     if (missing.length > 0)
       fail(`"sha256" must hold the digest of ${missing.join(", ")}`);
   }
-  return { repository, tag, sha256: digests };
+  return {
+    repository,
+    tag,
+    commit: tag ? value.commit : null,
+    sha256: digests,
+  };
 }
 
 /**
@@ -453,7 +465,7 @@ export function describeTag(pin) {
   return {
     repository: pin.repository,
     tag: pin.tag,
-    commit: commitOfTag(pin.tag),
+    commit: pin.commit,
     development: isDevelopmentTag(pin.tag),
   };
 }
