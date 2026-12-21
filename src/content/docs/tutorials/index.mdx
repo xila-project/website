@@ -5,7 +5,14 @@ description: "Learn Xila through guided native and browser examples with observa
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Start in the browser without installing software. Use the Linux tutorials to run Xila locally or build your own application.
+## Choose a language and runtime
+
+- **Rust WebAssembly (recommended).** [Build Hello Xila](/tutorials/first-application/) and run it in the Xila guest runtime in your browser.
+- **C WebAssembly.** Use the [C bindings](/reference/guest/#cargo-features) with the Xila guest runtime. The [guest SDK build compiles this C example](https://github.com/xila-project/applications/blob/main/executables/wasm/tests/graphics_header.c).
+- **Native Rust.** Build the [Rust greeting and loader test](https://github.com/xila-project/native_rust_application_template#run-through-cores-host-loader). Use a compatible Xila build with the native loader.
+- **Native C.** Build the [C greeting and loader test](https://github.com/xila-project/native_c_application_template#run-through-cores-host-loader). Use a compatible Xila build with the native loader.
+
+Xila has no TypeScript guest workflow.
 
 <CardGrid>
   <LinkCard
@@ -21,7 +28,7 @@ Start in the browser without installing software. Use the Linux tutorials to run
   <LinkCard
     title="Build and package your first application"
     href="/tutorials/first-application/"
-    description="Build a WebAssembly application in Rust, sign the package and install it on the Xila desktop."
+    description="Build a Rust WebAssembly application, run it in the browser and prepare a signed package for publication."
   />
 </CardGrid>
 

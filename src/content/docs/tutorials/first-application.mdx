@@ -1,72 +1,130 @@
 ---
 title: "Build and package your first application"
 docType: tutorial
-description: "Create a graphical Wasm application from the template, package it as a signed .xpk file, install it in the Xila desktop, and prepare it for the registry."
+description: "Build a graphical WebAssembly application, run it in the browser, then install and publish it as a signed package."
 ---
 
-In this tutorial, you create a graphical WebAssembly (Wasm) application from the Xila template, package it as a signed `.xpk` file, and install it in the Xila desktop on your computer. The application has one window, one label and one button. Electron ships a whole web browser to do this. At the end, you have a running application, a signed package and the steps to publish it in the Xila registry.
-
-The diagram shows how the project becomes a running application and a registry entry.
-
-<div className="diagram">
-
-```d2 title="Files created in each stage of the tutorial"
-direction: down
-
-project: "Your Rust project" { class: component }
-archive: "HelloXila.xpk" { class: stored }
-image: "Xila disk image" { class: stored }
-desktop: "Xila desktop on your computer" { class: component }
-entry: "Registry entry" { class: record }
-
-project -> archive: xila-package build
-archive -> image: xila-fs-image
-image -> desktop: package install
-archive -> entry: release and submission
-```
-
-</div>
-
-The package builder compiles the project and creates the signed archive. A disk image carries the archive into the native Xila runtime, where the `package` command installs it. The registry lists the released archive.
+Build a WebAssembly (Wasm) application with a window, a counter and two buttons. Run it in the browser first. Then use Xila on Linux to test an unpublished package with your public key. The last stage shows how to publish the same application with a README and screenshot.
 
 ## Before you begin
 
-- An x86-64 Linux computer with an active Wayland or X11 session. The package steps use `apt`, so use a Debian-based distribution, for example Debian or Ubuntu.
-- [Git](https://git-scm.com/) and [Rustup](https://www.rust-lang.org/tools/install). Rustup reads the `rust-toolchain.toml` file of the template. It installs Rust 1.100.0 and the `wasm32-wasip1` target.
-- A C compiler and `libclang`, to build the graphics functions of your application. Install them with `sudo apt-get install build-essential libclang-dev`.
-- [mise](https://mise.jdx.dev/) and [Node.js](https://nodejs.org/) 24 with npm, to build the Xila runtime.
-- A network connection. The builds download Xila and its dependencies.
-- A GitHub account and the [GitHub CLI](https://cli.github.com/), for the last stage only.
-
-:::note
-This tutorial builds a WebAssembly guest. To build a trusted executable for a specific processor, see [Build a native application](/how-to/build-native/).
-:::
+- A Debian-based Linux computer, a desktop browser and an internet connection.
+- A GitHub account, [Git](https://git-scm.com/) and [Rustup](https://www.rust-lang.org/tools/install). The template selects Rust 1.100.0 and the `wasm32-wasip1` target.
+- A C compiler and `libclang` to build the graphics bindings. On Debian or Ubuntu, run `sudo apt-get install build-essential libclang-dev` in a host shell.
 
 ## Create the project
 
-1. In a host shell, clone the [Wasm application template](https://github.com/xila-project/wasm_application_template) into a new directory and enter it:
+1. On the [Wasm application template](https://github.com/xila-project/wasm_application_template), select **Use this template** and create a repository named `hello-xila` under your GitHub account. Make it public if you plan to publish the package. In a host shell, clone your new repository. Replace `example` with your GitHub account name.
 
    ```sh
-   git clone https://github.com/xila-project/wasm_application_template.git hello-xila
+   git clone https://github.com/example/hello-xila.git
    cd hello-xila
    ```
 
-   You can also select **Use this template** on GitHub and clone your new repository.
+2. In the project directory, set the Cargo package name in `Cargo.toml`:
 
-2. In the project directory, open `Cargo.toml` and change the name of the Cargo package:
-
-   ```toml title="Cargo.toml" ins={1}
+   ```toml title="Cargo.toml"
    name = "hello-xila"
    ```
 
-3. In the same file, in `[package.metadata.xila]`, set the package identifier and the path of the executable. Replace `example` with your GitHub account name in lowercase. The registry gives a package identifier only to the developer key that holds its namespace.
+3. Replace the contents of `src/main.rs` with this example. It uses the template's `wasm32-wasip1` target.
+
+   ```rust title="src/main.rs"
+   use std::ffi::CString;
+   use wasm::*;
+
+   const ICON_TEXT: &std::ffi::CStr = c"X";
+   const ICON_COLOR: Color = Color {
+       red: 64,
+       green: 92,
+       blue: 160,
+   };
+
+   fn main() -> wasm::Result<()> {
+       require_graphics(GUEST_MINIMUM_MINOR, FEATURE_GRAPHICS)?;
+
+       // The handles come from the graphics API. Every string ends with NUL.
+       unsafe {
+           let window = window_create()?;
+           window_set_caption(window, c"Hello Xila".as_ptr(), 0)?;
+           window_set_icon(window, ICON_TEXT.as_ptr(), ICON_COLOR)?;
+           object_set_flex_flow(window, FlexFlow::Column)?;
+           object_set_flex_align(
+               window,
+               FlexAlign::Center,
+               FlexAlign::Center,
+               FlexAlign::Center,
+           )?;
+
+           let counter = label_create(window)?;
+           label_set_text(counter, c"Button presses: 0".as_ptr())?;
+
+           let count_button = button_create(window)?;
+           let count_label = label_create(count_button)?;
+           label_set_text(count_label, c"Count a press".as_ptr())?;
+
+           let reset_button = button_create(window)?;
+           let reset_label = label_create(reset_button)?;
+           label_set_text(reset_label, c"Reset counter".as_ptr())?;
+
+           let mut presses = 0_u32;
+           loop {
+               let Some(event) = wait_for_window_event(window, WAIT_WITHOUT_TIME_LIMIT)? else {
+                   continue;
+               };
+               if event.kind == EVENT_CLOSE_REQUESTED {
+                   return Ok(());
+               }
+               if event.kind != EventCode::Clicked as u32 {
+                   continue;
+               }
+
+               if event.target == count_button {
+                   presses = presses.saturating_add(1);
+               } else if event.target == reset_button {
+                   presses = 0;
+               } else {
+                   continue;
+               }
+
+               let text = CString::new(format!("Button presses: {presses}")).unwrap();
+               label_set_text(counter, text.as_ptr())?;
+           }
+       }
+   }
+   ```
+
+`require_graphics` checks that the runtime supports the guest graphics interface. `window_create` opens a window and the flex calls arrange its children in a centered column. A button label is a child of its button. Pass the object handles returned by the graphics API and keep each NUL-terminated string valid for the duration of its call. See [Graphics functions](/reference/guest/#graphics-functions) and the [graphics bindings reference](/reference/graphics-bindings/).
+
+`wait_for_window_event` suspends the guest until an event arrives. Return when Xila requests that the window close. For a click, compare the event target with the button handles, update the count and call `label_set_text` to redraw the counter. To add another button, create it inside the window, create a label inside the button and handle its target in the same loop. See [`wait_for_window_event`](rust:guest:wasm::wait_for_window_event).
+
+## Run your application in the browser
+
+1. In a host shell in the project directory, build the release module:
+
+   ```sh
+   cargo build --release
+   ```
+
+   Cargo creates `target/wasm32-wasip1/release/hello-xila.wasm`.
+
+2. Open the [browser demonstration](/demonstration/). Create an account on a new disk or log in to an existing account. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
+3. Select the arrow button that opens the Help panel (screen readers announce it as **Toggle Help Panel**). Select **Choose application file**, then select `hello-xila.wasm` from the release directory. The upload limit is 4 MiB.
+4. Select **Run in developer mode**. This runs the raw module with your Xila user's permissions. Close the Help panel to see the window.
+5. The window shows `Button presses: 0`. Select **Count a press**. The label changes to `Button presses: 1`. Select **Reset counter** to return it to `0`.
+
+## Prepare the package
+
+Continue here to test installation or publish the application. This example uses `io.github.example.hello-xila` for version `0.1.0`. Replace `example` with your lowercase GitHub account name in the identifier, source URL and remaining examples.
+
+1. In `Cargo.toml`, set the package identifier and executable path in the existing `[package.metadata.xila]` section. Keep its `version` at `0.1.0`.
 
    ```toml title="Cargo.toml" ins={1-2}
    name = "io.github.example.hello-xila"
    artifact = "target/{target}/release/hello-xila.wasm"
    ```
 
-4. At the end of `Cargo.toml`, add the catalog metadata. Replace the source URL with the URL of your repository.
+2. At the end of `Cargo.toml`, add the catalog metadata. Use the URL of the public repository where you will publish your application.
 
    ```toml title="Cargo.toml" ins={1-4}
    [package.metadata.xila.metadata]
@@ -75,33 +133,23 @@ This tutorial builds a WebAssembly guest. To build a trusted executable for a sp
    source = "https://github.com/example/hello-xila"
    ```
 
-5. In `shortcuts/main.json`, set the name and the path of the executable. This file is the entry of your application on the Xila desktop.
+3. In `shortcuts/main.json`, set the name, executable path and icon text. Keep the existing `icon_color` of `[64, 92, 160]` to match `ICON_COLOR` in the example. The launcher and the catalog use the shortcut icon. The running window uses `ICON_TEXT` and `ICON_COLOR` from `src/main.rs`.
 
-   ```json title="shortcuts/main.json" ins={1-2}
+   ```json title="shortcuts/main.json"
    "name": "Hello Xila",
    "arguments": ["@bundle/executables/hello-xila.wasm"],
+   "icon_string": "X",
    ```
-
-6. In `src/main.rs`, set the name of the running application:
-
-   ```rust title="src/main.rs" ins={1}
-   const NAME: &CStr = c"Hello Xila";
-   ```
-
-7. In the same file, set the text of the button:
-
-   ```rust title="src/main.rs" ins={1}
-   label_set_text(button_label, c"Deploy to production".as_ptr())?;
-   ```
-
-The application checks the graphics interface, creates the window, the label and the button, and then waits for window events. A click on the button updates the label. A close request ends the application.
 
 ## Build and sign the package
+
+Use [Package Builder 0.7.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.7.0) for this example. The key recipe in the template README makes an Ed25519 key, which is for local testing only. Use the hybrid key recipe below to publish to the official registry.
 
 1. In the project directory, install the `xila-package` tool:
 
    ```sh
-   cargo install --locked --git https://github.com/xila-project/package_manager xila-package-builder
+   cargo install --locked --git https://github.com/xila-project/package_manager \
+     --tag xila-package-builder-v0.7.0 xila-package-builder
    ```
 
    Cargo installs the `xila-package` command in `~/.cargo/bin`.
@@ -136,7 +184,9 @@ The application checks the graphics interface, creates the window, the label and
 
 ## Build the Xila runtime
 
-The native runtime is Xila as a program on your computer. It opens the Xila desktop in a window. Use this runtime to install your unpublished package with your own public key. The browser demonstration checks uploaded packages against a registry. The headless runtime has no display.
+The browser test runs the raw module, and the browser package upload requires a registry entry. The native Xila runtime lets you test local installation with your own public key, and the disk image puts the archive and public key where Xila can read them.
+
+For this stage, use x86-64 Linux with an active Wayland or X11 session, [mise](https://mise.jdx.dev/) and [Node.js](https://nodejs.org/) 24 with npm.
 
 1. In a host shell, in the directory that contains `hello-xila`, clone the [Platforms repository](https://github.com/xila-project/platforms) and enter it:
 
@@ -198,18 +248,34 @@ Do these steps inside the Xila window. Drag with the left mouse button held.
 
    Enter your password when `sudo` asks for it. The command prints a line that starts with `Installed`.
 
-4. Drag the bar at the bottom of the screen upwards to return to the desktop. Click **Hello Xila**. After some seconds, the application shows the label `Button presses: 0` and the button **Deploy to production**.
-5. Click the button. The label shows `Button presses: 1`. Each click adds one.
+4. Drag the bar at the bottom of the screen upwards to return to the desktop. Click **Hello Xila**. After some seconds, the application shows the label `Button presses: 0` and both buttons.
+5. Select **Count a press**. The label shows `Button presses: 1`. Select **Reset counter** and check that the count returns to `0`.
 6. Drag the bottom bar upwards and hold until **Open applications** appears, then release. Drag the **Hello Xila** card upwards. The application ends.
 
 To stop Xila, close the window of the native runtime or press `Ctrl+C` in the host shell.
 
-The runtime imports `seed.img` only when `drive.img` does not exist. To start again with a new package, stop Xila, delete both files in `target/tutorial`, copy the new package and create the image again. This also deletes the account that you created.
+### Test another package build
+
+Stop Xila. Run these commands from the Platforms repository root to build a new archive, reuse the staging directory and start Xila on a new disk.
+
+```sh
+run=$(mktemp -d "$PWD/target/tutorial/run.XXXXXX")
+(
+  cd ../hello-xila
+  xila-package build . --signing-key ../hello-xila-keys/private.seed --output "$run/HelloXila.xpk"
+)
+cp "$run/HelloXila.xpk" target/tutorial/files/guest/
+cargo run --locked -p xila-fs-image -- "$run/seed.img" 16777216 --root target/tutorial/files
+cargo run --locked -p xila-native-example --bin native_example -- --gui --no-network \
+  --seed-image "$run/seed.img" --disk-path "$run/drive.img"
+```
+
+The runtime imports the seed only when the live disk does not exist. The new paths preserve the previous disk and account. Create an account on the new disk, then repeat the install and launch steps. For changes to the window alone, repeat the [browser test](#run-your-application-in-the-browser).
 
 :::note[Optional installation on a board]
 This tutorial uses the native runtime. The following transfer procedure has not been tested on physical hardware.
 
-Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
+Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. The board crate must enable `package-slh-dsa-sha2-128s`, which turns on the installer's `slh-dsa-sha2-128s` feature to verify the hybrid signature used here. Check the default features of the board. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
 
 In the Xila shell, run `sudo transfer enable`. Leave the session at an empty prompt. Disconnect the terminal without resetting the board or logging out.
 
@@ -231,34 +297,102 @@ sudo package install /temporary/HelloXila.xpk --public-key /temporary/public.key
 
 ## Publish the package
 
-The registry lists a package by its download address. You must therefore publish the `.xpk` file first. The registry stores only the metadata of each version, and published versions cannot change.
+Sign in to the [GitHub CLI](https://cli.github.com/) with the account that owns the public application repository. Run the following host commands from the project directory.
 
-:::note
-The steps of this stage, except the command that prints the public key, were not run when this tutorial was written. They follow the [registry README](https://github.com/xila-project/registry#publishing-a-version).
-:::
+### Add a README and screenshot
 
-1. Push your project to a public GitHub repository. Its URL must be the `source` value of your package metadata.
-2. In the project directory, create a GitHub release that has the package as an asset. This command uses the [GitHub CLI](https://cli.github.com/):
+1. Replace the template's `README.md` with instructions for Hello Xila. Save a screenshot of the running window as `screenshots/main.png`. Link it from the README with a relative path:
 
-   ```sh
-   gh release create v0.1.0 target/HelloXila.xpk --title "Hello Xila 0.1.0" --notes "First release."
+   ```md title="README.md"
+   # Hello Xila
+
+   Select **Count a press** to increment the counter. Select **Reset counter** to return it to zero.
+
+   ![Hello Xila window with the counter and both buttons](screenshots/main.png)
    ```
 
-3. In the project directory, print your public key with the name of its suite:
+   Use UTF-8 for the README and keep it at or below 32 KiB. Put its images in the same directory or below it. The catalog loads relative PNG, JPEG and WebP images from the released commit.
 
-   ```sh
-   printf "ed25519+slh-dsa-sha2-128s:%s\n" "$(tail -c +2 ../hello-xila-keys/public.key | base64 -w0)"
+2. Create `packaging/hello-xila.json` for the presentation builder. Copy the identifier, version, target and Xila version from `[package.metadata.xila]`. The `presentation` section names the README and the shortcut that supplies the icon. The README links to the screenshot, as in the [Pixel Painter packaging manifest](https://github.com/xila-project/applications/blob/main/packaging/pixel_painter.json) and its [README](https://github.com/xila-project/applications/blob/main/executables/pixel_painter/README.md).
+
+   ```json title="packaging/hello-xila.json"
+   {
+     "format_version": 3,
+     "name": "io.github.example.hello-xila",
+     "version": "0.1.0",
+     "target": "wasm32-wasip1",
+     "xila_version": "0.1",
+     "capabilities": [],
+     "presentation": {
+       "readme": "README.md",
+       "icon": "shortcuts/main.json"
+     }
+   }
    ```
 
-4. Open the [Submit a package](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) issue form of the registry. Give the HTTPS address of the released `.xpk` file and the public key text, and confirm that you control the key.
+   `xila-package build` reads only `Cargo.toml` to make the archive. `xila-package presentation build` takes this JSON file as an argument to make the presentation document.
 
-The **Package submission** workflow of the registry downloads the archive and checks its signature, hashes and metadata. It writes the result as a comment on the issue and opens a pull request with the registry entry. For an identifier in `io.github.<account>` that you submit from that GitHub account, the workflow also creates the namespace of your account. A maintainer reviews the first submission of a new publisher. To submit a pull request without the form, see [Submit a package](/how-to/submit-package/).
+### Release and submit version 0.1.0
 
-## Check your result
+1. Commit the application, the updated `Cargo.lock`, the README, the screenshot and the presentation manifest. Run `git remote get-url origin` and check that it points to your public `example/hello-xila` repository. Then run `git push origin HEAD` to publish the source commit.
+2. Build the archive from that commit with the same package key. Without `--output`, the builder names the archive after the identifier and version. Publish it as a release asset:
 
-You created the project `hello-xila` from the template and built the signed package `target/HelloXila.xpk`. Xila installed it, and its window counts your clicks. Your public key verifies the package.
+   ```sh
+   release_commit=$(git rev-parse HEAD)
+   xila-package build . --signing-key ../hello-xila-keys/private.seed
+   gh release create v0.1.0 target/io.github.example.hello-xila-0.1.0.xpk \
+     --repo example/hello-xila --target "$release_commit" \
+     --title "Hello Xila 0.1.0" --notes "First release."
+   ```
 
-Your signing keys stay in `../hello-xila-keys`, seen from the project directory. Keep them if you want to publish new versions.
+3. Print the public key for the submission form:
+
+   ```sh
+   printf 'ed25519+slh-dsa-sha2-128s:%s\n' "$(tail -c +2 ../hello-xila-keys/public.key | base64 -w0)"
+   ```
+
+4. Open the registry's [Submit a package form](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) with the GitHub account used in the identifier. Enter the key text and the archive URL, and confirm that you control the key. Choose the archive URL based on where users will install it:
+
+   - **Device only.** Use the release URL, for example `https://github.com/example/hello-xila/releases/download/v0.1.0/io.github.example.hello-xila-0.1.0.xpk`.
+   - **Browser and device.** Copy the same archive to `packages/io.github.example.hello-xila/0.1.0/` on the branch that GitHub Pages serves. Use its Pages URL, for example `https://example.github.io/hello-xila/packages/io.github.example.hello-xila/0.1.0/io.github.example.hello-xila-0.1.0.xpk`. GitHub Pages permits cross-origin downloads. GitHub release assets do not. To automate this, enable `publish-pages` together with `publish-release` in the [Package Manager workflow](https://github.com/xila-project/package_manager/blob/main/documentation/reusable-wasm-package-workflow.md#archives-on-github-pages) and submit its `pages-url` output.
+
+   The workflow reads `io.github.example.hello-xila` and `0.1.0` from the signed archive. It checks the signature and creates a registry pull request. A maintainer reviews the first publication for this identifier. Follow the result on your submission issue.
+
+### Add the presentation to the registry
+
+1. Build the presentation document from the released commit. If you opened a new shell, set `release_commit=$(git rev-parse HEAD)` from that commit first.
+
+   ```sh
+   xila-package presentation build packaging/hello-xila.json . \
+     "https://raw.githubusercontent.com/example/hello-xila/$release_commit/" \
+     target/presentation/io/github/example/hello-xila/0.1.0.json
+   xila-package presentation check \
+     target/presentation/io/github/example/hello-xila/0.1.0.json README.md
+   ```
+
+2. Attach the generated JSON to the GitHub release so it is available for review. Submit the presentation through a [registry maintainer pull request](https://github.com/xila-project/registry/blob/main/README.md#publishing-a-presentation-document). That pull request adds the JSON at `presentation/io/github/example/hello-xila/0.1.0.json`, with the entry for that version or later. Link the release asset in the pull request so the maintainer can compare the files. The package submission form has no field for this document ([Applications issue #555](https://github.com/xila-project/applications/issues/555)).
+
+   ```sh
+   gh release upload v0.1.0 target/presentation/io/github/example/hello-xila/0.1.0.json \
+     --repo example/hello-xila
+   ```
+
+3. After the registry publishes both records, open the catalog at `https://www.xila.dev/packages/?package=io.github.example.hello-xila`, with your identifier in the URL. The README and screenshot appear when version `0.1.0` is the latest published version. When you publish a newer version, supply a presentation for that version.
+
+### Preview the catalog listing
+
+This preview uses the tutorial files in the catalog before publication. Select the image to open it at full size.
+
+[![Example Hello Xila catalog listing with its X icon, summary and README panel](/images/tutorials/hello-xila-catalog.png)](/images/tutorials/hello-xila-catalog.png)
+
+- **Package name and version** come from `[package.metadata.xila]` in `Cargo.toml`.
+- **Summary** comes from `[package.metadata.xila.metadata]` in `Cargo.toml`.
+- **The blue X icon** comes from `icon_string` and `icon_color` in `shortcuts/main.json`. The `presentation.icon` entry of the presentation manifest names this file.
+- **The README and window screenshot** come from `README.md` and its relative link to `screenshots/main.png`.
+
+If the latest version has no presentation document, the catalog lists its package metadata without the README panel. New packages without a known icon show the first two letters of the last part of the identifier. While a submission or deployment is pending, the catalog keeps the last published version, if one exists. Check your submission issue and the [registry publication workflow](https://github.com/xila-project/registry/actions/workflows/publish.yml) before looking for the new version.
+
+Keep the key files in `../hello-xila-keys` for later versions. See [Submit a package](/how-to/submit-package/) for the review and publication rules.
 
 ## Next steps
 

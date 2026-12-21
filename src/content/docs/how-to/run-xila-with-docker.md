@@ -58,7 +58,7 @@ You may append `shell --network=none` after the image name to select this mode e
      --mount "type=bind,src=$PWD/fixtures,dst=/mnt/xila/fixtures,readonly" \
      ghcr.io/xila-project/xila-runtime:latest run --network=none \
      --mount host=/mnt/xila/fixtures,xila=/fixtures,ro \
-     -- /applications/executables/wasm /fixtures/app.wasm
+     -- /applications/executables/wasm --developer-mode /fixtures/app.wasm
    ```
 
 The Docker bind mount exposes the file to the **runtime process**. The separate Xila `--mount` grants its VFS **read-only** access at `/fixtures`. The headless runtime reference shows this [two-mount flow in a diagram](/reference/headless-runtime/#isolation-and-durability). Arguments after `app.wasm` go to the guest. A nonzero guest exit status propagates to Docker.

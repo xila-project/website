@@ -49,7 +49,7 @@ By default, you lose your changes when you reload or close the tab. To keep your
 
 ## Build applications
 
-**WebAssembly** applications run in a sandbox. [Build and sign your first application](/tutorials/first-application/) or use the [guest API](/reference/guest/) to extend an existing one.
+For your first graphical application, use **Rust and WebAssembly**. The [first application tutorial](/tutorials/first-application/) uses the [Rust WebAssembly template](https://github.com/xila-project/wasm_application_template) and the LVGL bindings in [`xila-wasm`](/reference/guest/). The guest runs in a sandbox on a platform with a Wasm runner.
 
 - [Build a guest application](/how-to/build-guest/)
 - [Run a guest application](/how-to/run-guest/)
@@ -57,7 +57,9 @@ By default, you lose your changes when you reload or close the tab. To keep your
 - [Package an application](/how-to/package-application/)
 - [Submit a package](/how-to/submit-package/)
 
-**Native** applications share memory with Xila. [Build a trusted executable in Rust or C](/how-to/build-native/) and learn how the [native loader](/explanation/architecture/libraries/abi/) starts it.
+For a **C WebAssembly guest**, see the [C bindings](/reference/guest/#cargo-features). The `c_bindings` feature of `xila-wasm` exports C functions and generates the `xila_graphics.h` header. Xila has no TypeScript guest workflow.
+
+For a **native application**, use the [native Rust template](https://github.com/xila-project/native_rust_application_template) or the [native C template](https://github.com/xila-project/native_c_application_template). Native code shares memory with Xila. To launch a native executable from a file, use a compatible Xila build that registers the [native loader](/explanation/architecture/libraries/abi/#loading-native-executables) with Core's `native-dev` feature. Follow [Build a native application](/how-to/build-native/) to build the file and check it against the loader.
 
 ## Develop Xila
 

@@ -17,14 +17,15 @@ The Wasm runner is mounted in the virtual file system (VFS) at `/applications/ex
 /applications/executables/wasm [options] <path> [-- [guest-arguments...]]
 ```
 
-| Option                | Default                                          | Description                                                 |
-| --------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
-| `<path>`              | Required                                         | Absolute VFS path to the `wasm32-wasip1` module             |
-| `--instruction-limit` | `100_000`                                        | Fuel quantum per execution slice before yielding            |
-| `--stack-size`, `-s`  | `4096` on Wasmi, `12288` on WAMR classic         | Interpreter stack size in bytes (WAMR)                      |
-| `--translation`       | Eager (lazy with the `lazy_translation` feature) | When to translate functions: `eager` or `lazy` (Wasmi only) |
-| `--help`, `-h`        | None                                             | Prints command usage information                            |
-| `--version`, `-v`     | None                                             | Prints version information                                  |
+| Option                | Default                                          | Description                                                                      |
+| --------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `<path>`              | Required                                         | Absolute VFS path to the `wasm32-wasip1` module                                  |
+| `--developer-mode`    | Off                                              | Allows a module outside an installed package to run without package verification |
+| `--instruction-limit` | `100_000`                                        | Fuel quantum per execution slice before yielding                                 |
+| `--stack-size`, `-s`  | `4096` on Wasmi, `12288` on WAMR classic         | Interpreter stack size in bytes (WAMR)                                           |
+| `--translation`       | Eager (lazy with the `lazy_translation` feature) | When to translate functions: `eager` or `lazy` (Wasmi only)                      |
+| `--help`, `-h`        | None                                             | Prints command usage information                                                 |
+| `--version`, `-v`     | None                                             | Prints version information                                                       |
 
 Arguments after `--` go directly to the guest application. The guest reads them through standard argument APIs (`std::env::args`).
 
@@ -91,17 +92,19 @@ When launching an application bundle or standard executable, the host runner con
 
 The Platforms browser example compiles the Xila host for `wasm32-unknown-unknown` and executes `wasm32-wasip1` guest applications within Wasmi in the web browser:
 
-| Capability      | Behavior                                                                     |
-| --------------- | ---------------------------------------------------------------------------- |
-| Host target     | Compiled to `wasm32-unknown-unknown`                                         |
-| Guest target    | Compiled to `wasm32-wasip1`                                                  |
-| Storage         | Requires Origin Private File System (OPFS), `createWritable`, and Web Locks  |
-| Disk format     | 16 MiB MBR and LittleFS image                                                |
-| Disk names      | Uses `xila_YYYY-MM-DD.img` or the default `xila_drive.img`                   |
-| Disk management | Managed through the Xila Help panel                                          |
-| Saves           | Persisted at boot, on normal shutdown, and periodically when dirty           |
-| Guest execution | Executes preinstalled bundled guests; external guest upload is not supported |
-| Networking      | Uses browser Fetch under CORS restrictions without raw sockets               |
+| Capability      | Behavior                                                                        |
+| --------------- | ------------------------------------------------------------------------------- |
+| Host target     | Compiled to `wasm32-unknown-unknown`                                            |
+| Guest target    | Compiled to `wasm32-wasip1`                                                     |
+| Storage         | Requires Origin Private File System (OPFS), `createWritable`, and Web Locks     |
+| Disk format     | 16 MiB MBR and LittleFS image                                                   |
+| Disk names      | Uses `xila_YYYY-MM-DD.img` or the default `xila_drive.img`                      |
+| Disk management | Managed through the Xila Help panel                                             |
+| Saves           | Persisted at boot, on normal shutdown, and periodically when dirty              |
+| Guest execution | Runs installed guests. Xila Help accepts `.wasm` and `.xpk` uploads up to 4 MiB |
+| Networking      | Uses browser Fetch under CORS restrictions without raw sockets                  |
+
+See [Run your application in the browser](/tutorials/first-application/#run-your-application-in-the-browser) for a raw module. A package upload requires a Xila administrator and the exact archive from a configured registry.
 
 ## Limits
 
