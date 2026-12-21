@@ -370,18 +370,21 @@ const buildDate = new Date().toISOString().slice(0, 10);
       if (error instanceof DOMException && error.name === "TimeoutError")
         return "The registry did not respond within 30 seconds. Check your connection and retry.";
       const details = error instanceof Error ? error.message : String(error);
-      return error instanceof TypeError || details.startsWith("Failed to fetch")
+      return error instanceof TypeError ||
+        details.startsWith("Failed to fetch") ||
+        /\bHTTP 5\d\d\b/.test(details)
         ? `${details} Check your connection and retry.`
         : `The registry returned invalid data. ${details}`;
     };
 
-    // A timeout or a failed request is a connection problem. Other errors
-    // come from registry data that the page cannot read.
+    // A timeout, a failed request or a server error (HTTP 5xx) is a connection
+    // problem. Other errors come from registry data that the page cannot read.
     const failureTitle = (name: string, error: unknown) =>
       `Could not load ${name}. ${
         (error instanceof DOMException && error.name === "TimeoutError") ||
         error instanceof TypeError ||
-        String(error).includes("Failed to fetch")
+        String(error).includes("Failed to fetch") ||
+        /\bHTTP 5\d\d\b/.test(String(error))
           ? "Check your connection and retry."
           : "The registry returned data that this page cannot read."
       }`;
@@ -1035,7 +1038,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         document.createTextNode(". The publisher creates the key file with "),
         createElement("code", undefined, "xila-package key generate"),
         document.createTextNode(
-          ". Package key below shows the same key as text. ",
+          ". Compare it with the Package key below. ",
         ),
         link(
           "/tutorials/first-application/#install-and-run-the-application",

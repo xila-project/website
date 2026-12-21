@@ -106,9 +106,11 @@ function input(labelText, type, autocomplete) {
 
 // `package install ARCHIVE` checks the archive against its signed registry
 // entry over verified HTTPS (Applications executables/package/README.md).
-// Board builds do not include the verified HTTPS client yet (platforms#598).
-// Set this to true when a pinned development release includes it: until
-// then the panel shows the route as coming soon, without a form.
+// No published board image includes the verified HTTPS client yet: a board
+// build includes it only when a trust store publisher key is set
+// (platforms#186). Set this to true when a pinned development release
+// includes it: until then the panel shows the route as coming soon, without
+// a form.
 export const CONNECTED_INSTALL_READY = false;
 
 /**
