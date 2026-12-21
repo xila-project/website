@@ -65,6 +65,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </button>
     </div>
 
+    <p class="catalog-guide">
+      Copy the install command and run it in the Xila shell of the{" "}
+      <a href="/tutorials/native/">Linux runtime</a>, or{" "}
+      <a href="/tutorials/first-application/#install-and-run-the-application">install offline</a>{" "}
+      with the key of the publisher. Install on a connected board{" "}
+      <span class="package-badge">Coming soon</span>
+    </p>
+
     <div class="catalog-loading" data-loading-state>
       {
         [1, 2, 3, 4].map(() => (
@@ -998,12 +1006,21 @@ const buildDate = new Date().toISOString().slice(0, 10);
       );
       commandRow.append(commandPre, copyCommandButton);
 
+      const link = (href: string, text: string) => {
+        const anchor = createElement("a", undefined, text);
+        anchor.href = href;
+        return anchor;
+      };
       const installNote = createElement(
         "p",
         "detail-note",
-        "Use this command on a system that can download packages. Run it as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
+        "Run the command in the Xila shell of the ",
       );
       installNote.append(
+        link("/tutorials/native/", "Linux runtime"),
+        document.createTextNode(
+          ", as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
+        ),
         createElement(
           "code",
           undefined,
@@ -1011,9 +1028,29 @@ const buildDate = new Date().toISOString().slice(0, 10);
         ),
         document.createTextNode(" first."),
       );
-      installSection.append(commandRow, installNote);
+      const offlineNote = createElement(
+        "p",
+        "detail-note",
+        "To install offline, copy the archive and the public key file of the publisher to the device, then run ",
+      );
+      offlineNote.append(
+        createElement(
+          "code",
+          undefined,
+          "sudo package install <archive> --public-key <key file>",
+        ),
+        document.createTextNode(". "),
+        link(
+          "/tutorials/first-application/#install-and-run-the-application",
+          "The first application tutorial",
+        ),
+        document.createTextNode(" shows the steps."),
+      );
+      installSection.append(commandRow, installNote, offlineNote);
       const installation = createElement("div", "installation");
-      installation.append(installSection, createBoardPanel(selectedEntry));
+      installation.append(installSection);
+      const boardPanel = createBoardPanel(selectedEntry);
+      if (boardPanel) installation.append(boardPanel);
       detailView.append(installation);
 
       // Metadata grid
@@ -1321,6 +1358,18 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--foreground);
   }
 
+  .catalog-guide {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.6;
+  }
+  .catalog-guide a,
+  .package-catalog :global(.detail-note a) {
+    color: var(--foreground);
+    text-underline-offset: 0.2em;
+  }
   .catalog-footer {
     display: flex;
     flex-wrap: wrap;
@@ -1348,7 +1397,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
   .package-catalog :global(.board-panel) {
-    scroll-margin-block-start: calc(var(--sl-nav-height) + 1rem);
+    align-self: start;
   }
   .package-catalog :global(.detail-illustration) {
     display: grid;
