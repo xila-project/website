@@ -46,7 +46,7 @@ export const examples: Example[] = [
   [
     "weather",
     "Weather",
-    "Get a forecast over verified HTTPS in the browser.",
+    "Get a forecast over verified HTTPS in the browser. Sample data.",
     "WebAssembly",
   ],
   [
