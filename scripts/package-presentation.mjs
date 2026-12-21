@@ -67,20 +67,6 @@ export function isPinnedReadmeUrl(value) {
   );
 }
 
-/** Select the text with the higher contrast from the relative luminance. */
-export function iconTextColor(color) {
-  const [red, green, blue] = [1, 3, 5].map((offset) => {
-    const channel = Number.parseInt(color.slice(offset, offset + 2), 16) / 255;
-    return channel <= 0.04045
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-  return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
-    ? "black"
-    : "white";
-}
-
 /** Parse a desk icon: 1 to 8 characters and an RGB color, as `#rrggbb`. */
 export function parseIcon(raw) {
   if (

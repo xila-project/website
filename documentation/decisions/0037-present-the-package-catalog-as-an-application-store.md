@@ -53,3 +53,13 @@ A card needs more than an identifier. A reader must see what the application is,
 ## Consequences
 
 The list makes no additional registry requests. A missing build entry leaves the live package searchable. A new capture requires a website change.
+
+## Update on 21 December 2026
+
+[Issue 337](https://github.com/xila-project/website/issues/337) replaces the four-application selector and desk initials with browser captures on the cards and detail pages. A filtered list keeps the previews. All captures use the same 3:2 frame. The detail page shows up to 480 by 320 pixels. The browser loads each capture as it approaches the viewport. The source is [the browser demonstration](../../public/screens/README.md). A missing or failed capture leaves a neutral frame.
+
+Match a capture by the full package identifier. Show the registry targets on each card. They identify runtime targets and give no evidence of a test on a board. Show additional requirements only for the versions checked against the application READMEs at [Applications a72caea](https://github.com/xila-project/applications/tree/a72caea9352dffd59565b77ba165d87a6bdb7fdf/executables). For example, Dashboard needs a network connection to Grafana. It can use Wi-Fi, but the application does not require that particular interface.
+
+The detail page links directly to the connected board panel. The page identifies the development build requirement and marks direct board downloads as coming soon. The release README of record 0035 now precedes the installation forms. It keeps its size and digest checks. A failed request for the catalog, package entries or README offers a retry and a link to the registry.
+
+The website adds no device code. A new package needs no website change to appear. Review the additional requirements when the application version changes.

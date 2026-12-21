@@ -4,7 +4,6 @@ import test from "node:test";
 
 import {
   createReadmeLoader,
-  iconTextColor,
   fetchPresentation,
   fetchVerifiedReadme,
   isPinnedReadmeUrl,
@@ -289,9 +288,7 @@ test("checks the literal host and revision path before URL normalization", () =>
   }
 });
 
-test("selects contrasting icon text", () => {
-  assert.equal(iconTextColor("#ffff00"), "black");
-  assert.equal(iconTextColor("#0000ff"), "white");
+test("accepts an eight-character desk icon", () => {
   assert.equal(
     parseIcon({ text: "WWWWWWWW", color: [255, 255, 255] }).text,
     "WWWWWWWW",
