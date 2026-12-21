@@ -39,7 +39,7 @@ export const links = {
   "/api/": "notes",
   "/reference/api/": "notes",
   "/reference/supported-hardware/": "list-format",
-  "/reference/firmware-size/": "bars",
+  "/reference/firmware-size/": "analytics",
   "/reference/debugging/": "magnifier",
   "/reference/host/": "puzzle",
   "/reference/guest/": "mobile-android",
@@ -110,9 +110,9 @@ export const sharedIcons = {
       "/explanation/architecture/components/",
     ],
   },
-  bars: {
-    subject: "system structure and measurements",
-    hrefs: ["/reference/firmware-size/", "/explanation/architecture/"],
+  analytics: {
+    subject: "hardware measurements",
+    hrefs: ["/how-to/control-gpio-pins/", "/reference/firmware-size/"],
   },
   "add-document": {
     subject: "building applications",

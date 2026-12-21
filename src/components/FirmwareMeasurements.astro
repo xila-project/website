@@ -1,0 +1,79 @@
+---
+import measurements from "@/data/firmware-measurements.json";
+
+const platforms = "https://github.com/xila-project/platforms";
+const run = `${platforms}/actions/runs/${measurements.run}`;
+const source = `${platforms}/blob/${measurements.revision}`;
+const bytes = (value: number) => value.toLocaleString("en-US");
+---
+
+<div class="measurements" role="region" aria-label="Measured firmware sizes" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Target and CI job</th>
+        <th scope="col">Image</th>
+        <th scope="col">Partition</th>
+        <th scope="col">Static RAM</th>
+        <th scope="col">RAM region</th>
+        <th scope="col">Primary heap</th>
+        <th scope="col">Heap in static RAM</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        measurements.measurements.map((row) => (
+          <tr>
+            <th scope="row">
+              <a href={`${source}/${row.manifest}`}>{row.name}</a>
+              <small>
+                {row.features}
+                <br />
+                <a href={`${run}/job/${row.job}`}>{row.ciJob}</a>
+              </small>
+            </th>
+            <td>{bytes(row.image)}</td>
+            <td>{bytes(row.partition)}</td>
+            <td>{bytes(row.staticRam)}</td>
+            <td>{bytes(row.ram)}</td>
+            <td>{row.heapReservation ? "" : "~"}{bytes(row.primaryHeap)}</td>
+            <td>{bytes(row.heapReservation)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .measurements {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .measurements:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 3px;
+  }
+
+  .measurements table {
+    display: table;
+    inline-size: 100%;
+    margin: 0;
+  }
+
+  th[scope="row"] {
+    min-inline-size: 12rem;
+  }
+
+  th:not(:first-child),
+  td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    display: block;
+    font-weight: normal;
+  }
+</style>

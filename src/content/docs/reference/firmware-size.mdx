@@ -1,58 +1,25 @@
 ---
 title: "Firmware size"
 docType: reference
-description: "Look up the measured firmware image size and static internal RAM for the Xila board builds."
+description: "Compare linked firmware images, application partitions and internal RAM for Xila board builds."
 ---
 
+import FirmwareMeasurements from "@/components/FirmwareMeasurements.astro";
 import measurements from "@/data/firmware-measurements.json";
-import { findBoard } from "../../../../scripts/board-targets.mjs";
 
 ## Measured builds
 
-All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. Each board link opens the Cargo manifest. The build or emulator job follows the board name.
+All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration (CI) run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. Each row links to the board manifest and the CI job that produced the size report. The reports measure linked images. The build features differ across boards.
 
-All sizes are in bytes. Image size counts the application firmware. Static internal RAM counts initialized data, zero-initialized data and any code the size reporter classifies as data RAM. It includes a heap reservation when the linker places it in static data. It measures the linked build and gives no measure of live heap or stack use.
+All sizes are in bytes. Partition is the flash capacity available to the application firmware. RAM region is the internal RAM region that the report uses. Static RAM counts initialized data, zero-initialized data and code that the report classifies as data RAM. Subtract **Heap in static RAM** from **Static RAM** to compare static use without the primary heap reservation.
 
-<table style={{ overflowWrap: "anywhere" }}>
-  <thead>
-    <tr>
-      <th scope="col">Target and build</th>
-      <th scope="col">Image</th>
-      <th scope="col">Static RAM</th>
-    </tr>
-  </thead>
-  <tbody>
-    {measurements.measurements.map((row) => (
-      <tr>
-        <th scope="row">
-          <a
-            href={`https://github.com/xila-project/platforms/blob/${measurements.revision}/${row.manifest}`}
-          >
-            {findBoard(row.board)?.name ?? "ESP32-C3 QEMU"}
-          </a>
-          <br />
-          <small style={{ fontWeight: "normal" }}>
-            {row.features}
-            <br />
-            <a
-              href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}/job/${row.job}`}
-            >
-              {row.workload}
-            </a>
-          </small>
-        </th>
-        <td style={{ whiteSpace: "nowrap" }}>
-          {row.image.toLocaleString("en-US")}
-        </td>
-        <td style={{ whiteSpace: "nowrap" }}>
-          {row.staticRam.toLocaleString("en-US")}
-        </td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+The primary heap on Espressif targets is a static reservation. It excludes reclaimed SRAM and external RAM. On Cortex-M boards, the linker puts the primary heap between static data and the 32 KiB main stack. The table marks those heap sizes as estimates because the reports omit linker padding and other small reservations.
 
-The [Platforms size budgets](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/tools/ci/size_budgets.toml) give the CI limits and record earlier measurements. The [size reporter](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/tools/ci/size_report.py) defines how it counts sections. The linked jobs describe CI verification. The figures come from build artifacts.
+Scroll the table horizontally to see all columns.
+
+<FirmwareMeasurements />
+
+The <a href={`https://github.com/xila-project/platforms/blob/${measurements.revision}/tools/ci/size_budgets.toml`}>Platforms size budgets</a> give the CI limits and record earlier measurements. The <a href={`https://github.com/xila-project/platforms/blob/${measurements.revision}/tools/ci/size_report.py`}>size reporter</a> defines how it counts sections.
 
 ## Runtime limits
 

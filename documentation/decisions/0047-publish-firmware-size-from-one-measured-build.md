@@ -3,7 +3,7 @@
 - Status: Proposed
 - Date: 2026-12-21
 - Source: https://github.com/xila-project/website/issues/338
-- Review trigger: Platforms publishes a permanent, versioned size report for each release.
+- Review trigger: Each Platforms release. Revisit the snapshot format when Platforms publishes permanent, versioned reports.
 
 ## Context
 
@@ -11,10 +11,10 @@ The Platforms size budget file contains limits and historical measurements. The 
 
 ## Decision
 
-Keep a snapshot of the measured fields in `src/data/firmware-measurements.json`, with the revision, build date and CI job identifiers. The reference page generates its table from the snapshot. Link each row to the board manifest and CI job. Resolve physical board names from the existing flasher target list.
+Run `node scripts/firmware-measurements.mjs <run id>` with GitHub CLI access and a scratch directory in `TMPDIR`. The generator downloads the size reports from a successful Platforms CI run on `main` and writes `src/data/firmware-measurements.json`. It records the revision, run date and CI job for each linked build. Board metadata records the feature selection and primary heap reservation from the corresponding source. Check this metadata against the selected Platforms revision before committing a new snapshot.
 
-The website build needs no access to the CI artifacts after the snapshot is recorded. Keep the date and revision visible when updating the snapshot, and take both measurements for a row from the same report. Update the snapshot when a new set of measured releases is ready to document.
+The reference table renders the partition capacity, RAM region and the part of static RAM that the primary heap occupies. On targets that use a linker gap for the heap, show a size estimate. Use a keyboard-focusable scrolling region to keep the table readable on narrow screens.
 
 ## Impact
 
-The build renders an HTML table. The browser requests no extra data. A historical CI artifact can expire, while its measurement and source revision remain in the website repository.
+The build renders an HTML table. The browser requests no extra data. CI artifacts expire after 30 days. The website can still build from the snapshot. A later Platforms build can have different sizes or features.
