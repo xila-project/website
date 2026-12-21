@@ -41,3 +41,15 @@ The page changes no device code and no storage. The build renders HTML and SVG. 
 ## Consequences
 
 A new board needs a drawing and a check of its default firmware features. A new release changes the available actions when the site builds. The page shows no count of boards that are ready to flash, because that count depends on the staged release and says little about the hardware. The header menu, the mobile menu and the footer have the link "Hardware".
+
+## Update on 21 December 2026
+
+The home page also reads the chip list from the flasher targets.
+The overview and Supported hardware read the boot status, flash and memory from the same board profiles.
+This replaces the duplicated board specifications in record 0029.
+Separate QEMU targets stay in the reference because they have no board to flash.
+The count of tested boards excludes emulator runs and builds.
+The default ESP32-P4 firmware now reserves ADC1 for entropy.
+Only the optional analog input disables first-account creation ([Platforms decision 0067](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0067-esp32-p4-entropy.md)).
+The overview shows the command-line shell for this build.
+See [issue 248](https://github.com/xila-project/website/issues/248).

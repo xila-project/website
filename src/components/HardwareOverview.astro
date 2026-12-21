@@ -24,8 +24,7 @@ import { BOARD_PROFILES, boardFeatureNames } from "../data/hardware";
 
 // The page title is the heading of the page for assistive technology. The
 // headline repeats it in display size.
-// A non-breaking hyphen keeps "RISC-V" on one line.
-const headline = Astro.locals.starlightRoute.entry.data.title.replaceAll("-", "\u2011");
+const headline = Astro.locals.starlightRoute.entry.data.title;
 const release = readStagedRelease();
 const tree = targetTree(release?.boards ?? []);
 const flashable = new Set(
@@ -43,17 +42,18 @@ const boards = listBoards()
     chipName: findChip(board.chip)!.name,
     architectureName: tree.find((entry) => entry.identifier === board.architecture)!.name,
     profile: BOARD_PROFILES[board.identifier],
-  }))
-  .sort((a, b) => Number(b.profile.tested) - Number(a.profile.tested));
+    tested: BOARD_PROFILES[board.identifier].status === "Tested on hardware",
+  }));
 
+const testedBoards = boards.filter((board) => board.tested);
 const groups = [
   {
     title: "Tested on hardware",
-    boards: boards.filter((board) => board.profile.tested),
+    boards: testedBoards,
   },
   {
-    title: "More boards",
-    boards: boards.filter((board) => !board.profile.tested),
+    title: "Board tests coming soon",
+    boards: boards.filter((board) => !board.tested),
   },
 ];
 
@@ -76,9 +76,9 @@ const buildStepsOf = (board: (typeof boards)[number]) =>
   board.instructions ? sourceOf(board.instructions) : BUILD_STEPS;
 
 const counts = [
-  [tree.length, "architectures"],
   [CHIPS.length, "chips"],
   [boards.length, "boards"],
+  [testedBoards.length, "tested boards"],
 ] as const;
 
 ---
@@ -90,12 +90,8 @@ const counts = [
       <div class="hardware-copy">
       <p class="hardware-headline hardware-enter" aria-hidden="true">{headline}</p>
       <p class="hardware-lead hardware-enter">
-        One operating system for microcontrollers from four chip makers. Pick
-        a chip, find its board and see what the firmware does there.
-        <span class="home-pitch"
-          >Three architectures, one codebase. Your cross-compiler gets more
-          exercise than you do.</span
-        >
+        Xila boots on Xtensa and Arm hardware. Try RISC-V in QEMU.{" "}
+        <span class="home-tag">RISC-V boards coming soon</span>
       </p>
       <p class="hardware-actions hardware-enter">
         <a class="home-button" href="#boards">See the boards</a>
@@ -172,8 +168,8 @@ const counts = [
                     <BoardIllustration board={board.identifier} />
                   </div>
                   <div class="hardware-body">
-                    <p class:list={["hardware-status", { tested: board.profile.tested }]}>
-                      {board.profile.tested ? "Tested on hardware" : "Board test coming soon"}
+                    <p class:list={["hardware-status", { tested: board.tested }]}>
+                      {board.profile.status === "Build only" ? "Board test coming soon" : board.profile.status}
                     </p>
                     <h4 id={`hardware-name-${board.identifier}`}>{board.name}</h4>
                     <dl class="hardware-specifications">
@@ -197,7 +193,7 @@ const counts = [
                     <p class="hardware-flash">
                       {flashable.has(board.identifier) ? (
                         <a class="home-button" href={`/board-flasher/#${board.identifier}`}>
-                          Flash in the browser
+                          {release?.development ? "Flash development build" : "Flash in the browser"}
                         </a>
                       ) : (
                         <>
