@@ -1,6 +1,6 @@
 # 0034. Show application updates on the home page
 
-- Status: Accepted. Supersedes 0026, 0027 and 0030. Changes the home page examples in 0028 and 0029.
+- Status: Superseded by 0049. Supersedes 0026, 0027 and 0030. Changes the home page examples in 0028 and 0029.
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/288)
 - Crates: none

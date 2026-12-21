@@ -111,7 +111,36 @@ const phoneSystem: Drawing = {
   ],
 };
 
+const refusal: Drawing = {
+  height: 190,
+  centers: system.centers.slice(0, 3),
+  routes: [
+    ...system.routes.slice(0, 2),
+    ["M796 79V44Q796 34 786 34H130Q120 34 120 44V76", 458, 22],
+  ],
+};
+
+const phoneRefusal: Drawing = {
+  height: 390,
+  centers: [
+    [184, 57],
+    [184, 196],
+    [184, 335],
+  ],
+  routes: [
+    ["M184 98V152", 184, 126],
+    ["M184 237V291", 184, 265],
+    ["M107 335H64Q54 335 54 325V67Q54 57 64 57H104", 54, 196, true],
+  ],
+};
+
 export function drawing(flow: string, phone: boolean) {
+  if (flow === "refused-access")
+    return {
+      ...(phone ? phoneRefusal : refusal),
+      width: phone ? 368 : 916,
+      halfWidth: phone ? 77 : 96,
+    };
   const shape =
     flow === "install"
       ? phone
