@@ -166,8 +166,8 @@ export const BOARD_FEATURES: Record<
 
 /**
  * What a card of the hardware page (decision record 0039) says about a board.
- * The values come from the board READMEs of Platforms at commit `d4973f0e` and
- * from Supported hardware. BOARD_FEATURES holds the features of the default
+ * The values come from the board READMEs of Platforms at commit `d4973f0e`
+ * (the generic boards: `d469cc39`) and from Supported hardware. BOARD_FEATURES holds the features of the default
  * build. `status` distinguishes hardware boots, emulator runs and builds.
  * `comingSoon` lists features that the firmware does not drive yet.
  * Platforms issue 456 tracks the network of the Pico 2 W.
@@ -232,6 +232,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   "esp32-c3-generic": {
     status: "Build only",
     flash: "4 MiB",
+    memory: "No PSRAM interface",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Command-line shell"],
     comingSoon: [],
@@ -239,6 +240,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   "esp32-c6-generic": {
     status: "Build only",
     flash: "4 MiB",
+    memory: "No PSRAM interface",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Command-line shell", "Package installer"],
     comingSoon: ["Wi-Fi"],
