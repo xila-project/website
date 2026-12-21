@@ -130,8 +130,15 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     html,
     /needs JavaScript[\s\S]{0,300}#before-you-build-the-firmware[\s\S]*data-picker/,
   );
+  // The build inlines a small script and emits a larger one as a file.
+  const picker = html.match(
+    /<script[^>]*src="\/(_astro\/BoardPicker\.astro[^"]*\.js)"/,
+  );
+  const pickerScript = picker
+    ? fs.readFileSync(path.join(ROOT, "dist", picker[1]), "utf8")
+    : html;
   for (const role of ["combobox", "listbox", "option"])
-    assert.match(html, new RegExp("role:[\"'`]" + role + "[\"'`]"));
+    assert.match(pickerScript, new RegExp("role:[\"'`]" + role + "[\"'`]"));
   // Only the panels of the boards with files have the two actions.
   const panels = html.split(/(?=<section class="flasher-target")/).slice(1);
   const actions = panels
@@ -143,7 +150,10 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     actions.length,
   );
 
-  assert.equal(html.match(/>Flash now</g)?.length, actions.length);
+  assert.equal(
+    html.match(/flasher-available[^>]*>Flash now</g)?.length,
+    actions.length,
+  );
   for (const panel of panels) {
     const board = panel.match(/data-target="([^"]+)"/)[1];
     assert.match(panel, /Local build/);

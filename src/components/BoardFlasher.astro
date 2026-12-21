@@ -67,7 +67,7 @@ const titleId = `flasher-target-${board}`;
       </div>
       <details>
         <summary>Partition layout · {layout}</summary>
-        <pre tabindex="0">{partitions}</pre>
+        <pre tabindex="0" role="region" aria-label={`Partition layout of ${description.name}`}>{partitions}</pre>
         <a href={boardFileUrl(layout, import.meta.env.BASE_URL)} download>Download the layout</a>
       </details>
     </div>
@@ -91,10 +91,12 @@ const titleId = `flasher-target-${board}`;
             <p>{option.summary}</p>
             {option.variant === "update" && bootloader && (
               <Aside type="caution">
-                The flasher cannot check the board layout. Compare it with
-                the partition layout above. A different firmware offset can
-                prevent startup. If the layouts differ, back up your files
-                and use Install.
+                The update cannot read the partition table of the board. It
+                writes the firmware at the offset of the partition layout
+                above. If the board has another layout, for example after a
+                release that changed it, the board does not start: use
+                Install instead. A layout change always deletes the accounts
+                and files.
               </Aside>
             )}
             {option.variant === "install" && (
@@ -115,14 +117,25 @@ const titleId = `flasher-target-${board}`;
         );
       })}
     </div>
-    <div class="guide">
-      <a href={`${guide}build-the-firmware-${board}`}>Build from the command line</a>
-      <a href={`${guide}${recovery}-${board}`}>Recover {description.name}</a>
-    </div>
-    <p class="flasher-note">
-      To restore this build after a failed update, back up your files if possible.
-      Choose <strong>Install</strong> and confirm the erase. This replaces the storage image.
-    </p>
+    <section class="flasher-recovery" aria-labelledby={`${titleId}-recovery`}>
+      <h4 id={`${titleId}-recovery`}>If something goes wrong</h4>
+      <ul>
+        <li>
+          <strong>No port appears:</strong> use a USB data cable, connect the
+          board directly to the computer and close other programs that use
+          the serial port.{board === "nano-33-ble" && " Double-tap the reset button to start the bootloader."}
+        </li>
+        <li>
+          <strong>The board does not start after an update:</strong> choose
+          Install. Install erases the accounts, configurations, applications
+          and files of the board.
+        </li>
+      </ul>
+      <div class="guide">
+        <a href={`${guide}${recovery}-${board}`}>Recovery steps for {description.name}</a>
+        <a href={`${guide}build-the-firmware-${board}`}>Build from the command line</a>
+      </div>
+    </section>
     <p class="flasher-files">
       <span class="flasher-label">Files checked with SHA-256 before writing</span> {images.join(", ")}
     </p>
@@ -164,9 +177,21 @@ const titleId = `flasher-target-${board}`;
     line-height: 1.55;
   }
 
-  .flasher-note strong {
+  .flasher-note strong,
+  .flasher-recovery strong {
     color: var(--foreground);
   }
+
+  .flasher-recovery {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.55;
+  }
+  .flasher-recovery > * { margin: 0; }
+  .flasher-recovery h4 { color: var(--foreground); font-size: 1rem; font-weight: 600; }
+  .flasher-recovery ul { margin: 0; padding-inline-start: 1.25rem; }
 
   .build, .guide {
     font-size: var(--xila-text-small);
@@ -178,7 +203,6 @@ const titleId = `flasher-target-${board}`;
   summary { cursor: pointer; padding-block: 0.75rem; }
   pre { margin: 0; padding: 0.75rem; background: var(--background); max-height: 18rem; overflow: auto; }
   .build details[open] { padding-bottom: 0.75rem; }
-  .guide { justify-content: space-between; }
   @media (max-width: 30rem) {
     .guide a { display: flex; align-items: center; min-height: 2.75rem; }
     .flasher-option > button { width: 100%; }

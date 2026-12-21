@@ -11,7 +11,7 @@ import {
 } from "./board-targets.mjs";
 
 export const UNSUPPORTED_MESSAGE =
-  "This browser cannot use Web Serial. Use Chrome, Edge or Opera on a computer, or use the command-line method linked above.";
+  "This browser cannot use Web Serial. Use Chrome, Edge, Opera or Zen on a computer, or build and flash from the command line.";
 
 export const BOOTLOADER_NOTE =
   "The board restarts in its bootloader. The browser then asks for the port a second time: select the board again.";
