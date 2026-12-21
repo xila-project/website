@@ -50,6 +50,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         class="catalog-count"
         role="status"
         aria-live="polite"
+        tabindex="-1"
         data-status-text
       >
         Loading packages from registry.xila.dev…
@@ -65,17 +66,27 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </div>
 
     <div class="catalog-loading" data-loading-state>
-      <div class="skeleton-card" aria-hidden="true"></div>
-      <div class="skeleton-card" aria-hidden="true"></div>
-      <div class="skeleton-card" aria-hidden="true"></div>
-      <div class="skeleton-card" aria-hidden="true"></div>
+      {
+        [1, 2, 3, 4].map(() => (
+          <div class="skeleton-card" aria-hidden="true">
+            <span class="skeleton-preview" />
+            <span class="skeleton-line skeleton-title" />
+            <span class="skeleton-line" />
+            <span class="skeleton-line skeleton-short" />
+            <span class="skeleton-action" />
+          </div>
+        ))
+      }
     </div>
 
     <div class="catalog-alert" role="alert" data-error-state hidden>
       <div class="alert-copy">
-        <strong>Unable to load the package catalog</strong>
-        <p data-error-message></p>
-        <a href="https://registry.xila.dev/catalog.json">Open the registry catalog</a>
+        <strong data-error-title></strong>
+        <details class="catalog-diagnostics">
+          <summary>Diagnostics</summary>
+          <p data-error-message></p>
+          <a href="https://registry.xila.dev/catalog.json">Open the registry catalog</a>
+        </details>
       </div>
       <button type="button" class="catalog-button-primary" data-retry-button>
         Retry
@@ -213,6 +224,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     const errorMessage = root.querySelector<HTMLElement>(
       "[data-error-message]",
     );
+    const errorTitle = root.querySelector<HTMLElement>("[data-error-title]")!;
     const retryButton = root.querySelector<HTMLButtonElement>(
       "[data-retry-button]",
     );
@@ -345,6 +357,40 @@ const buildDate = new Date().toISOString().slice(0, 10);
       return error instanceof TypeError || details.startsWith("Failed to fetch")
         ? `${details} Check your connection and retry.`
         : `The registry returned invalid data. ${details}`;
+    };
+
+    // A timeout or a failed request is a connection problem. Other errors
+    // come from registry data that the page cannot read.
+    const failureTitle = (name: string, error: unknown) =>
+      `Could not load ${name}. ${
+        (error instanceof DOMException && error.name === "TimeoutError") ||
+        error instanceof TypeError ||
+        String(error).includes("Failed to fetch")
+          ? "Check your connection and retry."
+          : "The registry returned data that this page cannot read."
+      }`;
+
+    // A plain message for the reader. The details of the failure go in a
+    // closed disclosure with a link to the registry.
+    const failureAlert = (title: string, error: unknown, retry: () => void) => {
+      const alert = createElement("div", "catalog-alert");
+      alert.setAttribute("role", "alert");
+      const copy = createElement("div", "alert-copy");
+      const diagnostics = createElement("details", "catalog-diagnostics");
+      diagnostics.append(
+        createElement("summary", undefined, "Diagnostics"),
+        createElement("p", undefined, registryFailure(error)),
+        registryLink(),
+      );
+      copy.append(
+        createElement("strong", undefined, failureTitle(title, error)),
+        diagnostics,
+      );
+      const button = createElement("button", "catalog-button-primary", "Retry");
+      button.type = "button";
+      button.addEventListener("click", retry);
+      alert.append(copy, button);
+      return { alert, button };
     };
 
     const registryLink = () => {
@@ -650,29 +696,18 @@ const buildDate = new Date().toISOString().slice(0, 10);
       detailView.append(backButton);
     };
 
+    // The Retry button takes the focus when the focus was in the detail
+    // view, for example on the loading note after a retry.
     const renderDetailError = (pkg: CatalogPackage, error: unknown) => {
+      const focused = detailView.contains(document.activeElement);
       detailView.replaceChildren();
       appendBackButton();
-      const alert = createElement("div", "catalog-alert");
-      alert.setAttribute("role", "alert");
-      const copy = createElement("div", "alert-copy");
-      copy.append(
-        createElement(
-          "strong",
-          undefined,
-          `Could not load versions of ${pkg.name}`,
-        ),
-        createElement("p", undefined, registryFailure(error)),
-      );
-      const retry = createElement("button", "catalog-button-primary", "Retry");
-      retry.type = "button";
-      retry.addEventListener("click", () => {
+      const { alert, button } = failureAlert(packageTitle(pkg.name), error, () => {
         renderDetail(pkg.name, selectedState.version);
         detailView.querySelector<HTMLElement>("[data-detail-heading]")?.focus();
       });
-      copy.append(registryLink());
-      alert.append(copy, retry);
       detailView.append(alert);
+      if (focused) button.focus();
     };
 
     // The detail view fetches only the entries of one package, at the paths
@@ -767,10 +802,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
     const createReadmePanel = (pkg: CatalogPackage) => {
       const section = createElement("section", "detail-panel detail-readme");
       section.append(createElement("h3", undefined, "README"));
+      // After Retry the focus stays on the status line while the README
+      // loads, then goes to Retry or to the README.
       const status = createElement("div", "detail-note");
       status.setAttribute("role", "status");
+      status.tabIndex = -1;
       section.append(status);
       const show = (readme: Awaited<ReturnType<typeof loadReadme>>) => {
+        const focused = status.contains(document.activeElement);
         if (!readme) {
           status.textContent = "This version has no README.";
           return;
@@ -790,25 +829,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
           ),
         );
         status.replaceWith(body, source);
+        if (focused) {
+          body.tabIndex = -1;
+          body.focus();
+        }
       };
       const report = (error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error);
-        const retry = createElement(
-          "button",
-          "catalog-button-secondary",
-          "Retry README",
+        const focused = status.contains(document.activeElement);
+        const { alert, button } = failureAlert("the README", error, () =>
+          load(true),
         );
-        retry.type = "button";
-        retry.addEventListener("click", load);
-        status.replaceChildren(
-          createElement("p", undefined, `Could not show the README. ${message}`),
-          retry,
-          " ",
-          registryLink(),
-        );
+        status.replaceChildren(alert);
+        if (focused) button.focus();
       };
-      const load = () => {
+      const load = (retried = false) => {
         status.textContent = `Loading the README for ${pkg.name} ${pkg.latestVersion}…`;
+        if (retried) status.focus();
         // Report rendering errors as well as download failures.
         loadReadme(pkg).then(show).catch(report);
       };
@@ -1162,7 +1198,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
     };
 
-    const loadCatalog = async () => {
+    // `retried` is true when the reader chose Retry: the focus then goes to
+    // the status line while the catalog loads, to Retry after a failure and
+    // to the search field after a success.
+    const loadCatalog = async (retried = false) => {
       activeController?.abort();
       activeController = new AbortController();
 
@@ -1174,6 +1213,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       detailView.hidden = true;
       listView.hidden = false;
       statusText.textContent = "Loading packages from registry.xila.dev…";
+      if (retried) statusText.focus();
 
       try {
         catalog = await fetchRegistryCatalog({
@@ -1215,12 +1255,19 @@ const buildDate = new Date().toISOString().slice(0, 10);
         loadingState.hidden = true;
         errorState.hidden = false;
         statusText.textContent = "registry.xila.dev";
+        errorTitle.textContent = failureTitle("the packages", error);
         errorMessage.textContent = registryFailure(error);
+        if (retried) retryButton.focus();
         return;
       }
       // Render outside the load error handling: a failure in render() is a
       // programming error, not a network or registry data problem.
       render();
+      if (retried)
+        (selectedState.packageName
+          ? detailView.querySelector<HTMLElement>("[data-detail-heading]")
+          : queryInput
+        )?.focus();
     };
 
     const clearFilters = () => {
@@ -1236,7 +1283,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     namespaceSelect.addEventListener("change", renderList);
     clearFiltersButton.addEventListener("click", clearFilters);
     emptyClearButton.addEventListener("click", clearFilters);
-    retryButton.addEventListener("click", loadCatalog);
+    retryButton.addEventListener("click", () => loadCatalog(true));
 
     window.addEventListener("popstate", () => {
       selectedState = readCatalogUrlState(
@@ -1285,6 +1332,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
   }
   .catalog-footer .catalog-source {
     flex: 1 1 20rem;
+  }
+  .package-catalog :global(.catalog-diagnostics summary) {
+    cursor: pointer;
+    min-height: 2.75rem;
+    line-height: 2.75rem;
+  }
+  .package-catalog :global(.catalog-diagnostics p) {
+    margin: 0 0 0.5rem;
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
   .package-catalog :global(.package-meta) {
     margin: 0;
@@ -1508,13 +1564,39 @@ const buildDate = new Date().toISOString().slice(0, 10);
     }
   }
 
+  /* The placeholders follow the card: capture, name, summary, action. */
   .skeleton-card {
-    height: 15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
-    background-color: var(--muted);
     opacity: 0.55;
     animation: catalog-pulse 1.4s ease-in-out 3;
+  }
+  .skeleton-card > span {
+    display: block;
+    height: 0.875rem;
+    border-radius: var(--xila-radius-small);
+    background-color: var(--muted);
+  }
+  .skeleton-card > .skeleton-preview {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--xila-radius-control);
+  }
+  .skeleton-card > .skeleton-title {
+    width: 50%;
+    height: 1.25rem;
+  }
+  .skeleton-card > .skeleton-short {
+    width: 70%;
+  }
+  .skeleton-card > .skeleton-action {
+    width: 11rem;
+    height: 2.75rem;
+    border-radius: var(--xila-radius-control);
   }
 
   @keyframes catalog-pulse {
