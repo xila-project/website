@@ -67,7 +67,7 @@ const titleId = `flasher-target-${board}`;
       </div>
       <details>
         <summary>Partition layout · {layout}</summary>
-        <pre tabindex="0" role="region" aria-label={`Partition layout of ${description.name}`}>{partitions}</pre>
+        <pre tabindex="0" role="group" aria-label={`Partition layout of ${description.name}`}>{partitions}</pre>
         <a href={boardFileUrl(layout, import.meta.env.BASE_URL)} download>Download the layout</a>
       </details>
     </div>
