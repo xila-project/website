@@ -447,6 +447,47 @@
   ],
   "flows": [
     {
+      "id": "refused-access",
+      "label": "Refused file access",
+      "description": "Account record",
+      "steps": [
+        {
+          "node": "guest",
+          "title": "Guest",
+          "detail": "WebAssembly",
+          "icon": "code",
+          "signal": "",
+          "text": "The guest runs with the permissions of its user. It asks to read an account record in /system/accounts/users."
+        },
+        {
+          "node": "wasi-host",
+          "title": "Host function",
+          "detail": "WASI",
+          "icon": "code",
+          "signal": "path_open",
+          "text": "The host checks the rights of the directory descriptor. It validates the address of the path in guest memory and resolves the path."
+        },
+        {
+          "node": "virtual-file-system",
+          "title": "File system",
+          "detail": "Kernel subsystem",
+          "icon": "folder",
+          "signal": "path",
+          "text": "The virtual file system compares the user of the guest with the permissions of the path. Only the root user can read account records, so it refuses the request."
+        },
+        {
+          "node": "guest",
+          "title": "Refused",
+          "detail": "WebAssembly",
+          "icon": "code",
+          "signal": "EACCES",
+          "text": "The guest receives the error EACCES. It gets no file descriptor, and the record does not enter its memory.",
+          "source": 2,
+          "target": 0
+        }
+      ]
+    },
+    {
       "id": "system-call",
       "label": "Guest system call",
       "description": "GPIO write",
