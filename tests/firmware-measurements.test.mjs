@@ -14,16 +14,12 @@ test("firmware measurements record the linked builds and their memory limits", (
   assert.match(snapshot.revision, /^[0-9a-f]{40}$/);
   assert.match(snapshot.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(isSize(snapshot.run));
-  assert.equal(snapshot.measurements.length, 8);
+  assert.equal(snapshot.measurements.length, 11);
 
   const boards = snapshot.measurements.map(({ board }) => board);
   assert.deepEqual(boards, [...new Set(boards)].sort());
   for (const row of snapshot.measurements) {
-    assert.ok(
-      findBoard(row.board) ||
-        ["esp32-c3-qemu", "esp32-c3-generic"].includes(row.board),
-      row.board,
-    );
+    assert.ok(findBoard(row.board) || row.board === "esp32-c3-qemu", row.board);
     assert.ok(row.name && row.features && row.ciJob);
     assert.match(row.manifest, /^examples\/.*\/Cargo\.toml$/);
     for (const field of [

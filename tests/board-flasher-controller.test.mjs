@@ -235,7 +235,7 @@ test("the shared Espressif USB identity names no board", async () => {
   const jtag = portOf(0x303a, 0x1001);
   const { controller, view } = setup({
     ports: [jtag],
-    selected: "esp32-c3-devkitm-1",
+    selected: "esp32-c3-generic",
   });
   // No files for this target: nothing to connect.
   assert.equal(view().connectEnabled, false);
