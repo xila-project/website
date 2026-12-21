@@ -65,6 +65,18 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </button>
     </div>
 
+    <p class="catalog-guide">
+      <a href="/tutorials/first-application/#install-and-run-the-application"
+        >Install offline</a
+      >{" "}with the publisher key file. The install command needs{" "}
+      <a href="https://github.com/xila-project/platforms/blob/main/examples/native/README.md#verified-https">verified HTTPS</a
+      >.<span data-serial-clause hidden
+        >{" "}Install on a connected board{" "}<span class="package-badge"
+          >Coming soon</span
+        ></span
+      >
+    </p>
+
     <div class="catalog-loading" data-loading-state>
       {
         [1, 2, 3, 4].map(() => (
@@ -234,6 +246,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
     );
     const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
     const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
+    // The connected board route needs Web Serial (createBoardPanel).
+    root.querySelector<HTMLElement>("[data-serial-clause]")!.hidden = !(
+      "serial" in navigator
+    );
     const previewNote = root.querySelector<HTMLElement>("[data-preview-note]")!;
     const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
     const copyIcons =
@@ -354,18 +370,21 @@ const buildDate = new Date().toISOString().slice(0, 10);
       if (error instanceof DOMException && error.name === "TimeoutError")
         return "The registry did not respond within 30 seconds. Check your connection and retry.";
       const details = error instanceof Error ? error.message : String(error);
-      return error instanceof TypeError || details.startsWith("Failed to fetch")
+      return error instanceof TypeError ||
+        details.startsWith("Failed to fetch") ||
+        /\bHTTP 5\d\d\b/.test(details)
         ? `${details} Check your connection and retry.`
         : `The registry returned invalid data. ${details}`;
     };
 
-    // A timeout or a failed request is a connection problem. Other errors
-    // come from registry data that the page cannot read.
+    // A timeout, a failed request or a server error (HTTP 5xx) is a connection
+    // problem. Other errors come from registry data that the page cannot read.
     const failureTitle = (name: string, error: unknown) =>
       `Could not load ${name}. ${
         (error instanceof DOMException && error.name === "TimeoutError") ||
         error instanceof TypeError ||
-        String(error).includes("Failed to fetch")
+        String(error).includes("Failed to fetch") ||
+        /\bHTTP 5\d\d\b/.test(String(error))
           ? "Check your connection and retry."
           : "The registry returned data that this page cannot read."
       }`;
@@ -998,10 +1017,50 @@ const buildDate = new Date().toISOString().slice(0, 10);
       );
       commandRow.append(commandPre, copyCommandButton);
 
+      const link = (href: string, text: string) => {
+        const anchor = createElement("a", undefined, text);
+        anchor.href = href;
+        return anchor;
+      };
+      // The registry route needs verified HTTPS. The Linux runtime of the
+      // tutorials starts with --no-network, so the offline route comes first.
+      const offlineNote = createElement(
+        "p",
+        "detail-note",
+        "To install offline, copy the archive and the public key file of the publisher to the device. Then run ",
+      );
+      offlineNote.append(
+        createElement(
+          "code",
+          undefined,
+          "sudo package install <archive> --public-key <key file>",
+        ),
+        document.createTextNode(". The publisher creates the key file with "),
+        createElement("code", undefined, "xila-package key generate"),
+        document.createTextNode(
+          ". Compare it with the Package key below. ",
+        ),
+        link(
+          "/tutorials/first-application/#install-and-run-the-application",
+          "The first application tutorial",
+        ),
+        document.createTextNode(" shows the steps."),
+      );
+      const registryNote = createElement(
+        "p",
+        "detail-note",
+        "To install from the registry, run this command on a runtime with ",
+      );
+      registryNote.append(
+        link("https://github.com/xila-project/platforms/blob/main/examples/native/README.md#verified-https", "verified HTTPS"),
+        document.createTextNode(
+          ". The Linux runtime of the tutorials starts without network: use the offline route there.",
+        ),
+      );
       const installNote = createElement(
         "p",
         "detail-note",
-        "Use this command on a system that can download packages. Run it as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
+        "Run the command as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
       );
       installNote.append(
         createElement(
@@ -1011,9 +1070,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
         ),
         document.createTextNode(" first."),
       );
-      installSection.append(commandRow, installNote);
+      installSection.append(offlineNote, registryNote, commandRow, installNote);
       const installation = createElement("div", "installation");
-      installation.append(installSection, createBoardPanel(selectedEntry));
+      installation.append(installSection);
+      const boardPanel = createBoardPanel(selectedEntry);
+      if (boardPanel) installation.append(boardPanel);
       detailView.append(installation);
 
       // Metadata grid
@@ -1321,6 +1382,25 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--foreground);
   }
 
+  /* On a narrow screen the guide replaces the page description, so the
+     first card starts higher. */
+  @media (max-width: 44rem) {
+    :global(main:has(.package-catalog) .page-description) {
+      display: none;
+    }
+  }
+  .catalog-guide {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.6;
+  }
+  .catalog-guide a,
+  .package-catalog :global(.detail-note a) {
+    color: var(--foreground);
+    text-underline-offset: 0.2em;
+  }
   .catalog-footer {
     display: flex;
     flex-wrap: wrap;
@@ -1348,7 +1428,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
   .package-catalog :global(.board-panel) {
-    scroll-margin-block-start: calc(var(--sl-nav-height) + 1rem);
+    align-self: start;
   }
   .package-catalog :global(.detail-illustration) {
     display: grid;

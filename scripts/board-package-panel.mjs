@@ -104,16 +104,37 @@ function input(labelText, type, autocomplete) {
   return { label, field };
 }
 
-/** Make the panel for one version of one package. */
-export function createBoardPanel(entry) {
+// `package install ARCHIVE` checks the archive against its signed registry
+// entry over verified HTTPS (Applications executables/package/README.md).
+// No published board image includes the verified HTTPS client yet: a board
+// build includes it only when a trust store publisher key is set
+// (platforms#186). Set this to true when a pinned development release
+// includes it: until then the panel shows the route as coming soon, without
+// a form.
+export const CONNECTED_INSTALL_READY = false;
+
+/**
+ * Make the panel for one version of one package, or return undefined when
+ * the browser has no Web Serial: the page then offers the install command
+ * only.
+ */
+export function createBoardPanel(entry, serial = navigator.serial) {
+  if (!serial) return undefined;
   const section = element("section", "detail-panel board-panel");
-  section.append(element("h3", "", "Install on a connected board"));
-  if (!("serial" in navigator)) {
+  const heading = element("h3", "", "Install on a connected board");
+  heading.id = `board-panel-${entry.name}-${entry.version}`.replace(
+    /[^\w-]/g,
+    "-",
+  );
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  if (!CONNECTED_INSTALL_READY) {
+    heading.append(" ", element("span", "package-badge", "Coming soon"));
     section.append(
       element(
         "p",
         "detail-note",
-        "This browser cannot use Web Serial. Use Chrome, Edge or Opera on a computer, or run the command above.",
+        "Install, update and remove this package over USB from this page.",
       ),
     );
     return section;
