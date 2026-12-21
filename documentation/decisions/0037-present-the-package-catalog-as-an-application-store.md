@@ -66,6 +66,6 @@ On a narrow screen the cards come first. Above the grid there are only the searc
 
 The release README of record 0035 precedes the installation forms. It keeps its size and digest checks.
 
-A failed request for the catalog or the package entries shows one sentence: "Could not load <name>. Check your connection and retry." The error text and a link to the registry are in a closed **Diagnostics** disclosure. After a retry the focus goes to Retry if the request fails again, and to the search field or the package heading if it succeeds. The loading placeholders have the structure of a card.
+A failed request for the catalog, the package entries or the README shows one sentence: "Could not load <name>. Check your connection and retry." When the request succeeds but the page cannot read the data, the second sentence is "The registry returned data that this page cannot read." The error text and a link to the registry are in a closed **Diagnostics** disclosure. After a retry the focus goes to Retry if the request fails again. If it succeeds, the focus goes to the search field, to the package heading when the address selects a package, or to the README. The loading placeholders have the structure of a card.
 
 The website adds no device code. A new package needs no website change to appear. Review the additional requirements when the application version changes.

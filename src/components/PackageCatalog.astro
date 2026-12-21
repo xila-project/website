@@ -81,7 +81,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
     <div class="catalog-alert" role="alert" data-error-state hidden>
       <div class="alert-copy">
-        <strong>Could not load the packages. Check your connection and retry.</strong>
+        <strong data-error-title></strong>
         <details class="catalog-diagnostics">
           <summary>Diagnostics</summary>
           <p data-error-message></p>
@@ -224,6 +224,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     const errorMessage = root.querySelector<HTMLElement>(
       "[data-error-message]",
     );
+    const errorTitle = root.querySelector<HTMLElement>("[data-error-title]")!;
     const retryButton = root.querySelector<HTMLButtonElement>(
       "[data-retry-button]",
     );
@@ -358,6 +359,17 @@ const buildDate = new Date().toISOString().slice(0, 10);
         : `The registry returned invalid data. ${details}`;
     };
 
+    // A timeout or a failed request is a connection problem. Other errors
+    // come from registry data that the page cannot read.
+    const failureTitle = (name: string, error: unknown) =>
+      `Could not load ${name}. ${
+        (error instanceof DOMException && error.name === "TimeoutError") ||
+        error instanceof TypeError ||
+        String(error).includes("Failed to fetch")
+          ? "Check your connection and retry."
+          : "The registry returned data that this page cannot read."
+      }`;
+
     // A plain message for the reader. The details of the failure go in a
     // closed disclosure with a link to the registry.
     const failureAlert = (title: string, error: unknown, retry: () => void) => {
@@ -371,11 +383,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         registryLink(),
       );
       copy.append(
-        createElement(
-          "strong",
-          undefined,
-          `Could not load ${title}. Check your connection and retry.`,
-        ),
+        createElement("strong", undefined, failureTitle(title, error)),
         diagnostics,
       );
       const button = createElement("button", "catalog-button-primary", "Retry");
@@ -794,10 +802,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
     const createReadmePanel = (pkg: CatalogPackage) => {
       const section = createElement("section", "detail-panel detail-readme");
       section.append(createElement("h3", undefined, "README"));
+      // After Retry the focus stays on the status line while the README
+      // loads, then goes to Retry or to the README.
       const status = createElement("div", "detail-note");
       status.setAttribute("role", "status");
+      status.tabIndex = -1;
       section.append(status);
       const show = (readme: Awaited<ReturnType<typeof loadReadme>>) => {
+        const focused = status.contains(document.activeElement);
         if (!readme) {
           status.textContent = "This version has no README.";
           return;
@@ -817,25 +829,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
           ),
         );
         status.replaceWith(body, source);
+        if (focused) {
+          body.tabIndex = -1;
+          body.focus();
+        }
       };
       const report = (error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error);
-        const retry = createElement(
-          "button",
-          "catalog-button-secondary",
-          "Retry README",
+        const focused = status.contains(document.activeElement);
+        const { alert, button } = failureAlert("the README", error, () =>
+          load(true),
         );
-        retry.type = "button";
-        retry.addEventListener("click", load);
-        status.replaceChildren(
-          createElement("p", undefined, `Could not show the README. ${message}`),
-          retry,
-          " ",
-          registryLink(),
-        );
+        status.replaceChildren(alert);
+        if (focused) button.focus();
       };
-      const load = () => {
+      const load = (retried = false) => {
         status.textContent = `Loading the README for ${pkg.name} ${pkg.latestVersion}…`;
+        if (retried) status.focus();
         // Report rendering errors as well as download failures.
         loadReadme(pkg).then(show).catch(report);
       };
@@ -1246,6 +1255,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         loadingState.hidden = true;
         errorState.hidden = false;
         statusText.textContent = "registry.xila.dev";
+        errorTitle.textContent = failureTitle("the packages", error);
         errorMessage.textContent = registryFailure(error);
         if (retried) retryButton.focus();
         return;
@@ -1253,7 +1263,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
       // Render outside the load error handling: a failure in render() is a
       // programming error, not a network or registry data problem.
       render();
-      if (retried && !selectedState.packageName) queryInput.focus();
+      if (retried)
+        (selectedState.packageName
+          ? detailView.querySelector<HTMLElement>("[data-detail-heading]")
+          : queryInput
+        )?.focus();
     };
 
     const clearFilters = () => {
