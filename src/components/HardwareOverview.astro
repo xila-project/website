@@ -14,7 +14,6 @@ import BoardIllustration from "./BoardIllustration.astro";
 import Arrow from "./home/Arrow.astro";
 import { readStagedRelease } from "../../scripts/board-release.mjs";
 import {
-  CHIPS,
   findChip,
   listBoards,
   targetTree,
@@ -45,14 +44,13 @@ const boards = listBoards()
     tested: BOARD_PROFILES[board.identifier].status === "Tested on hardware",
   }));
 
-const testedBoards = boards.filter((board) => board.tested);
 const groups = [
   {
     title: "Tested on hardware",
-    boards: testedBoards,
+    boards: boards.filter((board) => board.tested),
   },
   {
-    title: "Board tests coming soon",
+    title: "More boards",
     boards: boards.filter((board) => !board.tested),
   },
 ];
@@ -75,10 +73,12 @@ const BUILD_STEPS = "/how-to/install-on-a-board/#before-you-build-the-firmware";
 const buildStepsOf = (board: (typeof boards)[number]) =>
   board.instructions ? sourceOf(board.instructions) : BUILD_STEPS;
 
-const counts = [
-  [CHIPS.length, "chips"],
-  [boards.length, "boards"],
-  [testedBoards.length, "tested boards"],
+// The range of configurations, from the smallest build to a full panel. The
+// facts come from the board profiles and the startup application of Platforms.
+const configurations = [
+  ["Serial console", "Shell, files in internal flash and GPIO, from 256 KiB of RAM"],
+  ["Dedicated panel", "One application at startup, without the graphical shell"],
+  ["Shared touch panel", "Graphical shell and WebAssembly applications"],
 ] as const;
 
 ---
@@ -90,7 +90,8 @@ const counts = [
       <div class="hardware-copy">
       <p class="hardware-headline hardware-enter" aria-hidden="true">{headline}</p>
       <p class="hardware-lead hardware-enter">
-        Xila boots on Xtensa and Arm hardware. Try RISC-V in QEMU.{" "}
+        From a 256 KiB serial console to a graphical touch panel. Xila boots on
+        Xtensa and Arm hardware. Try RISC-V in QEMU.{" "}
         <span class="home-tag">RISC-V boards coming soon</span>
       </p>
       <p class="hardware-actions hardware-enter">
@@ -99,12 +100,12 @@ const counts = [
           Open the flasher
         </a>
       </p>
-      <dl class="hardware-counts hardware-enter">
+      <dl class="hardware-range hardware-enter">
         {
-          counts.map(([value, label]) => (
+          configurations.map(([name, features]) => (
             <div>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dt>{name}</dt>
+              <dd>{features}</dd>
             </div>
           ))
         }
@@ -169,7 +170,7 @@ const counts = [
                   </div>
                   <div class="hardware-body">
                     <p class:list={["hardware-status", { tested: board.tested }]}>
-                      {board.profile.status === "Build only" ? "Board test coming soon" : board.profile.status}
+                      {board.tested ? "Tested on hardware" : "Board test coming soon"}
                     </p>
                     <h4 id={`hardware-name-${board.identifier}`}>{board.name}</h4>
                     <dl class="hardware-specifications">
@@ -192,9 +193,12 @@ const counts = [
                     </ul>
                     <p class="hardware-flash">
                       {flashable.has(board.identifier) ? (
-                        <a class="home-button" href={`/board-flasher/#${board.identifier}`}>
-                          {release?.development ? "Flash development build" : "Flash in the browser"}
-                        </a>
+                        <>
+                          <a class="home-button" href={`/board-flasher/#${board.identifier}`}>
+                            Flash in the browser
+                          </a>
+                          {release?.development && <span class="home-tag">Development build</span>}
+                        </>
                       ) : (
                         <>
                           <span class="hardware-soon">Browser flashing coming soon</span>
@@ -249,12 +253,12 @@ const counts = [
 
   <section class="hardware-also" aria-labelledby="hardware-also-title">
     <div class="hardware-wrap">
-      <h2 id="hardware-also-title">No board on your desk</h2>
+      <h2 id="hardware-also-title">Run Xila on your computer.</h2>
       <p class="hardware-lead">
-        Xila also runs <a href={DEMONSTRATION_PAGE}>in a browser tab</a>, <a href="/tutorials/native/">natively on Linux</a> and in Espressif QEMU, which continuous integration boots for the ESP32-S3, the ESP32-C3 and the ESP32-C6.
+        Xila runs <a href={DEMONSTRATION_PAGE}>in a browser tab</a>, <a href="/tutorials/native/">natively on Linux</a> and in the Espressif QEMU emulator. Continuous integration boots it in emulators for Xtensa, RISC-V and Arm chips.
       </p>
       <p class="hardware-more">
-        Your board is not listed? Platforms describes each board in one small crate.
+        Add support for your board. Platforms describes each board in one small crate.
         <a class="home-line" href={sourceOf("examples/boards/README.md")}>Read how a board is added<Arrow /></a>
       </p>
     </div>
@@ -285,10 +289,11 @@ const counts = [
   .hardware-first { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
   .hardware .hardware-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-  .hardware-counts { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px 28px; margin: 36px 0 0; padding: 0; }
-  .hardware-counts div { display: flex; flex-direction: column-reverse; gap: 6px; }
-  .hardware-counts dd { margin: 0; font-size: clamp(30px, 3.2vw, 48px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
-  .hardware-counts dt { white-space: nowrap; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.4 var(--sl-font-mono); }
+  /* The range: three configurations on one line, joined by the signal colour from the smallest to the largest. */
+  .hardware-range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 36px 0 0; padding: 0; }
+  .hardware-range div { display: grid; align-content: start; gap: 6px; padding-top: 14px; border-top: 2px solid var(--xila-signal); }
+  .hardware-range dt { color: var(--foreground); font-size: clamp(18px, 1.6vw, 24px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+  .hardware-range dd { margin: 0; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.45 var(--sl-font-mono); }
 
   .hardware-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: clamp(16px, 2.4vw, 32px); border-radius: var(--xila-radius-large);
     background: radial-gradient(circle at 50% 110%, color-mix(in oklab, var(--xila-signal) 22%, transparent), transparent 60%), #1c1e20; }
@@ -374,7 +379,7 @@ const counts = [
   }
   @media (max-width: 899px) { .hardware-map { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
   @media (max-width: 719px) {
-    .hardware-counts { grid-template-columns: repeat(3, max-content); gap: 12px 20px; }
+    .hardware-range { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .hardware-cards, .hardware-cards[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
     .hardware-actions .home-button { flex: 1 1 100%; }
   }

@@ -159,9 +159,9 @@ test("the overview, home page and reference share the board targets", () => {
     assert.ok(toString(card).includes(board.name), board.name);
     assert.equal(
       toString(select(".hardware-status", card)).trim(),
-      profile.status === "Build only"
-        ? "Board test coming soon"
-        : profile.status,
+      profile.status === "Tested on hardware"
+        ? profile.status
+        : "Board test coming soon",
     );
     const row = rows.find(([name]) => name === board.name);
     assert.deepEqual(row, [

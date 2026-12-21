@@ -48,8 +48,15 @@ The home page also reads the chip list from the flasher targets.
 The overview and Supported hardware read the boot status, flash and memory from the same board profiles.
 This replaces the duplicated board specifications in record 0029.
 Separate QEMU targets stay in the reference because they have no board to flash.
-The count of tested boards excludes emulator runs and builds.
 The default ESP32-P4 firmware now reserves ADC1 for entropy.
 Only the optional analog input disables first-account creation ([Platforms decision 0067](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0067-esp32-p4-entropy.md)).
 The overview shows the command-line shell for this build.
 See [issue 248](https://github.com/xila-project/website/issues/248).
+
+## Update on 21 December 2026, second review
+
+The first screen shows the range of configurations, from a serial console to a shared touch panel, instead of counts of chips, boards and tested boards.
+Counts make the platform look small, and the test record stays on the reference page.
+Every card without a boot on hardware shows "Board test coming soon", also when continuous integration boots the board in an emulator.
+The reference page keeps the emulator result.
+A development build keeps the action "Flash in the browser" and adds the tag "Development build".
