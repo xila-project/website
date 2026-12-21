@@ -114,10 +114,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
           the hash of each file.
         </p>
         <p class="catalog-shared-fields" data-index-date hidden></p>
-        <p class="catalog-shared-fields" data-preview-note hidden>
-          The previews come from the browser demonstration. The Dashboard and
-          Home Assistant previews show sample data.
-        </p>
+        <p class="catalog-shared-fields" data-preview-note hidden></p>
         <p class="catalog-shared-fields" data-size-note hidden></p>
       </details>
       <a class="catalog-button-secondary" href="/how-to/submit-package/">
@@ -174,7 +171,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
     readCatalogUrlState,
   } from "../../scripts/package-registry.mjs";
   import { createReadmeLoader } from "../../scripts/package-presentation.mjs";
-  import { previews, requirements } from "../data/package-previews";
+  import {
+    applicationReadme,
+    previews,
+    requirements,
+  } from "../data/package-previews";
   import { createBoardPanel } from "../../scripts/board-package-panel.mjs";
   import {
     parseMarkdown,
@@ -221,6 +222,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     );
     const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
     const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
+    const previewNote = root.querySelector<HTMLElement>("[data-preview-note]")!;
     const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
     const copyIcons =
       root.querySelector<HTMLTemplateElement>("[data-copy-icons]");
@@ -383,6 +385,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
       else
         note.textContent =
           "Check the application documentation for requirements.";
+      // The README of the application gives the setup.
+      const readme = applicationReadme(name);
+      if (readme) {
+        const link = createElement("a", undefined, "README");
+        link.href = readme;
+        link.setAttribute("aria-label", `README of ${packageTitle(name)}`);
+        note.append(" ", link);
+      }
       return note;
     };
 
@@ -424,6 +434,23 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
     const compatibilityLabel = (entry: CatalogEntry) =>
       compatibility(entry.xilaVersion);
+
+    // The detail row states the rule in words and links the board flasher,
+    // which writes a Xila image to a board.
+    const compatibilityRow = (entry: CatalogEntry) => {
+      const [major = "0", minor = "0"] = entry.xilaVersion.split(".");
+      const row = createElement(
+        "span",
+        undefined,
+        major === "0"
+          ? `Runs on Xila ${major}.${minor} releases only. `
+          : `Runs on Xila ${major}.${minor} and later ${major}.x releases. `,
+      );
+      const link = createElement("a", undefined, "Get a Xila image");
+      link.href = "/board-flasher/";
+      row.append(link);
+      return row;
+    };
 
     const navigateTo = (
       packageName: string,
@@ -544,8 +571,17 @@ const buildDate = new Date().toISOString().slice(0, 10);
         namespace,
       });
 
-      root.querySelector<HTMLElement>("[data-preview-note]")!.hidden =
-        !catalog.packages.some((pkg) => previews[pkg.name]?.screen);
+      const sampled = catalog.packages
+        .filter((pkg) => previews[pkg.name]?.sampleData)
+        .map((pkg) => packageTitle(pkg.name));
+      previewNote.hidden = !catalog.packages.some(
+        (pkg) => previews[pkg.name]?.screen,
+      );
+      previewNote.textContent = `The previews come from the browser demonstration.${
+        sampled.length
+          ? ` The ${new Intl.ListFormat("en").format(sampled)} previews show sample data.`
+          : ""
+      }`;
       const totalCount = catalog.packages.length;
       const countText =
         visible.length === totalCount
@@ -973,7 +1009,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       addSpec("Identifier", createElement("code", undefined, pkg.name));
       addSpec("Namespace", pkg.namespace);
       addSpec("Target", selectedEntry.target);
-      addSpec("Compatibility", compatibilityLabel(selectedEntry));
+      addSpec("Compatibility", compatibilityRow(selectedEntry));
       addSpec("Size", formatBytes(selectedEntry.archive.size));
       addSpec("License", selectedEntry.metadata?.license ?? "Not provided");
       if (selectedEntry.metadata?.author) {

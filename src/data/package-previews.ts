@@ -85,3 +85,11 @@ export function requirements(name: string, version: string) {
   const preview = previews[name];
   return preview?.version === version ? preview.needs : undefined;
 }
+
+// Each application has its README in executables/<directory>/README.md of
+// Applications, where the directory is the package name with underscores.
+export function applicationReadme(name: string) {
+  if (!previews[name]) return undefined;
+  const directory = name.replace(/^dev\.xila\./, "").replaceAll("-", "_");
+  return `https://github.com/xila-project/applications/blob/main/executables/${directory}/README.md`;
+}
