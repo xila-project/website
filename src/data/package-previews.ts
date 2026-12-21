@@ -76,6 +76,7 @@ export const previews: Record<string, Preview> = {
   },
   "dev.xila.weather": {
     screen: "weather",
+    sampleData: true,
     version: "0.6.0",
     needs: "a screen and HTTPS access to Open-Meteo",
   },
