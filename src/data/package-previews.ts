@@ -2,8 +2,11 @@
 // executables/<application>/README.md in Applications at a72caea9352dffd59565b77ba165d87a6bdb7fdf.
 // A browser capture illustrates the application. Only show requirements for
 // the package version checked against that documentation.
+// `sampleData` marks a capture that shows the test data of the application,
+// not a live service (public/screens/README.md).
 interface Preview {
   screen?: string;
+  sampleData?: true;
   version: string;
   needs: string;
 }
@@ -17,10 +20,11 @@ export const previews: Record<string, Preview> = {
   "dev.xila.clock": {
     screen: "clock",
     version: "0.5.1",
-    needs: "a screen and a system clock",
+    needs: "a screen",
   },
   "dev.xila.dashboard": {
     screen: "dashboard",
+    sampleData: true,
     version: "0.4.1",
     needs: "a screen, network access to Grafana and a token",
   },
@@ -31,6 +35,7 @@ export const previews: Record<string, Preview> = {
   },
   "dev.xila.home-assistant": {
     screen: "home-assistant",
+    sampleData: true,
     version: "0.4.1",
     needs: "a screen, network access to Home Assistant and a token",
   },
