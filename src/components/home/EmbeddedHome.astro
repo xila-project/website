@@ -77,7 +77,7 @@ const targets = targetTree();
     <div>
       <h2 id="keys">Who can sign an application update?</h2>
       <p>Each package has its own signing key. Xila records it at installation. A change of key needs a rotation record signed by the previous key.</p>
-      <p>Verify signed packages locally with a trusted publisher key. On a board, install a package file offline.</p>
+      <p>Verify signed packages locally with a trusted publisher key. Boards that run WebAssembly applications install a package file offline.</p>
       <p>Xila on Linux looks up the package by name in the registry and downloads it from the release site. <span class="home-tag">Registry installation on boards coming soon</span></p>
       <div class="source home-ink">
         <div class="caption">Xila shell / Offline installation</div>
@@ -118,7 +118,7 @@ const targets = targetTree();
   <div class="home-wrap spread">
     <div>
       <h2 id="processors">Choose the hardware for your product.</h2>
-      <p>Xila boots on Xtensa and Arm hardware. RISC-V runs in QEMU. <span class="home-tag">RISC-V boards coming soon</span></p>
+      <p>Xila boots on Xtensa and Arm hardware. RISC-V runs in QEMU. <span class="home-tag">RISC-V board tests coming soon</span></p>
       <p>A serial console can run on a microcontroller with <strong>256 KiB of RAM</strong>. For a touch panel, include display drivers and the graphics interface.</p>
       <p>Xila Core is open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>. Inspect the Rust source and adapt the kernel and drivers to your hardware.</p>
       <p><a href="https://github.com/xila-project/platforms/blob/main/.github/workflows/ci.yml">Continuous integration</a> boots Xila in emulators for Xtensa, RISC-V and Arm chips for every pull request to the Platforms repository.</p>
