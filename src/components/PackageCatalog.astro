@@ -66,11 +66,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </div>
 
     <p class="catalog-guide">
-      Copy the install command and run it in the Xila shell of the{" "}
-      <a href="/tutorials/native/">Linux runtime</a>, or{" "}
-      <a href="/tutorials/first-application/#install-and-run-the-application">install offline</a>{" "}
-      with the key of the publisher. Install on a connected board{" "}
-      <span class="package-badge">Coming soon</span>
+      <a href="/tutorials/first-application/#install-and-run-the-application"
+        >Install offline</a
+      >{" "}with the publisher key file. The install command needs{" "}
+      <a href="https://github.com/xila-project/platforms/blob/main/examples/native/README.md#verified-https">verified HTTPS</a
+      >.<span data-serial-clause hidden
+        >{" "}Install on a connected board{" "}<span class="package-badge"
+          >Coming soon</span
+        ></span
+      >
     </p>
 
     <div class="catalog-loading" data-loading-state>
@@ -242,6 +246,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
     );
     const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
     const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
+    // The connected board route needs Web Serial (createBoardPanel).
+    root.querySelector<HTMLElement>("[data-serial-clause]")!.hidden = !(
+      "serial" in navigator
+    );
     const previewNote = root.querySelector<HTMLElement>("[data-preview-note]")!;
     const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
     const copyIcons =
@@ -1011,27 +1019,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
         anchor.href = href;
         return anchor;
       };
-      const installNote = createElement(
-        "p",
-        "detail-note",
-        "Run the command in the Xila shell of the ",
-      );
-      installNote.append(
-        link("/tutorials/native/", "Linux runtime"),
-        document.createTextNode(
-          ", as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
-        ),
-        createElement(
-          "code",
-          undefined,
-          "sudo package repository add xila https://registry.xila.dev",
-        ),
-        document.createTextNode(" first."),
-      );
+      // The registry route needs verified HTTPS. The Linux runtime of the
+      // tutorials starts with --no-network, so the offline route comes first.
       const offlineNote = createElement(
         "p",
         "detail-note",
-        "To install offline, copy the archive and the public key file of the publisher to the device, then run ",
+        "To install offline, copy the archive and the public key file of the publisher to the device. Then run ",
       );
       offlineNote.append(
         createElement(
@@ -1039,14 +1032,42 @@ const buildDate = new Date().toISOString().slice(0, 10);
           undefined,
           "sudo package install <archive> --public-key <key file>",
         ),
-        document.createTextNode(". "),
+        document.createTextNode(". The publisher creates the key file with "),
+        createElement("code", undefined, "xila-package key generate"),
+        document.createTextNode(
+          ". Package key below shows the same key as text. ",
+        ),
         link(
           "/tutorials/first-application/#install-and-run-the-application",
           "The first application tutorial",
         ),
         document.createTextNode(" shows the steps."),
       );
-      installSection.append(commandRow, installNote, offlineNote);
+      const registryNote = createElement(
+        "p",
+        "detail-note",
+        "To install from the registry, run this command on a runtime with ",
+      );
+      registryNote.append(
+        link("https://github.com/xila-project/platforms/blob/main/examples/native/README.md#verified-https", "verified HTTPS"),
+        document.createTextNode(
+          ". The Linux runtime of the tutorials starts without network: use the offline route there.",
+        ),
+      );
+      const installNote = createElement(
+        "p",
+        "detail-note",
+        "Run the command as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
+      );
+      installNote.append(
+        createElement(
+          "code",
+          undefined,
+          "sudo package repository add xila https://registry.xila.dev",
+        ),
+        document.createTextNode(" first."),
+      );
+      installSection.append(offlineNote, registryNote, commandRow, installNote);
       const installation = createElement("div", "installation");
       installation.append(installSection);
       const boardPanel = createBoardPanel(selectedEntry);
@@ -1358,6 +1379,13 @@ const buildDate = new Date().toISOString().slice(0, 10);
     color: var(--foreground);
   }
 
+  /* On a narrow screen the guide replaces the page description, so the
+     first card starts higher. */
+  @media (max-width: 44rem) {
+    :global(main:has(.package-catalog) .page-description) {
+      display: none;
+    }
+  }
   .catalog-guide {
     max-width: 72ch;
     margin: 0;
