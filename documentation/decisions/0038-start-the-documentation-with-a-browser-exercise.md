@@ -1,6 +1,6 @@
 # 0038. Start the documentation with a browser exercise
 
-- Status: Proposed
+- Status: Proposed. The entry paths are changed by 0048.
 - Date: 2026-12-20
 - Source: [Website issue 308](https://github.com/xila-project/website/issues/308)
 - Crates: none
