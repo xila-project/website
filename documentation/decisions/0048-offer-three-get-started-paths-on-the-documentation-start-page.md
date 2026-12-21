@@ -2,7 +2,7 @@
 
 - Status: Proposed. Changes the entry paths of 0038.
 - Date: 2026-12-21
-- Source: Recorded (the pull request that adds this record)
+- Source: Recorded (https://github.com/xila-project/website/pull/352)
 - Crates: none
 - Review trigger: a new way to run Xila without a board, a board flasher for every supported board, or a second recommended application language
 
