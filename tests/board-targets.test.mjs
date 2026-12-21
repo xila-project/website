@@ -245,7 +245,11 @@ test("describes each board on the hardware page, as the tested boards do", () =>
   for (const tested of TESTED_BOARDS) {
     const board = boards.find((entry) => entry.name === tested.name);
     assert.ok(board, tested.name);
-    assert.equal(BOARD_PROFILES[board.identifier].tested, true, tested.name);
+    assert.equal(
+      BOARD_PROFILES[board.identifier].status,
+      "Tested on hardware",
+      tested.name,
+    );
     assert.equal(
       BOARD_PROFILES[board.identifier].flash,
       tested.flash,
@@ -253,7 +257,7 @@ test("describes each board on the hardware page, as the tested boards do", () =>
     );
   }
   const tested = boards.filter(
-    (board) => BOARD_PROFILES[board.identifier].tested,
+    (board) => BOARD_PROFILES[board.identifier].status === "Tested on hardware",
   );
   assert.equal(tested.length, TESTED_BOARDS.length);
 });

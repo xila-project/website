@@ -9,7 +9,6 @@ import {
   squareOpacity,
 } from "../src/scripts/bootsplash.ts";
 import {
-  NANO_33_BLE,
   SERIAL_EXCERPT,
   STRESS_TESTS,
   TESTED_BOARDS,
@@ -43,20 +42,7 @@ test("the board specifications match Supported hardware", () => {
     ),
     "utf8",
   );
-  const cells = (board, column) =>
-    page
-      .split("\n")
-      .map((line) => line.split("|").map((cell) => cell.trim()))
-      .filter((row) => row[1] === board.name && row.includes(column))
-      .flat();
-  assert.ok(page.includes(`None (${NANO_33_BLE.ram} RAM)`));
   for (const board of TESTED_BOARDS) {
-    const target = cells(board, "Tested on hardware");
-    assert.ok(target.includes(board.flash), `${board.name}: ${board.flash}`);
-    assert.ok(
-      target.some((cell) => cell.startsWith(board.processor)),
-      `${board.name}: ${board.processor}`,
-    );
     const storage = page
       .split("\n")
       .map((line) => line.split("|").map((cell) => cell.trim()))

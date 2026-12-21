@@ -1,12 +1,7 @@
 /*
  * The boards that a maintainer tested on hardware, their stress test results
- * and the serial log excerpt of the WT32-SC01 Plus (decision records 0026 and
- * 0029). The home page and the page Supported hardware
- * (src/content/docs/reference/supported-hardware.mdx) read these values.
- *
- * The specifications repeat the tables of Supported hardware, which cite the
- * Platforms sources. A test (tests/home-page.test.mjs) checks that the two
- * agree. The stress tests and the serial log excerpt have no other copy.
+ * and the serial log excerpt of the WT32-SC01 Plus (decision record 0029).
+ * The board profiles supply the overview and the reference table.
  */
 
 export interface TestedBoard {
@@ -170,14 +165,13 @@ export const BOARD_FEATURES: Record<
  * What a card of the hardware page (decision record 0039) says about a board.
  * The values come from the board READMEs of Platforms at commit `d4973f0e` and
  * from Supported hardware. BOARD_FEATURES holds the features of the default
- * build. `tested` marks the boards of TESTED_BOARDS. `comingSoon` lists
- * features that the hardware has and the firmware does not drive yet:
- * Platforms issue 456 tracks the network of the Pico 2 W, issue 464 the
- * display of the STM32F746G-DISCO and issue 545 the login on the ESP32-P4X,
- * where no account can sign in on a fresh board.
+ * build. `status` distinguishes hardware boots, emulator runs and builds.
+ * `comingSoon` lists features that the firmware does not drive yet.
+ * Platforms issue 456 tracks the network of the Pico 2 W.
+ * Issue 464 tracks the display of the STM32F746G-DISCO.
  */
 export interface BoardProfile {
-  tested: boolean;
+  status: "Tested on hardware" | "Renode emulator" | "Build only";
   /** Processor cores and clock, when the sources state them. */
   core?: string;
   flash: string;
@@ -190,7 +184,7 @@ export interface BoardProfile {
 
 export const BOARD_PROFILES: Record<string, BoardProfile> = {
   "wt32-sc01": {
-    tested: true,
+    status: "Tested on hardware",
     flash: "4 MiB",
     memory: "8 MiB PSRAM, firmware uses 4 MiB",
     console: "480 × 320 touch screen",
@@ -198,7 +192,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     comingSoon: [],
   },
   "wt32-sc01-plus": {
-    tested: true,
+    status: "Tested on hardware",
     flash: "16 MiB",
     memory: "2 MiB PSRAM",
     console: "480 × 320 touch screen",
@@ -206,30 +200,30 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     comingSoon: [],
   },
   "nano-33-ble": {
-    tested: true,
+    status: "Tested on hardware",
     flash: "1 MiB",
-    memory: "256 KiB RAM",
+    memory: `${NANO_33_BLE.ram} RAM`,
     console: "USB console",
     extras: ["Command-line shell", "GPIO"],
     comingSoon: [],
   },
   "esp32-c3-devkitm-1": {
-    tested: false,
+    status: "Build only",
     flash: "4 MiB",
     console: "UART0 through the Micro-USB bridge",
     extras: ["Command-line shell"],
     comingSoon: [],
   },
   "esp32-p4-function-ev-board": {
-    tested: false,
+    status: "Build only",
     flash: "16 MiB",
     memory: "32 MiB PSRAM",
     console: "UART0",
-    extras: [],
-    comingSoon: ["Login"],
+    extras: ["Command-line shell"],
+    comingSoon: [],
   },
   "raspberry-pi-pico-2-w": {
-    tested: false,
+    status: "Build only",
     core: "2 × Cortex-M33, 150 MHz",
     flash: "4 MiB",
     memory: "520 KiB SRAM",
@@ -238,7 +232,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     comingSoon: ["Wi-Fi"],
   },
   "stm32f746g-discovery": {
-    tested: false,
+    status: "Renode emulator",
     core: "Cortex-M7, 216 MHz",
     flash: "1 MiB, 16 MiB QSPI",
     memory: "320 KiB SRAM, 8 MiB SDRAM",

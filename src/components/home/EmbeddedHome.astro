@@ -1,4 +1,5 @@
 ---
+import { targetTree } from "../../../scripts/board-targets.mjs";
 import ArchitectureSchematic from "../ArchitectureSchematic.astro";
 import DatasheetSwitch from "../DatasheetSwitch.astro";
 import ApplicationGallery from "./ApplicationGallery.astro";
@@ -11,11 +12,7 @@ import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 
 const tutorial = "/tutorials/first-application/";
-const targets = [
-  ["Xtensa", "ESP32, ESP32-S3"],
-  ["RISC-V", "ESP32-C3, ESP32-P4"],
-  ["Arm", "nRF52840, STM32F746"],
-];
+const targets = targetTree();
 ---
 
 <section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
@@ -25,7 +22,7 @@ const targets = [
         <DatasheetSwitch placement="page" />
       </div>
       <h1 id="_top" data-page-title>Install and update signed applications on a microcontroller <span>without reflashing the firmware.</span></h1>
-      <p class="introduction">Xila runs WebAssembly applications alongside native programs. Release a new interface while keeping the same operating system and drivers.</p>
+      <p class="introduction">Ship one firmware image across a product family. Update each customer’s application on its own and keep their settings. Xila runs WebAssembly applications alongside native programs.</p>
       <div class="actions">
         <a class="home-button" href={tutorial}>Get started <Arrow /></a>
         <a class="home-line" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
@@ -41,7 +38,11 @@ const targets = [
       <h2 id="startup-heading">One firmware build for different products.</h2>
       <p>A factory needs a Grafana display. A homeowner wants touch controls for the lights. If the interface is part of the firmware, every fix requires a new firmware image.</p>
       <p>With Xila, both panels can share the same firmware. Install Dashboard or Home Assistant as a package. Set a shortcut and a user account in <code>startup.json</code> to boot directly into the application.</p>
-      <p>When you fix a chart, update only Dashboard. The installer keeps each customer’s settings in place.</p>
+      <p>When you fix a chart, update only Dashboard.</p>
+      <ul class="guarantees">
+        <li><b>Settings stay.</b> An update replaces the application bundle under <code>/applications</code>. Each customer’s files under <code>/users</code> stay in place.</li>
+        <li><b>Power loss is safe.</b> The installer records each update in a journal. After a power failure, <code>package recover</code> finishes the update or restores the previous version.</li>
+      </ul>
       <a class="home-line" href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md">Set the startup application <Arrow /></a>
     </div>
     <ProductScreens />
@@ -51,7 +52,7 @@ const targets = [
 <section id="inference" class="home-section home-ink not-content" aria-labelledby="inference-heading">
   <div class="home-wrap">
     <div class="home-spread">
-      <h2 id="inference-heading"><strong>AI inference</strong> on a microcontroller.</h2>
+      <h2 id="inference-heading"><strong>Run neural networks</strong> through a device file.</h2>
       <a class="home-line" href={DEMONSTRATION_PAGE}>Try it in your browser <Arrow /></a>
     </div>
     <div class="models">
@@ -62,7 +63,7 @@ const targets = [
       </div>
       <div>
         <h3>Story Writer</h3>
-        <p>A language model with <strong>260,000 parameters</strong> writes your story one token at a time, on a board with PSRAM. <span class="aside">It will not replace a data center. It also does not need one.</span></p>
+        <p>A language model with <strong>260,000 parameters</strong> continues your story one token at a time in your browser. <span class="aside">It will not replace a data center. It also does not need one.</span></p>
         <div class="home-pitch"><Screen src="/screens/story-writer.webp" alt="Story Writer continues the prompt Once upon a time in the browser." maximumScale={1} /></div>
       </div>
     </div>
@@ -76,10 +77,12 @@ const targets = [
     <div>
       <h2 id="keys">Who can sign an application update?</h2>
       <p>Each package has its own signing key. Xila records it at installation. A change of key needs a rotation record signed by the previous key.</p>
-      <p>Xila finds the signed package by name in the registry and downloads it.</p>
-      <p><span class="home-tag">Download on boards: coming soon</span></p>
+      <p>Verify signed packages locally with a trusted publisher key. Boards that run WebAssembly applications install a package file offline.</p>
+      <p>Xila on Linux looks up the package by name in the registry and downloads it from the release site. <span class="home-tag">Registry installation on boards coming soon</span></p>
       <div class="source home-ink">
-        <div class="caption">Xila shell / First installation</div>
+        <div class="caption">Xila shell / Offline installation</div>
+        <pre><code>sudo package <mark>install</mark> /temporary/dashboard.xpk \{"\n"}  --public-key /temporary/publisher.pub</code></pre>
+        <div class="caption">Xila shell on Linux / Registry installation</div>
         <pre><code>sudo package <mark>install</mark> dev.xila.dashboard</code></pre>
         <div class="caption">When a newer version is available</div>
         <pre><code>sudo package <mark>upgrade</mark> dev.xila.dashboard</code></pre>
@@ -87,12 +90,11 @@ const targets = [
     </div>
     <div>
       <ol class="trust" aria-label="Registry installation checks">
-        <li><b>Root key</b>The device checks which repository keys the offline root key authorizes.</li>
+        <li><b>Root key</b>The device uses its pinned root public key to verify the list of authorized repository keys.</li>
         <li><b>Repository key</b>The signed registry entry identifies the exact archive and the package key for this release.</li>
         <li><b>Package key</b>Xila verifies the manifest signature and checks each file against its signed hash.</li>
       </ol>
       <p>Xila records the minimum signature requirements for each key role. The official registry requires Ed25519 plus SLH-DSA for the root, repository and package keys. SLH-DSA is a post-quantum signature.</p>
-      <p>The installer records each update in a journal. If power fails, <code>package recover</code> finishes the update or restores the previous version.</p>
       <a class="home-line" href="/explanation/package-management/">Review the signature checks <Arrow /></a>
     </div>
   </div>
@@ -116,16 +118,17 @@ const targets = [
   <div class="home-wrap spread">
     <div>
       <h2 id="processors">Choose the hardware for your product.</h2>
-      <p>The Xila kernel runs on three processor architectures. A serial console can run on a microcontroller with <strong>256 KiB of RAM</strong>. For a touch panel, include display drivers and the graphics interface.</p>
+      <p>Xila boots on Xtensa and Arm hardware. RISC-V runs in QEMU. <span class="home-tag">RISC-V board tests coming soon</span></p>
+      <p>A serial console can run on a microcontroller with <strong>256 KiB of RAM</strong>. For a touch panel, include display drivers and the graphics interface.</p>
       <p>Xila Core is open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>. Inspect the Rust source and adapt the kernel and drivers to your hardware.</p>
-      <p><a href="https://github.com/xila-project/platforms/blob/main/.github/workflows/ci.yml">Continuous integration</a> boots Xila on emulated ESP32-S3, ESP32-C3 and ESP32-C6 chips for every pull request to the Platforms repository.</p>
+      <p><a href="https://github.com/xila-project/platforms/blob/main/.github/workflows/ci.yml">Continuous integration</a> boots Xila in emulators for Xtensa, RISC-V and Arm chips for every pull request to the Platforms repository.</p>
       <a class="home-line" href="https://github.com/xila-project/core">View on GitHub <Arrow /></a>
     </div>
     <div>
-      <div class="kernel">Xila <span>Core</span></div>
+      <div class="kernel">Board <span>targets</span></div>
       <dl class="targets">
-        {targets.map(([architecture, chips]) => (
-          <div><dt>{architecture}</dt><dd>{chips}</dd></div>
+        {targets.map(({ identifier, name, chips }) => (
+          <div><dt>{name}{identifier === "riscv" && <> <span class="home-tag">Boards coming soon</span></>}</dt><dd>{chips.map((chip) => chip.name).join(", ")}</dd></div>
         ))}
       </dl>
       <a class="home-line" href="/reference/supported-hardware/">Compare supported hardware <Arrow /></a>
@@ -213,7 +216,13 @@ const targets = [
   .targets { margin: 32px 0 18px; border-top: 1px solid var(--border); }
   .targets div { grid-template-columns: 35% 1fr; align-items: baseline; }
   .targets dt { font: 500 clamp(20px, 2.2vw, 34px)/1.2 var(--sl-font); letter-spacing: -.04em; color: var(--foreground); }
+  .home-tag { display: inline-block; }
+  .targets .home-tag { vertical-align: middle; letter-spacing: normal; }
   .targets dd { font: 400 clamp(13px, 1.2vw, 17px)/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
+  .guarantees { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--border); }
+  .guarantees li { padding: 16px 0; border-bottom: 1px solid var(--border); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; }
+  .guarantees b { display: block; color: var(--xila-signal-text); font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.03em; }
+  .guarantees + .home-line { margin-top: 20px; }
   .trust { list-style: none; margin: 0; padding: 0 0 0 9px; }
   .trust li { position: relative; padding: 0 0 26px 34px; line-height: 1.5; }
   .trust li::before { content: ""; position: absolute; left: -7px; top: 9px; width: 14px; height: 14px; background: var(--xila-signal-text); }

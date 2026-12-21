@@ -1,40 +1,65 @@
 ---
 title: "Supported hardware"
 docType: reference
-description: "Features, status and hardware test results of every Xila target: WT32-SC01 boards, Arduino Nano 33 BLE, ESP32 examples, QEMU, the browser and native Linux."
+description: "Compare board features, hardware boot records, QEMU and Renode tests, and the browser and Linux runtimes."
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import CodeReference from "@/components/CodeReference.astro";
-import { SERIAL_EXCERPT, STRESS_TESTS, TESTED_FIRMWARE } from "@/data/hardware";
+import { findChip, listBoards } from "../../../../scripts/board-targets.mjs";
+import {
+  BOARD_PROFILES,
+  SERIAL_EXCERPT,
+  STRESS_TESTS,
+  TESTED_FIRMWARE,
+} from "@/data/hardware";
 
 export const commit = TESTED_FIRMWARE.commit.slice(0, 7);
 
-This page lists the targets that Xila builds and the features that each target has. Every cell comes from the board crates, the shared firmware and the board documentation in the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>, at Platforms commit `5aca6433` (2026-12-13).
-
-A cell with the value `Unknown` means that the sources do not state the fact. A cell with the value `No` means that the firmware or runtime does not enable the feature. Hardware that has no such part has the value `Not applicable`.
+Compare the default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/platforms/tree/d4973f0edb6c9f0423017eaa0c814b94d8d5083f) (20 December 2026). The [hardware test record](#hardware-test-record) identifies the firmware and dates of earlier tests. A feature in a build does not imply a hardware test.
 
 ## Targets and status
 
-| Target                      | Chip                        | Flash           | PSRAM                           | Status             |
-| --------------------------- | --------------------------- | --------------- | ------------------------------- | ------------------ |
-| WT32-SC01 Plus              | ESP32-S3                    | 16 MiB          | 2 MiB                           | Tested on hardware |
-| WT32-SC01                   | ESP32 (revision v1.0)       | 4 MiB           | 8 MiB on the module, 4 MiB used | Tested on hardware |
-| Arduino Nano 33 BLE         | nRF52840                    | 1 MiB           | None (256 KiB RAM)              | Tested on hardware |
-| ESP32-P4X-Function-EV-Board | ESP32-P4                    | 16 MiB          | 32 MiB                          | Experimental       |
-| ESP32-S3 in QEMU            | ESP32-S3                    | 4 MiB, emulated | None                            | Emulator only      |
-| ESP32-C6 in QEMU            | ESP32-C6                    | 4 MiB, emulated | None                            | Emulator only      |
-| Browser                     | `wasm32-unknown-unknown`    | Not applicable  | Not applicable                  | Host runtime       |
-| Native Linux                | Host CPU (CI builds x86-64) | Not applicable  | Not applicable                  | Host runtime       |
+The <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> describes the firmware. The [continuous integration workflow](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/.github/workflows/ci.yml) builds board images and runs emulator tests.
 
-The status values have these meanings:
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Target</th>
+      <th scope="col">Chip</th>
+      <th scope="col">Flash</th>
+      <th scope="col">Memory</th>
+      <th scope="col">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {listBoards().map((board) => (
+      <tr>
+        <th scope="row">{board.name}</th>
+        <td>{findChip(board.chip).name}</td>
+        <td>{BOARD_PROFILES[board.identifier].flash}</td>
+        <td>{BOARD_PROFILES[board.identifier].memory ?? "Unknown"}</td>
+        <td>{BOARD_PROFILES[board.identifier].status}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
 
-- **Tested on hardware:** a maintainer booted the firmware on the board. The [hardware test record](#hardware-test-record) lists the results.
-- **Emulator only:** the target runs in Espressif's QEMU in continuous integration (CI). No board result exists.
-- **Experimental:** the firmware builds in CI. No boot on a board is recorded. The [limits](#limits) list the known gaps.
-- **Host runtime:** the target runs on a computer. CI builds and tests it. It is not an embedded board.
+- **Tested on hardware** means a maintainer booted Xila on the board.
+- **Renode emulator** means continuous integration (CI) boots the firmware in Renode. The test does not check the physical board.
+- **Build only** means CI builds the board firmware. No boot on the board is recorded.
 
-The ESP32-P4 row describes the ESP32-P4X-Function-EV-Board with chip revision v3.0 or later. An older ESP32-P4-Function-EV-Board has silicon that the firmware refuses to boot.
+The separate QEMU targets emulate a chip with 4 MiB of flash and no PSRAM. A QEMU test does not cover the physical board with the same chip.
+
+| Other target     | Processor or compilation target | Status        |
+| ---------------- | ------------------------------- | ------------- |
+| ESP32-S3 in QEMU | ESP32-S3                        | Emulator only |
+| ESP32-C3 in QEMU | ESP32-C3                        | Emulator only |
+| ESP32-C6 in QEMU | ESP32-C6                        | Emulator only |
+| Browser          | `wasm32-unknown-unknown`        | Host runtime  |
+| Native Linux     | Host CPU (CI builds x86-64)     | Host runtime  |
+
+The WT32-SC01 uses ESP32 revision v1.0. The Arduino Nano 33 BLE has no PSRAM. The ESP32-P4 row describes the ESP32-P4X-Function-EV-Board with chip revision v3.0 or later. An older ESP32-P4-Function-EV-Board has silicon that the firmware refuses to boot.
 
 ## Display and input
 
@@ -43,24 +68,32 @@ The ESP32-P4 row describes the ESP32-P4X-Function-EV-Board with chip revision v3
 | WT32-SC01 Plus              | Yes: 480 x 320 ST7796 on an 8-bit 8080 bus                             | Yes: FT6336U, polled           |
 | WT32-SC01                   | Yes: 480 x 320 ST7796S on SPI                                          | Yes: FT6336U, polled           |
 | Arduino Nano 33 BLE         | No                                                                     | No                             |
+| ESP32-C3-DevKitM-1          | No                                                                     | No                             |
+| Raspberry Pi Pico 2 W       | No                                                                     | No                             |
+| STM32F746G-DISCO            | No                                                                     | No                             |
 | ESP32-P4X-Function-EV-Board | No                                                                     | No                             |
 | ESP32-S3 in QEMU            | Test frame only: the emulator panel shows one frame at boot            | No                             |
+| ESP32-C3 in QEMU            | No                                                                     | No                             |
 | ESP32-C6 in QEMU            | No                                                                     | No                             |
 | Browser                     | Yes: HTML canvas                                                       | Yes: mouse and touch events    |
 | Native Linux                | Yes: window (`--gui`) or headless screen (`--display-driver headless`) | No: mouse pointer and keyboard |
 
 ## Connectivity and storage
 
-The internal flash column gives the size of the `storage` partition. The firmware formats blank storage with LittleFS at the first boot. It does not format storage that already contains data when a mount fails. In that case, boot stops and the console repeats `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` every 10 seconds. Erase the storage partition to format it. A changed partition size can prevent a mount, so erase storage after a layout change. No erase procedure is documented for the STM32F746G-DISCO QSPI flash after boot stops. Each size comes from the board's `layout.toml` file. The ESP32-P4X-Function-EV-Board still uses its `partitions.csv` file for QEMU and espflash image builds.
+The storage column gives the space for LittleFS. The firmware formats blank storage with LittleFS at the first boot. It does not format storage that already contains data when a mount fails. In that case, boot stops and the console repeats `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` every 10 seconds. Erase the storage partition to format it. A changed partition size can prevent a mount, so erase storage after a layout change. No erase procedure is documented for the STM32F746G-DISCO QSPI flash after boot stops. The ESP32-P4 and QEMU targets define storage in `partitions.csv`. The <CodeReference repo="platforms" path="examples/boards/stm32f746g-discovery/README.md">STM32F746G-DISCO</CodeReference> uses external QSPI flash. Other boards use `layout.toml`.
 
-| Target                      | Wi-Fi                                                 | Internal flash (LittleFS)                                             | microSD                                  | GPIO                                                  |
+| Target                      | Wi-Fi                                                 | Storage (LittleFS)                                                    | microSD                                  | GPIO                                                  |
 | --------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
 | WT32-SC01 Plus              | Yes: 2.4 GHz station, open and WPA2 Personal          | 3.88 MiB                                                              | Yes: LittleFS only, 1-bit native SD mode | Yes: 5 pins, `pin10`, `pin12` to `pin14` and `pin21`  |
 | WT32-SC01                   | No                                                    | 832 KiB                                                               | No                                       | Yes: 12 pins (listed below)                           |
 | Arduino Nano 33 BLE         | No                                                    | 512 KiB                                                               | No                                       | Yes: `d0` to `d13`, `a0` to `a7`, three RGB LED lines |
+| ESP32-C3-DevKitM-1          | Yes                                                   | 1.94 MiB                                                              | No                                       | No                                                    |
+| Raspberry Pi Pico 2 W       | No                                                    | 2 MiB                                                                 | No                                       | No                                                    |
+| STM32F746G-DISCO            | No                                                    | 16 MiB QSPI                                                           | No                                       | No                                                    |
 | ESP32-P4X-Function-EV-Board | No: the chip has no radio                             | 12.94 MiB                                                             | No                                       | No                                                    |
-| ESP32-S3 in QEMU            | No: built with Wi-Fi, but QEMU has no radio           | 1.94 MiB                                                              | No                                       | No                                                    |
-| ESP32-C6 in QEMU            | No                                                    | 2.44 MiB                                                              | No                                       | No                                                    |
+| ESP32-S3 in QEMU            | No: built with Wi-Fi, but QEMU has no radio           | 640 KiB                                                               | No                                       | No                                                    |
+| ESP32-C3 in QEMU            | No                                                    | 1.94 MiB                                                              | No                                       | No                                                    |
+| ESP32-C6 in QEMU            | No                                                    | 1.94 MiB                                                              | No                                       | No                                                    |
 | Browser                     | No: HTTP and HTTPS requests use the browser Fetch API | Not applicable: a 16 MiB disk image in the Origin Private File System | Not applicable                           | No                                                    |
 | Native Linux                | Mock only (`--mock-wifi`)                             | Not applicable: a disk image file, 16 MiB by default                  | Not applicable                           | No                                                    |
 
@@ -70,25 +103,28 @@ The firmware withholds every other pin, so that no GPIO device can change the di
 
 ## Software
 
-| Target                      | Wasm applications                                                                                                                                                                                            | Native applications                             | Graphical shell | Command-line shell                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | --------------- | --------------------------------------------------------------------------------------- |
-| WT32-SC01 Plus              | Yes: WAMR classic interpreter by default (Tile Merge 0.1.1 fixes the start failure of 0.1.0, not yet tested on the board, [Applications issue 502](https://github.com/xila-project/applications/issues/502)) | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on the USB console and in the Terminal application                                 |
-| WT32-SC01                   | Yes: WAMR classic interpreter by default                                                                                                                                                                     | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on UART0 and in the Terminal application                                           |
-| Arduino Nano 33 BLE         | No                                                                                                                                                                                                           | No                                              | No              | Yes: on the USB console                                                                 |
-| ESP32-P4X-Function-EV-Board | No                                                                                                                                                                                                           | No                                              | No              | Yes: on UART0 (GPIO37 transmit, GPIO38 receive), but no account exists on a fresh board |
-| ESP32-S3 in QEMU            | Yes: WAMR classic interpreter                                                                                                                                                                                | No                                              | No              | Yes: on UART0                                                                           |
-| ESP32-C6 in QEMU            | No                                                                                                                                                                                                           | No                                              | No              | Yes: on UART0, but no account exists on a fresh disk                                    |
-| Browser                     | Yes: Wasmi engine                                                                                                                                                                                            | Yes: linked into the runtime                    | Yes             | Yes: in the Terminal application only                                                   |
-| Native Linux                | Yes: Wasmi engine                                                                                                                                                                                            | Yes: linked into the runtime                    | Yes (`--gui`)   | Yes (`--terminal`) and in the Terminal application                                      |
+| Target                      | Wasm applications                                                                                                                                                                                            | Native applications                             | Graphical shell | Command-line shell                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | --------------- | ------------------------------------------------------- |
+| WT32-SC01 Plus              | Yes: WAMR classic interpreter by default (Tile Merge 0.1.1 fixes the start failure of 0.1.0, not yet tested on the board, [Applications issue 502](https://github.com/xila-project/applications/issues/502)) | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on the USB console and in the Terminal application |
+| WT32-SC01                   | Yes: WAMR classic interpreter by default                                                                                                                                                                     | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on UART0 and in the Terminal application           |
+| Arduino Nano 33 BLE         | No                                                                                                                                                                                                           | No                                              | No              | Yes: on the USB console                                 |
+| ESP32-C3-DevKitM-1          | No                                                                                                                                                                                                           | No                                              | No              | Yes, UART0                                              |
+| Raspberry Pi Pico 2 W       | No                                                                                                                                                                                                           | No                                              | No              | Yes, USB console                                        |
+| STM32F746G-DISCO            | No                                                                                                                                                                                                           | No                                              | No              | Yes, USART1                                             |
+| ESP32-P4X-Function-EV-Board | No                                                                                                                                                                                                           | No                                              | No              | Yes: on UART0 (GPIO37 transmit, GPIO38 receive)         |
+| ESP32-S3 in QEMU            | Yes: WAMR classic interpreter                                                                                                                                                                                | Yes, linked C programs                          | No              | Yes: on UART0                                           |
+| ESP32-C3 in QEMU            | No                                                                                                                                                                                                           | No                                              | No              | Yes: on UART0, but no account exists on a fresh disk    |
+| ESP32-C6 in QEMU            | No                                                                                                                                                                                                           | Yes, linked C programs                          | No              | Yes, UART0. No account exists on a fresh disk.          |
+| Browser                     | Yes: Wasmi engine                                                                                                                                                                                            | Yes: linked into the runtime                    | Yes             | Yes: in the Terminal application only                   |
+| Native Linux                | Yes: Wasmi engine                                                                                                                                                                                            | Yes: linked into the runtime                    | Yes (`--gui`)   | Yes (`--terminal`) and in the Terminal application      |
 
-A native application is Rust code that the firmware or runtime links into its own binary. A Wasm application is a `wasm32-wasip1` guest that the Wasm runtime executes from the file system.
+The native applications column lists programs that the build links into the firmware or runtime. The [linked C programs](https://github.com/xila-project/platforms/blob/main/examples/boards/README.md#linked-c-programs) are `c_demo` and `hexdump`. A Wasm application is a `wasm32-wasip1` guest that the Wasm runtime executes from the file system.
 
-Two other facts about native code limit the table:
+The following build options affect application support.
 
-- Loading a separate native executable from the file system needs the `native-dev` feature. The feature is for developers only and does not sandbox the executable. The ESP32-C6 QEMU board enables it. The ESP32-P4 board and the Nano 33 BLE offer it as an option. The native Linux runtime offers it as an option on Linux x86-64 and AArch64. The firmware of the Nano 33 BLE does not fit in its flash with the feature enabled.
+- Loading a separate native executable from the file system needs the `native-dev` feature. The feature is for developers only and does not sandbox the executable. The ESP32-S3 and ESP32-C6 QEMU builds enable it. The ESP32-P4 board and the Nano 33 BLE offer it as an option. The native Linux runtime offers it as an option on Linux x86-64 and AArch64. The firmware of the Nano 33 BLE does not fit in its flash with the feature enabled.
 - The default builds of the WT32-SC01, the WT32-SC01 Plus and the ESP32-S3 QEMU board run WebAssembly applications with the WAMR classic interpreter: the `wasm-engine-wamr` feature is in the default features of these board crates ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). Wasmi stays available as a build option with the `wasm-engine-wasmi` feature. WAMR saves 696,064 bytes of flash on the WT32-SC01 and 658,448 bytes on the WT32-SC01 Plus, each compared with the Wasmi build of the same board (espflash application image, 2026-12-13).
-- The RISC-V boards (ESP32-C6 QEMU, ESP32-P4) keep the Wasmi engine: `wasm-engine-wasmi` stays their opt-in engine, because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)). The native Linux example and the browser example also run guests with Wasmi.
-- [Issue 177](https://github.com/xila-project/platforms/issues/177) is closed.
+- The ESP32-C3 builds have no WebAssembly engine. The ESP32-C6 QEMU and ESP32-P4 builds offer Wasmi through `wasm-engine-wasmi` because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)). The native Linux example and the browser example also run guests with Wasmi.
 
 ## Hardware test record
 
@@ -108,9 +144,13 @@ This table lists the results that the repositories record. A result without a da
 | WT32-SC01                   | Wasm applications                    | 2026-12-13: Passed with the WAMR classic interpreter: boot, first account creation, the seeded guests (Calculator, Digits) started and kept running, logged-in [stress test](#stress-tests) of about 10 minutes                                                                                                                                                                                                                                                                                                                                                                         | [Pull request 443](https://github.com/xila-project/platforms/pull/443)                                                                         |
 | WT32-SC01                   | GPIO devices                         | Not tested on hardware                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | [Issue 221](https://github.com/xila-project/platforms/issues/221)                                                                              |
 | Arduino Nano 33 BLE         | Boot, shell, GPIO, recovery          | Merged 2026-11-11: Passed: boot, persistent file system, login, line editing, GPIO (D13, RGB LEDs, inputs), bootloader recovery, flashing with the 1200 baud touch                                                                                                                                                                                                                                                                                                                                                                                                                      | [Pull request 71](https://github.com/xila-project/platforms/pull/71)                                                                           |
-| ESP32-P4X-Function-EV-Board | Boot                                 | Not tested: the boot milestone is open. CI builds the flash image                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | [Issue 147](https://github.com/xila-project/platforms/issues/147)                                                                              |
-| ESP32-S3 in QEMU            | Boot, LittleFS, random device, login | Each CI run: Checked in CI by `mise run test:esp32-s3-qemu`. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
-| ESP32-C6 in QEMU            | Boot, LittleFS, login prompt         | Each CI run: Checked in CI by `mise run test:esp32-c6-qemu`. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
+| ESP32-C3-DevKitM-1          | Boot                                 | Board test pending                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [Issue 455](https://github.com/xila-project/platforms/issues/455)                                                                              |
+| Raspberry Pi Pico 2 W       | Boot                                 | Build only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | <CodeReference repo="platforms" path="examples/boards/raspberry-pi-pico-2-w/README.md" />                                                      |
+| STM32F746G-DISCO            | Boot                                 | CI boots the firmware in Renode                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | [Issue 465](https://github.com/xila-project/platforms/issues/465)                                                                              |
+| ESP32-P4X-Function-EV-Board | Boot                                 | CI builds the image. No hardware boot is recorded.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [Issue 147](https://github.com/xila-project/platforms/issues/147)                                                                              |
+| ESP32-S3 in QEMU            | Boot, LittleFS, random device, login | CI runs `mise run test:esp32-s3-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
+| ESP32-C3 in QEMU            | Boot, LittleFS, login prompt         | CI runs `mise run test:esp32-c3-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
+| ESP32-C6 in QEMU            | Boot, LittleFS, login prompt         | CI runs `mise run test:esp32-c6-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
 
 ### Stress tests
 
@@ -141,7 +181,7 @@ On 13 December 2026, a maintainer ran a logged-in stress test of about 10 minute
 
 ### Serial log excerpt
 
-These lines come from the USB console of the WT32-SC01 Plus at the first boot of the same firmware, on {SERIAL_EXCERPT.date}. The log level, the module name and the colour codes are removed. The full log is not published, because it holds personal data. The home page replays this excerpt.
+These lines come from the USB console of the WT32-SC01 Plus at the first boot of the same firmware, on {SERIAL_EXCERPT.date}. The log level, the module name and the colour codes are removed. The full log contains personal data and is not public.
 
 <Code
   code={SERIAL_EXCERPT.lines.map((line) => line.text).join("\n")}
@@ -149,10 +189,10 @@ These lines come from the USB console of the WT32-SC01 Plus at the first boot of
   wrap
   title={`${SERIAL_EXCERPT.board.name}, USB console`}
 />
-
 ## Limits
 
-- The ESP32-P4 board and the ESP32-C6 QEMU board have no secure entropy source. The firmware writes no seed marker to a freshly formatted file system, so the first login cannot create an account. A fresh P4 board reaches the login prompt, but no account can sign in. The cause for the P4 is [esp-hal issue 5982](https://github.com/esp-rs/esp-hal/issues/5982).
+- The ESP32-C3 and ESP32-C6 QEMU targets have no secure entropy source. The firmware cannot create the first account on blank storage.
+- The default ESP32-P4 firmware reserves ADC1 for entropy to create the first account. The optional `analog-input` feature assigns ADC1 to GPIO 20 and prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545)).
 - The WT32-SC01 Plus microSD slot has no card-detect line. The firmware looks for a card once, at boot. The slot shares GPIO 38 with the RS-485 connector, so do not connect an RS-485 device while a card is in the slot.
 - The WT32-SC01 Plus reserves pin 11 for PWM. The default firmware exposes five GPIO devices. The `can` feature reserves pins 14 and 21. The `one_wire` feature reserves pin 13 (<CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/src/firmware/gpio.rs" />).
 - The WT32-SC01 Plus has no recorded Wi-Fi traffic test. Its default firmware sends plain HTTP requests through `/devices/network/http_client`. It has no HTTPS client.

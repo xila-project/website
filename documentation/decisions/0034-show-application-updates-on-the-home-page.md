@@ -63,3 +63,12 @@ Record capture revisions and sample data in the screen inventory.
 
 Check the chip families and browser applications against the Platforms build profiles.
 Refresh a capture when an application changes the operation shown.
+
+## Update on 21 December 2026
+
+Count one package per name in the registry snapshot from record 0014.
+The gallery also shows native tools, and desktop shortcuts depend on the image.
+Neither gives the number of published packages.
+Omit the count if the build cannot read the catalog.
+The live catalog can change before the next website build.
+See [issue 335](https://github.com/xila-project/website/issues/335).
