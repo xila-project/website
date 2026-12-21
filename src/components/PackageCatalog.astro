@@ -9,10 +9,10 @@ import { registryCardFacts } from "../data/registry-summary";
 const cardFacts = await registryCardFacts();
 // Browser captures from public/screens/README.md, independent of the release.
 const previews = [
-  ["story-writer", "Story Writer continues a story from a prompt."],
   ["calculator", "Calculator shows the result 262144."],
+  ["story-writer", "Story Writer continues a story from a prompt."],
   ["clock", "Clock shows the time and date in UTC."],
-  ["serpent", "Serpent shows the board before the game starts."],
+  ["serpent", "Serpent shows a game in progress at score 9."],
 ];
 const buildDate = new Date().toISOString().slice(0, 10);
 ---

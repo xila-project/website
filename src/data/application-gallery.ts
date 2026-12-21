@@ -44,13 +44,13 @@ export const examples: Example[] = [
   [
     "hardware-lab",
     "Hardware Lab",
-    "Read a virtual pin through the GPIO device files.",
+    "Configure and read a virtual pin through the GPIO device files.",
     "WebAssembly / built from source",
   ],
   [
     "weather",
     "Weather",
-    "Get a forecast over verified HTTPS in the browser.",
+    "Get a forecast over verified HTTPS in the browser. Sample data.",
     "WebAssembly",
   ],
   [
@@ -80,7 +80,7 @@ export const examples: Example[] = [
   [
     "terminal",
     "Terminal and shell",
-    "List devices and run native or WebAssembly programs.",
+    "List files and devices, and run native or WebAssembly programs.",
     "Native Rust",
   ],
   [

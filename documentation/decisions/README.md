@@ -41,7 +41,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0035   | Show the package README from the presentation document                      | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
 | 0037   | Present the package catalog as an application store                         | Proposed                                                  | 2026-12-20 |
-| 0038   | Start the documentation with a browser exercise                             | Proposed                                                  | 2026-12-20 |
+| 0038   | Start the documentation with a browser exercise                             | Proposed, with the entry paths changed by 0048            | 2026-12-20 |
 | 0039   | Build the hardware overview from flasher targets                            | Accepted                                                  | 2026-12-20 |
 | 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
 | 0042   | Publish static documentation and data for tools                             | Proposed                                                  | 2026-12-20 |
@@ -50,4 +50,5 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0045   | Pick the flasher board with a searchable combobox                           | Accepted                                                  | 2026-12-20 |
 | 0046   | Offer a generic board for each Espressif chip in the flasher                | Accepted                                                  | 2026-12-21 |
 | 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |
+| 0048   | Offer three get started paths on the documentation start page               | Proposed                                                  | 2026-12-21 |
 | 0049   | Present the operating system on the home page                               | Proposed                                                  | 2026-12-21 |
