@@ -108,7 +108,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
   // and disabled, without a panel.
   assert.equal(
     [...html.matchAll(/flasher-unavailable[^>]*>Coming soon</g)].length,
-    4,
+    7,
   );
   assert.equal(
     [
@@ -116,7 +116,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
         /<input type="radio" name="flasher-target"[^>]*disabled/g,
       ),
     ].length,
-    4,
+    7,
   );
   assert.equal(
     [...html.matchAll(/<section class="flasher-target"/g)].length,
