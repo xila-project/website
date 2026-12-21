@@ -21,7 +21,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
       </div>
     </div>
     <p class="home-lead">These browser captures show WebAssembly applications and native tools. Select an application name to read its source code. <a href="/packages/">{registry ? `Browse ${registry.packageCount} packages in the catalog` : "Browse the package catalog"}</a>.</p>
-    <a class="skip" href="#platforms">Skip application examples</a>
+    <a class="skip" href="#inference">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
       {examples.map(([file, title, description, origin]) => (
         <li>
@@ -38,6 +38,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
       <p><a href={source + "c_demo"}>Native C</a> / Link a C program into the firmware and write files through the system table.</p>
       <p><a href={source + "transfer"}>Native Rust</a> / Exchange files over the console with the permissions of the logged-in user.</p>
     </div>
+    <a class="home-line guide" href="/how-to/build-native/">Build a native application <Arrow /></a>
   </div>
 </section>
 
@@ -80,6 +81,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   .home-line { font-size: 22px; }
   .home-line:focus-visible { outline-offset: -2px; }
   .native { display: flex; gap: 32px; margin-top: 32px; }
+  .guide { margin-top: 16px; font-size: 15px; }
   .native a { color: var(--foreground); font-weight: 600; }
   :global(:root[data-datasheet="on"]) ul { flex-wrap: wrap; padding-top: 0; }
   :global(:root[data-datasheet="on"]) li { flex: 1 1 300px; }

@@ -447,6 +447,81 @@
   ],
   "flows": [
     {
+      "id": "system-call",
+      "label": "Guest system call",
+      "description": "GPIO write",
+      "steps": [
+        {
+          "node": "guest",
+          "title": "Guest",
+          "detail": "WebAssembly",
+          "icon": "code",
+          "signal": "",
+          "text": "The guest opens a GPIO device file and configures an output with fd_control. It writes the byte 1 to the open file."
+        },
+        {
+          "node": "wasm-runtime",
+          "title": "Runtime",
+          "detail": "WebAssembly",
+          "icon": "runtime",
+          "signal": "fd_write",
+          "text": "The runtime dispatches the imported WASI function with the file descriptor, buffer addresses and a pointer for the byte count."
+        },
+        {
+          "node": "wasi-host",
+          "title": "Host function",
+          "detail": "WASI",
+          "icon": "code",
+          "signal": "descriptor",
+          "text": "The host checks write rights on the descriptor. It validates the buffers and the address for the byte count in guest memory."
+        },
+        {
+          "node": "virtual-file-system",
+          "title": "File system",
+          "detail": "Kernel subsystem",
+          "icon": "folder",
+          "signal": "file handle",
+          "text": "The virtual file system routes the write to the open GPIO device file."
+        },
+        {
+          "node": "peripheral-drivers",
+          "title": "GPIO driver",
+          "detail": "Output line",
+          "icon": "chip",
+          "signal": "byte 1",
+          "text": "The driver accepts 0 or 1 for an output. It calls set_high on the output pin provided by the platform driver."
+        },
+        {
+          "node": "pins",
+          "title": "Hardware",
+          "detail": "GPIO pin",
+          "icon": "wave",
+          "external": true,
+          "signal": "set_high()",
+          "text": "The platform drives the pin high. The GPIO driver then reports one byte written."
+        },
+        {
+          "node": "wasi-host",
+          "title": "Byte count",
+          "detail": "WASI",
+          "icon": "code",
+          "signal": "1 byte",
+          "text": "The GPIO device file returns the byte count. The virtual file system passes it to the host, which writes the count into guest memory.",
+          "source": 4,
+          "target": 2
+        },
+        {
+          "node": "guest",
+          "title": "Result",
+          "detail": "WebAssembly",
+          "icon": "code",
+          "signal": "result",
+          "text": "The runtime returns the WASI status to the guest. A status of zero means success. The guest reads the byte count from memory.",
+          "target": 0
+        }
+      ]
+    },
+    {
       "id": "install",
       "label": "Package install",
       "description": "Dashboard installation",
@@ -589,81 +664,6 @@
           "external": true,
           "signal": "startup.json",
           "text": "The firmware reads the configured user and shortcut. It starts the application in place of the graphical shell and keeps the serial console."
-        }
-      ]
-    },
-    {
-      "id": "system-call",
-      "label": "Guest system call",
-      "description": "GPIO write",
-      "steps": [
-        {
-          "node": "guest",
-          "title": "Guest",
-          "detail": "WebAssembly",
-          "icon": "code",
-          "signal": "",
-          "text": "The guest opens a GPIO device file and configures an output with fd_control. It writes the byte 1 to the open file."
-        },
-        {
-          "node": "wasm-runtime",
-          "title": "Runtime",
-          "detail": "WebAssembly",
-          "icon": "runtime",
-          "signal": "fd_write",
-          "text": "The runtime dispatches the imported WASI function with the file descriptor, buffer addresses and a pointer for the byte count."
-        },
-        {
-          "node": "wasi-host",
-          "title": "Host function",
-          "detail": "WASI",
-          "icon": "code",
-          "signal": "descriptor",
-          "text": "The host checks write rights on the descriptor. It validates the buffers and the address for the byte count in guest memory."
-        },
-        {
-          "node": "virtual-file-system",
-          "title": "File system",
-          "detail": "Kernel subsystem",
-          "icon": "folder",
-          "signal": "file handle",
-          "text": "The virtual file system routes the write to the open GPIO device file."
-        },
-        {
-          "node": "peripheral-drivers",
-          "title": "GPIO driver",
-          "detail": "Output line",
-          "icon": "chip",
-          "signal": "byte 1",
-          "text": "The driver accepts 0 or 1 for an output. It calls set_high on the output pin provided by the platform driver."
-        },
-        {
-          "node": "pins",
-          "title": "Hardware",
-          "detail": "GPIO pin",
-          "icon": "wave",
-          "external": true,
-          "signal": "set_high()",
-          "text": "The platform drives the pin high. The GPIO driver then reports one byte written."
-        },
-        {
-          "node": "wasi-host",
-          "title": "Byte count",
-          "detail": "WASI",
-          "icon": "code",
-          "signal": "1 byte",
-          "text": "The GPIO device file returns the byte count. The virtual file system passes it to the host, which writes the count into guest memory.",
-          "source": 4,
-          "target": 2
-        },
-        {
-          "node": "guest",
-          "title": "Result",
-          "detail": "WebAssembly",
-          "icon": "code",
-          "signal": "result",
-          "text": "The runtime returns the WASI status to the guest. A status of zero means success. The guest reads the byte count from memory.",
-          "target": 0
         }
       ]
     }
