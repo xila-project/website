@@ -1,7 +1,7 @@
 ---
 title: "Run a guest application"
 docType: how-to
-description: "Launch a WebAssembly guest application in Xila from the terminal using the mounted Wasm executable."
+description: "Launch a WebAssembly guest application in Xila from an installed package or a raw file in the Xila terminal."
 ---
 
 This guide shows how to run a WebAssembly (Wasm) guest application from Xila's terminal using the host Wasm runner.
@@ -12,6 +12,8 @@ This guide shows how to run a WebAssembly (Wasm) guest application from Xila's t
 - The compiled `wasm32-wasip1` guest binary in Xila's virtual file system (VFS), for example `/applications/bundles/dev.xila.calculator/executables/calculator.wasm`.
 
 ## Steps
+
+### Run an installed guest
 
 1. In Xila, open the terminal from the application drawer or desktop.
 2. In Xila's terminal, run the Wasm executable followed by the absolute VFS path to the guest binary:
@@ -26,6 +28,16 @@ This guide shows how to run a WebAssembly (Wasm) guest application from Xila's t
    ```sh title="Xila shell"
    /applications/executables/wasm --instruction-limit 50000 /applications/bundles/dev.xila.calculator/executables/calculator.wasm
    ```
+
+### Test a raw Wasm file
+
+Copy the compiled module to the Xila file system. For example, if the file is at `/temporary/hello-xila.wasm`, run this command in the Xila terminal:
+
+```sh title="Xila shell"
+/applications/executables/wasm --developer-mode /temporary/hello-xila.wasm
+```
+
+The runner requires `--developer-mode` for a file outside an installed package. The raw module runs without package verification and uses your Xila user's permissions. Use the installed-guest command for files in a bundle. To upload a raw file in the browser, follow the [first application tutorial](/tutorials/first-application/#run-your-application-in-the-browser).
 
 ## Verify the result
 

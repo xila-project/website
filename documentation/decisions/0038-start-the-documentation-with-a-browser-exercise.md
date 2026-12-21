@@ -16,6 +16,8 @@ Give the browser, board, WebAssembly and native application paths a direct link 
 
 Open the browser demonstration in a separate tab so the reader can return to copy each command. Use System activity because the browser image includes it and the result changes as the reader watches. Keep Calculator as a separate tutorial for readers who want to use the desktop.
 
+In the first application tutorial, run the reader's compiled WebAssembly module in the browser before packaging it. The button gives the reader a visible check that the application works. Keep the native runtime steps for testing installation with the reader's public key because the browser upload requires a registry entry for a package.
+
 Give native applications a build guide with Rust and C tabs. Both templates check the executable against their pinned loader requirements. The check is the end of the guide because running the executable also requires a compatible host with a native loader.
 
 ## Alternatives
