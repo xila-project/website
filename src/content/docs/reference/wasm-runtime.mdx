@@ -7,7 +7,11 @@ description: "Reference for the host WebAssembly runtime, CLI options, WASI impo
 import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
 
-The `xila-wasm` crate in the Applications repository (<CodeReference repo="applications" path="executables/wasm/src/host/mod.rs" />) implements the WebAssembly (Wasm) host runtime for Xila. One build compiles one of two engines, selected by a Cargo feature: the <DocsRsReference crate="wasmi" /> 2.0.6 engine (`engine_wasmi`, the default of the crate) or the WAMR classic interpreter (`engine_wamr`). The WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU board crates enable WAMR by default ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The RISC-V boards, the native Linux example and the browser example run guests with Wasmi.
+The `xila-wasm` crate in the Applications repository (<CodeReference repo="applications" path="executables/wasm/src/host/mod.rs" />) implements the WebAssembly (Wasm) host runtime for Xila. One build compiles one of two engines, selected by a Cargo feature: the <DocsRsReference crate="wasmi" /> 2.0.6 engine (`engine_wasmi`, the default of the crate) or the WAMR classic interpreter (`engine_wamr`).
+
+## Supported targets
+
+See [Supported hardware](/reference/supported-hardware/#software) for the default engine and build options by target. Device access depends on what the firmware mounts and what the guest's user can open. See the [Platforms board guide](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#webassembly-launch-limits) for board launch limits.
 
 ## Command syntax
 
@@ -47,7 +51,7 @@ The `xila-wasm` package provides the following Cargo features (<CodeReference re
 
 ## WASI Preview 1 imports
 
-The host runtime registers the following `wasi_snapshot_preview1` functions in the module linker (<CodeReference repo="applications" path="executables/wasm/src/host/wasi/register.rs" />):
+The table lists the main `wasi_snapshot_preview1` functions that the host runtime registers in the module linker. The linker also registers other functions, for example socket stubs. See <CodeReference repo="applications" path="executables/wasm/src/host/wasi/register.rs" /> for the full list.
 
 | Function                | Domain      | Description                                                                 |
 | ----------------------- | ----------- | --------------------------------------------------------------------------- |
@@ -113,7 +117,7 @@ See [Run your application in the browser](/tutorials/first-application/#run-your
 | Fuel quantum per slice    | 100,000 instructions                                                                                                             | `instruction_limit` in `executables/wasm/src/host/main.rs`              |
 | Function translation      | Eager by default, lazy with the `lazy_translation` feature or `--translation lazy`; Wasmi only, WAMR classic interprets bytecode | `Translation` in `executables/wasm/src/host/engine.rs`                  |
 | Preopened descriptors     | fd 0 (stdin), 1 (stdout), 2 (stderr), 3 (`/`)                                                                                    | `wasi::context` in `executables/wasm/src/host/main.rs`                  |
-| Clock poll subscriptions  | 64                                                                                                                               | `MAX_SUBSCRIPTIONS` in `executables/wasm/src/host/wasi/poll_memory.rs`  |
+| Clock poll subscriptions  | 64                                                                                                                               | Check `count > 64` in `executables/wasm/src/host/wasi/poll_memory.rs`   |
 | Polling sleep interval    | 50 ms max per sleep chunk                                                                                                        | `executables/wasm/src/host/execution.rs`                                |
 | Control command payload   | 256 bytes                                                                                                                        | `MAX_CONTROL_PAYLOAD` in `executables/wasm/src/host/wasi/file.rs`       |
 | Control command alignment | 16 bytes                                                                                                                         | `CONTROL_PAYLOAD_ALIGNMENT` in `executables/wasm/src/host/wasi/file.rs` |

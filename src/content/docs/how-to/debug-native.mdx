@@ -1,0 +1,39 @@
+---
+title: "Debug Xila on a native host"
+docType: how-to
+description: "Start the native graphical runtime without a display server and collect a snapshot of tasks and allocator use."
+---
+
+Use this guide to inspect a graphical Xila session on a Unix host without opening a native window.
+
+## Before you begin
+
+Set up the [Platforms build environment](/how-to/setup-development/). Run both commands from the root of the Platforms checkout, as the same host user. Prepare the native disk seed:
+
+```sh
+mise run image:native
+```
+
+## Steps
+
+1. Start the native example with the headless display driver. It starts Debug in the background. The display option requires the graphical runtime, so omit `--terminal`.
+
+   ```sh
+   cargo run --locked -p xila-native-example --bin native_example -- \
+     --display-driver headless --no-network --seed-image target/seed/native/seed.img
+   ```
+
+2. Leave Xila running. In a second host terminal, collect diagnostics over the local Unix socket.
+
+   ```sh
+   cargo run --locked -p xila-drivers-native --bin xila-debug -- diagnostics
+   ```
+
+## Verify the result
+
+The client prints a JSON snapshot with allocator statistics and active tasks. If it cannot connect, check that the runtime is still running in headless mode and that both commands use the same host account.
+
+## Related
+
+- [Debugging](/reference/debugging/)
+- [Native example commands](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/native/README.md#inspecting-the-graphical-ui)

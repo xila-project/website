@@ -5,10 +5,9 @@ description: "How Xila loads and executes WebAssembly guest applications using t
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
-import DocsRsReference from "@/components/DocsRsReference.astro";
 import Api from "@/components/Api.astro";
 
-The Wasm executable loads WebAssembly (Wasm) guest applications from the virtual file system (VFS) of Xila and runs them with one of two engines: the WAMR classic interpreter on the WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU boards, or <DocsRsReference crate="wasmi" /> on the RISC-V boards, the native Linux runtime and the browser runtime ([Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). The `xila-wasm` crate in the Applications repository provides the host runtime and the guest API helpers.
+The Wasm executable in the `xila-wasm` crate loads guest modules from Xila's virtual file system (VFS). It runs them in the engine selected for the build. See [Wasm runtime target support](/reference/wasm-runtime/#supported-targets) for the default and optional runners.
 
 ## Context
 
@@ -68,7 +67,7 @@ Xila uses asynchronous cooperative multitasking. To prevent a guest module from 
 ## Design choices and trade-offs
 
 - Translation mode: The `--translation` option chooses eager or lazy function translation on Wasmi. WAMR classic interprets bytecode, so loading a module needs no translation.
-- Isolated engine per execution: A distinct engine and store per guest run prevents state leakage between executions. A crash or memory corruption in one application cannot affect another.
+- Guest memory: Each guest run has its own linear memory. Guests share host resources, including the executor, allocator and devices they have permission to open. See [Guest applications](/explanation/architecture/guest-applications/).
 - Monotonic descriptor tables: Descriptors within a guest execution are allocated monotonically, avoiding use-after-free bugs from reused descriptor numbers.
 
 ## Limits

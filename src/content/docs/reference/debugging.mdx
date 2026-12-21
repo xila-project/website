@@ -1,0 +1,50 @@
+---
+title: "Debugging"
+docType: reference
+description: "Look up where Xila sends logs, which targets retain crash information, and where the native Debug transport runs."
+---
+
+For the native graphical runtime, start with [Debug Xila on a native host](/how-to/debug-native/). The guide uses `--display-driver headless` and `xila-debug diagnostics`.
+
+## Logs
+
+| Target                                                          | Live output                                                                       | Log ring in this build                                    |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Native graphical example, default features                      | Host standard output                                                              | Yes                                                       |
+| Native headless command-line runtime, container build           | Host standard output                                                              | No. The container builds it with `--no-default-features`. |
+| Browser runtime, default features                               | Browser developer console                                                         | Yes                                                       |
+| Espressif boards and emulators, default features                | Board console, usually UART0. The WT32-SC01 Plus uses USB Serial/JTAG by default. | Yes                                                       |
+| Arduino Nano 33 BLE and Raspberry Pi Pico 2 W, default features | USB serial. The Pico 2 W can use UART0 with `uart-console`.                       | Yes                                                       |
+| STM32F746G-DISCO, default features                              | USART1 through the ST-LINK virtual serial port                                    | Yes                                                       |
+
+The `log` shell command reads recent lines from RAM through `/devices/log`. The root user and members of the `sudo` group can read the ring. See [Platforms pull request 560](https://github.com/xila-project/platforms/pull/560) for the ring sizes and the console filters.
+
+## Retained crash information
+
+- **Native graphical example.** With `crash`, the runtime imports a pending file from beside the disk image. Unix builds can also capture fatal signals.
+- **WT32-SC01, WT32-SC01 Plus and ESP32-S3 QEMU.** With `crash`, firmware imports the retained XCR1 report into `/system/crashes/`. The board must keep power between the crash and the next boot.
+- **Arduino Nano 33 BLE and Raspberry Pi Pico 2 W.** With `crash-report`, firmware prints the retained panic or fault message once in the next boot log.
+
+For the other targets in the logs table, use the live output or the log ring while the runtime is up.
+
+The options are off by default. In a build that imports XCR1 reports, run `crash list` or `crash show latest` in the Xila shell as root or as a member of the `sudo` group. See the [native crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/native/README.md#crash-reports) and the [Espressif crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#crash-reports).
+
+## Debug transport
+
+The native graphical example on Unix provides a local socket for `xila-debug`. Headless display mode starts the Debug application automatically. The socket supports diagnostics, screen capture, user interface inspection and input. Browser builds, board firmware and the native headless command-line runtime use their own log channels and provide no `xila-debug` socket. See [Debug protocol](/explanation/architecture/libraries/debug_protocol/) for the request format and limits.
+
+### On-target debugging
+
+Boards without a probe procedure have logs and, where the table says so, retained crash reports. On chips with USB Serial/JTAG, the same USB connection carries the console. See the [Espressif firmware notes](https://github.com/xila-project/platforms/blob/main/firmware/espressif/README.md#other-features) for the effect of OpenOCD breakpoints on the watchdog.
+
+| Board                       | JTAG or Serial Wire Debug (SWD) procedure in Platforms                                                                                                                                                          | Documented diagnostics                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| WT32-SC01                   | None                                                                                                                                                                                                            | Logs and optional retained crash reports |
+| WT32-SC01 Plus              | None                                                                                                                                                                                                            | Logs and optional retained crash reports |
+| ESP32-C3-DevKitM-1          | None                                                                                                                                                                                                            | Logs                                     |
+| ESP32-P4X-Function-EV-Board | None                                                                                                                                                                                                            | Logs                                     |
+| Arduino Nano 33 BLE         | None                                                                                                                                                                                                            | Logs and optional retained crash reports |
+| Raspberry Pi Pico 2 W       | [SWD with a debug probe and `probe-rs`](https://github.com/xila-project/platforms/blob/main/examples/boards/raspberry-pi-pico-2-w/README.md#debug-probe). The guide covers programming, reset and run.          | Logs and optional retained crash reports |
+| STM32F746G-DISCO            | [SWD through ST-LINK with `probe-rs` or STM32CubeProgrammer](https://github.com/xila-project/platforms/blob/main/examples/boards/stm32f746g-discovery/README.md#flash). The guide covers programming and reset. | Logs                                     |
+
+The Espressif QEMU targets use their emulated console. ESP32-S3 QEMU can also retain a crash report with `crash`.

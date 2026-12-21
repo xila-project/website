@@ -17,7 +17,7 @@ A panic or a fatal signal must survive the reset it causes, or the developer los
 
 ### The report path
 
-The following diagram shows the path of a crash report from the panic to the stored file. The dashed frame is the board integration still in review, not current behavior.
+The following diagram shows the path of a crash report from the panic to the stored file. The target supplies the retained storage.
 
 <div className="diagram">
 
@@ -26,7 +26,7 @@ direction: down
 
 panic: "Panic, exception or fatal signal\n(active task tracked without a lock)" { class: io }
 writer: "Writer: XCR1 record in caller storage\n(magic committed last, CRC-32)" { class: component }
-capture: "Board integration in review\n(platforms#248, applications#228)" {
+capture: "Target capture and retention" {
   class: boundary
   slot: "Retained slot or pending host file" { class: stored }
   guard: "Boot guard counts the crash loop" { class: component }
@@ -44,9 +44,9 @@ store -> reader
 
 </div>
 
-Core provides the record format, the writer and reader, the boot guard and the storage. What is merged today is therefore the format and the storage path: on the next boot, after the persistent file system is mounted and the system users are loaded, `import` validates a record and publishes it under `/system/crashes/` by renaming a `.pending` file, so a reader never sees a partial report.
+On the next boot, after the runtime mounts storage and loads the system users, `import` validates the record and publishes it under `/system/crashes/` by renaming a `.pending` file. Readers see complete reports.
 
-The capture path that calls the <Api path="crash::Writer" /> on a crash is not merged yet: it is the board integration still in review, in [Platforms pull request 248](https://github.com/xila-project/platforms/pull/248) and [Applications pull request 228](https://github.com/xila-project/applications/pull/228). When it lands, a panic fills an XCR1 record with the header, the captured frames, the message, the stack bytes and a log tail; the record goes into a retained slot or a pending host file, and the boot guard increments the crash-loop counter.
+Builds with the `crash` feature can capture an XCR1 record with the <Api path="crash::Writer" />. The native graphical example uses a pending host file. Supported Espressif builds use retained memory and track repeated crashes with a boot guard. See [Debugging](/reference/debugging/#retained-crash-information) for supported targets.
 
 ### The XCR1 record format
 
@@ -88,8 +88,8 @@ The report can be binary or Base64; use `-` to read it from standard input. The 
 
 ## Limits
 
-- The log tail of a report is zero until the log ring buffer of [Core issue 840](https://github.com/xila-project/core/issues/840) is available.
-- The board capture path and the on-device `crash` shell command are still in review, in [Platforms pull request 248](https://github.com/xila-project/platforms/pull/248) and [Applications pull request 228](https://github.com/xila-project/applications/pull/228). Until they land, Core provides the format, the writer and reader, the boot guard and the storage, but no running board writes a report on a panic yet.
+- A report can include recent lines when the build enables `log-ring` and the ring contains data.
+- Espressif retained memory survives a reset until the next boot. It loses the pending record if the board loses power.
 
 ## API reference
 

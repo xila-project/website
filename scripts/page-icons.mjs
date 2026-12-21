@@ -32,12 +32,15 @@ export const links = {
   "/how-to/submit-package/": "approve-check-circle",
   "/how-to/run-xila-with-docker/": "cloud-download",
   "/how-to/contribute-core/": "code-branch",
+  "/how-to/debug-native/": "magnifier",
   "/how-to/manage-browser-disks/": "database",
   "/how-to/write-documentation/": "pencil",
 
   "/api/": "notes",
   "/reference/api/": "notes",
   "/reference/supported-hardware/": "list-format",
+  "/reference/firmware-size/": "analytics",
+  "/reference/debugging/": "magnifier",
   "/reference/host/": "puzzle",
   "/reference/guest/": "mobile-android",
   "/reference/shell/": "forward-slash",
@@ -99,6 +102,18 @@ export const outlineIcons = new Set([
 
 // Icons that mark more than one page, with the common subject of the pages.
 export const sharedIcons = {
+  magnifier: {
+    subject: "inspection",
+    hrefs: [
+      "/how-to/debug-native/",
+      "/reference/debugging/",
+      "/explanation/architecture/components/",
+    ],
+  },
+  analytics: {
+    subject: "hardware measurements",
+    hrefs: ["/how-to/control-gpio-pins/", "/reference/firmware-size/"],
+  },
   "add-document": {
     subject: "building applications",
     hrefs: ["/how-to/build-guest/", "/how-to/build-native/"],

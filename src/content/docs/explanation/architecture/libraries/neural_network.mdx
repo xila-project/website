@@ -37,7 +37,7 @@ ready -> end: close
 
 The descriptor starts in staging. The caller writes model bytes sequentially and sends <Api path="device::neural_network::LOAD"><code>LOAD</code></Api> with a `LoadRequest`. After a successful load, the caller queries input information, selects an input, seeks to zero, and writes tensor bytes. `COMPUTE` runs inference. The caller then selects an output, seeks to zero, and reads its bytes. Closing releases the model and execution state.
 
-The native runtime mounts a CPU loader at `/devices/nn/cpu` when its neural-network feature is enabled. See <CodeReference repo="platforms" path="examples/native/src/main.rs" /> for its registration.
+The native and browser runtimes and Espressif firmware mount the CPU loader at `/devices/nn/cpu` in builds that enable the neural-network driver. See the <CodeReference repo="platforms" path="firmware/espressif/src/lib.rs">Espressif firmware</CodeReference> for the board mount.
 
 ## Design choices and trade-offs
 
