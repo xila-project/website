@@ -15,16 +15,21 @@ interface Path {
   reader: string;
   needs: string;
   action: { label: string; href: string; newTab?: boolean };
-  links: [string, string][];
+  links: [label: string, href: string, ...notes: string[]][];
 }
 
 const paths: Path[] = [
   {
     symbol: "browser",
     title: "Try Xila in the browser",
-    reader: "For everyone who wants to use Xila before choosing hardware.",
+    reader:
+      "No board required. You see the Xila login screen first. After you log in, you can open Terminal on the desktop.",
     needs: "A desktop browser with a keyboard and an internet connection.",
-    action: { label: "Run Xila in your browser", href: DEMONSTRATION_PAGE, newTab: true },
+    action: {
+      label: "Run Xila in your browser",
+      href: DEMONSTRATION_PAGE,
+      newTab: true,
+    },
     links: [
       ["Log in and open the terminal", "#try-xila"],
       ["Run Calculator", "/tutorials/browser/"],
@@ -41,7 +46,8 @@ const paths: Path[] = [
       ["Start Xila after flashing", `${BOARD_FLASHER_PAGE}#start-xila`],
       [
         "Build and flash from the command line",
-        "/how-to/install-on-a-board/#build-and-flash-from-the-command-line",
+        "/how-to/install-on-a-board/#before-you-build-the-firmware",
+        "Use x86-64 Linux with Git, mise, a serial terminal and write access to the serial port.",
       ],
       ["Check your board", "/reference/supported-hardware/"],
     ],
@@ -51,15 +57,26 @@ const paths: Path[] = [
     title: "Write an application",
     reader: "For developers who build software for Xila devices.",
     needs:
-      "A Debian-based Linux computer with Git, Rustup, a C compiler and libclang, and a GitHub account.",
+      "A Debian-based Linux computer with Git, Rustup, a C compiler and libclang. You also need a GitHub account, a desktop browser and an internet connection.",
     action: {
-      label: "Build your first application",
+      label: "Build your first WebAssembly application",
       href: "/tutorials/first-application/",
     },
     links: [
       ["Choose a language", "/tutorials/#choose-a-language-and-runtime"],
-      ["Build a native application", "/how-to/build-native/"],
-      ["Submit a package", "/how-to/submit-package/"],
+      [
+        "Build a native application",
+        "/how-to/build-native/",
+        "Developer builds only. Native applications are not sandboxed.",
+        "Use x86-64 Linux with Git, mise, Python 3 and an internet connection.",
+        "For Rust, install Rustup. The template selects nightly Rust.",
+        "For C, use Clang, LLD, LLVM, CMake, Make, GNU tar, Zstandard and Python 3.12 or later.",
+      ],
+      [
+        "Submit a package",
+        "/how-to/submit-package/",
+        "You need the HTTPS URL of the signed package and its public key.",
+      ],
     ],
   },
 ];
@@ -159,7 +176,7 @@ const shortcuts = [
           <strong class="title">{title}</strong>
           <p class="reader">{reader}</p>
           <p class="needs">
-            <span>You need</span> {needs}
+            <span>To start</span> {needs}
           </p>
           <a
             class="action"
@@ -174,9 +191,10 @@ const shortcuts = [
             />
           </a>
           <ul class="links" role="list">
-            {links.map(([label, href]) => (
+            {links.map(([label, href, ...notes]) => (
               <li>
                 <a href={href}>{label}</a>
+                {notes.map((note) => <p>{note}</p>)}
               </li>
             ))}
           </ul>
@@ -264,6 +282,7 @@ const shortcuts = [
   }
   .action {
     grid-area: action;
+    align-self: stretch;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -297,6 +316,10 @@ const shortcuts = [
   }
   .links li {
     margin: 0;
+  }
+  .links p {
+    margin: 0 0 0.375rem 1rem;
+    color: var(--muted-foreground);
   }
   .links a {
     display: flex;
@@ -349,7 +372,7 @@ const shortcuts = [
       justify-self: start;
     }
   }
-  /* Three columns once each card can hold its action on one or two lines.
+  /* Three columns when the cards have room for the action labels.
      The rows line up the reader, needs, action and links of the cards. */
   @container (min-width: 46rem) {
     .paths {

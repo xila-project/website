@@ -2,7 +2,7 @@
 
 - Status: Proposed. Changes the entry paths of 0038.
 - Date: 2026-12-21
-- Source: Recorded (https://github.com/xila-project/website/pull/352)
+- Source: [Website issue 308](https://github.com/xila-project/website/issues/308) and [pull request 352](https://github.com/xila-project/website/pull/352)
 - Crates: none
 - Review trigger: a new way to run Xila without a board, a board flasher for every supported board, or a second recommended application language
 
@@ -17,12 +17,12 @@ Keep one list of paths: the `first-experience` navigation at the top of the docu
 Show three paths, in order of effort:
 
 1. Try Xila in the browser. The primary action opens the browser version in a new tab. The secondary links go to the steps on the same page (log in, open the terminal) and to the Calculator tutorial.
-2. Put Xila on a board. The primary action opens the board flasher. The secondary links go to the steps after flashing, to the command-line build for boards without a browser image and to the hardware reference.
+2. Put Xila on a board. The primary action opens the board flasher. The secondary links go to the steps after flashing, to the command-line build and to the hardware reference.
 3. Write an application. The primary action opens the first application tutorial. The secondary links go to the language choice, to the native application guide and to the package submission guide.
 
-Each path states its reader and what the reader needs, then gives one primary action. The paths do not repeat steps: the linked pages hold them. The paths give no time to the first result, because no linked page states one.
+Each path lists the requirements for its primary action under **To start**. Put different requirements beside the relevant secondary link. The paths do not repeat steps: the linked pages hold them. The paths give no time to the first result, because no linked page states one.
 
-Point the home page button **Get started** and a footer link to the documentation start page.
+Point **Get started** on the home page, on Why Xila and in the footer to the documentation start page.
 
 ## Alternatives
 
