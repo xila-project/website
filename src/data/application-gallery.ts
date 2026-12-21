@@ -34,7 +34,7 @@ export const examples: Example[] = [
   [
     "hardware-lab",
     "Hardware Lab",
-    "Read a virtual pin through the GPIO device files.",
+    "Configure and read a virtual pin through the GPIO device files.",
     "WebAssembly / built from source",
   ],
   [
@@ -76,7 +76,7 @@ export const examples: Example[] = [
   [
     "terminal",
     "Terminal and shell",
-    "List devices and run native or WebAssembly programs.",
+    "List files and devices, and run native or WebAssembly programs.",
     "Native Rust",
   ],
   [
