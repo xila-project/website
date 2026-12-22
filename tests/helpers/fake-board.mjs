@@ -9,9 +9,12 @@ export function responseFrame(...body) {
   return `${FRAME_PREFIX}${btoa(String.fromCharCode(...body, ...checksum))}\n`;
 }
 
-const WELCOME = responseFrame(0x81, 2, 1, 0, 2, 1);
 const DONE = responseFrame(0x82);
 const exited = (status) => responseFrame(0x88, status, 0, 0, 0);
+
+// version 2, privileged, `maximum_data` as a little-endian u16, services.
+const welcome = (maximumData) =>
+  responseFrame(0x81, 2, 1, maximumData & 0xff, maximumData >> 8, 1);
 
 // Split a request body into its length-prefixed fields.
 function fields(body, count) {
@@ -31,6 +34,8 @@ export function fakeBoard({
   transferEnabled = true,
   installed = {},
   available = "0.2.0",
+  // Largest data field of the board in its welcome message.
+  maximumData = 512,
   // Milliseconds before the first prompt. Keys sent before it wait in the
   // input, as in the receive buffer of a board that starts.
   bootTime = 0,
@@ -64,7 +69,7 @@ export function fakeBoard({
     if (line.endsWith("transfer serve")) {
       if (board.transferEnabled) {
         board.state = "transfer";
-        send(WELCOME);
+        send(welcome(maximumData));
         return;
       }
       send(

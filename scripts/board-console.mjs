@@ -241,6 +241,11 @@ export class BoardConsole {
     ) {
       throw new BoardError("This page cannot use the transfer of this board.");
     }
+    if (welcome.maximumData < CHUNK_SIZE) {
+      throw new BoardError(
+        `This board accepts at most ${welcome.maximumData} bytes per data frame, but this page sends ${CHUNK_SIZE}. Update the system of the board to a newer version.`,
+      );
+    }
   }
 
   async request(message) {
