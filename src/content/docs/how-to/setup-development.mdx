@@ -22,6 +22,14 @@ git clone https://github.com/xila-project/applications.git
 git clone https://github.com/xila-project/platforms.git
 ```
 
+- Or clone the [workspace](https://github.com/xila-project/workspace) repository in one command, which pins the repositories as Git submodules:
+
+```sh
+git clone --recurse-submodules https://github.com/xila-project/workspace.git
+```
+
+Keep the sibling checkouts when you edit several repositories at once: the [local cross-repository overrides](#configure-local-cross-repository-overrides) below wire your own working copies into Cargo.
+
 ## Steps
 
 ### Configure the Platforms repository

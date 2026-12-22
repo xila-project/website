@@ -14,7 +14,12 @@ The project is developed on GitHub under the [Xila Project organization](https:/
 - [Platforms](https://github.com/xila-project/platforms): hardware drivers, runtime assemblies for native and browser targets, seed images, and board examples.
 - [Package manager](https://github.com/xila-project/package_manager): application package format, signing, and verification tools.
 - [Registry](https://github.com/xila-project/registry): signed package release metadata.
+- [Tools](https://github.com/xila-project/tools): the `xila` command line for image building and packaging.
+- [Workspace](https://github.com/xila-project/workspace): the repositories pinned as Git submodules, with shared continuous integration.
 - [Website](https://github.com/xila-project/website): documentation and site source.
+- Application templates ([WebAssembly](https://github.com/xila-project/wasm_application_template), [native Rust](https://github.com/xila-project/native_rust_application_template), [native C](https://github.com/xila-project/native_c_application_template)) and the [package action](https://github.com/xila-project/package-action): starters for new applications, and the GitHub Action that builds and signs packages.
+
+Each repository records its design decisions as decision records in its `documentation/decisions/` directory, for example [Core](https://github.com/xila-project/core/tree/main/documentation/decisions), [Platforms](https://github.com/xila-project/platforms/tree/main/documentation/decisions) and [this website](https://github.com/xila-project/website/tree/main/documentation/decisions).
 
 ## Community
 

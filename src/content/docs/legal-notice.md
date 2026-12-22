@@ -26,6 +26,14 @@ The documentation's “Was this helpful?” buttons send a `Page feedback` event
 
 The theme preference is stored in your browser's local storage and is not sent to Xila. GitHub may process technical request data to operate and secure the hosted site; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement) for information about that processing. For questions about data handled through the site, contact [alix@anneraud.fr](mailto:alix@anneraud.fr).
 
+Pages also load data from other origins. Measured at page load in a fresh browser context, these pages of the site requested the following other origins:
+
+| Service              | What it serves                                                                                                               | Pages that contact it                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `s.anneraud.fr`      | The Umami analytics script `script.js`.                                                                                      | `/`, `/packages/`, a package detail page, `/demonstration/`, `/board-flasher/`, `/documentation/`, an `/api/` page. |
+| `registry.xila.dev`  | The package registry: `catalog.json` on `/packages/`, plus the registry entry of the shown package on a package detail page. | `/packages/` and package detail pages, for example `/packages/?package=dev.xila.calculator`.                        |
+| `platforms.xila.dev` | The browser demonstration: the WebAssembly application, its assets and its disk image.                                       | `/demonstration/`.                                                                                                  |
+
 Links to the Xila demonstration and other external sites lead to services operated by their respective providers, which have their own privacy practices.
 
 ## Intellectual property
