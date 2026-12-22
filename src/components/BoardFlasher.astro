@@ -93,11 +93,19 @@ const titleId = `flasher-target-${board}`;
         <p>
           Connect the <strong>UART port</strong> of the board, the one behind
           the USB-to-UART bridge. A native USB port shows no console and cannot
-          reset the board for flashing.
+          reset the board for flashing. A board that has only a native USB
+          port is not supported yet.
+        </p>
+        <p>
+          Use <strong>Update firmware</strong> only on a board that already
+          runs this generic image. On a WT32 board, select the target of that
+          board. The generic image can overwrite its files.
         </p>
         <p>
           The image needs at least 4 MiB of flash.
-          {board === "esp32-s3-generic" && " Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported."}{" "}
+          {board === "esp32-s3-generic" && " Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported."}
+          {board === "esp32-generic" && " It needs chip revision v1.0 or later."}
+          {board === "esp32-c3-generic" && " It needs chip revision v0.3 or later. An older chip accepts the installation, but Xila does not start."}{" "}
           <span class="flasher-soon">Board test coming soon</span>
         </p>
       </div>
@@ -108,8 +116,9 @@ const titleId = `flasher-target-${board}`;
         from before 20 December 2026 use revision 1, for example the
         development build of 15 December 2026. Install permanently deletes the
         accounts and files. After <strong>Update firmware</strong>, such a
-        board does not start.{" "}
-        <a href={`${guide}move-from-layout-revision-1-${board}`}>Back up the files first</a>.
+        board does not start, but its files stay in the flash until you
+        choose Install.{" "}
+        <a href={`${guide}move-from-layout-revision-1-${board}`}>Back up the flash first</a>.
       </Aside>
     )}
     <div class="flasher-options">
@@ -163,6 +172,13 @@ const titleId = `flasher-target-${board}`;
           <strong>The board does not start after an update:</strong> choose
           Install. Install erases the accounts, configurations, applications
           and files of the board.
+          {board === "wt32-sc01-plus" && (
+            <>
+              {" "}If the board had layout revision 1, its files are still in
+              the flash. <a href={`${guide}move-from-layout-revision-1-${board}`}>Restore
+              the old firmware or back up the flash</a> before you install.
+            </>
+          )}
         </li>
       </ul>
       <div class="guide">

@@ -15,7 +15,7 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware.
 
 :::caution
-The current build of the flasher uses partition layout revision 2 on the WT32-SC01 Plus. A Plus with revision 1 needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. [Back up the files first](#move-from-layout-revision-1-wt32-sc01-plus).
+The current build of the flasher uses partition layout revision 2 on the WT32-SC01 Plus. A Plus with revision 1 needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. [Back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
 :::
 
 ## Install on a generic development board
@@ -40,15 +40,16 @@ The [board flasher](/board-flasher/) installs and updates these images in the br
 
 4. Open a serial terminal on the same port at 115200 baud. The console shows the shell login prompt. The first login creates the first account.
 
-The image uses 4 MiB of flash. A module with more flash works, and Xila leaves the rest unused. Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported. The ESP32-S3 image leaves PSRAM unused by default. The storage image has no applications.
+The ESP32 image needs chip revision v1.0 or later. The ESP32-C3 image needs chip revision v0.3 or later. The image uses 4 MiB of flash. A module with more flash works, and Xila leaves the rest unused. Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported. The ESP32-S3 image leaves PSRAM unused by default. The storage image has no applications.
 
 <h3 id="troubleshooting-generic">Troubleshooting for generic boards</h3>
 
-| Symptom                                            | Cause                                                                            | Fix                                                                                                                    |
-| -------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| The flasher reports that the board did not answer  | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET**, release **BOOT**, then try again. |
-| The serial terminal shows nothing                  | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                |
-| The board does not start after **Update firmware** | The board did not have the partition layout of this build                        | Choose **Install**. It deletes the accounts and files.                                                                 |
+| Symptom                                            | Cause                                                                            | Fix                                                                                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| The flasher reports that the board did not answer  | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET** (**EN** on some boards), release **BOOT**, then try again. |
+| The serial terminal shows nothing                  | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                                        |
+| The console repeats `chip revision check failed`   | The chip is older than the image supports                                        | Use a board with a newer chip. The ESP32-C3 needs v0.3, the ESP32 needs v1.0.                                                                  |
+| The board does not start after **Update firmware** | The board did not have the partition layout of this build                        | Choose **Install**. It deletes the accounts and files.                                                                                         |
 
 ## Before you build the firmware
 
@@ -425,17 +426,40 @@ The firmware builds from the Platforms repository root.
     Migration from revision 1 deletes all stored files. Back up the old storage before you change the layout. Never use a release update file to change layouts. It can overwrite the partition table or firmware and prevent the board from starting.
     :::
 
-    1. Set `FLASH_PORT` as in [Find the serial port](#find-the-serial-port-wt32-sc01-plus). Put the board in download mode.
-    2. In the Platforms repository root, read the old storage partition into a file:
+    The commands need [espflash](https://github.com/esp-rs/espflash/releases/tag/v4.7.0) 4.7.0. In a Platforms checkout, you can replace `espflash` with `mise run run:espflash --`. Set `FLASH_PORT` as in [Find the serial port](#find-the-serial-port-wt32-sc01-plus). Close other programs that use the port.
+
+    1. Find the layout revision of the board. Read the start of the partition table of revision 2:
 
        ```sh
-       mise run run:espflash -- read-flash --chip esp32s3 --port "$FLASH_PORT" \
-         0x410000 0xBF0000 storage-backup.bin
+       espflash read-flash --chip esp32s3 --port "$FLASH_PORT" 0x10000 0x1000 table.bin
+       od -A n -t x1 -N 2 table.bin
        ```
+
+       `aa 50` is revision 2: use **Update firmware**, and stop here. `e9` as the first value is revision 1.
+
+    2. Read the whole flash into a file:
+
+       ```sh
+       espflash read-flash --chip esp32s3 --port "$FLASH_PORT" 0x0 0x1000000 full.bin
+       ```
+
+       The file size must be 16,777,216 bytes. The file holds the password hashes and the saved Wi-Fi networks of the board. Keep it private.
 
     3. Install revision 2. Use **Install** in the [board flasher](/board-flasher/#wt32-sc01-plus), or [seed the storage](#seed-the-storage-wt32-sc01-plus) from the command line.
 
-    The backup file holds the raw file system of revision 1. Do not write it to a revision 2 board. The <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> describes the layout change.
+    The backup is an image of the whole flash, not a set of files. This guide has no step to copy its files to a revision 2 board. To return to the old firmware with its accounts and files, write the backup again. This command replaces everything on the board:
+
+    ```sh
+    espflash write-bin --chip esp32s3 --port "$FLASH_PORT" 0x0 full.bin
+    ```
+
+    If you used **Update firmware** on a revision 1 board, the board does not start, but the update did not write the old storage. Do not choose **Install** yet. Download `wt32-sc01-plus.bin` from the [development build of 15 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-15-05eb248319), the last build with revision 1, and write it at the old offset:
+
+    ```sh
+    espflash write-bin --chip esp32s3 --port "$FLASH_PORT" 0x10000 wt32-sc01-plus.bin
+    ```
+
+    The two `write-bin` commands have not run on a board. The full read ran on a WT32-SC01 Plus on 22 December 2026.
 
     <h3 id="find-the-serial-port-wt32-sc01-plus">Find the serial port</h3>
 

@@ -61,7 +61,11 @@ import Screen from "./Screen.astro";
     <p>
       Open a package in the <a href="/packages/">package catalog</a>. It shows
       the commands that install the package. The Arduino Nano 33 BLE and the
-      ESP32-C3 generic board run no WebAssembly applications.
+      ESP32-C3 generic board run no WebAssembly applications. The release
+      images of the other generic boards include the package installer, but
+      no verified HTTPS and no console file transfer. Package installation on
+      these boards{" "}
+      <span class="flasher-status">Coming soon</span>
     </p>
     <p>
       Install from the browser on a connected board{" "}
