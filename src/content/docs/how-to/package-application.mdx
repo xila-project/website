@@ -23,9 +23,11 @@ This guide shows how to create a signed package with the desktop `xila-package` 
    xila-package build . --signing-key ../signing/private.seed --output target/Weather.xpk
    ```
 
-   The builder runs the project toolchain and verifies the package. It creates
-   `target/Weather.xpk`. If you omit `--output`, it writes
-   `target/<identifier>-<version>.xpk`.
+   The builder runs the project toolchain and copies the executable directly
+   into `executables/` in the bundle. It adds any declared launcher shortcuts
+   to the file inventory and generates and signs the runtime manifest.
+   The builder verifies the package and writes `target/Weather.xpk`.
+   If you omit `--output`, it writes `target/<identifier>-<version>.xpk`.
 
 3. In the same shell, verify the archive with the corresponding public key.
 
@@ -40,9 +42,9 @@ signing key. Copy the archive to the device and run
 `package install <archive> --allow-untrusted` in Xila. The installer still
 checks the file hashes.
 
-The on-device installer accepts WebAssembly and compatible native archives.
-A native archive must match the target and Xila binary interface of the
-device. To launch a native executable, the runtime must register a
+The on-device installer accepts `wasm32-wasip1` and compatible native
+archives. A native archive must be compatible with the device's target and
+Xila binary interface. To launch a native executable, the runtime must register a
 [native loader](/explanation/architecture/libraries/abi/#loading-native-executables).
 
 If you already have a compiled executable and a prepared bundle source
