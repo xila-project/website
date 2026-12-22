@@ -27,6 +27,7 @@ export const links = {
   "/how-to/integrate-host/": "puzzle",
   "/how-to/build-native/": "add-document",
   "/how-to/build-guest/": "add-document",
+  "/how-to/build-on-github/": "add-document",
   "/how-to/add-shortcut/": "star",
   "/how-to/run-guest/": "mobile-android",
   "/how-to/package-application/": "padlock",
@@ -121,7 +122,11 @@ export const sharedIcons = {
   },
   "add-document": {
     subject: "building applications",
-    hrefs: ["/how-to/build-guest/", "/how-to/build-native/"],
+    hrefs: [
+      "/how-to/build-guest/",
+      "/how-to/build-native/",
+      "/how-to/build-on-github/",
+    ],
   },
   puzzle: {
     subject: "host integration",
