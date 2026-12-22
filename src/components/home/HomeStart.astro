@@ -93,9 +93,9 @@ const routes: Route[] = [
     id: "package",
     tab: "Package",
     title: "Install Clock from the registry",
-    text: "Use the Xila shell with a network connection and sudo access. No board has run an install from the live registry yet.",
-    action: "Read the installer guide",
-    href: "https://github.com/xila-project/applications/tree/main/executables/package",
+    text: "Use a Xila shell with verified HTTPS and sudo access. Among board images, only the WT32-SC01 Plus development build includes verified HTTPS. Registry installation and updates still need a hardware test.",
+    action: "Check registry installation on boards",
+    href: "/reference/supported-hardware/#registry-installation-on-boards",
     commands: ["package list", "sudo package install dev.xila.clock"],
   },
 ];

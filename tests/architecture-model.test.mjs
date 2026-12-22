@@ -157,17 +157,15 @@ test("every Cargo feature exists in its package", () => {
   }
 });
 
-test("a status is coming soon, and a flow names the part", () => {
-  for (const item of [...model.nodes, ...model.flows]) {
-    if (item.status === undefined) continue;
-    assert.equal(item.status, "coming soon", item.id);
+test("a node status is coming soon, and a flow status links to its test record", () => {
+  for (const node of model.nodes) {
+    if (node.status === undefined) continue;
+    assert.equal(node.status, "coming soon", node.id);
   }
   for (const flow of model.flows) {
-    assert.equal(
-      Boolean(flow.statusSubject),
-      Boolean(flow.status),
-      `${flow.id}: statusSubject`,
-    );
+    if (flow.status === undefined) continue;
+    assert.equal(flow.status, "hardware tests pending", flow.id);
+    assert.ok(flow.statusSubject && flow.statusHref, flow.id);
   }
 });
 

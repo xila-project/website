@@ -81,6 +81,8 @@ A repository install verifies the signed root and index metadata, the entry and 
 
 ## Limits
 
+Installation by name needs verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. [Registry installation and updates still need a hardware test](/reference/supported-hardware/#registry-installation-on-boards).
+
 The installer stages files before moving the verified bundle into place, as a crash-consistent transaction with a journal. The Wasm runtime verifies installed package executables against the installed manifest before compiling them. It does not verify a signature at launch, so protect installed files from unprivileged writes.
 
 ## API reference

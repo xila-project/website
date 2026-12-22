@@ -166,8 +166,8 @@ const chipGroups = [
   <div class="home-wrap spread">
     <div>
       <h2 id="keys">Update an application <strong>without reflashing.</strong></h2>
-      <p>Two panels of the same model can share one firmware image. On panels with Wi-Fi, install the Dashboard and Home Assistant packages. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to start one in Dashboard and the other in Home Assistant.</p>
-      <p>On a board with the package installer, copy the new <code>.xpk</code> file to the device. Upgrade offline with the trusted publisher key you used at installation.</p>
+      <p>Two panels of the same model can share one firmware image. For example, plan one panel for Dashboard and one for Home Assistant. Both applications need network access. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to choose what each panel starts.</p>
+      <p>Use firmware with the package installer and a way to copy the new <code>.xpk</code> file. Use <a href="/tutorials/first-application/#install-and-run-the-application"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus. Upgrade offline with the trusted publisher key you used at installation.</p>
       <p>The installer replaces the bundle and keeps user files. After a power loss, <code>sudo package recover</code> uses the journal to finish or undo the update.</p>
     </div>
     <div>
@@ -176,7 +176,7 @@ const chipGroups = [
         <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
       </div>
       <p>Xila checks the signature and the hash of each file before it replaces the application. A new package key needs a record signed by the previous key.</p>
-      <p>Xila on Linux installs by name from the registry. <span class="home-tag">Registry installation on boards coming soon</span> <a href="https://github.com/xila-project/platforms/issues/186">Follow verified HTTPS for boards</a>.</p>
+      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry installation and updates still need a hardware test</a>.</p>
       <a class="home-line" href="/explanation/package-management/">See how the signing keys work <Arrow /></a>
     </div>
   </div>

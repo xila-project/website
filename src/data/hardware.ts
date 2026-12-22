@@ -258,15 +258,17 @@ export const BOARD_FEATURES: Record<string, BoardFeatures> = {
  * The values come from the Platforms board READMEs and Supported hardware.
  * BOARD_FEATURES holds the features of the default build. `status` distinguishes
  * hardware tests, emulator runs and builds. `comingSoon` lists capabilities that
- * are unavailable, with the Platforms issue that tracks each one.
- * Issue 186 tracks the trust store key of
- * the verified HTTPS client of the WT32-SC01 Plus: without the key, the
- * default build has no TLS code.
+ * are unavailable or wait for a hardware test, with the Platforms issue that
+ * tracks each one. Only the development build of the WT32-SC01 Plus includes
+ * verified HTTPS: without the trust store key, the default build has no TLS
+ * code.
  */
 export interface ComingSoon {
   name: string;
   /** The tracking issue in Platforms. */
   issue: number;
+  /** Replaces "coming soon" when a published build includes the capability. */
+  state?: string;
 }
 
 export interface BoardProfile {
@@ -296,7 +298,13 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "2 MiB PSRAM",
     console: "480 × 320 touch screen",
     extras: ["microSD card", "Serial console and shell", "GPIO"],
-    comingSoon: [{ name: "Verified HTTPS", issue: 186 }],
+    comingSoon: [
+      {
+        name: "Verified HTTPS",
+        issue: 186,
+        state: "in the development build, hardware test pending",
+      },
+    ],
   },
   "nano-33-ble": {
     status: "Tested on hardware",

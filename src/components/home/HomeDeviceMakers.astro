@@ -46,8 +46,8 @@ const status = [
     label: "Experimental",
     items: [
       {
-        text: "Installs from the live registry over HTTPS, with the checks of the root key, the repository key and the registry entry. The code exists, but no board has run one: Supported hardware records no Wi-Fi traffic. A local archive without `--public-key` also needs a network connection to reach its registry entry.",
-        source: issue("Applications", 516),
+        text: "As of 22 December 2026, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation on a board. Registry installation and updates still need a hardware test.",
+        source: { label: "Registry installation on boards", href: "/reference/supported-hardware/#registry-installation-on-boards" },
       },
       {
         text: "Hybrid signature checks on the WT32-SC01 Plus. They are on by default but not measured on the board, and their stack frame is above the frame limit of the board.",
@@ -58,10 +58,6 @@ const status = [
   {
     label: "Planned",
     items: [
-      {
-        text: "Verification of HTTPS server certificates on the boards.",
-        source: issue("Platforms", 186),
-      },
       {
         text: "Published RAM and flash measurements for each target, among them the ESP32-S3.",
         source: issue("Workspace", 20),
