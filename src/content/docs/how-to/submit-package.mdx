@@ -68,10 +68,10 @@ This guide shows how to submit a released package to the registry. For a worked 
 
    Published entries and rotations cannot be modified or deleted. Submit a new version instead. The `tools/check_immutable.sh` check enforces this.
 
-5. To rotate the package key, generate the new key pair and create the rotation record signed with the previous key:
+5. To rotate the package key, generate a new hybrid key pair. Create the rotation record with the previous private seed.
 
    ```sh
-   xila-package key generate ./weather-2026.seed ./weather-2026.pub
+   xila-package key generate --suite ed25519+slh-dsa-sha2-128s ./weather-2026.seed ./weather-2026.pub
    xila-package registry rotate dev.xila.weather 2 ./weather.seed ./weather-2026.pub rotations/dev/xila/weather/2.json
    ```
 

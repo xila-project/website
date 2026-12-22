@@ -42,7 +42,9 @@ archive -> device: downloaded
 
 </div>
 
-The desktop tool builds the bundle and signs its manifest with the package key, then archives it as a package. A registry entry (format 5) is generated from the package, never written by hand. The entry pins the archive URL, SHA-256 and size. It copies the display metadata from the signed manifest. It also pins the package key and its generation, which must sign the archive. The key carries its suite, for example `ed25519+slh-dsa-sha2-128s`, a hybrid post-quantum suite. The official registry accepts only hybrid package keys. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
+The desktop tool builds the bundle and signs its manifest with the package key. It then writes the manifest, detached signature and payload files to the archive. See the [package format](/reference/package-format/) for the manifest and signature formats.
+
+The desktop tool generates the format 5 registry entry from the signed package. The entry pins the archive URL, SHA-256 and size. It copies the catalog metadata from the signed manifest. It also pins the key that must sign the manifest and records the key generation. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
 
 The following diagram shows the trust chain for a repository install.
 
@@ -71,7 +73,7 @@ signature -> hashes: covers
 
 The [registry procedure](https://github.com/xila-project/registry#root-key) calls for offline storage of the private root key. The official registry uses [interim root and repository keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. The root key signs only `root.json`, which lists the allowed repository keys. Devices pin the root public key (`root.pub`). The repository key signs `index.json` and every registry entry. It is a delegate of the root key, so a new `root.json` replaces it without a firmware update. The [`root.json` of the official registry](https://github.com/xila-project/registry/blob/main/root.json) sets the policy `hybrid-required` for the root, repository and package keys. Each of these signatures needs a valid Ed25519 part and a valid SLH-DSA part. The entry pins the archive URL, digest and size, and the one package key and generation that must sign the archive. The package key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records, in order: root key, repository key, registry entry, package key, package signature, then file hashes.
 
-Key changes use signed rotation records (`rotations/<identifier>/<generation>.json` with a detached signature). A rotation binds the package identifier, the next generation and both keys, and carries the previous key's signature. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time.
+Key changes use signed rotation records. For example, generation 2 of `dev.xila.weather` uses `rotations/dev/xila/weather/2.json` and its detached signature. A rotation binds the package identifier, the next generation and both keys. The previous key signs the record. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time.
 
 ## Design choices and trade-offs
 

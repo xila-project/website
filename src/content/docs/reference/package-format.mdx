@@ -6,39 +6,43 @@ description: "Look up the Xila package archive, manifest, signatures and limits.
 
 import CodeReference from "@/components/CodeReference.astro";
 
-The experimental package format describes the `.xpk` archive and its signed inventory. The source of truth is the <CodeReference repo="package_manager" path="crates/manifest/src/lib.rs">manifest implementation</CodeReference> and its <CodeReference repo="package_manager" path="schemas/package-manifest.schema.json">JSON schema</CodeReference>.
+A Xila package (`.xpk`) contains a generated manifest and the payload files it lists. The <CodeReference repo="package_manager" path="crates/manifest/src/lib.rs">manifest implementation</CodeReference> and its <CodeReference repo="package_manager" path="schemas/package-manifest.schema.json">JSON schema</CodeReference> define the experimental format.
 
 ## Archive
 
-The writer produces an uncompressed USTAR archive of ordinary files. `.xila/manifest.json` comes first. When the package is signed, `.xila/manifest.sig` follows. Payload files come last, in manifest order. The writer uses zero timestamps, zero owner IDs, and mode `0644`. The signature is 64 raw Ed25519 bytes. Unsigned packages omit the signature.
+The <CodeReference repo="package_manager" path="crates/writer/src/lib.rs">archive writer</CodeReference> produces an uncompressed USTAR archive of regular files. `.xila/manifest.json` comes first. Signed packages put `.xila/manifest.sig` second. Payload files follow in manifest order. The writer sets timestamps and owner and group identifiers to zero and uses mode `0644`.
+
+Put executables directly in `executables/`, for example `executables/calculator.wasm`. Launcher shortcuts are optional payload files at `shortcuts/<name>.json`. The signed inventory covers them like any other payload file. The <CodeReference repo="applications" path="schemas/shell-shortcut.schema.json">shortcut schema</CodeReference> defines their fields. A shortcut can refer to a file in the bundle with a path such as `@bundle/executables/calculator.wasm`.
 
 ## Manifest
 
-| Field                       | Meaning                                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------------------- |
-| `$schema`                   | Optional editor schema URL.                                                                   |
-| `format_version`            | Format version, `2`.                                                                          |
-| `name`, `version`, `target` | Reverse-DNS package name, version and target. The name has at least three components.         |
-| `xila_version`              | Minimum Xila release as `major.minor`.                                                        |
-| `capabilities`              | Requested capability strings.                                                                 |
-| `files`                     | Ordered inventory of `path`, `size` and lowercase hexadecimal `sha256`.                       |
-| `application`               | Required. Null or an object with `entrypoint`, `display_name`, `icon` and `show_in_launcher`. |
-| `metadata`                  | Optional. Null or an object with `summary`, `license`, `source` and optional `homepage`.      |
+| Field            | Meaning                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `$schema`        | Optional schema URL for editors.                                                                               |
+| `format_version` | Manifest format version, `4`.                                                                                  |
+| `name`           | Reverse-DNS package identifier with at least three lowercase components.                                       |
+| `version`        | Package version.                                                                                               |
+| `target`         | Rust target triple, for example `wasm32-wasip1`.                                                               |
+| `xila_version`   | Minimum compatible Xila release as `major.minor`.                                                              |
+| `capabilities`   | Requested capabilities. The installer requires an empty list.                                                  |
+| `files`          | Ordered inventory of `path`, byte `size` and lowercase hexadecimal `sha256`.                                   |
+| `metadata`       | Optional catalog metadata with `summary`, `license` and `source`. It can also contain `homepage` and `author`. |
 
-Legacy two-component `xila.<name>` names stay valid until Xila's own packages migrate. The installer rejects a package when `xila_version` is not compatible with the running Xila release. Before Xila 1.0, the major and minor versions must be equal. From Xila 1.0, the major versions must be equal and the running minor version must be at least the declared one. Patch versions are ignored.
-
-A bundle-local entrypoint and a nonempty icon must name files in the inventory. A system entrypoint can instead refer to an existing executable under `/system/executables/` or `/applications/executables/`.
+The installer compares `xila_version` with the running Xila release. The major versions must match. Before Xila 1.0, the minor versions must also match. From Xila 1.0, the running minor version must be at least the declared one. The installer ignores patch versions.
 
 ## Signature
 
-The developer signs the exact stored manifest bytes with Ed25519. The signed message is the ASCII domain `XILA-PACKAGE-MANIFEST-V1`, one zero byte, the manifest byte length as a little-endian 32-bit integer, and the manifest bytes. SHA-256 digests cover the payload bytes. See the <CodeReference repo="package_manager" path="crates/bundle/src/lib.rs">bundle implementation</CodeReference> and <CodeReference repo="package_manager" path="crates/reader/src/stream.rs">streaming reader</CodeReference>.
+The detached signature starts with a suite byte that identifies the signature algorithms. The package manager implements `ed25519`, `slh-dsa-sha2-128s` and the hybrid `ed25519+slh-dsa-sha2-128s`. A hybrid stores the Ed25519 part first and requires both parts to verify the same message. The official registry requires the hybrid suite for package signatures.
+
+The signature covers the exact stored manifest bytes in canonical JSON. The signed message includes a manifest-specific domain, the tagged public key and the manifest length. The reader checks each payload file against its size and SHA-256 digest in the inventory. See the <CodeReference repo="package_manager" path="documentation/signed-data.md">signed-data reference</CodeReference> for the exact message bytes, suite identifiers and encodings.
 
 ## Limits
 
-- A manifest is at most 65,536 bytes. It lists at most 128 files and 256 MiB of total payload.
+- A manifest is at most 65,536 bytes. It lists 1 to 128 files and at most 256 MiB of total payload.
 - Paths are relative and at most 200 bytes long. They cannot contain empty, `.`, or `..` segments, backslashes, control characters, or the reserved `.xila/` prefix. The USTAR writer has a stricter 99-byte ASCII path limit.
+- A launcher shortcut is at most 2,048 bytes.
 - Names are at most 96 bytes. Versions and targets are at most 64 bytes. There are at most 32 capabilities, each at most 64 bytes.
-- The streaming reader consumes 512-byte TAR blocks. It retains bounded manifest data while processing payloads.
+- The <CodeReference repo="package_manager" path="crates/reader/src/stream.rs">streaming reader</CodeReference> consumes 512-byte TAR blocks and retains the manifest while processing payloads.
 
 ## Related
 
