@@ -69,6 +69,7 @@ const sidebar = [
             "/how-to/setup-development/",
           ),
           page("Integrate Xila into a host", "/how-to/integrate-host/"),
+          page("Write a device driver", "/how-to/write-device-driver/"),
           page("Contribute a Core change", "/how-to/contribute-core/"),
           page("Write or update documentation", "/how-to/write-documentation/"),
         ],

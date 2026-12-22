@@ -39,7 +39,7 @@ Character devices in the audio subsystem respond to typed control commands prefi
 - `START` (6): Start or resume audio playback.
 - `STOP` (7): Pause playback and preserve queued frames.
 
-Each command expects an exact payload size and alignment. Otherwise the driver returns `Error::InvalidParameter`.
+Each command expects an exact payload size and alignment. Otherwise the driver returns `Kind::InvalidArgument`.
 
 ### Single-device playback buffer
 
@@ -109,7 +109,7 @@ Applications write PCM frames into their stream buffers. The `AudioSystem` mixer
 
 - Supported channel counts are restricted to 1 through 8.
 - The software mixer operates at a fixed internal format of 48 kHz stereo interleaved F32.
-- Cloning an open file context for `/devices/audio/playback` is unsupported (`Error::UnsupportedOperation`).
+- Cloning an open file context for `/devices/audio/playback` is unsupported (`Kind::Unsupported`).
 
 ## API reference
 

@@ -1,0 +1,250 @@
+---
+title: "Write a device driver"
+docType: how-to
+description: "Write a character device that receives data from an interrupt, wakes the waiting task, and appears in the virtual file system."
+---
+
+import CodeReference from "@/components/CodeReference.astro";
+import Api from "@/components/Api.astro";
+
+This guide shows how to write a character device for a board. The example receives bytes from a serial port. An interrupt signals the bytes, a waker resumes the task that reads, and a mount gives the device a path.
+
+The code is a shortened version of the serial console of the STM32F746G-DISCO board. It keeps only the input. The complete code is in the [console driver](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/drivers/stmicroelectronics/src/console.rs), the [board setup](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/stm32f746g-discovery/src/board.rs#L136-L151) and the [firmware](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/stm32f746g-discovery/src/firmware.rs#L160-L210) of Platforms.
+
+## Before you begin
+
+- Set up the [development environment](/how-to/setup-development/) and get the Platforms repository.
+- Read the [polling contract](/explanation/architecture/libraries/file_system/#polling-contract). A driver must obey it.
+- Make sure that the hardware library of your chip supports the peripheral. This example uses `embassy-stm32`.
+- If Core already has a [controller trait for the peripheral](/explanation/architecture/libraries/peripherals/), such as GPIO or UART, implement that trait instead. Core then supplies the device.
+
+The following diagram shows the path of a byte from the port to the task that reads.
+
+<div className="diagram">
+
+```d2 title="Path of a received byte from the interrupt to the reader"
+direction: down
+
+interrupt: "USART1 interrupt\n(embassy-stm32)" { class: hardware }
+task: "receive_bytes task" { class: component }
+queue: "Input queue and wakers\n(critical section)" { class: stored }
+device: "StandardInputDevice::read" { class: component }
+reader: "Task that reads\n/devices/standard_io/input" { class: io }
+
+interrupt -> task: wakes
+task -> queue: adds bytes
+queue -> reader: wakes
+reader -> device: polls
+device -> queue: takes bytes
+```
+
+</div>
+
+## Steps
+
+### Write the device
+
+1. In the driver crate, create a module for the device and declare it in `lib.rs`. Put the queue and the wakers of the readers behind one critical section:
+
+   ```rust title="drivers/stmicroelectronics/src/serial_input.rs"
+   use core::{
+       cell::RefCell,
+       task::{Context, Poll},
+   };
+
+   use critical_section::Mutex;
+   use drivers_shared::devices::terminal::RingBuffer;
+   use embassy_sync::waitqueue::MultiWakerRegistration;
+   use embedded_io_async::Read;
+   use file_system::{DirectBaseOperations, DirectCharacterDevice, MountOperations, Operation, Size};
+   use io_error::{Kind, Result};
+
+   const INPUT_CAPACITY: usize = 128;
+   const TRANSFER_SIZE: usize = 32;
+   /// Tasks that can wait on one queue at the same time.
+   const WAITERS: usize = 4;
+
+   struct InputState {
+       queue: RingBuffer<INPUT_CAPACITY>,
+       readers: MultiWakerRegistration<WAITERS>,
+   }
+
+   static INPUT: Mutex<RefCell<InputState>> = Mutex::new(RefCell::new(InputState {
+       queue: RingBuffer::new(),
+       readers: MultiWakerRegistration::new(),
+   }));
+
+   fn with_input<T>(function: impl FnOnce(&mut InputState) -> T) -> T {
+       critical_section::with(|section| function(&mut INPUT.borrow(section).borrow_mut()))
+   }
+   ```
+
+   The queue has a fixed capacity, so the driver allocates no memory for a byte. The critical section [masks interrupts](/explanation/architecture/), so keep the work in `with_input` short.
+
+2. In the same file, implement the operations and the two device traits:
+
+   ```rust title="drivers/stmicroelectronics/src/serial_input.rs"
+   /// Raw standard input from the serial port.
+   #[derive(Clone, Copy, Default)]
+   pub struct StandardInputDevice;
+
+   impl DirectBaseOperations for StandardInputDevice {
+       fn read(&self, context: &mut Context<'_>, buffer: &mut [u8], _: Size) -> Poll<Result<usize>> {
+           if buffer.is_empty() {
+               return Poll::Ready(Ok(0));
+           }
+           with_input(|input| {
+               if input.queue.is_empty() {
+                   input.readers.register(context.waker());
+                   return Poll::Pending;
+               }
+               Poll::Ready(Ok(input.queue.pop_slice(buffer)))
+           })
+       }
+
+       fn write(&self, _: &mut Context<'_>, _: &[u8], _: Size) -> Poll<Result<usize>> {
+           Poll::Ready(Err(Kind::Unsupported))
+       }
+
+       fn cancel_operation(&self, operation: Operation) {
+           if operation == Operation::Read {
+               with_input(|input| input.readers.wake());
+           }
+       }
+   }
+
+   impl MountOperations for StandardInputDevice {}
+   impl DirectCharacterDevice for StandardInputDevice {}
+   ```
+
+   `read` checks the queue and registers the waker in the same critical section. A byte cannot arrive between the two. `cancel_operation` wakes all readers, because the registration does not identify one of them. A reader that still waits registers again.
+
+3. In the same file, write the task that moves the received bytes to the queue and wakes the readers:
+
+   ```rust title="drivers/stmicroelectronics/src/serial_input.rs"
+   pub async fn receive_bytes(mut receive: impl Read) -> ! {
+       let mut buffer = [0; TRANSFER_SIZE];
+       loop {
+           // A framing, noise or overrun error loses bytes. The port continues.
+           let Ok(count) = receive.read(&mut buffer).await else {
+               continue;
+           };
+           with_input(|input| {
+               // Keep the queued bytes and drop the new bytes that do not fit.
+               if input.queue.push_slice(&buffer[..count]) != 0 {
+                   input.readers.wake();
+               }
+           });
+       }
+   }
+   ```
+
+:::note[Wake outside the lock in a new driver]
+This driver calls `wake` in the critical section. The contract asks a driver to wake outside its locks. For a device with an opening context, use <Api path="file_system::WaitQueue" /> with one <Api path="file_system::Waiter" /> in each context. Its `wake_all` method takes the wakers in a critical section and wakes them after it.
+:::
+
+### Connect the interrupt and mount the device
+
+The example uses the port and the path of the existing console, so it replaces that console. For your driver, use a different peripheral and path. A firmware image can bind each interrupt only once.
+
+4. In the firmware of the board, bind the interrupt of the peripheral to the handler of the hardware library:
+
+   ```rust title="examples/boards/stm32f746g-discovery/src/firmware.rs"
+   extern crate alloc;
+
+   use alloc::{boxed::Box, vec};
+
+   use drivers_stmicroelectronics::serial_input::{StandardInputDevice, receive_bytes};
+   use embassy_stm32::{
+       bind_interrupts, peripherals,
+       usart::{self, BufferedUart},
+   };
+   use xila::{
+       task,
+       virtual_file_system::{VirtualFileSystem, mount_static},
+   };
+
+   bind_interrupts!(struct Interrupts {
+       USART1 => usart::BufferedInterruptHandler<peripherals::USART1>;
+   });
+   ```
+
+   The handler moves the bytes from the port to the buffer of `BufferedUart` and wakes the `receive_bytes` task. If you write your own handler, only store the data and wake the task. Do the other work in the task.
+
+5. In the startup task of the firmware, configure the port and start the `receive_bytes` task:
+
+   ```rust title="examples/boards/stm32f746g-discovery/src/firmware.rs"
+   let mut configuration = usart::Config::default();
+   configuration.baudrate = 115_200;
+   // Wake the reader at each byte: a person types at the console.
+   configuration.eager_reads = Some(1);
+   let console = BufferedUart::new(
+       peripherals.USART1,
+       peripherals.PB7,
+       peripherals.PA9,
+       Box::leak(vec![0; 32].into_boxed_slice()),
+       Box::leak(vec![0; 128].into_boxed_slice()),
+       Interrupts,
+       configuration,
+   )
+   .expect("Invalid console configuration");
+
+   let (_transmit, receive) = console.split();
+   task_manager
+       .spawn(task, "Console", None, async move |_| {
+           receive_bytes(receive).await
+       })
+       .await
+       .expect("Failed to spawn the console");
+   ```
+
+6. After the initialization of the virtual file system, mount the device:
+
+   ```rust title="examples/boards/stm32f746g-discovery/src/firmware.rs"
+   mount_static!(
+       virtual_file_system,
+       task,
+       &[(
+           &"/devices/standard_io/input",
+           CharacterDevice,
+           StandardInputDevice
+       )]
+   )
+   .await
+   .expect("Failed to mount the devices");
+   ```
+
+   `mount_static!` gives read and write access to [all users](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/libraries/file_system/src/fundamentals/permission.rs#L191-L196). For a device that only some users can access, call `mount_static_with_permissions` of <Api path="virtual_file_system::VirtualFileSystem" />.
+
+The console of the board mounts a <CodeReference repo="platforms" path="drivers/shared/src/devices/terminal/device.rs">`TerminalInputDevice`</CodeReference> around this device, which adds line editing and echo.
+
+## Verify the result
+
+1. Write a host test that polls the device without hardware. Poll `read` on the empty queue and check that it returns `Poll::Pending`. Then receive bytes and check that the waker ran and that `read` returns them. The [test of the console](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/drivers/stmicroelectronics/src/console.rs#L278) replaces the port with a structure in memory.
+
+2. In the Platforms repository root, run the driver tests and build the firmware in a host shell:
+
+   ```sh
+   mise run test:drivers
+   mise run build:stm32f746g-discovery
+   ```
+
+   Both commands exit successfully.
+
+3. Install the firmware on the board, log in, and list the directory of the device in the Xila shell:
+
+   ```sh title="Xila shell"
+   ls /devices/standard_io
+   ```
+
+   For this example, the output contains `input`.
+
+The tests and the build do not check the timing of the interrupt on hardware.
+
+## Related
+
+- [File system](/explanation/architecture/libraries/file_system/): device traits and the polling contract.
+- [Virtual file system](/explanation/architecture/subsystems/virtual_file_system/): paths, mounts and permissions.
+- [Peripherals](/explanation/architecture/libraries/peripherals/): controller traits with a device in Core.
+- [Device](/explanation/architecture/libraries/device/): typed control commands.
+- [Drivers](/explanation/architecture/drivers/): the driver crates of Core and Platforms.

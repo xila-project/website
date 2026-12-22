@@ -25,6 +25,7 @@ export const links = {
   "/how-to/control-gpio-pins/": "analytics",
   "/how-to/setup-development/": "laptop",
   "/how-to/integrate-host/": "puzzle",
+  "/how-to/write-device-driver/": "list-format",
   "/how-to/build-native/": "add-document",
   "/how-to/build-guest/": "add-document",
   "/how-to/build-on-github/": "add-document",
@@ -172,6 +173,7 @@ export const sharedIcons = {
   "list-format": {
     subject: "hardware",
     hrefs: [
+      "/how-to/write-device-driver/",
       "/reference/supported-hardware/",
       "/explanation/architecture/drivers/",
     ],
