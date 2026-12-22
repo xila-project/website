@@ -8,7 +8,9 @@ import {
   BOARD_FEATURES,
   BOARD_PROFILES,
   TESTED_BOARDS,
+  applicationLimit,
   boardFeatureNames,
+  receivesPackages,
 } from "../src/data/hardware.ts";
 
 import { BOARDS } from "../scripts/board-release.mjs";
@@ -16,9 +18,9 @@ import {
   CHIPS,
   architectureOfTarget,
   boardsOfDevice,
+  defaultBoard,
   devicesOfManifest,
   findBoard,
-  firstAvailableBoard,
   listBoards,
   targetTree,
   usbKey,
@@ -86,13 +88,51 @@ test("marks the boards without staged files as not available", () => {
   // A release that holds one board makes only that board available.
   const partial = targetTree(["wt32-sc01"]);
   assert.equal(partial[2].available, false);
-  assert.equal(firstAvailableBoard(partial), "wt32-sc01");
+  assert.equal(defaultBoard(partial), "wt32-sc01");
   // Staged files of a board without release settings change nothing.
   assert.equal(
     targetTree(["raspberry-pi-pico-2-w"])[2].chips[1].boards[0].available,
     false,
   );
-  assert.equal(firstAvailableBoard(targetTree([])), undefined);
+  assert.equal(defaultBoard(targetTree([])), undefined);
+});
+
+test("selects a tested board with Wi-Fi that can receive a package first", () => {
+  const board = defaultBoard(targetTree(RELEASED));
+  assert.equal(board, "wt32-sc01-plus");
+  assert.equal(
+    listBoards().filter((entry) => entry.recommended).length,
+    1,
+    "one recommended board",
+  );
+  assert.equal(BOARD_PROFILES[board].status, "Tested on hardware");
+  assert.ok(BOARD_FEATURES[board].wifi);
+  assert.ok(receivesPackages(board));
+});
+
+test("promises package installation only for an image that can receive a package", () => {
+  for (const { identifier } of listBoards()) {
+    const names = boardFeatureNames(identifier);
+    const receives = receivesPackages(identifier);
+    assert.equal(
+      names.includes("Offline package install"),
+      BOARD_FEATURES[identifier].packageInstaller && receives,
+      identifier,
+    );
+    assert.equal(applicationLimit(identifier) === undefined, receives);
+    // Each installer that no package can reach names its tracking issue.
+    assert.equal(
+      BOARD_PROFILES[identifier].comingSoon.some(
+        (entry) => entry.name === "Package transfer",
+      ),
+      BOARD_FEATURES[identifier].packageInstaller && !receives,
+      `${identifier}: Package transfer in comingSoon`,
+    );
+  }
+  for (const board of GENERIC_BOARDS) {
+    assert.match(applicationLimit(board), /^This image has a shell only\./);
+    assert.ok(!boardFeatureNames(board).includes("WebAssembly applications"));
+  }
 });
 
 test("takes the boards with release files from the target list", () => {

@@ -25,6 +25,9 @@ const architecture = ARCHITECTURES.find(
     <code>{chip.rustTarget}</code>
     <ul class="summary-features" role="list">
       {boardFeatureNames(board).map((name) => <li>{name}</li>)}
+      {profile.comingSoon.map(({ name, state }) => (
+        <li class="soon">{name} {state ?? "coming soon"}</li>
+      ))}
     </ul>
     <p class="summary-more">
       {profile.flash} flash{profile.memory && `, ${profile.memory}`}.{" "}
@@ -44,6 +47,7 @@ const architecture = ARCHITECTURES.find(
   .summary code { padding: 0; background: none; color: var(--muted-foreground); font-size: 0.75rem; overflow-wrap: anywhere; }
   .summary-features { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
   .summary-features li { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
+  .summary-features .soon { border-style: dashed; color: var(--muted-foreground); }
   .summary-more { color: var(--muted-foreground); font-size: var(--xila-text-label); }
   .summary-more a { color: var(--foreground); text-underline-offset: 0.2em; }
   @container (min-width: 30rem) { .summary { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); } }

@@ -13,6 +13,8 @@ import {
   SERIAL_EXCERPT,
   STRESS_TESTS,
   TESTED_FIRMWARE,
+  receivesPackages,
+  shipsApplications,
 } from "@/data/hardware";
 
 export const commit = TESTED_FIRMWARE.commit.slice(0, 7);
@@ -29,6 +31,15 @@ export const waitsFor = (capability) =>
   boards.filter((board) =>
     board.comingSoon.some((entry) => entry.name === capability),
   );
+export const withoutPackages = boards.filter(
+  (board) =>
+    board.release &&
+    board.packageInstaller &&
+    !receivesPackages(board.identifier),
+);
+export const withoutApplications = withoutPackages.filter(
+  (board) => !shipsApplications(board.identifier),
+);
 export const choices = [true, false].flatMap((webAssembly) =>
   [true, false].flatMap((screen) =>
     [true, false].flatMap((tested) => {
@@ -64,15 +75,22 @@ The list shows what the default firmware of each board gives you. A screen is on
   ))}
 </ul>
 
-{waitsFor("Package transfer").length > 0 && (
+{withoutPackages.length > 0 && (
 
   <p>
-    The release images of these boards include no application and cannot receive
-    a package yet: {names(waitsFor("Package transfer"))} (
-    <a href="https://github.com/xila-project/platforms/issues/617">
-      Platforms issue 617
-    </a>
-    ).
+    The release images of these boards cannot receive a package yet:{" "}
+    {names(withoutPackages)}. They have no verified HTTPS, no console file
+    transfer and no microSD card. See Platforms issues{" "}
+    <a href="https://github.com/xila-project/platforms/issues/617">617</a> and{" "}
+    <a href="https://github.com/xila-project/platforms/issues/637">637</a>.
+  </p>
+)}
+
+{withoutApplications.length > 0 && (
+
+  <p>
+    These images also include no application, so they give you a shell only:{" "}
+    {names(withoutApplications)}.
   </p>
 )}
 

@@ -31,6 +31,7 @@ import {
   TESTED_BOARDS,
   boardFeatureNames,
   hardwareResult,
+  receivesPackages,
 } from "../data/hardware";
 
 // The page title is the heading of the page for assistive technology. The
@@ -92,6 +93,13 @@ const groups = [
   },
 ];
 
+// Which board fits which project (maker review, website#374). The facts come
+// from Supported hardware and from the release data of the flasher images.
+const WIFI_RECORD = "/reference/supported-hardware/#registry-installation-on-boards";
+const genericCannotReceive = boards
+  .filter((board) => board.generic)
+  .every((board) => !receivesPackages(board.identifier));
+
 const specifications = (board: (typeof boards)[number]) =>
   [
     ["Chip", `${board.chipName}, ${board.architectureName}`],
@@ -143,7 +151,7 @@ const portFacts = [
         <span class="home-tag">RISC-V board tests coming soon</span>
       </p>
       <p class="hardware-actions hardware-enter">
-        <a class="home-button" href="#boards">See the boards</a>
+        <a class="home-button" href="#choose-a-board">Choose a board</a>
         <a class="home-button secondary" href="/board-flasher/">
           Open the flasher
         </a>
@@ -191,6 +199,47 @@ const portFacts = [
           ))
         }
       </ul>
+    </div>
+  </section>
+
+  <section class="hardware-choice" id="choose-a-board" aria-labelledby="hardware-choice-title">
+    <div class="hardware-wrap">
+      <h2 id="hardware-choice-title">Which board do you need?</h2>
+      <dl class="hardware-port-facts hardware-choices">
+        <div>
+          <dt>A Home Assistant or Dashboard panel</dt>
+          <dd>
+            Use the <a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a>. Do not
+            use the WT32-SC01: it has no Wi-Fi in Xila. The Plus has no
+            recorded Wi-Fi traffic test, and{" "}
+            <a href={WIFI_RECORD}>registry installation still needs a hardware test</a>.
+          </dd>
+        </div>
+        <div>
+          <dt>A touch screen without a network</dt>
+          <dd>
+            Both the <a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a> and the{" "}
+            <a href="#board-wt32-sc01">WT32-SC01</a> start the graphical shell
+            and include applications.
+            {!receivesPackages("wt32-sc01") && " You cannot add applications to the WT32-SC01 image yet."}
+          </dd>
+        </div>
+        <div>
+          <dt>A shell and GPIO pins</dt>
+          <dd>
+            Use the <a href="#board-nano-33-ble">Arduino Nano 33 BLE</a>. It
+            runs no WebAssembly applications.
+          </dd>
+        </div>
+        <div>
+          <dt>A development board without a screen</dt>
+          <dd>
+            Use the generic image of its Espressif chip, if the board has a
+            UART port. Nobody has run a generic image on a real board yet.
+            {genericCannotReceive && " It has a shell only. You cannot add applications to it yet."}
+          </dd>
+        </div>
+      </dl>
     </div>
   </section>
 
@@ -504,6 +553,11 @@ const portFacts = [
   .hardware-port-facts dt { color: var(--foreground); font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
   .hardware-port-facts dd { margin: 0; color: var(--muted-foreground); font-size: var(--xila-text-small); line-height: 1.5; }
 
+  /* The choice of a board: four projects side by side. */
+  .hardware-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: clamp(28px, 3vw, 44px); }
+  .hardware-choices div { align-content: start; }
+  .hardware-choices a { color: var(--foreground); text-decoration: underline 1px var(--xila-signal); text-underline-offset: 4px; }
+
   /* Motion: the first screen enters once, and the cards, plates and chips react to the pointer. */
   @media (prefers-reduced-motion: no-preference) {
     .hardware-stage-board, .hardware-plate :global(svg) { transition: transform 400ms var(--xila-ease); }
@@ -520,7 +574,7 @@ const portFacts = [
   }
   @keyframes hardware-enter { from { opacity: 0; transform: translateY(12px); } }
 
-  @media (max-width: 1199px) { .hardware-cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1199px) { .hardware-choices, .hardware-cards[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 1023px) {
     .hardware-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hardware-first, .hardware-path-layout, .hardware-port-layout { grid-template-columns: minmax(0, 1fr); }
@@ -533,7 +587,7 @@ const portFacts = [
   @media (max-width: 899px) { .hardware-map { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
   @media (max-width: 719px) {
     .hardware-range { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .hardware-cards, .hardware-cards[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
+    .hardware-choices, .hardware-cards, .hardware-cards[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
     .hardware-actions .home-button { flex: 1 1 100%; }
   }
 </style>

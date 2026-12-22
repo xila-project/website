@@ -20,6 +20,8 @@
 // because the build stages the files of every board with `release`.
 // A board with `generic` is a headless image for any development board of its
 // chip. The flasher gives its own connection and first boot text to it.
+// The flasher selects the board with `recommended` first (decision record
+// 0053).
 // tests/board-targets.test.mjs compares this list with a Platforms checkout
 // in both directions: each value here must be in Platforms, and each board
 // directory of examples/boards and each board of the release matrix must be
@@ -67,6 +69,7 @@ export const CHIPS = [
         identifier: "wt32-sc01-plus",
         name: "WT32-SC01 Plus",
         package: "xila-board-wt32-sc01-plus",
+        recommended: true,
         release: { bootloader: true },
       },
       {
@@ -253,13 +256,20 @@ export function targetTree(stagedBoards = []) {
   });
 }
 
-/** The first available board of a tree, or undefined. */
-export function firstAvailableBoard(tree) {
-  for (const architecture of tree)
-    for (const chip of architecture.chips)
-      for (const board of chip.boards)
-        if (board.available) return board.identifier;
-  return undefined;
+/**
+ * The board that the flasher selects first: the recommended board, else the
+ * first available board of the tree, or undefined.
+ */
+export function defaultBoard(tree) {
+  const available = tree
+    .flatMap((architecture) =>
+      architecture.chips.flatMap((chip) => chip.boards),
+    )
+    .filter((board) => board.available);
+  const board =
+    available.find(({ identifier }) => findBoard(identifier).recommended) ??
+    available[0];
+  return board?.identifier;
 }
 
 /** The `vendor:product` key of a USB identity, in hexadecimal. */

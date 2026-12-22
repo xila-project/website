@@ -6,6 +6,7 @@ import { Aside } from "@astrojs/starlight/components";
 import BoardSummary from "./BoardSummary.astro";
 import { BOARDS, boardFileNames, getStagingDirectory, LOCAL_TAG, manifestFileName } from "../../scripts/board-release.mjs";
 import { findBoard } from "../../scripts/board-targets.mjs";
+import { BOARD_PROFILES, applicationLimit } from "../data/hardware";
 
 // The panel of one target of the flasher (BoardFlasherTool.astro): its card
 // and its two actions. The script of FlasherDevice.astro runs the actions.
@@ -29,6 +30,15 @@ const commandLine = description.generic
   : `build-the-firmware-${board}`;
 
 const bootloader = BOARDS[board]?.bootloader;
+
+// What the reader must know about the image before Install.
+const limit = applicationLimit(board);
+const untested = BOARD_PROFILES[board].status !== "Tested on hardware";
+
+// These boards connect through a USB-to-UART chip, which can need a driver.
+const bridge = description.generic || board === "wt32-sc01";
+const DRIVERS =
+  "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/establish-serial-connection.html";
 
 // The update manifest of the board says what Update firmware writes and
 // erases. An Espressif manifest names offsets, and the layout file names the
@@ -119,6 +129,20 @@ const titleId = `flasher-target-${board}`;
         <a href={boardFileUrl(layout, import.meta.env.BASE_URL)} download>Download the layout</a>
       </details>
     </div>
+    {(limit || untested) && (
+      <Aside type="note" title="Before you install">
+        {untested && (
+          <p><strong>Nobody has run this image on a real board yet.</strong></p>
+        )}
+        {limit && <p>{limit}</p>}
+        {board === "wt32-sc01" && (
+          <p>
+            A Dashboard or Home Assistant panel needs Wi-Fi, so it needs a{" "}
+            <a href="#wt32-sc01-plus">WT32-SC01 Plus</a>.
+          </p>
+        )}
+      </Aside>
+    )}
     {board === "nano-33-ble" && (
       <p class="flasher-note">
         The Arduino appears as a second USB device when it enters its
@@ -143,8 +167,7 @@ const titleId = `flasher-target-${board}`;
           The image needs at least 4 MiB of flash.
           {board === "esp32-s3-generic" && " Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported."}
           {board === "esp32-generic" && " It needs chip revision v1.0 or later."}
-          {board === "esp32-c3-generic" && " It needs chip revision v0.3 or later. An older chip accepts the installation, but Xila does not start."}{" "}
-          <span class="flasher-soon">Board test coming soon</span>
+          {board === "esp32-c3-generic" && " It needs chip revision v0.3 or later. An older chip accepts the installation, but Xila does not start."}
         </p>
       </div>
     )}
@@ -205,7 +228,16 @@ const titleId = `flasher-target-${board}`;
         <li>
           <strong>No port appears:</strong> use a USB data cable, connect the
           board directly to the computer and close other programs that use
-          the serial port.{board === "nano-33-ble" && " Double-tap the reset button to start the bootloader."}
+          the serial port.{board === "nano-33-ble" && " Double-tap the reset button to start the bootloader."}{" "}
+          On Windows, look for a COM port in Device Manager.
+          {bridge && (
+            <>
+              {" "}If there is none, install the driver of the USB-to-UART chip
+              of the board, for example CP210x or CH340.{" "}
+              <a href={DRIVERS}>Find the chip and its driver</a> in the
+              Espressif guide.
+            </>
+          )}
         </li>
         <li>
           <strong>The board does not start after an update:</strong> follow the{" "}
@@ -273,15 +305,6 @@ const titleId = `flasher-target-${board}`;
 
   .flasher-note p + p {
     margin-top: 0.5rem;
-  }
-
-  .flasher-soon {
-    padding: 0 0.375rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
-    color: var(--foreground);
-    font: 400 0.75rem / 1.5 var(--sl-font-mono);
-    white-space: nowrap;
   }
 
   .flasher-note strong,

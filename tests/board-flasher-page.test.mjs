@@ -8,6 +8,7 @@ import { fromHtml } from "hast-util-from-html";
 import { select } from "hast-util-select";
 import { toString } from "hast-util-to-string";
 
+import { applicationLimit } from "../src/data/hardware.ts";
 import { BOARDS } from "../scripts/board-release.mjs";
 import { CHIPS, findBoard, listBoards } from "../scripts/board-targets.mjs";
 import { releaseFixture } from "./helpers/board-release-fixture.mjs";
@@ -124,7 +125,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
   );
   for (const chip of CHIPS)
     assert.ok(html.includes(`>${chip.rustTarget}</code>`), chip.identifier);
-  assert.match(html, /value="wt32-sc01"[^>]*checked/);
+  assert.match(html, /value="wt32-sc01-plus"[^>]*checked/);
   // The boards without release files stay in the picker, tagged Coming soon
   // and disabled, without a panel.
   assert.equal(
@@ -215,8 +216,21 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     // A generic board needs its UART port, and has no test on a board.
     assert.equal(panel.includes("UART port"), Boolean(generic), board);
     assert.equal(
-      panel.includes("Board test coming soon"),
+      panel.includes("Nobody has run this image on a real board yet."),
       Boolean(generic),
+      board,
+    );
+    // The limits of the image come before its Install button.
+    const limit = applicationLimit(board);
+    if (limit)
+      assert.ok(
+        panel.indexOf(limit) > 0 &&
+          panel.indexOf(limit) < panel.indexOf('data-action="install"'),
+        board,
+      );
+    assert.equal(
+      panel.includes("Offline package install"),
+      limit === undefined,
       board,
     );
     assert.equal(
