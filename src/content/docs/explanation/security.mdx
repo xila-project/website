@@ -53,7 +53,7 @@ The [board flasher](/board-flasher/) compares each file with its SHA-256 digest 
 - **Native code from files.** Leave the `native-dev` feature off. It loads native executables and does not sandbox them.
 - **Console file transfer.** Leave the `development_transfer` feature off. It adds file transfer and program execution over the serial console. The image refuses a transfer until root enables it. The WT32-SC01 Plus release files include this feature.
 - **Account recovery.** The `recovery` feature can let a person with physical access remove the accounts or reset the device without a password. Decide if your product needs it. See [Authentication](/explanation/architecture/libraries/authentication/#limits).
-- **Network services.** Leave out the services that you do not use. For example, the default WT32-SC01 Plus build answers [multicast DNS queries](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0071-answer-multicast-dns-on-network-boards.md).
+- **Network services.** Leave out the services that you do not use. [Network exposure](/reference/network-exposure/) lists what each release image starts. For example, the default WT32-SC01 Plus build answers [multicast DNS queries](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0071-answer-multicast-dns-on-network-boards.md).
 
 ## Limits
 
@@ -70,6 +70,7 @@ The [board flasher](/board-flasher/) compares each file with its SHA-256 digest 
 ## Related
 
 - [Package management](/explanation/package-management/)
+- [Network exposure](/reference/network-exposure/)
 - [Supported hardware](/reference/supported-hardware/)
 - [Guest applications](/explanation/architecture/guest-applications/)
 - [Authentication](/explanation/architecture/libraries/authentication/)
