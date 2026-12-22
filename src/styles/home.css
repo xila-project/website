@@ -72,6 +72,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   line-height: 1.04;
   letter-spacing: -0.052em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .home-section p {
@@ -110,6 +111,10 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .home-spread > * {
+    max-width: 100%;
   }
 }
 

@@ -188,6 +188,12 @@ site-search > button > kbd > kbd,
   max-width: var(--sl-content-width);
 }
 
+.page-title-header h1 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 /* Lists that contain wide blocks need the full column for those blocks. */
 .sl-markdown-content > p,
 .sl-markdown-content > :is(ul, ol):not(:has(.expressive-code, .diagram, table)),

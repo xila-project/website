@@ -30,6 +30,10 @@ The sidebar groups pages into reader paths. Every sidebar label equals the page 
 ## Consequences
 
 New pages join a group in `astro.config.mjs` with the label copied from the `title` frontmatter.
+The sidebar renders the overview of a nested group as a separate link beside
+the disclosure. For example, "Subsystems overview" opens the landing page
+while "Subsystems" expands or collapses the list. Keep the overview in the
+sidebar tree so breadcrumbs and previous and next links use the same order.
 
 ## References
 
