@@ -2,7 +2,7 @@
 import BoardFlasher from "./BoardFlasher.astro";
 import BoardPicker from "./BoardPicker.astro";
 import FlasherDevice from "./FlasherDevice.astro";
-import { readStagedRelease } from "../../scripts/board-release.mjs";
+import { LOCAL_TAG, readStagedRelease } from "../../scripts/board-release.mjs";
 import { firstAvailableBoard, targetTree } from "../../scripts/board-targets.mjs";
 
 // The board flasher as a device tool (decision record 0045): a searchable
@@ -25,6 +25,9 @@ const targets = tree
     </p>
   </noscript>
   <div class="flasher-body">
+    {release?.development && release.tag !== LOCAL_TAG && (
+      <p class="flasher-release-note">The browser flasher uses development builds until the first Xila release.</p>
+    )}
     <BoardPicker tree={tree} selected={selected} />
     <div class="flasher-main">
       {
@@ -80,6 +83,7 @@ const targets = tree
   /* The actions need the script: without it the page shows the list only. */
   .flasher:not([data-enhanced]) .flasher-main { display: none; }
   .flasher-notice { padding: 1rem 1.25rem 0; }
+  .flasher-release-note { color: var(--muted-foreground); font-size: var(--xila-text-small); }
 
   .flasher-main {
     display: grid;

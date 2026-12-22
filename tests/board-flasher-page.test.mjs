@@ -139,6 +139,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     : html;
   for (const role of ["combobox", "listbox", "option"])
     assert.match(pickerScript, new RegExp("role:[\"'`]" + role + "[\"'`]"));
+  assert.match(pickerScript, /["'`]No exact match\. Nearest board:["'`]/);
   // Only the panels of the boards with files have the two actions.
   const panels = html.split(/(?=<section class="flasher-target")/).slice(1);
   const actions = panels
@@ -158,6 +159,21 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     const board = panel.match(/data-target="([^"]+)"/)[1];
     assert.match(panel, /Local build/);
     assert.ok(panel.includes(`content of ${board}-layout.toml`));
+
+    const recoveryId = `flasher-target-${board}-recovery`;
+    const recoveryLink = panel.indexOf(`href="#${recoveryId}"`);
+    assert.ok(recoveryLink > panel.indexOf('data-action="update"'), board);
+    const recovery = panel.match(
+      new RegExp(
+        `<section class="flasher-recovery" aria-labelledby="${recoveryId}"[^>]*>([\\s\\S]*?)</section>`,
+      ),
+    );
+    assert.ok(recovery, board);
+    assert.ok(recovery[1].includes(`id="${recoveryId}"`), board);
+    assert.match(recovery[1], />If something goes wrong</);
+    assert.match(recovery[1], /No port appears/);
+    assert.match(recovery[1], /The board does not start after an update/);
+
     const { generic } = findBoard(board);
     assert.ok(
       panel.includes(

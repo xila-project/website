@@ -160,6 +160,7 @@ const titleId = `flasher-target-${board}`;
         );
       })}
     </div>
+    <p class="flasher-note">See <a href={`#${titleId}-recovery`}>If something goes wrong</a>.</p>
     <section class="flasher-recovery" aria-labelledby={`${titleId}-recovery`}>
       <h4 id={`${titleId}-recovery`}>If something goes wrong</h4>
       <ul>
@@ -257,7 +258,12 @@ const titleId = `flasher-target-${board}`;
     line-height: 1.55;
   }
   .flasher-recovery > * { margin: 0; }
-  .flasher-recovery h4 { color: var(--foreground); font-size: 1rem; font-weight: 600; }
+  .flasher-recovery h4 {
+    scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+    color: var(--foreground);
+    font-size: 1rem;
+    font-weight: 600;
+  }
   .flasher-recovery ul { margin: 0; padding-inline-start: 1.25rem; }
 
   .build, .guide {
