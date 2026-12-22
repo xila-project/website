@@ -283,7 +283,7 @@ const portFacts = [
                           <a
                             href={`https://github.com/xila-project/platforms/issues/${feature.issue}`}
                           >
-                            {feature.name}<span> coming soon</span>
+                            {feature.name}<span>{` ${feature.state ?? "coming soon"}`}</span>
                           </a>
                         </li>
                       ))}

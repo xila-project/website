@@ -69,3 +69,7 @@ The page leads with the installation route that works today: offline installatio
 A failed request for the catalog, the package entries or the README shows one sentence: "Could not load <name>. Check your connection and retry." A server error (HTTP 5xx) counts as a failed request. When the request succeeds but the page cannot read the data, the second sentence is "The registry returned data that this page cannot read." The error text and a link to the registry are in a closed **Diagnostics** disclosure. After a retry the focus goes to Retry if the request fails again. If it succeeds, the focus goes to the search field, to the package heading when the address selects a package, or to the README. The loading placeholders have the structure of a card.
 
 The website adds no device code. A new package needs no website change to appear. Review the additional requirements when the application version changes.
+
+## Update on 22 December 2026
+
+The WT32-SC01 Plus image in development release `development-2026-12-22-55a8ca2d63` includes verified HTTPS and signed trust anchors. The catalog links to the [board registry installation status](../../src/content/docs/reference/supported-hardware.mdx#registry-installation-on-boards). The connected board panel still shows **Coming soon** while registry installation and updates wait for a hardware test ([Platforms issue 186](https://github.com/xila-project/platforms/issues/186)).

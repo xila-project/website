@@ -64,12 +64,12 @@ import Screen from "./Screen.astro";
     <h3>Install more applications</h3>
     <p>
       Open a package in the <a href="/packages/">package catalog</a>. It shows
-      the commands that install the package. The Arduino Nano 33 BLE and the
-      ESP32-C3 generic board run no WebAssembly applications. The release
-      images of the other generic boards include the package installer, but
-      no verified HTTPS and no console file transfer. Package installation on
-      these boards{" "}
-      <span class="flasher-status">Coming soon</span>
+      the commands that install the package. Among board images, only the
+      WT32-SC01 Plus development build includes verified HTTPS for registry
+      installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry installation and updates still need a hardware test</a>.
+      The Arduino Nano 33 BLE and the ESP32-C3 generic board run no WebAssembly
+      applications. The other generic board images include the package installer
+      and lack console file transfer.
     </p>
     <p>
       Install from the browser on a connected board{" "}

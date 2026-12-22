@@ -68,8 +68,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
     <p class="catalog-guide">
       <a href="/tutorials/first-application/#install-and-run-the-application"
         >Install offline</a
-      >{" "}with the publisher key file. The install command needs{" "}
-      <a href="https://github.com/xila-project/platforms/blob/main/examples/native/README.md#verified-https">verified HTTPS</a
+      >{" "}from a local archive with the publisher key file. To install by name
+      from the registry, run the copied command in a Xila shell with{" "}
+      verified HTTPS. Among board images, only the WT32-SC01 Plus development build
+      includes it. <a href="/reference/supported-hardware/#registry-installation-on-boards"
+        >Registry installation still needs a hardware test</a
       >.<span data-serial-clause hidden
         >{" "}Install on a connected board{" "}<span class="package-badge"
           >Coming soon</span
@@ -1049,12 +1052,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
       const registryNote = createElement(
         "p",
         "detail-note",
-        "To install from the registry, run this command on a runtime with ",
+        "To install by name from the registry, run the copied command in a Xila shell with verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. ",
       );
       registryNote.append(
-        link("https://github.com/xila-project/platforms/blob/main/examples/native/README.md#verified-https", "verified HTTPS"),
+        link("/reference/supported-hardware/#registry-installation-on-boards", "Registry installation and updates still need a hardware test."),
         document.createTextNode(
-          ". The Linux runtime of the tutorials starts without network: use the offline route there.",
+          " The Linux tutorial starts without network access. Use the offline steps there.",
         ),
       );
       const installNote = createElement(

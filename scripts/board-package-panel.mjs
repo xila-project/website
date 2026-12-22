@@ -106,11 +106,9 @@ function input(labelText, type, autocomplete) {
 
 // `package install ARCHIVE` checks the archive against its signed registry
 // entry over verified HTTPS (Applications executables/package/README.md).
-// No published board image includes the verified HTTPS client yet: a board
-// build includes it only when a trust store publisher key is set
-// (platforms#186). Set this to true when a pinned development release
-// includes it: until then the panel shows the route as coming soon, without
-// a form.
+// Only the WT32-SC01 Plus development image includes verified HTTPS.
+// Keep the form hidden while registry installation and updates still need
+// a hardware test (platforms#186).
 export const CONNECTED_INSTALL_READY = false;
 
 /**
@@ -134,7 +132,7 @@ export function createBoardPanel(entry, serial = navigator.serial) {
       element(
         "p",
         "detail-note",
-        "Install, update and remove this package over USB from this page.",
+        "We plan to let you install, update and remove this package over USB from this page.",
       ),
     );
     return section;

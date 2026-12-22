@@ -566,8 +566,9 @@
       "id": "install",
       "label": "Package install",
       "description": "Dashboard installation",
-      "status": "coming soon",
-      "statusSubject": "Verified HTTPS on boards",
+      "status": "hardware tests pending",
+      "statusSubject": "WT32-SC01 Plus development build only",
+      "statusHref": "/reference/supported-hardware/#registry-installation-on-boards",
       "steps": [
         {
           "node": "registry",

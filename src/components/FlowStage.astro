@@ -27,7 +27,10 @@ function source(identifier: string) {
           <strong>{flow.description}</strong>
           {flow.status && (
             <span>
-              {flow.statusSubject} <small>{flow.status}</small>
+              {flow.statusSubject}{" "}
+              <small>
+                <a href={flow.statusHref}>{flow.status}</a>
+              </small>
             </span>
           )}
         </header>
@@ -221,6 +224,9 @@ function source(identifier: string) {
   figure li p {
     font: 400 1rem/1.55 var(--sl-font);
     color: var(--muted-foreground);
+  }
+  small a {
+    color: inherit;
   }
   li a {
     display: inline-block;
