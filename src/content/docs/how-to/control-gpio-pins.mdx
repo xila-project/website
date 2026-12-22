@@ -120,14 +120,14 @@ The output lists the devices of your board:
 
     The command-line shell has no command that sends GPIO control commands. A read or write on a GPIO device fails with `DeviceUnavailable` until an application configures the pin.
 
-    Applications use the `CONFIGURE`, `RELEASE` and `GET_CAPABILITIES` control commands of kind `b'g'` on `/devices/gpio/pin<number>`, and then read or write one byte (`0` or `1`). `RELEASE` returns the pin to high impedance. Closing the device does not release the pin: the pin keeps its configuration, and an output keeps its level, until an application sends `RELEASE` or `CONFIGURE` again. See [Peripherals](/explanation/architecture/libraries/peripherals/).
+    Applications use the `CONFIGURE`, `RELEASE` and `GET_CAPABILITIES` control commands of kind `b'g'` on `/devices/gpio/pin<number>`, and then read or write one byte (`0` or `1`). `RELEASE` returns the pin to high impedance. The pin also returns to high impedance when the last descriptor of the opening closes. Keep a descriptor open to maintain an output level. See [GPIO controls](/explanation/architecture/libraries/device/#gpio-controls).
 
   </TabItem>
   <TabItem label="WT32-SC01 Plus">
 
     The command-line shell has no command that sends GPIO control commands. A read or write on a GPIO device fails with `DeviceUnavailable` until an application configures the pin.
 
-    Applications use the `CONFIGURE`, `RELEASE` and `GET_CAPABILITIES` control commands of kind `b'g'` on `/devices/gpio/pin<number>`, and then read or write one byte (`0` or `1`). `RELEASE` returns the pin to high impedance. Closing the device does not release the pin: the pin keeps its configuration, and an output keeps its level, until an application sends `RELEASE` or `CONFIGURE` again. See [Peripherals](/explanation/architecture/libraries/peripherals/).
+    Applications use the `CONFIGURE`, `RELEASE` and `GET_CAPABILITIES` control commands of kind `b'g'` on `/devices/gpio/pin<number>`, and then read or write one byte (`0` or `1`). `RELEASE` returns the pin to high impedance. The pin also returns to high impedance when the last descriptor of the opening closes. Keep a descriptor open to maintain an output level. See [GPIO controls](/explanation/architecture/libraries/device/#gpio-controls).
 
   </TabItem>
 </Tabs>
