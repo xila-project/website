@@ -60,12 +60,12 @@ The adapter pipeline consists of two constructs:
 
 1. <Api path="drivers_peripherals::PeripheralHandle" />: implemented by
    peripheral classes. Each method is a single synchronous attempt. If an
-   operation would block, it returns `Error::RessourceBusy` instead of yielding
-   or holding caller buffers.
+   operation would block, it returns `Kind::WouldBlock` instead of yielding or
+   holding caller buffers.
 2. <Api path="drivers_peripherals::PeripheralDevice" />: wraps a
    `PeripheralHandle` into a VFS character device. Opening is exclusive. While
    one file handle holds the peripheral open, other `open` calls return
-   `Error::RessourceBusy` until the owning handle closes.
+   `Kind::ResourceBusy` until the owning handle closes.
 
 Mount helpers such as <Api path="drivers_peripherals::mount_peripheral" /> and `mount_gpio` mount adapters under standard paths such as `/devices/gpio/<name>`.
 
@@ -73,7 +73,7 @@ Mount helpers such as <Api path="drivers_peripherals::mount_peripheral" /> and `
 
 A mounted GPIO character device supports both binary I/O and typed control commands:
 
-- **Core binary adapter** (<CodeReference path="drivers/peripherals/src/gpio.rs" />): `GpioHandle` exposes a single line handle. `read` writes one byte (`0` for low, `1` for high) to the caller buffer. It returns `Error::NotInitialized` if the pin is not configured. `write` accepts one byte (`0` or `1`). It rejects other byte values with `Error::InvalidParameter`, and it rejects writes on an input pin with `Error::UnsupportedOperation`.
+- **Core binary adapter** (<CodeReference path="drivers/peripherals/src/gpio.rs" />): `GpioHandle` exposes a single line handle. `read` writes one byte (`0` for low, `1` for high) to the caller buffer. It returns `Kind::DeviceUnavailable` if the pin is not configured. `write` accepts one byte (`0` or `1`). It rejects other byte values with `Kind::InvalidArgument`, and it rejects writes on an input pin with `Kind::Unsupported`.
 - **Interactive shell text adapter** (such as `drivers_nordic` on the Arduino Nano 33 BLE): reads format the pin level as text `0\n` or `1\n` followed by an end-of-file condition, so shell utilities like `cat` terminate cleanly. Writes accept ASCII `0` or `1` with optional surrounding whitespace (`\r`, `\n`, spaces), or binary bytes `0` and `1`. Unconfigured pins auto-configure as input on read or push-pull output on write.
 
 ```sh title="Xila shell"
@@ -96,7 +96,7 @@ Typed control commands for pin reservation, direction, pull resistors, and elect
 
 - **Exclusive device ownership**: only one task may hold an open handle to a peripheral device at a time. This prevents race conditions and pin contention without complex scheduling locks.
 - **Borrowed controller handles**: controller trait methods borrow the controller and return scoped handles. Dropping a handle automatically releases the line back to the high-impedance state.
-- **Immediate non-blocking execution**: peripheral methods run directly on the executor and never yield `Poll::Pending`. If a hardware bus or FIFO is unavailable, callers receive `Error::RessourceBusy` and manage retries.
+- **Handles that do not wait**: the methods of a `PeripheralHandle` run on the executor and return at once. If the hardware is not ready, the caller receives `Kind::WouldBlock` and decides whether to try again. A read waits only for a handle that sets [`READ_WAITS`](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/drivers/peripherals/src/device.rs#L46-L49). `PeripheralDevice` then registers the waker and returns `Poll::Pending`. The GPIO handle sets it with the `gpio-events` Cargo feature.
 
 ## Limits
 

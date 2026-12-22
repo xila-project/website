@@ -32,7 +32,7 @@ The crate defines two categories of hardware devices:
   <Api path="file_system::MountOperations" />
   for mounting.
 
-Synchronous and direct environments use <Api path="file_system::DirectCharacterDevice" /> and <Api path="file_system::DirectBlockDevice" />. These traits provide context-free synchronous wrappers (`read_sync`, `write_sync`, `flush_sync`, `control_sync`).
+A device that keeps no state for each opening implements <Api path="file_system::DirectCharacterDevice" /> or <Api path="file_system::DirectBlockDevice" />, with <Api path="file_system::DirectBaseOperations" />. Its operations have no opening context. The VFS uses such a device like any other device.
 
 Block devices expose standardized geometry commands defined through the <Api path="file_system::define_command" /> macro:
 
@@ -57,7 +57,22 @@ Block devices expose standardized geometry commands defined through the <Api pat
 Sending the `ERASE` control command or formatting a block device resets the specified block range. On raw flash media, erased blocks read back unspecified data. Rewrite them before use.
 :::
 
-Device read and write operations return `core::task::Poll<file_system::Result<T>>`. When an operation cannot complete immediately, the driver registers a waker and returns `Poll::Pending`. The synchronous helpers attempt the operation once. They return `Error::RessourceBusy` instead of busy-spinning when the driver reports a pending status.
+### Polling contract
+
+A driver implements `read`, `write`, `flush` and `control`. Each operation returns `Poll<io_error::Result<T>>`. `read` and `write` are required. By default, `flush` succeeds and `control` returns `Kind::Unsupported`. A driver must obey these rules of the [trait documentation](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/libraries/file_system/src/operations/base.rs#L29-L36):
+
+- **Ready**: return `Poll::Ready` when the operation can complete or fail now. A driver that never waits wraps its code in <Api path="file_system::ready" />.
+- **Pending**: register the waker of the task before you return `Poll::Pending`. No event can occur unnoticed between the check and the registration. Protect both with one lock, or check again after the registration.
+- **Data**: do not return `Poll::Pending` after you take bytes from the device. The caller does not receive these bytes.
+- **Borrows**: do not keep the buffer of the caller or a pointer to the task context after the operation returns.
+- **Cancellation**: `cancel_operation` detaches the registration of an operation that completed, failed or stopped. The VFS can call it more than once. It must not take data or move the cursor.
+- **Wake**: wake and drop the detached wakers [outside the locks of the device](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/libraries/file_system/src/operations/base.rs#L216-L219).
+
+The asynchronous methods of `virtual_file_system::File` poll the operation until it is ready. When the future completes or is dropped, the VFS [calls `cancel_operation`](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/subsystems/virtual_file_system/src/operation.rs#L12-L21).
+
+The `read_sync`, `write_sync`, `flush_sync` and `control_sync` methods adapt this contract to synchronous code, such as C callbacks. Drivers do not implement them. Each method polls once, calls `cancel_operation` and returns. If the operation is pending, the method returns [`Kind::WouldBlock`](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/libraries/file_system/src/operations/base.rs#L21-L27).
+
+[Write a device driver](/how-to/write-device-driver/) applies this contract to a small driver.
 
 ### Master Boot Record handling
 
@@ -125,13 +140,13 @@ assert_eq!(written, data.len());
 
 - **Separation of contracts and policy**: `file_system` specifies operation traits, geometry commands, and partition structures. Namespace mounting, caller permissions, and path routing belong strictly to the VFS.
 - **`no_std` compatibility**: the whole crate compiles in `no_std` environments. Microcontroller firmware, WebAssembly runtimes, and desktop platforms share the same trait contracts.
-- **Non-blocking direct attempts**: the synchronous wrappers make a single attempt and cancel registration on pending status. This prevents hidden retries and thread deadlocks on the executor.
+- **One attempt for synchronous code**: the `_sync` adapters make a single attempt and cancel the registration. This prevents hidden retries and thread deadlocks on the executor.
 
 ## Limits
 
 - `PartitionDevice` relies on the concurrency guarantees of the underlying block device; it does not add internal locking.
 - MBR partition tables accommodate at most four primary partition entries.
-- The `ERASE` command requires hardware support. Devices that rewrite sectors in place return `Error::UnsupportedOperation`, which LittleFS handles as a no-op.
+- The `ERASE` command requires hardware support. Devices that rewrite sectors in place return `Kind::Unsupported`, which LittleFS handles as a no-op.
 
 ## API reference
 
@@ -148,6 +163,7 @@ assert_eq!(written, data.len());
 
 ## Related
 
+- [Write a device driver](/how-to/write-device-driver/)
 - [LittleFS](/explanation/architecture/libraries/little_fs/)
 - [Peripherals](/explanation/architecture/libraries/peripherals/)
 - [Device](/explanation/architecture/libraries/device/)

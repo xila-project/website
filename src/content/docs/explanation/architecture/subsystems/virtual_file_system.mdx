@@ -76,14 +76,14 @@ The following diagram shows the control command execution flow from caller to co
 direction: down
 
 caller: "Caller\nFile::control(command, argument)" { class: io }
-control: "SynchronousFile::control" { class: component }
+file: "Opened file" { class: component }
 write_check: "Check AccessFlags::Write\nif the command writes" { class: component }
-base_ops: "BaseOperations::control_sync" { class: component }
+base_ops: "BaseOperations::control" { class: component }
 driver: "Device driver implementation" { class: hardware }
 result: "Type-checked output payload" { class: io }
 
-caller -> control
-control -> write_check
+caller -> file
+file -> write_check
 write_check -> base_ops
 base_ops -> driver
 driver -> result { class: optional }
@@ -96,8 +96,8 @@ In addition to sequential byte reads and writes, devices support typed control c
 1. A caller invokes `File::control` with a typed command identifier and input argument.
 2. The VFS checks whether the command modifies device state (`ControlDirectionFlags::Write`). If so, it verifies that the file handle was opened with write access.
 3. The command and arguments are converted into `AnyByLayout` pointer wrappers.
-4. The VFS calls `control_sync` on the driver's `BaseOperations` implementation.
-5. The driver writes results into the caller-provided output buffer.
+4. The VFS calls `control` on the driver's `BaseOperations` implementation.
+5. The driver returns `Poll::Ready` with the result, and writes the output into the buffer of the caller. If it returns `Poll::Pending`, the task of the caller waits, and the VFS calls `control` again after the driver wakes the task.
 
 ### Permissions model
 
@@ -111,13 +111,13 @@ Every file and directory in the filesystem carries user, group, and other permis
 ## Design choices and trade-offs
 
 - **Unified namespace**: routing hardware devices and inter-task pipes through the filesystem path namespace allows standard redirection and unified permission checks.
-- **Synchronous base operations**: drivers implement synchronous primitives (`control_sync`, `read_sync`, `write_sync`), while the VFS provides asynchronous wrappers with cooperative yielding.
-- **Overlay protection**: unmounting paths that have active child mounts or open file descriptors is rejected unless explicitly forced.
+- **Polled device operations**: drivers implement `read`, `write`, `flush` and `control`, which return `Poll`. The asynchronous methods of `File` poll them until they are ready. The `_sync` methods are adapters that make one attempt. See [Polling contract](/explanation/architecture/libraries/file_system/#polling-contract).
+- **Overlay protection**: the VFS refuses to unmount a path that has a mount below it. It also refuses to unmount a file system or a device that is in use, unless the caller sets `force`.
 
 ## Limits
 
 - Symbolic link target strings are limited to `MAX_SYMLINK_TARGET_LENGTH` (4,096 bytes).
-- Removing an in-use mount point returns `Error::RessourceBusy` unless forced.
+- Unmounting a file system or a device that is in use returns [`Kind::ResourceBusy`](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/subsystems/virtual_file_system/src/file_system/mounts.rs#L105-L195) unless the caller sets `force`. A path with a mount below it returns the same error, also with `force`.
 
 ## API reference
 
@@ -130,6 +130,7 @@ Every file and directory in the filesystem carries user, group, and other permis
 
 ## Related
 
+- [Write a device driver](/how-to/write-device-driver/) - a character device with an interrupt, a waker and a mount.
 - [File system](/explanation/architecture/libraries/file_system/) - core filesystem traits and block device contracts.
 - [Task](/explanation/architecture/subsystems/task/) - task identity resolution for permissions.
 - [Users](/explanation/architecture/subsystems/users/) - user and group identifier management.
