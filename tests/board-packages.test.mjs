@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 
 import { BoardConsole } from "../scripts/board-console.mjs";
+import { CHUNK_SIZE } from "../scripts/console-protocol.mjs";
 import {
   downloadArchive,
   installPackage,
@@ -117,6 +118,24 @@ test("enables a disabled transfer only on request", async () => {
   assert.equal(board.transferEnabled, false);
   await host.enableTransfer("secret", true);
   await host.startTransfer("secret");
+});
+
+test("refuses a board that accepts less data than one chunk", async () => {
+  const { host } = await session({
+    loggedInAs: "tester",
+    maximumData: CHUNK_SIZE - 1,
+  });
+  await assert.rejects(
+    host.startTransfer("secret"),
+    new Error(
+      `This board accepts at most ${CHUNK_SIZE - 1} bytes per data frame, but this page sends ${CHUNK_SIZE}. Update the system of the board to a newer version.`,
+    ),
+  );
+  const { host: bigEnough } = await session({
+    loggedInAs: "tester",
+    maximumData: CHUNK_SIZE,
+  });
+  await bigEnough.startTransfer("secret");
 });
 
 test("rejects an archive that does not match its registry entry", async () => {

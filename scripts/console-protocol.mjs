@@ -11,6 +11,18 @@ export const FRAME_PREFIX = "~XC";
 // with 176 data bytes is 248 characters, so one frame always fits.
 export const CHUNK_SIZE = 176;
 
+// Field limits of the `xila-console-protocol` crate in Core
+// (libraries/console_protocol/src/lib.rs, Core decision 0370). A frame over
+// a limit is ignored by the board, so `encodeFrame` throws instead.
+export const MAXIMUM_PATH = 255;
+export const MAXIMUM_DATA = 512;
+export const MAXIMUM_ARGUMENTS = 255;
+// The size of a write travels as a 64-bit integer, but this page sends files
+// below 4 GiB, and a larger value would wrap in the encoder.
+export const MAXIMUM_SIZE = 2 ** 32;
+// A write ends with the SHA-256 digest of the file.
+const DIGEST_SIZE = 32;
+
 const REQUESTS = {
   writeBegin: 0x05,
   writeData: 0x06,
@@ -44,31 +56,66 @@ const uint32 = (value) => {
   return [...bytes];
 };
 
-// A field is a 16-bit little-endian length and the bytes.
-const field = (value) => {
+// A field is a 16-bit little-endian length and the bytes. The Core crate
+// rejects a field over its limit, so the page throws at encode time.
+const field = (value, limit, what) => {
   const bytes =
     typeof value === "string" ? new TextEncoder().encode(value) : value;
+  if (bytes.length > limit) {
+    throw new Error(
+      `${what} is ${bytes.length} bytes long; the board accepts at most ${limit} bytes.`,
+    );
+  }
   return [bytes.length & 0xff, bytes.length >> 8, ...bytes];
 };
 
-/** Encode one request as a frame line, line feed included. */
+/** Encode one request as a frame line, line feed included. Throws when a
+ * field is over its limit in the Core crate. */
 export function encodeFrame(message) {
   const body = [REQUESTS[message.type]];
   switch (message.type) {
     case "writeBegin":
-      body.push(...field(message.path), ...uint32(message.size), 0, 0, 0, 0);
+      if (
+        !Number.isInteger(message.size) ||
+        message.size < 0 ||
+        message.size >= MAXIMUM_SIZE
+      ) {
+        throw new Error(
+          `The file size must be a whole number of bytes below 2^32 (4 GiB), not ${message.size}.`,
+        );
+      }
+      body.push(
+        ...field(message.path, MAXIMUM_PATH, "The path"),
+        ...uint32(message.size),
+        0,
+        0,
+        0,
+        0,
+      );
       break;
     case "writeData":
-      body.push(...field(message.data));
+      body.push(...field(message.data, MAXIMUM_DATA, "A data chunk"));
       break;
     case "writeEnd":
+      if (message.digest.length !== DIGEST_SIZE) {
+        throw new Error(
+          `The digest must be ${DIGEST_SIZE} bytes (SHA-256), not ${message.digest.length}.`,
+        );
+      }
       body.push(...message.digest);
       break;
     case "remove":
-      body.push(...field(message.path));
+      body.push(...field(message.path, MAXIMUM_PATH, "The path"));
       break;
     case "run":
-      body.push(...field(message.path), ...field(message.arguments.join("\0")));
+      body.push(
+        ...field(message.path, MAXIMUM_PATH, "The path"),
+        ...field(
+          message.arguments.join("\0"),
+          MAXIMUM_ARGUMENTS,
+          "The argument list",
+        ),
+      );
       break;
   }
   const payload = [...body, ...uint32(crc32(body))];
@@ -94,10 +141,13 @@ export function decodeFrame(text) {
   if (view.getUint32(body.length, true) !== crc32(body)) return null;
   switch (body[0]) {
     case RESPONSES.welcome:
+      // version, privileged, maximum_data (u16), services.
+      if (body.length < 6) return null;
       return {
         type: "welcome",
         version: body[1],
         privileged: body[2] === 1,
+        maximumData: view.getUint16(3, true),
         fileTransfer: (body[5] & 1) === 1,
       };
     case RESPONSES.done:
