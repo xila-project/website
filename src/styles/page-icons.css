@@ -139,6 +139,11 @@
 .sidebar-content
   :is(a.entry-link, a.group-link)[href="/explanation/security/"]::before,
 .sidebar-content
+  :is(
+    a.entry-link,
+    a.group-link
+  )[href="/explanation/integration-work/"]::before,
+.sidebar-content
   :is(a.entry-link, a.group-link)[href="/explanation/architecture/"]::before,
 .sidebar-content
   :is(
@@ -1286,6 +1291,34 @@
     [href^="/explanation/security#"]
   )::before {
   mask-image: var(--xila-icon-padlock);
+}
+
+.sidebar-content
+  :is(
+    a.entry-link,
+    a.group-link
+  )[href="/explanation/integration-work/"]::before,
+.sl-markdown-content
+  .sl-link-card:has(
+    > .stack
+      > a:is(
+        [href="/explanation/integration-work/"],
+        [href="/explanation/integration-work"],
+        [href^="/explanation/integration-work/#"],
+        [href^="/explanation/integration-work#"]
+      )
+  )::before,
+.sl-markdown-content
+  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
+  + ul
+  > li
+  > a:first-child:is(
+    [href="/explanation/integration-work/"],
+    [href="/explanation/integration-work"],
+    [href^="/explanation/integration-work/#"],
+    [href^="/explanation/integration-work#"]
+  )::before {
+  mask-image: var(--xila-icon-puzzle);
 }
 
 .sidebar-content

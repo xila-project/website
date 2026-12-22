@@ -1,0 +1,90 @@
+---
+title: "Integration work for a product"
+docType: explanation
+description: "What Xila gives to a device maker, what the team must build, and what does not exist."
+---
+
+import CodeReference from "@/components/CodeReference.astro";
+
+This page is for a team that evaluates Xila for its own device. It separates what Xila gives, what the team must build and what does not exist. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
+
+## What Xila gives
+
+- **The operating system.** Tasks, memory, users, a virtual file system, a shell and a graphical shell. A device can also start one application, without the graphical shell. See the <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup application</CodeReference>.
+- **Firmware for some boards.** [Supported hardware](/reference/supported-hardware/) lists the boards, their features and the recorded hardware tests.
+- **Applications.** The [package catalog](/packages/) lists them. Dashboard shows values from Grafana. Home Assistant controls entities of a Home Assistant server.
+- **Signed packages.** The `xila-package` tool builds and signs application packages, and generates their registry entries. The device verifies them. See [Package management](/explanation/package-management/).
+- **Tools.** The `xila` command line builds file system images. The <CodeReference repo="platforms" path="tools/fs_image/README.md">image documentation</CodeReference> describes their contents.
+
+The source code has the Apache License 2.0. Some templates and the workspace have the MIT License. See [About Xila](/about/#authors-and-license).
+
+## What your team builds
+
+### The hardware port
+
+A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>.
+
+A new display or touch controller can need a driver. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
+
+### The drivers for your buses
+
+Core defines device classes for GPIO, PWM, analog input and output, I2C, SPI, UART, CAN, I2S and 1-Wire. A class does not mean that a board has the device. The firmware of the board must mount it:
+
+- The WT32-SC01 Plus mounts GPIO pins, one PWM output and the speaker. CAN and 1-Wire are Cargo features that are off by default.
+- The WT32-SC01 and the WT32-SC01 Plus do not mount an I2C or UART device ([Platforms issue 514](https://github.com/xila-project/platforms/issues/514)).
+- The WT32-SC01 Plus has an RS-485 connector, but Xila has no driver for it ([Platforms issue 11](https://github.com/xila-project/platforms/issues/11)). The board documentation says that the connector can share a pin with the microSD slot.
+- The Arduino Nano 33 BLE mounts I2C, SPI and UART devices.
+
+An application opens a device as a file. It needs the rights of its user on that file. See [Control GPIO pins](/how-to/control-gpio-pins/).
+
+### Your application
+
+A WebAssembly application uses the [Guest API](/reference/guest/). You can update it without new firmware. Do not put code with strict timing in an application: on the WT32-SC01, all tasks share one executor, and one task held it for 95 ms in a test ([Platforms issue 591](https://github.com/xila-project/platforms/issues/591)). The [first application tutorial](/tutorials/first-application/) shows the steps from the source to an installed package.
+
+### Your keys and your registry
+
+You can publish in the official registry, or operate your own. Your own registry needs:
+
+- a root key, a repository key and one key for each package;
+- a procedure to keep the root key offline, to make backups and to replace a key;
+- a web server with HTTPS for the registry files and the packages;
+- your repository file, with your root key, in the file system image of the device;
+- the root certificates of your servers in the trust store of the device.
+
+The <CodeReference repo="registry" path="README.md">registry documentation</CodeReference> gives the commands. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that the development release holds.
+
+### Your update service
+
+Xila gives the installer, not a service that controls many devices.
+
+- **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results.
+- **Firmware.** A firmware update needs a computer connected to the board. The update over the network is in development ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
+
+### The security settings
+
+[Security](/explanation/security/#what-a-device-maker-configures) lists the settings that a product needs and the known limits. No board verifies its firmware at boot.
+
+### Your tests
+
+The Xila projects test the code on a computer and start some firmware in emulators. The [hardware test record](/reference/supported-hardware/#hardware-test-record) shows which boards a maintainer tested. The recorded guest start tests lasted less than 11 minutes each. The record has no Wi-Fi traffic test of the WT32-SC01 Plus.
+
+Your team must test your hardware, your network, long operation, power loss and updates.
+
+## What does not exist
+
+The Core, Platforms and Applications repositories did not have these parts on 22 December 2026:
+
+- **Protocols for building equipment.** No Modbus, OpenTherm, BACnet or KNX implementation.
+- **Wired Ethernet.** No board has an Ethernet driver.
+- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
+- **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
+- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits).
+- **Documents for product certification.** The repositories hold no conformity assessment.
+
+## Related
+
+- [Security](/explanation/security/)
+- [Network exposure](/reference/network-exposure/)
+- [Supported hardware](/reference/supported-hardware/)
+- [Package management](/explanation/package-management/)
+- [Integrate Xila into a host](/how-to/integrate-host/)
