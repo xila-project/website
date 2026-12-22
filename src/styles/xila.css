@@ -430,9 +430,8 @@ header.header {
 }
 
 /*
- * A link card looks like an icon link card (IconLinkCard.astro): the icon on
- * a tile, the text, and an arrow that is centred on the card. The tile is the
- * ::after element. The icon is the ::before element, which
+ * A link card shows the icon on a tile, the text, and an arrow that is centred
+ * on the card. The tile is the ::after element. The icon is the ::before element, which
  * scripts/generate-page-icons.mjs draws in the same grid cell. Starlight
  * renders the arrow as the last child of the card.
  */
