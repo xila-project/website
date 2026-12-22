@@ -1,9 +1,9 @@
-# Diagram measurement fonts
+# Diagram and social preview fonts
 
-The D2 layout engine measures label text with these four fonts, so that the
-boxes fit the Montserrat text of the site. The rendered pages do not use the
-files: the site stylesheet draws the labels with the Montserrat web font of
-`public/fonts/`.
+The D2 layout engine measures labels with these four fonts so the boxes fit
+the text. The site stylesheet draws the labels with the Montserrat web font in
+`public/fonts/`. The social preview generator also uses `Montserrat-bold.ttf`
+to draw the title and domain name in each PNG image.
 
 Each file is a static instance of the variable font `public/fonts/Montserrat-normal.woff2`
 (or `Montserrat-italic.woff2` for the italic file), reduced to Basic Latin,

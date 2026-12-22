@@ -75,10 +75,10 @@ const directory = [
       </a>
     </div>
     <nav class="xila-directory" aria-label="Site directory">
-      {directory.map((group) => (
+      {directory.map((group, index) => (
         <div>
-          <strong>{group.title}</strong>
-          <ul>
+          <h2 id={`site-directory-${index}`}>{group.title}</h2>
+          <ul role="list" aria-labelledby={`site-directory-${index}`}>
             {group.links.map((link) => (
               <li>
                 <a href={link.href}>{link.label}</a>
@@ -156,7 +156,7 @@ const directory = [
     gap: 24px;
   }
 
-  .xila-directory strong {
+  .xila-directory h2 {
     display: block;
     margin: 0 0 8px;
     color: var(--muted-foreground);

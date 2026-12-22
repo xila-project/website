@@ -29,18 +29,36 @@ const destinations = [
     </button>
   </form>
   <nav aria-label="Site">
-    <strong>Try Xila</strong>
-    {destinations.map(({ label, href }) => (
-      <a href={href} aria-current={navigationState(Astro.url.pathname, href)}>
-        {label}
-      </a>
-    ))}
-    <strong>Learn</strong>
-    <MobileLinks entries={Astro.locals.starlightRoute.sidebar} />
-    <strong>Community</strong>
-    {config.social?.map(({ href, label }) => (
-      <a href={href}>{label}</a>
-    ))}
+    <h2 id="site-menu-try">Try Xila</h2>
+    <ul role="list" aria-labelledby="site-menu-try">
+      {destinations.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={navigationState(Astro.url.pathname, href)}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <h2 id="site-menu-learn">Learn</h2>
+    <MobileLinks
+      entries={Astro.locals.starlightRoute.sidebar}
+      labelledBy="site-menu-learn"
+    />
+    {config.social?.length ? (
+      <>
+        <h2 id="site-menu-community">Community</h2>
+        <ul role="list" aria-labelledby="site-menu-community">
+          {config.social.map(({ href, label }) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : null}
   </nav>
 </dialog>
 
@@ -112,7 +130,12 @@ const destinations = [
   nav {
     padding: 0 var(--sl-nav-pad-x) 3rem;
   }
-  strong {
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  h2 {
     display: block;
     margin: 1.75rem 0 0.5rem;
     color: var(--muted-foreground);

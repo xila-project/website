@@ -190,7 +190,7 @@ Use the shared shape vocabulary: one shape always means the same kind of thing. 
 
 A copyable example sits in [docs/templates/README.md](docs/templates/README.md).
 
-During a build, `astro-d2` also writes each diagram as a separate SVG file to `public/d2/`, which Git ignores, and Astro copies the files to `dist/d2/`. The pages do not use these files. Do not link to them. The fonts in `src/diagrams/fonts/` only serve the measurement of the labels; see the `README.md` in that directory.
+During a build, `astro-d2` also writes each diagram as a separate SVG file to `public/d2/`, which Git ignores, and Astro copies the files to `dist/d2/`. The pages do not use these files. Do not link to them. The fonts in `src/diagrams/fonts/` serve label measurement. The social preview generator also uses `src/diagrams/fonts/Montserrat-bold.ttf` to draw text in its PNG images. See the `README.md` in that directory.
 
 ## Technical boundaries worth preserving
 
