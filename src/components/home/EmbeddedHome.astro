@@ -6,6 +6,7 @@ import ApplicationGallery from "./ApplicationGallery.astro";
 import Arrow from "./Arrow.astro";
 import ProductScreens from "./ProductScreens.astro";
 import Screen from "../Screen.astro";
+import ReleaseStatus from "../ReleaseStatus.astro";
 import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
@@ -54,9 +55,11 @@ const chipGroups = [
       <div class="actions">
         <a class="home-button" href={DEMONSTRATION_PAGE} aria-describedby="trial-note">Try in browser <Arrow /></a>
         <a class="home-line" href="/documentation/">Get started <Arrow /></a>
-        <a class="home-line" href={testRecord}>See tested hardware</a>
+        <a class="home-line" href="/why-xila/">Why Xila <Arrow /></a>
+        <a class="home-line" href={testRecord}>See tested hardware <Arrow /></a>
         <p id="trial-note" class="note">No board is necessary. Your account is temporary and stays in the browser.</p>
       </div>
+      <ReleaseStatus />
     </div>
     <ProductScreens />
   </div>

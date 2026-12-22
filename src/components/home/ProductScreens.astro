@@ -10,7 +10,7 @@ const screens = [
 ---
 
 <fieldset class="home-pitch">
-  <legend>Explore screens from the browser demonstration</legend>
+  <legend>Explore screens from the browser version</legend>
   {screens.map(([file, label, description], index) => (
     <Fragment>
       <label>
@@ -19,7 +19,7 @@ const screens = [
       </label>
       <div class="preview" id={file + "-preview"}>
         <Screen src={`/screens/${file}.webp`} alt={description} maximumScale={1} priority={index === 0} />
-        <p>Captured in the browser demonstration.{file === "home-assistant" && " Sample data."}</p>
+        <p>{file === "home-assistant" ? "Captured in the browser version with sample data. The demonstration does not include Home Assistant at the start." : "Captured in the browser demonstration."}</p>
       </div>
     </Fragment>
   ))}

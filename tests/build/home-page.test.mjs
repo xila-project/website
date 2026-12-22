@@ -32,6 +32,16 @@ test("the trial states its requirement and the life of the account", () => {
   assert.match(toString(note), /account is temporary/);
 });
 
+test("the home page and Why Xila state that no stable release exists", () => {
+  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
+  for (const page of [home, why])
+    assert.match(
+      toString(select(".home-hero .release-status", page)),
+      /no stable release/,
+    );
+  assert.ok(select('.home-hero a[href="/why-xila/"]', home));
+});
+
 // The architecture guide and the schematic guide link to this anchor.
 test("the schematic stays under #how-it-works", () => {
   assert.ok(select("#how-it-works details [data-flow-stage]", home));
