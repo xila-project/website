@@ -6,7 +6,7 @@ description: "Submit a signed package version to the Xila registry."
 
 import CodeReference from "@/components/CodeReference.astro";
 
-This guide shows how to submit a released package to the registry. For a worked example with a README and screenshot, see [Publish Hello Xila](/tutorials/first-application/#publish-the-package).
+Submit a released package through the registry issue form. If you already have the archive URL and the suite-tagged package public key, you can fill in the form in your browser. For a worked example with a README and screenshot, see [Publish Hello Xila](/tutorials/first-application/#publish-the-package).
 
 ## Before you begin
 
@@ -30,10 +30,11 @@ This guide shows how to submit a released package to the registry. For a worked 
 
 ## Steps
 
-1. Usually submit through the **Submit a package** issue form of the registry repository. In the form, give these values:
-   - the HTTPS URL of the released `.xpk` (at most 16 MiB);
-   - optionally, its SHA-256 or the HTTPS URL of its `.sha256` file;
-   - the package public key in its suite-tagged form, `<suite>:<base64 payload>`, the same text as in a registry entry.
+1. Open the registry's [Submit a package form](https://github.com/xila-project/registry/issues/new?template=submit-package.yml). Fill in these fields.
+
+   - **Archive URL.** Enter the HTTPS URL of the released `.xpk` file. The archive can be at most 16 MiB. The URL must end in `.xpk` and be at most 256 characters long. Use a public host name and omit the port, query string and fragment.
+   - **Archive SHA-256.** This field is optional. Enter the 64 hexadecimal digits of the digest, or the HTTPS URL of a `.sha256` file that begins with the digest. The same URL restrictions apply, with `.sha256` as the suffix. A digest that differs from the archive's digest causes the submission to fail.
+   - **Package public key.** Enter the key in the form `<suite>:<base64 payload>`, as in a registry entry.
 
    Prefer the GitHub Pages URL so browsers can fetch the archive. A GitHub release URL works for device downloads only. See the [two archive URL examples](/tutorials/first-application/#release-and-submit-version-010).
 
@@ -43,7 +44,7 @@ This guide shows how to submit a released package to the registry. For a worked 
    printf "ed25519+slh-dsa-sha2-128s:%s\n" "$(tail -c +2 weather.pub | base64 -w0)"
    ```
 
-   The form refuses a raw base64 key without a suite. Confirm that you control the key.
+   The workflow refuses a raw base64 key without a suite. Under **Confirmation**, select the checkbox to confirm that you control the signing key and may publish the package. Submit the issue.
 
    The submission workflow then does these steps:
    - It downloads the archive and checks the digest, if you gave one.
@@ -51,7 +52,7 @@ This guide shows how to submit a released package to the registry. For a worked 
    - It generates the format 5 entry and validates the registry.
    - It writes the result as a comment on the issue and opens a pull request with the entry.
 
-2. The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key.
+2. The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key. If the form cannot verify your namespace, use a maintainer pull request.
 3. A later Wasm version merges automatically when the archive is signed with the current pinned package key and comes from a GitHub release or GitHub Pages site of the source repository that the signed manifest names in `metadata.source`. Native executables and archives from other sources wait for a maintainer review. To correct a refused submission, edit the issue description; the workflow runs again.
 4. To submit by hand instead of the form, run in a host shell in the registry repository root:
 
@@ -111,6 +112,14 @@ Two hardening rules apply to the workflow itself. The job that proposes a pull r
 After the merge, the publish workflow signs every entry and the index with the repository key (the thick arrow), publishes the rotation records, and deploys the signed site to registry.xila.dev. It also writes `catalog.json`, an unsigned summary of the entries for the package list of the website; devices never read it.
 
 ## Verify the result
+
+Check the workflow comment on your submission issue.
+
+- **Published.** The pull request merged automatically and the signed registry was deployed.
+- **Merged automatically.** If the publication step failed, the version can appear after the next successful publication. The registry runs publication after pushes to `main` and once a week.
+- **Waits for a maintainer.** Follow the pull request in the comment. The comment gives the review reasons or reports that the automatic merge failed.
+- **Already in the registry.** The workflow closes the submission as not planned. Release a new version to publish a change.
+- **Refused.** Use the reason in the comment to correct the submission. Edit the issue description to retry.
 
 Validation checks the namespace ownership proof, entry placement, rotation chains, and every archive's signature, hash and metadata. The registry's `tools/validate.sh` downloads each entry's archive itself, with curl, into a temporary directory where each file is named after its URL: HTTPS only, including redirects, at most 5 redirects, 16 MiB (`--max-filesize 16777216`) and 120 seconds (`--max-time 120`) per download, with 3 retries. It then runs `xila-package registry check <root> --archives <directory>`, which does not download anything: it verifies each downloaded archive against its entry, checking the size and SHA-256, the signed manifest with the package key that the entry pins, and the fields the entry copied from that manifest. On pull requests it also passes `--previous` with the approved revision, which enforces immutability and requires new versions to use the current key generation. An archive replaced after publication therefore no longer matches its entry. The pull request runs the same registry validation.
 
