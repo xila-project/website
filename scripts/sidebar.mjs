@@ -200,6 +200,10 @@ const sidebar = [
           page("Browser storage", "/explanation/browser-storage/"),
           page("Package management", "/explanation/package-management/"),
           page("Security", "/explanation/security/"),
+          page(
+            "Integration work for a product",
+            "/explanation/integration-work/",
+          ),
         ],
       },
     ],

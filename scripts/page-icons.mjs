@@ -61,6 +61,7 @@ export const links = {
   "/explanation/browser-storage/": "database",
   "/explanation/package-management/": "padlock",
   "/explanation/security/": "padlock",
+  "/explanation/integration-work/": "puzzle",
 };
 
 export const groups = {
@@ -131,7 +132,11 @@ export const sharedIcons = {
   },
   puzzle: {
     subject: "host integration",
-    hrefs: ["/how-to/integrate-host/", "/reference/host/"],
+    hrefs: [
+      "/how-to/integrate-host/",
+      "/reference/host/",
+      "/explanation/integration-work/",
+    ],
   },
   "mobile-android": {
     subject: "applications",
