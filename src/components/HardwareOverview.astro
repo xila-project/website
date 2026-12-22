@@ -104,9 +104,10 @@ const specifications = (board: (typeof boards)[number]) =>
 const sourceOf = (path: string) =>
   `https://github.com/xila-project/platforms/blob/main/${path}`;
 
-// The how-to guide has the command-line steps for every board. The board
-// README has the details of one board. A board without a README of its own
-// links the shared board guide.
+// The how-to guide has the command-line steps of the boards it covers. The
+// board README has the details of one board. A board without a README of its
+// own links the shared board guide. A board that the guide does not cover
+// links the section of its Platforms file instead (buildSteps).
 const BUILD_STEPS = "/how-to/install-on-a-board/#before-you-build-the-firmware";
 const BOARD_GUIDE = "examples/boards/README.md";
 
@@ -303,7 +304,10 @@ const portFacts = [
                       ) : (
                         <>
                           <span class="hardware-soon">Browser flashing coming soon</span>
-                          <a class="home-line" href={BUILD_STEPS}>
+                          <a
+                            class="home-line"
+                            href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}
+                          >
                             Build and flash<Arrow />
                           </a>
                           {board.instructions && (
@@ -343,7 +347,8 @@ const portFacts = [
         <li>
           <span
             >Choose <strong>Install</strong>. The flasher asks for a
-            confirmation first, because Install erases the board.</span
+            confirmation first, because Install writes a new storage image
+            and deletes the accounts and files.</span
           >
         </li>
         <li>
