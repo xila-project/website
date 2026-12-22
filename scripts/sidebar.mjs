@@ -86,6 +86,7 @@ const sidebar = [
         items: [
           page("Supported hardware", "/reference/supported-hardware/"),
           page("Firmware size", "/reference/firmware-size/"),
+          page("Network exposure", "/reference/network-exposure/"),
           page("Debugging", "/reference/debugging/"),
           page("Shell commands", "/reference/shell/"),
           page("Headless Xila runtime", "/reference/headless-runtime/"),
