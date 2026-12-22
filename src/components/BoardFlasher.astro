@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { boardFileUrl } from "../../scripts/board-flasher.mjs";
 import { Aside } from "@astrojs/starlight/components";
 import BoardSummary from "./BoardSummary.astro";
-import { BOARDS, boardFileNames, getStagingDirectory, LOCAL_TAG } from "../../scripts/board-release.mjs";
+import { BOARDS, boardFileNames, getStagingDirectory, LOCAL_TAG, manifestFileName } from "../../scripts/board-release.mjs";
 import { findBoard } from "../../scripts/board-targets.mjs";
 
 // The panel of one target of the flasher (BoardFlasherTool.astro): its card
@@ -29,6 +29,46 @@ const commandLine = description.generic
   : `build-the-firmware-${board}`;
 
 const bootloader = BOARDS[board]?.bootloader;
+
+// The update manifest of the board says what Update firmware writes and
+// erases. An Espressif manifest names offsets, and the layout file names the
+// partition at each offset, so the words of the option come from these two
+// staged files and not from a list here.
+const update = JSON.parse(
+  readFileSync(
+    join(getStagingDirectory(), manifestFileName(board, "update")),
+    "utf8",
+  ),
+).board[0];
+const partitionAt = new Map();
+for (const block of partitions.split("[[partition]]").slice(1)) {
+  const name = /^name = "([^"]+)"/m.exec(block)?.[1];
+  const offset = /^offset = (0x[0-9a-fA-F]+|\d+)/m.exec(block)?.[1];
+  const size = /^size = "([^"]+)"/m.exec(block)?.[1];
+  if (name !== undefined && offset !== undefined)
+    partitionAt.set(Number(offset), { name, size });
+}
+
+// What the update keeps, then what it erases. A board whose update erases a
+// partition does not keep the words "the firmware only".
+const keeps = bootloader
+  ? "Keeps the accounts and files when the board already has the partition layout of this release."
+  : "Keeps the accounts and files.";
+const erasures = (update.erase ?? []).map((entry) => {
+  const partition =
+    entry.offset === undefined ? undefined : partitionAt.get(entry.offset);
+  const name = entry.partition ?? partition?.name ?? `offset ${entry.offset}`;
+  const size =
+    partition?.size ??
+    (entry.size === undefined ? undefined : `${entry.size} bytes`);
+  const at = entry.offset === undefined ? "" : ` at offset ${entry.offset}`;
+  return `the ${name} partition${size === undefined ? "" : ` (${size}${at})`}`;
+});
+const updateSummary =
+  erasures.length === 0
+    ? `Writes the firmware only. ${keeps}`
+    : `Writes the firmware and erases ${erasures.join(" and ")}. ${keeps}`;
+
 const options = [
   {
     variant: "install",
@@ -42,9 +82,7 @@ const options = [
   {
     variant: "update",
     label: "Update firmware",
-    summary: bootloader
-      ? "Writes the firmware only. Keeps the accounts and files when the board already has the partition layout of this release."
-      : "Writes the firmware only. Keeps the accounts and files.",
+    summary: updateSummary,
   },
 ];
 
@@ -138,8 +176,8 @@ const titleId = `flasher-target-${board}`;
                 writes the firmware at the offset of the partition layout
                 above. If the board has another layout, for example after a
                 release that changed it, the board does not start: use
-                Install instead. A layout change always deletes the accounts
-                and files.
+                Install instead. Install writes a new storage image and
+                deletes the accounts and files.
               </Aside>
             )}
             {option.variant === "install" && (
@@ -170,9 +208,10 @@ const titleId = `flasher-target-${board}`;
           the serial port.{board === "nano-33-ble" && " Double-tap the reset button to start the bootloader."}
         </li>
         <li>
-          <strong>The board does not start after an update:</strong> choose
-          Install. Install erases the accounts, configurations, applications
-          and files of the board.
+          <strong>The board does not start after an update:</strong> follow the{" "}
+          <a href={`${guide}${recovery}`}>recovery steps of the installation guide</a>{" "}
+          first. Choose <strong>Install</strong> only as the last step: it
+          deletes the accounts and files of the board.
           {board === "wt32-sc01-plus" && (
             <>
               {" "}If the board had layout revision 1, its files are still in

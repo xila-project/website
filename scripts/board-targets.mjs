@@ -11,7 +11,10 @@
 // development release workflow of Platforms
 // (.github/workflows/development-release.yml) publishes its files. A board
 // without release files has `instructions`: the Platforms file with the steps
-// to build and flash it. A board with `awaitingRelease` is in the release
+// to build and flash it. A board that the command-line guide of this site does
+// not cover also has `buildSteps`: the section of that file with its build and
+// flash steps, as a path with a fragment. The hardware page links the section
+// instead of the guide. A board with `awaitingRelease` is in the release
 // matrix of Platforms, but the pinned tag was published before that matrix
 // entry. It has no `release` settings until a pinned tag holds its files,
 // because the build stages the files of every board with `release`.
@@ -120,6 +123,8 @@ export const CHIPS = [
         package: "xila-board-esp32-p4-function-ev-board",
         reference: true,
         instructions: "examples/boards/README.md",
+        buildSteps:
+          "examples/boards/README.md#build-and-flash-the-esp32-p4-firmware",
       },
     ],
   },

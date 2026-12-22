@@ -9,8 +9,11 @@
  * The state is a group of radio buttons that the script keeps in sync, so
  * FlasherDevice.astro and the selection by URL fragment need no knowledge of
  * the picker. A board without files in the release is in the list, tagged
- * "Coming soon". The arrow keys reach it, and it cannot be selected.
+ * "Coming soon". The arrow keys reach it, and it cannot be selected. A board
+ * with files but no hardware test shows the tag "No hardware test" next to
+ * "Flash now".
  */
+import { BOARD_PROFILES } from "../data/hardware";
 const { tree, selected } = Astro.props;
 const boards = tree.flatMap((architecture: any) =>
   architecture.chips.flatMap((chip: any) =>
@@ -44,7 +47,16 @@ const boards = tree.flatMap((architecture: any) =>
                   data-text={`${board.name} ${board.identifier} ${chip.name} ${architecture.name} ${chip.rustTarget}`.toLowerCase()}
                   >
                   {board.name}
-                  {board.available ? <span class="flasher-available">Flash now</span> : <span class="flasher-unavailable">Coming soon</span>}
+                  {board.available ? (
+                    <>
+                      <span class="flasher-available">Flash now</span>
+                      {BOARD_PROFILES[board.identifier]?.status === "Build only" && (
+                        <span class="flasher-untested">No hardware test</span>
+                      )}
+                    </>
+                  ) : (
+                    <span class="flasher-unavailable">Coming soon</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -260,6 +272,23 @@ const boards = tree.flatMap((architecture: any) =>
     // FlasherDevice.astro switches the target with a change event.
     for (const radio of radios) radio.addEventListener("change", () => select(radio, true));
 
+    // A link to another board, or the Back button, changes the fragment of
+    // the open page. Select that board too, without a new history entry and
+    // without writing the fragment, so the two cannot loop. The page disables
+    // the targets while it writes, so a fragment change during a flash leaves
+    // the selection alone.
+    window.addEventListener("hashchange", () => {
+      const fragment = decodeURIComponent(location.hash.slice(1));
+      const linkTarget = document.getElementById(fragment);
+      const linkedBoard =
+        linkTarget?.closest<HTMLElement>("[data-target]")?.dataset.target ?? fragment;
+      const radio = radios.find((entry) => entry.value === linkedBoard);
+      if (radio && !radio.disabled) {
+        select(radio, false);
+        if (fragment !== linkedBoard) linkTarget?.scrollIntoView();
+      }
+    });
+
     // A link to a board or its recovery heading selects that board.
     // Otherwise use the board from the installation guide if it has files.
     let stored: string | null = null;
@@ -309,7 +338,7 @@ const boards = tree.flatMap((architecture: any) =>
   .picker-note a, .picker-note strong { color: var(--foreground); text-underline-offset: 0.2em; }
   .flasher-available { margin-inline-start: auto; font: 500 0.75rem / 1.5 var(--sl-font-mono); }
   .flasher-unavailable { margin-inline-start: auto; }
-  .flasher-unavailable, .flasher-usb-match { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); color: var(--muted-foreground); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
+  .flasher-unavailable, .flasher-untested, .flasher-usb-match { padding: 0 0.375rem; border: 1px solid var(--border); border-radius: var(--xila-radius-small); color: var(--muted-foreground); font: 400 0.75rem / 1.5 var(--sl-font-mono); }
   /* FlasherDevice.astro marks the chips of the boards whose manifests list the USB identity of the connected port. */
   .flasher-usb-match { display: none; border-color: var(--xila-signal); color: var(--foreground); }
   [data-usb-match="true"] > .picker-group-name .flasher-usb-match { display: inline; }

@@ -215,6 +215,29 @@ test("gives build steps to each board without release files", (t) => {
       fs.existsSync(path.join(platforms, ...board.instructions.split("/"))),
       `Platforms ${board.instructions}: the build steps of ${board.identifier} are missing`,
     );
+  // A board with its own section links that section: the file exists, and
+  // the fragment is the slug of a heading in it, as GitHub slugifies it.
+  for (const board of listBoards().filter((entry) => entry.buildSteps)) {
+    const [file, anchor] = board.buildSteps.split("#");
+    const readme = path.join(platforms, ...file.split("/"));
+    assert.ok(
+      fs.existsSync(readme),
+      `Platforms ${file}: the build steps of ${board.identifier} are missing`,
+    );
+    const slugs = (
+      fs.readFileSync(readme, "utf8").match(/^#+ .*$/gm) ?? []
+    ).map((heading) =>
+      heading
+        .replace(/^#+ /, "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N} _-]/gu, "")
+        .replace(/ /g, "-"),
+    );
+    assert.ok(
+      slugs.includes(anchor),
+      `Platforms ${board.buildSteps}: no heading with the slug ${anchor}`,
+    );
+  }
 });
 
 test("lists every physical board of Platforms", (t) => {

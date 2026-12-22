@@ -276,14 +276,24 @@ test("without a pinned tag the built page shows the picker without actions", (t)
   assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);
 
   // The hardware page offers no flashing and links no missing file: each
-  // board links the build steps of this site and names its build task.
+  // board links the build steps and names its build task. The ESP32-P4X
+  // links the section of the Platforms board guide, which the guide of this
+  // site does not cover.
   const hardware = fs.readFileSync(HARDWARE, "utf8");
   assert.doesNotMatch(hardware, /href="[^"]*undefined[^"]*"/);
   assert.doesNotMatch(hardware, /href="\/board-flasher\/#/);
+  const withSiteSteps = listBoards().filter((board) => !board.buildSteps);
   assert.equal(
     [...hardware.matchAll(new RegExp(`href="${BUILD_STEPS}"`, "g"))].length,
-    listBoards().length,
+    withSiteSteps.length,
   );
+  for (const board of listBoards().filter((entry) => entry.buildSteps))
+    assert.ok(
+      hardware.includes(
+        `href="https://github.com/xila-project/platforms/blob/main/${board.buildSteps}"`,
+      ),
+      board.identifier,
+    );
   const overview = fromHtml(hardware);
   for (const { identifier } of listBoards()) {
     const command = select(
