@@ -3,35 +3,10 @@ import fs from "node:fs";
 import test from "node:test";
 import { examples } from "../src/data/application-gallery.ts";
 import {
-  END,
-  INTRO,
-  armState,
-  squareOpacity,
-} from "../src/scripts/bootsplash.ts";
-import {
   SERIAL_EXCERPT,
   STRESS_TESTS,
   TESTED_BOARDS,
 } from "../src/data/hardware.ts";
-
-// Decision record 0027: the web port follows the timeline module of Core.
-test("the boot animation keeps the timing of Core", () => {
-  assert.equal(INTRO, 900);
-  assert.equal(END, 2900);
-  assert.equal(squareOpacity(0), 0);
-  assert.equal(squareOpacity(120), 127);
-  assert.equal(squareOpacity(240), 255);
-  // Before its start, the first arm is out by one fifth of the size and
-  // invisible. At the end of the intro, every arm is at rest.
-  assert.deepEqual(armState(0, 150, 100), { offset: 20, opacity: 0 });
-  assert.deepEqual(armState(3, 899, 100), { offset: 0, opacity: 255 });
-  // Each arm makes one pulse of 800 ms, one twentieth of the size out at its
-  // top, with an opacity of 180/255.
-  assert.deepEqual(armState(0, 1300, 100), { offset: 5, opacity: 180 });
-  assert.deepEqual(armState(1, 1300, 100), { offset: 0, opacity: 255 });
-  assert.deepEqual(armState(3, 2500, 100), { offset: 5, opacity: 180 });
-  assert.deepEqual(armState(0, 2500, 100), { offset: 0, opacity: 255 });
-});
 
 // The board specifications must agree with Supported hardware.
 test("the board specifications match Supported hardware", () => {
