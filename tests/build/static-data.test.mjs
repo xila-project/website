@@ -152,7 +152,7 @@ test("the overview, home page and reference share the board targets", () => {
   const [hardware, emulated, builds, guests] = selectAll(
     "#platforms .targets dd",
     home,
-  ).map((cell) => toString(cell).split(", "));
+  ).map((cell) => toString(cell).trim().split(", "));
   const rows = selectAll("tbody tr", select("table", reference)).map((row) =>
     selectAll("th, td", row).map((cell) => toString(cell).trim()),
   );
@@ -175,12 +175,15 @@ test("the overview, home page and reference share the board targets", () => {
       : statuses.includes("Renode emulator")
         ? emulated
         : builds;
-    assert.ok(expectedGroup.includes(chip), chip);
+    // The first row names the tested boards, each with its chip.
+    const holds = (group) =>
+      group.some((entry) => entry === chip || entry.endsWith(` (${chip})`));
+    assert.ok(holds(expectedGroup), chip);
+    assert.equal([hardware, emulated, builds].filter(holds).length, 1, chip);
     assert.equal(
-      [hardware, emulated, builds].filter((group) => group.includes(chip))
-        .length,
-      1,
-      chip,
+      hardware.includes(`${board.name} (${chip})`),
+      profile.status === "Tested on hardware",
+      board.name,
     );
     if (BOARD_FEATURES[board.identifier].webAssembly)
       assert.ok(guests.includes(chip), chip);

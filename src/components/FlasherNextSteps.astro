@@ -5,6 +5,26 @@
  * version (public/screens/README.md), so each one says so.
  */
 import Screen from "./Screen.astro";
+import { listBoards } from "../../scripts/board-targets.mjs";
+import {
+  BOARD_FEATURES,
+  receivesPackages,
+  shipsApplications,
+} from "../data/hardware";
+
+const names = new Intl.ListFormat("en-GB");
+const boards = listBoards().filter(
+  ({ identifier, release }) =>
+    release &&
+    BOARD_FEATURES[identifier].webAssembly &&
+    !receivesPackages(identifier),
+);
+const waiting = names.format(boards.map((board) => board.name));
+const empty = names.format(
+  boards
+    .filter((board) => !shipsApplications(board.identifier))
+    .map((board) => board.name),
+);
 ---
 
 <!-- The wrapper keeps the list out of the 72ch prose width of record 0021. -->
@@ -67,9 +87,16 @@ import Screen from "./Screen.astro";
       WT32-SC01 Plus development build includes verified HTTPS for registry
       installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry installation and updates still need a hardware test</a>.
       The Arduino Nano 33 BLE and the ESP32-C3 generic board run no WebAssembly
-      applications. The other generic board images include the package installer
-      and lack console file transfer.
+      applications.
     </p>
+    {
+      waiting && (
+        <p>
+          These images cannot receive a package yet: {waiting}.
+          {empty && ` These images also include no application: ${empty}.`}
+        </p>
+      )
+    }
     <p>
       Install from the browser on a connected board{" "}
       <span class="flasher-status">Coming soon</span>

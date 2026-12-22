@@ -24,6 +24,11 @@ function chipNames(condition: (identifier: string) => boolean) {
   ).map((chip) => chip.name);
 }
 const tested = chipNames((board) => BOARD_PROFILES[board].status === "Tested on hardware");
+// A chip can have a tested board and an untested generic image, so the first
+// row names the boards and not only the chips.
+const testedBoards = boards
+  .filter(({ identifier }) => BOARD_PROFILES[identifier].status === "Tested on hardware")
+  .map(({ name, chip }) => `${name} (${CHIPS.find((entry) => entry.identifier === chip)!.name})`);
 const emulated = chipNames((board) => BOARD_PROFILES[board].status === "Renode emulator").filter(
   (name) => !tested.includes(name),
 );
@@ -31,7 +36,7 @@ const buildOnly = chipNames((board) => BOARD_PROFILES[board].status === "Build o
   (name) => !tested.includes(name) && !emulated.includes(name),
 );
 const chipGroups = [
-  ["Runs on hardware", tested],
+  ["Tested boards", testedBoards],
   ["Renode emulator", emulated],
   ["Firmware builds only", buildOnly],
   ["WebAssembly engine included", chipNames((board) => BOARD_FEATURES[board].webAssembly)],
@@ -138,7 +143,7 @@ const chipGroups = [
       <div class="kernel">Xtensa, Arm <span class="option">and RISC-V</span></div>
       <dl class="targets">
         {chipGroups.map(([label, names]) => (
-          <div><dt>{label}</dt><dd>{names.map((name, index) => <Fragment>{index > 0 && ", "}<span class="option">{name}</span></Fragment>)}</dd></div>
+          <div><dt>{label}</dt><dd>{names.map((name, index) => <Fragment><span class="option">{name}{index < names.length - 1 && ","}</span>{" "}</Fragment>)}</dd></div>
         ))}
       </dl>
       <p><span class="home-tag">RISC-V hardware tests coming soon</span></p>

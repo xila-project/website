@@ -4,6 +4,9 @@
  * The board profiles supply the overview and the reference table.
  */
 
+import { findBoard } from "../../scripts/board-targets.mjs";
+import { BOARD_EXPOSURE } from "./network-exposure.ts";
+
 export interface TestedBoard {
   name: string;
   /** Short name for narrow places, such as the milestone line. */
@@ -290,7 +293,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "8 MiB PSRAM, 4 MiB available to the firmware",
     console: "480 × 320 touch screen",
     extras: ["Serial console and shell", "GPIO"],
-    comingSoon: [],
+    comingSoon: [{ name: "Package transfer", issue: 637 }],
   },
   "wt32-sc01-plus": {
     status: "Tested on hardware",
@@ -377,17 +380,61 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   },
 };
 
-/** The features of the default build of a board, as the names of the hardware page. */
+/**
+ * True when the flasher image of a board has a way to receive a package:
+ * verified HTTPS, console file transfer or a microSD card. The values come
+ * from the release data of the Network exposure page, so a release that adds
+ * one of them changes every page that calls this function.
+ */
+export function receivesPackages(identifier: string): boolean {
+  const image = BOARD_EXPOSURE[identifier]?.features;
+  return Boolean(
+    image?.packageInstaller &&
+    (image.verifiedHttps ||
+      image.consoleTransfer ||
+      BOARD_PROFILES[identifier].extras.includes("microSD card")),
+  );
+}
+
+/** True when the storage image of the flasher holds applications. */
+export function shipsApplications(identifier: string): boolean {
+  return (
+    BOARD_FEATURES[identifier].webAssembly && !findBoard(identifier)?.generic
+  );
+}
+
+/**
+ * What a reader must know about the applications of a flasher image before
+ * Install, or undefined when the image can receive a package.
+ */
+export function applicationLimit(identifier: string): string | undefined {
+  if (receivesPackages(identifier)) return undefined;
+  if (!BOARD_FEATURES[identifier].webAssembly)
+    return "This image has a shell only. It has no WebAssembly engine, so you cannot add applications to it.";
+  return shipsApplications(identifier)
+    ? "This image includes applications. You cannot add other applications to it yet: it has no network, no console file transfer and no microSD card."
+    : "This image has a shell only. You cannot add applications to it yet.";
+}
+
+/**
+ * The features of the default build of a board, as the names of the hardware
+ * page. An image that holds no application and cannot receive one has a
+ * WebAssembly engine, not WebAssembly applications.
+ */
 export function boardFeatureNames(identifier: string): string[] {
   const features = BOARD_FEATURES[identifier];
   const extras = BOARD_PROFILES[identifier].extras;
+  const packages = receivesPackages(identifier);
   // The console comes first: the other features build on it.
   const shell = "Serial console and shell";
   return [
     extras.includes(shell) && shell,
     features.graphicalShell && "Graphical shell with touch",
-    features.webAssembly && "WebAssembly applications",
-    features.packageInstaller && "Offline package install",
+    features.webAssembly &&
+      (packages || shipsApplications(identifier)
+        ? "WebAssembly applications"
+        : "WebAssembly engine"),
+    features.packageInstaller && packages && "Offline package install",
     features.wifi && "Wi-Fi",
     features.neuralNetwork && "Neural network device",
     features.audio && "Audio playback",

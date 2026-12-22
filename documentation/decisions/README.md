@@ -55,3 +55,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0050   | Show applications first on the home page                                    | Accepted                                                  | 2026-12-22 |
 | 0051   | Publish network exposure from one data file                                 | Proposed                                                  | 2026-12-22 |
 | 0052   | Put Connect a board before the port and the chip in the flasher             | Accepted                                                  | 2026-12-22 |
+| 0053   | Select the WT32-SC01 Plus first and state the limits of each image          | Proposed                                                  | 2026-12-22 |
