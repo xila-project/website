@@ -24,7 +24,7 @@ This website does not provide accounts or contact forms and does not use adverti
 
 The documentation's “Was this helpful?” buttons send a `Page feedback` event to Umami only when clicked. The event contains the page path and the selected yes/no response. The site does not send a name or email address with this event.
 
-The theme preference is stored in your browser's local storage and is not sent to Xila. GitHub may process technical request data to operate and secure the hosted site; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement) for information about that processing. For questions about data handled through the site, contact [alix@anneraud.fr](mailto:alix@anneraud.fr).
+The site stores your theme, your Datasheet mode setting and the board that you select in the local storage of your browser. The browser demonstration keeps a disk in your browser only if you turn on **Keep my files between visits**. It also stores the names and versions of these disks. The site does not send this data to Xila. GitHub may process technical request data to operate and secure the hosted site; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement) for information about that processing. For questions about data handled through the site, contact [alix@anneraud.fr](mailto:alix@anneraud.fr).
 
 Pages also load data from other origins. Measured at page load in a fresh browser context, these pages of the site requested the following other origins:
 
