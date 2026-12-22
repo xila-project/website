@@ -101,7 +101,7 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
 
 ## Run your application in the browser
 
-By default, the browser demonstration discards disk changes when you reload or close the tab. Turn on **Keep my files between visits** in the **Xila Help** panel to [use a saved disk across visits](/explanation/browser-storage/).
+By default, the browser demonstration discards disk changes when you reload or close the tab. Before you log in, turn on **Keep my files between visits** in the **Xila Help** panel to [use a saved disk across visits](/explanation/browser-storage/).
 
 1. In a host shell in the project directory, build the release module:
 
@@ -112,9 +112,11 @@ By default, the browser demonstration discards disk changes when you reload or c
    Cargo creates `target/wasm32-wasip1/release/hello-xila.wasm`.
 
 2. Open the [browser demonstration](/demonstration/). Create an account on a new disk or log in to an existing account. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
-3. Select the arrow button that opens the Help panel (screen readers announce it as **Toggle Help Panel**). Select **Choose application file**, then select `hello-xila.wasm` from the release directory. The upload limit is 4 MiB.
-4. Select **Run in developer mode**. This runs the raw module with your Xila user's permissions. Close the Help panel to see the window.
+3. Select the arrow button that opens the Help panel (screen readers announce it as **Toggle Help Panel**). Select **Choose application file**, then select `hello-xila.wasm` from the release directory. You can also drop the file in the upload area. The upload limit is 4 MiB.
+4. Xila displays a warning because it cannot verify the raw module. Select **Run in developer mode** to confirm this upload and run it with your Xila user's permissions. Close the Help panel to see the window.
 5. The window shows `Button presses: 0`. Select **Count a press**. The label changes to `Button presses: 1`. Select **Reset counter** to return it to `0`.
+
+Xila removes the uploaded copy after the application exits.
 
 ## Prepare the package
 
