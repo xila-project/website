@@ -13,8 +13,6 @@ A WebAssembly (Wasm) guest is an application compiled to `wasm32-wasip1`. The `x
 
 A guest uses the same binary format on each target that provides its imports. Its behavior also depends on the devices and services the host makes available. For example, a guest that uses the graphics imports needs a graphics-enabled runner.
 
-Each guest has its own linear memory. Guest instructions can access that memory within its bounds. Host functions validate guest memory ranges before transferring data.
-
 ## How it works
 
 ### Packaging and launch
@@ -44,11 +42,9 @@ The shortcut starts the Wasm runner with the bundle entrypoint. The runner start
 
 ### Host and guest boundary
 
-Xila maintains a strict separation between guest code and the host environment:
+Guests use WASI and Xila imports to call the host. Host calls use the permissions of the user who runs the guest. The target's mounts determine which devices are available. See [Memory protection](/explanation/architecture/#memory-protection) for guest linear memory and shared host resources.
 
-- Guest applications compile to `wasm32-wasip1`. They use WASI imports and Xila host imports. Access to device files follows the permissions and mounts of the target.
-- Each guest runs in its own module instance. Guests can still interact with shared resources through host operations that their permissions allow.
-- The browser runtime compiles the Xila host kernel and drivers to `wasm32-unknown-unknown`. The browser then runs the Xila host, which executes `wasm32-wasip1` guest applications in Wasmi.
+The browser runtime compiles the Xila host kernel and drivers to `wasm32-unknown-unknown`. The browser runs that host, which executes `wasm32-wasip1` guest applications in Wasmi.
 
 Graphical operations cross an explicit foreign function interface boundary; see [Graphics bindings](/explanation/architecture/executables/bindings/).
 

@@ -11,7 +11,7 @@ Xila spans multiple compilation targets and development environments across thre
 
 ## Context
 
-Operating systems for embedded and portable devices face conflicting requirements. Desktop workstations need rapid iteration, graphical debugging, and host testing. Web browsers need sandboxed WebAssembly execution and web storage integration. Microcontrollers need bare-metal real-time execution within tight RAM and flash budgets.
+Operating systems for embedded and portable devices face conflicting requirements. Desktop workstations need rapid iteration, graphical debugging, and host testing. Web browsers need sandboxed WebAssembly execution and web storage integration. Microcontrollers run Xila directly on the hardware within tight RAM and flash budgets.
 
 Xila addresses these demands by decoupling portable operating system subsystems from platform drivers and guest applications.
 
@@ -87,7 +87,7 @@ The build flow works as follows:
 
 - **Strict guest isolation via WASI Preview 1:** see [Guest applications](/explanation/architecture/guest-applications/) for how Xila isolates guests from the host.
 - **`no_std` kernel core:** Core subsystems avoid dependencies on standard operating system libraries. The same VFS, task scheduler, and authentication logic therefore build for Linux, for browser WebAssembly, and for the microcontrollers in [Supported hardware](/reference/supported-hardware/): ESP32 and ESP32-S3 (Xtensa), ESP32-C6 and ESP32-P4 (RISC-V), and nRF52840 (ARM). That page gives the test status of each board.
-- **Cooperative scheduling for constrained targets:** desktop Linux can use preemptive threads. Browser and bare-metal targets use cooperative task execution with fuel-based limits and explicit yield points.
+- **Cooperative scheduling:** On the boards, tasks yield cooperatively on one Embassy executor on the core that runs Xila. Interrupt-to-task delay has no published measurement. See the [execution model](/explanation/architecture/#execution-model) for each target.
 - **Build-time disk provisioning:** Application bundles and filesystem hierarchies are assembled at build time into reference disk images. This avoids heavy package installations or compilations on memory-limited microcontrollers.
 
 ## Limits

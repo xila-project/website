@@ -335,7 +335,7 @@ Sign in to the [GitHub CLI](https://cli.github.com/) with the account that owns 
    }
    ```
 
-   `xila-package build` reads only `Cargo.toml` to make the archive. `xila-package presentation build` takes this JSON file as an argument to make the presentation document.
+   `xila-package build` reads the build metadata from `Cargo.toml`, compiles the source, and copies the declared shortcuts and resources into the archive. `xila-package presentation build` takes this JSON file as an argument to make the presentation document.
 
 ### Release and submit version 0.1.0
 

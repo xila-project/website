@@ -185,9 +185,17 @@ const approaches = [
           The operator’s files stay under <code>/users</code>.
         </p>
         <p>
-          Each row follows one documented deployment procedure. Signature
-          verification establishes who signed the file. Format checks establish
-          compatibility.
+          Each row follows one documented deployment procedure. Format checks
+          establish compatibility.
+        </p>
+        <p>
+          The Xila installer verifies a signed manifest with the trusted package
+          key, and the explicit <code>--allow-untrusted</code> option accepts an
+          unsigned local archive. See the{" "}
+          <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">
+            package installer trust rules
+          </a>
+          .
         </p>
       </div>
       <Screen
@@ -233,6 +241,13 @@ const approaches = [
         ))}
       </tbody>
     </table>
+    <p class="note">
+      Xila firmware for the WT32-SC01 Plus uses the{" "}
+      <a href="https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md">
+        ESP-IDF bootloader with two firmware slots and rollback
+      </a>
+      .
+    </p>
     <p class="note">ELF stands for Executable and Linkable Format.</p>
     <a class="home-button" href="/tutorials/first-application/">
       Build your first package <Arrow />
@@ -354,12 +369,12 @@ const approaches = [
   td:nth-child(4) {
     color: var(--muted-foreground);
   }
-  td a {
+  :is(td, p) a {
     color: var(--foreground);
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
-  td a:hover {
+  :is(td, p) a:hover {
     color: var(--xila-signal-text);
   }
   .note {
