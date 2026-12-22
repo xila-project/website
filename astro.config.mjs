@@ -54,7 +54,7 @@ export default defineConfig({
     xilaApiSitemap(),
     // D2 renders the code fences with the language `d2` to inline SVG at
     // build time. D2.js runs D2 as WebAssembly, so the build needs no `d2`
-    // binary. The fonts only serve the measurement of the labels.
+    // binary. D2 uses these fonts to measure labels.
     astroD2({
       inline: true,
       layout: "elk",

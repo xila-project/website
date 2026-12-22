@@ -7,15 +7,16 @@
  * page load; this component only handles clicks and system color scheme
  * changes.
  */
+const label = "Dark theme";
 ---
 
 <starlight-theme-black-select>
   <button
-    aria-label="Dark theme"
+    aria-label={label}
     role="switch"
     aria-checked="false"
     class="sl-flex button"
-    title={Astro.locals.t("themeSelect.accessibleLabel")}
+    title={label}
     data-variant="ghost"
   >
     <svg

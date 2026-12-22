@@ -1,39 +1,59 @@
 ---
 import type { StarlightRouteData } from "@astrojs/starlight/route-data";
 
+type Entry = StarlightRouteData["sidebar"][number];
+
 interface Props {
-  entries: StarlightRouteData["sidebar"];
+  entries: Entry[];
+  labelledBy?: string;
+}
+
+const { entries, labelledBy } = Astro.props;
+
+function containsCurrentPage(entry: Entry): boolean {
+  return entry.type === "link"
+    ? entry.isCurrent
+    : entry.entries.some(containsCurrentPage);
 }
 ---
 
-{Astro.props.entries.map((entry) =>
-  entry.type === "link" ? (
-    <a
-      href={entry.href}
-      aria-current={entry.isCurrent ? "page" : undefined}
-      {...entry.attrs}
-    >
-      {entry.label}
-    </a>
-  ) : (
-    <details>
-      <summary>{entry.label}</summary>
-      <Astro.self entries={entry.entries} />
-    </details>
-  ),
-)}
+<ul role="list" aria-labelledby={labelledBy}>
+  {entries.map((entry) => (
+    <li>
+      {entry.type === "link" ? (
+        <a
+          href={entry.href}
+          aria-current={entry.isCurrent ? "page" : undefined}
+          {...entry.attrs}
+        >
+          {entry.label}
+        </a>
+      ) : (
+        <details open={containsCurrentPage(entry)}>
+          <summary>{entry.label}</summary>
+          <Astro.self entries={entry.entries} />
+        </details>
+      )}
+    </li>
+  ))}
+</ul>
 
 <style>
-  details > :is(a, details) {
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  details > ul > li > :is(a, details) {
     margin-inline-start: 1rem;
     padding-inline-start: 0.75rem;
     border-inline-start: 2px solid var(--border);
     font-size: 0.9375rem;
   }
-  details:has(a[aria-current]) > summary {
+  details:has(a[aria-current="page"]) > summary {
     font-weight: 700;
   }
-  details > a[aria-current] {
+  details > ul > li > a[aria-current="page"] {
     border-color: var(--xila-signal);
   }
 </style>

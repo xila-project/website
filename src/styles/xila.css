@@ -207,6 +207,8 @@ site-search > button > kbd > kbd,
  */
 :root {
   --sl-nav-height: 3.5rem;
+  --xila-header-button: 2.75rem;
+  scroll-padding-top: calc(var(--sl-nav-height) + 1rem);
 }
 
 @media (min-width: 64rem) {
@@ -215,17 +217,9 @@ site-search > button > kbd > kbd,
   }
 }
 
-:root {
-  --xila-header-button: 2.75rem;
-}
-
 :where(a, button, summary, input, select, [tabindex]):focus-visible {
   outline: 2px solid var(--xila-signal-text);
   outline-offset: 2px;
-}
-
-:root {
-  scroll-padding-top: calc(var(--sl-nav-height) + 1rem);
 }
 
 header.header {
@@ -795,8 +789,9 @@ starlight-tabs [role="tabpanel"] .expressive-code .frame:not(.has-title) pre {
 
 .sl-link-button:focus-visible,
 starlight-theme-black-select button:focus-visible,
+site-search > button[data-open-modal]:focus-visible,
 .mobile-menu-button:focus-visible {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid var(--xila-signal-text);
   outline-offset: 2px;
   box-shadow: none;
 }

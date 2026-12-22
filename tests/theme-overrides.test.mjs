@@ -50,5 +50,5 @@ test("the mobile menu button keeps a visible focus ring", () => {
   );
   const rule = css.match(/\.mobile-menu-button:focus-visible\s*\{([^}]*)\}/);
   assert.ok(rule, "xila.css has no focus rule for the mobile menu button.");
-  assert.match(rule[1], /outline:\s*2px solid var\(--foreground\)/);
+  assert.match(rule[1], /outline:\s*2px solid var\(--xila-signal-text\)/);
 });
