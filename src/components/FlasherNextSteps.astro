@@ -18,9 +18,14 @@ import Screen from "./Screen.astro";
       in with your existing account.
     </p>
     <p>
-      For the Arduino Nano 33 BLE,{" "}
+      On a board without a screen, create the account at the login prompt of
+      the serial console:{" "}
       <a href="/how-to/install-on-a-board/#open-the-console-and-log-in-nano-33-ble"
-        >create an account and log in through the serial console</a
+        >Arduino Nano 33 BLE</a
+      >{" "}
+      or{" "}
+      <a href="/how-to/install-on-a-board/#install-on-a-generic-development-board"
+        >generic board, at 115200 baud</a
       >.
     </p>
     <Screen
@@ -34,10 +39,14 @@ import Screen from "./Screen.astro";
   <li class="flasher-next-step">
     <h3>Open a shell</h3>
     <p>
-      Open the application drawer and select <strong>Terminal</strong> to open a
-      shell. Then{" "}
-      <a href="/how-to/control-gpio-pins/">read and write the GPIO pins</a> of
-      the board from the shell, under <code>/devices/gpio</code>.
+      On a board with a screen, open the application drawer and select{" "}
+      <strong>Terminal</strong>. On a board without a screen, the serial
+      console is the shell.
+    </p>
+    <p>
+      On a WT32 board or an Arduino Nano 33 BLE,{" "}
+      <a href="/how-to/control-gpio-pins/">read and write the GPIO pins</a> from
+      the shell, under <code>/devices/gpio</code>.
     </p>
     <Screen
       src="/screens/desk.webp"
@@ -51,7 +60,8 @@ import Screen from "./Screen.astro";
     <h3>Install more applications</h3>
     <p>
       Open a package in the <a href="/packages/">package catalog</a>. It shows
-      the commands that install the package.
+      the commands that install the package. The Arduino Nano 33 BLE and the
+      ESP32-C3 generic board run no WebAssembly applications.
     </p>
     <p>
       Install from the browser on a connected board{" "}

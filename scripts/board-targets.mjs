@@ -15,6 +15,8 @@
 // matrix of Platforms, but the pinned tag was published before that matrix
 // entry. It has no `release` settings until a pinned tag holds its files,
 // because the build stages the files of every board with `release`.
+// A board with `generic` is a headless image for any development board of its
+// chip. The flasher gives its own connection and first boot text to it.
 // tests/board-targets.test.mjs compares this list with a Platforms checkout
 // in both directions: each value here must be in Platforms, and each board
 // directory of examples/boards and each board of the release matrix must be
@@ -47,8 +49,8 @@ export const CHIPS = [
         name: "ESP32 generic board",
         package: "xila-board-esp32-generic",
         reference: true,
-        awaitingRelease: true,
-        instructions: "examples/boards/README.md",
+        generic: true,
+        release: { bootloader: true },
       },
     ],
   },
@@ -69,8 +71,8 @@ export const CHIPS = [
         name: "ESP32-S3 generic board",
         package: "xila-board-esp32-s3-generic",
         reference: true,
-        awaitingRelease: true,
-        instructions: "examples/boards/README.md",
+        generic: true,
+        release: { bootloader: true },
       },
     ],
   },
@@ -85,8 +87,8 @@ export const CHIPS = [
         name: "ESP32-C3 generic board",
         package: "xila-board-esp32-c3-generic",
         reference: true,
-        awaitingRelease: true,
-        instructions: "examples/boards/README.md",
+        generic: true,
+        release: { bootloader: true },
       },
     ],
   },
@@ -101,8 +103,8 @@ export const CHIPS = [
         name: "ESP32-C6 generic board",
         package: "xila-board-esp32-c6-generic",
         reference: true,
-        awaitingRelease: true,
-        instructions: "examples/boards/README.md",
+        generic: true,
+        release: { bootloader: true },
       },
     ],
   },

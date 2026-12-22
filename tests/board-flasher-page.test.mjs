@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BOARDS } from "../scripts/board-release.mjs";
-import { CHIPS, listBoards } from "../scripts/board-targets.mjs";
+import { CHIPS, findBoard, listBoards } from "../scripts/board-targets.mjs";
 import { releaseFixture } from "./helpers/board-release-fixture.mjs";
 import { createDirectory } from "./helpers/rustdoc-fixture.mjs";
 
@@ -108,7 +108,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
   // and disabled, without a panel.
   assert.equal(
     [...html.matchAll(/flasher-unavailable[^>]*>Coming soon</g)].length,
-    7,
+    listBoards().length - Object.keys(BOARDS).length,
   );
   assert.equal(
     [
@@ -116,11 +116,11 @@ test("the built page shows the board picker, the actions and the caution", (t) =
         /<input type="radio" name="flasher-target"[^>]*disabled/g,
       ),
     ].length,
-    7,
+    listBoards().length - Object.keys(BOARDS).length,
   );
   assert.equal(
     [...html.matchAll(/<section class="flasher-target"/g)].length,
-    3,
+    Object.keys(BOARDS).length,
   );
   // The server markup is a plain list. The picker script sets the roles.
   assert.doesNotMatch(html, /role="(combobox|listbox|option)"/);
@@ -158,14 +158,46 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     const board = panel.match(/data-target="([^"]+)"/)[1];
     assert.match(panel, /Local build/);
     assert.ok(panel.includes(`content of ${board}-layout.toml`));
-    assert.ok(panel.includes(`#build-the-firmware-${board}`));
+    const { generic } = findBoard(board);
     assert.ok(
       panel.includes(
-        board === "nano-33-ble"
-          ? `#recover-the-board-${board}`
-          : `#troubleshooting-${board}`,
+        generic
+          ? "#install-on-a-generic-development-board"
+          : `#build-the-firmware-${board}`,
       ),
     );
+    assert.ok(
+      panel.includes(
+        generic
+          ? "#troubleshooting-generic"
+          : board === "nano-33-ble"
+            ? `#recover-the-board-${board}`
+            : `#troubleshooting-${board}`,
+      ),
+    );
+    // A generic board needs its UART port, and has no test on a board.
+    assert.equal(panel.includes("UART port"), Boolean(generic), board);
+    assert.equal(
+      panel.includes("Board test coming soon"),
+      Boolean(generic),
+      board,
+    );
+    assert.equal(
+      panel.includes("a storage image without applications"),
+      Boolean(generic),
+      board,
+    );
+    // The layout change of the Plus is named before its Install button.
+    assert.equal(
+      panel.includes("Partition layout revision 2"),
+      board === "wt32-sc01-plus",
+      board,
+    );
+    if (board === "wt32-sc01-plus")
+      assert.ok(
+        panel.indexOf("Partition layout revision 2") <
+          panel.indexOf('data-action="install"'),
+      );
     assert.ok(
       panel.indexOf("Partition layout") <
         panel.indexOf('data-action="install"'),
@@ -183,7 +215,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
       /<section class="flasher-option"[^>]*data-variant="[a-z]+"[^>]*aria-labelledby="([^"]+)"/g,
     ),
   ].map((match) => match[1]);
-  assert.equal(labels.length, 6);
+  assert.equal(labels.length, 2 * Object.keys(BOARDS).length);
   for (const id of labels) assert.ok(html.includes(`id="${id}"`), id);
   // The Nano second-port note is in the panel of the Nano.
   assert.match(html, /data-target="nano-33-ble"[\s\S]*?second USB device/);

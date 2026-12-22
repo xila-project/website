@@ -50,3 +50,12 @@ The target list shows each generic board under its chip.
 - [0045. Pick the flasher board with a searchable combobox](0045-pick-the-flasher-board-with-a-searchable-combobox.md)
 - [Platforms issue 448](https://github.com/xila-project/platforms/issues/448)
 - [Platforms pull request 601](https://github.com/xila-project/platforms/pull/601)
+
+## Update on 22 December 2026
+
+The development release `development-2026-12-22-55a8ca2d63` (Platforms commit `55a8ca2d`) holds the files of the four generic boards. The pin moved to it, and each generic board has `release` settings. The flasher offers them.
+
+- `generic: true` in `scripts/board-targets.mjs` marks the four boards. Their panel says to connect the UART port, gives the 4 MiB minimum and keeps the "Board test coming soon" tag. No generic image has run on a board.
+- Their panel links the generic section of the installation guide, which has one troubleshooting table for all four.
+- `awaitingRelease` stays for the next board that the release matrix gets before the pin moves. No board has it now.
+- The release files were checked without hardware. nanoflash 0.2.0 wrote each manifest to a simulated ROM loader of its chip. The bootloader landed at `0x1000` on the ESP32 and at `0x0` on the ESP32-S3, ESP32-C3 and ESP32-C6. The partition table landed at `0x8000` and the firmware at `0x10000`. A flash of 2 MiB and a chip of another family were refused before the first erase.

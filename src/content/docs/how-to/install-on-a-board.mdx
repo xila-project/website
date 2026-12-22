@@ -14,11 +14,15 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 
 Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware.
 
+:::caution
+The current build of the flasher uses partition layout revision 2 on the WT32-SC01 Plus. A Plus with revision 1 needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. [Back up the files first](#move-from-layout-revision-1-wt32-sc01-plus).
+:::
+
 ## Install on a generic development board
 
 A generic development board has an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6 chip and only a serial console, for example the ESP32-DevKitC or the ESP32-S3-DevKitC-1. Platforms builds one headless image for each chip. The image needs no board wiring. [Supported hardware](/reference/supported-hardware/) lists the features of each image. No generic image has run on a board yet.
 
-The [board flasher](/board-flasher/) lists the generic boards as "Coming soon" until a release holds their files. Until then, build and flash the image from the command line. The work happens in the root of the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>.
+The [board flasher](/board-flasher/) installs and updates these images in the browser. To use it, connect the UART port of the board and select your generic board. To build and flash an image from the command line, follow the steps below. The work happens in the root of the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>.
 
 1. Connect the UART port of the board, the one behind the USB-to-UART bridge. The native USB port shows no console and cannot reset the board for flashing.
 2. Build the image. Replace `CHIP` with `esp32`, `esp32-s3`, `esp32-c3` or `esp32-c6`:
@@ -36,7 +40,15 @@ The [board flasher](/board-flasher/) lists the generic boards as "Coming soon" u
 
 4. Open a serial terminal on the same port at 115200 baud. The console shows the shell login prompt. The first login creates the first account.
 
-The image uses 4 MiB of flash. A module with more flash works, and Xila leaves the rest unused. Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported. The ESP32-S3 image leaves PSRAM unused by default.
+The image uses 4 MiB of flash. A module with more flash works, and Xila leaves the rest unused. Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported. The ESP32-S3 image leaves PSRAM unused by default. The storage image has no applications.
+
+<h3 id="troubleshooting-generic">Troubleshooting for generic boards</h3>
+
+| Symptom                                            | Cause                                                                            | Fix                                                                                                                    |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| The flasher reports that the board did not answer  | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET**, release **BOOT**, then try again. |
+| The serial terminal shows nothing                  | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                |
+| The board does not start after **Update firmware** | The board did not have the partition layout of this build                        | Choose **Install**. It deletes the accounts and files.                                                                 |
 
 ## Before you build the firmware
 
@@ -405,9 +417,25 @@ The firmware builds from the Platforms repository root.
 
     The Plus uses layout revision 2. The flash task checks the partition table at `0x10000`. It accepts a matching or erased table. It stops if it finds another layout.
 
+    <h3 id="move-from-layout-revision-1-wt32-sc01-plus">Move from layout revision 1</h3>
+
+    Builds from before 20 December 2026 use layout revision 1, for example the development build of 15 December 2026. Revision 2 puts the storage at another offset.
+
     :::caution
-    Migration from revision 1 deletes all stored files. Back up the old storage before you [seed the storage](#seed-the-storage-wt32-sc01-plus). Follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. Never use a release update file to change layouts. It can overwrite the partition table or firmware and prevent the board from starting.
+    Migration from revision 1 deletes all stored files. Back up the old storage before you change the layout. Never use a release update file to change layouts. It can overwrite the partition table or firmware and prevent the board from starting.
     :::
+
+    1. Set `FLASH_PORT` as in [Find the serial port](#find-the-serial-port-wt32-sc01-plus). Put the board in download mode.
+    2. In the Platforms repository root, read the old storage partition into a file:
+
+       ```sh
+       mise run run:espflash -- read-flash --chip esp32s3 --port "$FLASH_PORT" \
+         0x410000 0xBF0000 storage-backup.bin
+       ```
+
+    3. Install revision 2. Use **Install** in the [board flasher](/board-flasher/#wt32-sc01-plus), or [seed the storage](#seed-the-storage-wt32-sc01-plus) from the command line.
+
+    The backup file holds the raw file system of revision 1. Do not write it to a revision 2 board. The <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> describes the layout change.
 
     <h3 id="find-the-serial-port-wt32-sc01-plus">Find the serial port</h3>
 

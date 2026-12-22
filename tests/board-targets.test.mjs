@@ -24,7 +24,15 @@ import {
 } from "../scripts/board-targets.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const RELEASED = ["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"];
+const RELEASED = [
+  "esp32-c3-generic",
+  "esp32-c6-generic",
+  "esp32-generic",
+  "esp32-s3-generic",
+  "nano-33-ble",
+  "wt32-sc01",
+  "wt32-sc01-plus",
+];
 const GENERIC_BOARDS = [
   "esp32-generic",
   "esp32-s3-generic",
@@ -65,7 +73,7 @@ test("puts every board under its chip and architecture", () => {
 });
 
 test("marks the boards without staged files as not available", () => {
-  const tree = targetTree(RELEASED);
+  const tree = targetTree(["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"]);
   const [xtensa, riscv, arm] = tree;
   assert.equal(xtensa.available, true);
   assert.equal(riscv.available, false);
@@ -90,13 +98,12 @@ test("takes the boards with release files from the target list", () => {
   assert.deepEqual(Object.keys(BOARDS).sort(), [...RELEASED].sort());
   assert.equal(BOARDS["nano-33-ble"].bootloader, false);
   assert.equal(BOARDS["wt32-sc01-plus"].name, "WT32-SC01 Plus");
-  // The generic boards wait for a pinned tag that holds their files: they
-  // have no release settings, so the build stages nothing for them.
+  // Platforms publishes the bootloader of each generic board.
   for (const board of GENERIC_BOARDS) {
-    assert.equal(findBoard(board).release, undefined, board);
-    assert.equal(findBoard(board).awaitingRelease, true, board);
+    assert.deepEqual(findBoard(board).release, { bootloader: true }, board);
+    assert.equal(findBoard(board).generic, true, board);
   }
-  assert.equal(findBoard("wt32-sc01").awaitingRelease, undefined);
+  assert.equal(findBoard("wt32-sc01").generic, undefined);
 });
 
 test("finds the boards of a USB device in the manifests", () => {
