@@ -1,6 +1,8 @@
 ---
 import Screen from "./Screen.astro";
 import Arrow from "./home/Arrow.astro";
+import ReleaseStatus from "./ReleaseStatus.astro";
+import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 
 const applications = [
   {
@@ -40,6 +42,7 @@ const applications = [
           Compare systems <Arrow />
         </a>
       </div>
+      <ReleaseStatus />
     </div>
     <fieldset>
       <legend class="sr-only">
@@ -59,7 +62,10 @@ const applications = [
           </label>
         ))}
       </div>
-      <p class="sample">Browser preview with sample data</p>
+      <p class="sample">
+        Browser preview with sample data. No test over Wi-Fi on a board is
+        recorded yet.
+      </p>
       {applications.map(({ id, alt }, index) => (
         <div class="capture" data-application={id}>
           <Screen
@@ -74,6 +80,11 @@ const applications = [
           </div>
         </div>
       ))}
+      <p class="sample install">
+        The <a href={DEMONSTRATION_PAGE}>browser demonstration</a> does not
+        include them at the start.{" "}
+        <a href="/packages/?package=dev.xila.dashboard">Install Dashboard there</a>.
+      </p>
     </fieldset>
   </div>
 </section>
@@ -140,6 +151,15 @@ const applications = [
     margin: 0.875rem auto 1.5rem;
     text-align: center;
     font: 400 0.8125rem/1.5 var(--sl-font-mono);
+  }
+
+  .sample.install {
+    margin-block: 1.25rem 0;
+  }
+
+  .sample a {
+    color: inherit;
+    text-underline-offset: 0.25em;
   }
 
   label {

@@ -202,6 +202,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     previews,
     requirements,
   } from "../data/package-previews";
+  import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
   import { createBoardPanel } from "../../scripts/board-package-panel.mjs";
   import {
     parseMarkdown,
@@ -1074,6 +1075,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
         document.createTextNode(" first."),
       );
       installSection.append(offlineNote, registryNote, commandRow, installNote);
+      const captured = previews[pkg.name];
+      if (
+        captured?.installsInDemonstration &&
+        captured.version === selectedEntry.version
+      ) {
+        const demonstrationNote = createElement("p", "detail-note");
+        demonstrationNote.append(
+          createElement("strong", undefined, "Try it in your browser: "),
+          document.createTextNode("open the "),
+          link(DEMONSTRATION_PAGE, "browser demonstration"),
+          document.createTextNode(
+            ", create the account and open Terminal. Run this command and enter your password. The icon is then on the desktop. A reload removes the account and the package.",
+          ),
+        );
+        installSection.append(demonstrationNote);
+      }
       const installation = createElement("div", "installation");
       installation.append(installSection);
       const boardPanel = createBoardPanel(selectedEntry);

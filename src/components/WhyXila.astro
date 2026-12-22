@@ -242,11 +242,16 @@ const approaches = [
       </tbody>
     </table>
     <p class="note">
-      Xila firmware for the WT32-SC01 Plus uses the{" "}
-      <a href="https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md">
-        ESP-IDF bootloader with two firmware slots and rollback
+      <strong>You update the Xila firmware over USB.</strong> A firmware update
+      over the network is{" "}
+      <a href="https://github.com/xila-project/platforms/issues/349">
+        in development
       </a>
-      .
+      . The WT32-SC01 Plus already has the{" "}
+      <a href="https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md">
+        partition layout for it, with two firmware slots
+      </a>
+      . The rollback to the previous slot was tested only in an emulator.
     </p>
     <p class="note">ELF stands for Executable and Linkable Format.</p>
     <a class="home-button" href="/tutorials/first-application/">

@@ -3,6 +3,7 @@ import Screen from "../Screen.astro";
 import Arrow from "./Arrow.astro";
 
 import { registrySummary } from "../../data/registry-summary";
+import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 import { examples } from "../../data/application-gallery";
 
 const registry = await registrySummary();
@@ -21,6 +22,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
       </div>
     </div>
     <p class="home-lead">These browser captures show WebAssembly applications and native tools. Select an application name to read its source code. <a href="/packages/">{registry ? `Browse ${registry.packageCount} packages in the catalog` : "Browse the package catalog"}</a>.</p>
+    <p class="start">The <a href={DEMONSTRATION_PAGE}>browser demonstration</a> does not include Dashboard, Home Assistant and Hardware Lab at the start. To add Dashboard, create the account, open Terminal, run <code>sudo package install dev.xila.dashboard</code> and enter your password. Its icon is then on the desktop. It needs a Grafana server to show values.</p>
     <a class="skip" href="#updates">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
       {examples.map(([file, title, description, origin]) => (
@@ -63,7 +65,9 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
 <style>
   section { padding-block: clamp(48px, 6vw, 92px); scroll-margin-top: 5rem; }
   h2 { max-width: 24ch; }
-  .home-lead a { color: inherit; text-underline-offset: .25em; }
+  .home-lead a, .start a { color: inherit; text-underline-offset: .25em; }
+  .home-section .start { max-width: 72ch; margin-top: 12px; }
+  .start code { overflow-wrap: anywhere; }
   .controls { display: flex; flex: none; gap: 8px; }
   .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
   .skip { color: inherit; }

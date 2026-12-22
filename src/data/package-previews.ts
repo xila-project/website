@@ -2,11 +2,15 @@
 // executables/<application>/README.md in Applications at a72caea9352dffd59565b77ba165d87a6bdb7fdf.
 // A browser capture illustrates the application. Only show requirements for
 // the package version checked against that documentation.
+// `installsInDemonstration` marks a package that is not on the desktop of the
+// browser demonstration at the start, and whose install command was run there
+// in Chromium with the version of the row.
 // `sampleData` marks a capture that shows the test data of the application,
 // not a live service (public/screens/README.md).
 interface Preview {
   screen?: string;
   sampleData?: true;
+  installsInDemonstration?: true;
   version: string;
   needs: string;
 }
@@ -25,6 +29,7 @@ export const previews: Record<string, Preview> = {
   "dev.xila.dashboard": {
     screen: "dashboard",
     sampleData: true,
+    installsInDemonstration: true,
     version: "0.4.1",
     needs: "a screen, network access to Grafana and a token",
   },
@@ -36,6 +41,7 @@ export const previews: Record<string, Preview> = {
   "dev.xila.home-assistant": {
     screen: "home-assistant",
     sampleData: true,
+    installsInDemonstration: true,
     version: "0.4.1",
     needs: "a screen, network access to Home Assistant and a token",
   },
