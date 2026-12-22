@@ -115,6 +115,12 @@ export function commitOfTag(tag) {
   return match ? match[2] : null;
 }
 
+/** The ISO 8601 date in a development tag, or null for another tag. */
+export function dateOfTag(tag) {
+  const match = DEVELOPMENT_TAG_PATTERN.exec(tag);
+  return match ? match[1] : null;
+}
+
 /**
  * Reads the pin: a repository and, when one is published, its tag, plus
  * the SHA-256 digests that fix the manifest (and layout) files of the tag.

@@ -15,37 +15,28 @@ export interface TestedBoard {
   /** How a person uses the board after boot. */
   interface: string;
   ram?: string;
+  /**
+   * ISO 8601 date of the newest hardware result of the board in the hardware
+   * test record of Supported hardware. The hardware page links the record with
+   * this date. tests/board-targets.test.mjs checks that the record shows it.
+   */
+  testDate: string;
+  /** Platforms pull request that records the newest hardware result. */
+  testPullRequest: number;
+  /**
+   * True when the record gives the merge date of the pull request with the
+   * result ("Merged <date>") instead of the date of the test.
+   */
+  mergeDate?: true;
+  /**
+   * The capabilities of the card (see boardFeatureNames) that have a passed
+   * hardware result, each with the text of the Feature column of its row in
+   * the test record. The card marks the other capabilities.
+   */
+  recordedFeatures: Record<string, string>;
+  /** Short result of the newest row, for a board without a stress test. */
+  result?: string;
 }
-
-export const NANO_33_BLE: TestedBoard = {
-  name: "Arduino Nano 33 BLE",
-  shortName: "Nano 33 BLE",
-  processor: "nRF52840",
-  flash: "1 MiB",
-  storage: "512 KiB",
-  interface: "USB console",
-  ram: "256 KiB",
-};
-
-export const WT32_SC01: TestedBoard = {
-  name: "WT32-SC01",
-  shortName: "WT32-SC01",
-  processor: "ESP32",
-  flash: "4 MiB",
-  storage: "832 KiB",
-  interface: "480 × 320 touch",
-};
-
-export const WT32_SC01_PLUS: TestedBoard = {
-  name: "WT32-SC01 Plus",
-  shortName: "WT32-SC01 Plus",
-  processor: "ESP32-S3",
-  flash: "16 MiB",
-  storage: "3.88 MiB",
-  interface: "480 × 320 touch",
-};
-
-export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
 
 /** The firmware of the stress tests and of the serial log excerpt. */
 export const TESTED_FIRMWARE = {
@@ -56,6 +47,59 @@ export const TESTED_FIRMWARE = {
   mergeCommit: "5aca6433d40722c835dcc76fa3d929bccb81a4b3",
   engine: "WAMR classic interpreter",
 };
+
+export const NANO_33_BLE: TestedBoard = {
+  name: "Arduino Nano 33 BLE",
+  shortName: "Nano 33 BLE",
+  processor: "nRF52840",
+  flash: "1 MiB",
+  storage: "512 KiB",
+  interface: "USB console",
+  ram: "256 KiB",
+  testDate: "2026-11-11",
+  testPullRequest: 71,
+  mergeDate: true,
+  recordedFeatures: {
+    "Serial console and shell": "Boot, shell, GPIO, recovery",
+    GPIO: "Boot, shell, GPIO, recovery",
+  },
+  result: "Passed: boot, login, file system, GPIO and recovery",
+};
+
+export const WT32_SC01: TestedBoard = {
+  name: "WT32-SC01",
+  shortName: "WT32-SC01",
+  processor: "ESP32",
+  flash: "4 MiB",
+  storage: "832 KiB",
+  interface: "480 × 320 touch",
+  testDate: "2026-12-13",
+  testPullRequest: TESTED_FIRMWARE.pullRequest,
+  recordedFeatures: {
+    "Serial console and shell": "Headless boot",
+    "WebAssembly applications": "Wasm applications",
+  },
+};
+
+export const WT32_SC01_PLUS: TestedBoard = {
+  name: "WT32-SC01 Plus",
+  shortName: "WT32-SC01 Plus",
+  processor: "ESP32-S3",
+  flash: "16 MiB",
+  storage: "3.88 MiB",
+  interface: "480 × 320 touch",
+  testDate: "2026-12-13",
+  testPullRequest: TESTED_FIRMWARE.pullRequest,
+  recordedFeatures: {
+    "Serial console and shell": "Headless boot",
+    "Graphical shell with touch": "Display, touch, graphical login",
+    "WebAssembly applications": "Wasm applications",
+    "microSD card": "microSD card",
+    GPIO: "GPIO devices",
+  },
+};
+
+export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
 
 /**
  * A logged-in stress test with repeated reboots. Each cycle logs in, starts
@@ -91,6 +135,14 @@ export const STRESS_TESTS: StressTest[] = [
     seconds: 628,
   },
 ];
+
+/** The newest hardware result of a tested board in a few words. */
+export function hardwareResult(board: TestedBoard): string {
+  const stress = STRESS_TESTS.find((test) => test.board === board);
+  return stress
+    ? `Passed: boot, login and ${stress.starts} guest starts over ${stress.reboots} reboots`
+    : board.result!;
+}
 
 /**
  * Lines of the USB console of the WT32-SC01 Plus at the first boot of the
@@ -131,51 +183,92 @@ export const SERIAL_EXCERPT = {
   ],
 };
 
-/** Features of the default firmware, independent of the release in the flasher. */
-export const BOARD_FEATURES: Record<
-  string,
-  { graphicalShell: boolean; webAssembly: boolean; wifi: boolean }
-> = {
-  "wt32-sc01": { graphicalShell: true, webAssembly: true, wifi: false },
-  "wt32-sc01-plus": { graphicalShell: true, webAssembly: true, wifi: true },
-  "nano-33-ble": { graphicalShell: false, webAssembly: false, wifi: false },
-  "esp32-generic": { graphicalShell: false, webAssembly: true, wifi: false },
-  "esp32-s3-generic": { graphicalShell: false, webAssembly: true, wifi: true },
-  "esp32-c3-generic": {
-    graphicalShell: false,
-    webAssembly: false,
+/**
+ * Features of the default firmware build, independent of the release in the
+ * flasher. tests/board-targets.test.mjs reads them from the default Cargo
+ * features of each board crate of Platforms:
+ * - `graphicalShell`: `graphics` or `graphical-shell`;
+ * - `webAssembly`: a `wasm-engine-*` feature;
+ * - `packageInstaller`: `package-installer`, which installs a signed package
+ *   file on the device without a network;
+ * - `wifi`: `wifi` or `wifi-command`;
+ * - `neuralNetwork`: `neural-network` or `neural-network-language-model`,
+ *   which mount the neural network device `/devices/nn/cpu`;
+ * - `audio`: `speaker`, PCM playback at `/devices/audio/playback`.
+ */
+export interface BoardFeatures {
+  graphicalShell: boolean;
+  webAssembly: boolean;
+  packageInstaller: boolean;
+  wifi: boolean;
+  neuralNetwork: boolean;
+  audio: boolean;
+}
+
+const NO_FEATURES: BoardFeatures = {
+  graphicalShell: false,
+  webAssembly: false,
+  packageInstaller: false,
+  wifi: false,
+  neuralNetwork: false,
+  audio: false,
+};
+
+export const BOARD_FEATURES: Record<string, BoardFeatures> = {
+  "wt32-sc01": {
+    ...NO_FEATURES,
+    graphicalShell: true,
+    webAssembly: true,
+    packageInstaller: true,
+    neuralNetwork: true,
+  },
+  "wt32-sc01-plus": {
+    graphicalShell: true,
+    webAssembly: true,
+    packageInstaller: true,
+    wifi: true,
+    neuralNetwork: true,
+    audio: true,
+  },
+  "nano-33-ble": NO_FEATURES,
+  "esp32-generic": {
+    ...NO_FEATURES,
+    webAssembly: true,
+    packageInstaller: true,
+  },
+  "esp32-s3-generic": {
+    ...NO_FEATURES,
+    webAssembly: true,
+    packageInstaller: true,
     wifi: true,
   },
-  "esp32-c6-generic": { graphicalShell: false, webAssembly: true, wifi: false },
-  "esp32-p4-function-ev-board": {
-    graphicalShell: false,
-    webAssembly: false,
-    wifi: false,
+  "esp32-c3-generic": { ...NO_FEATURES, wifi: true },
+  "esp32-c6-generic": {
+    ...NO_FEATURES,
+    webAssembly: true,
+    packageInstaller: true,
   },
-  "raspberry-pi-pico-2-w": {
-    graphicalShell: false,
-    webAssembly: false,
-    wifi: false,
-  },
-  "stm32f746g-discovery": {
-    graphicalShell: false,
-    webAssembly: false,
-    wifi: false,
-  },
+  "esp32-p4-function-ev-board": NO_FEATURES,
+  "raspberry-pi-pico-2-w": NO_FEATURES,
+  "stm32f746g-discovery": NO_FEATURES,
 };
 
 /**
  * What a card of the hardware page (decision record 0039) says about a board.
- * The values come from the board READMEs of Platforms at commit `d4973f0e`
- * (the generic boards: `d469cc39`) and from Supported hardware. BOARD_FEATURES holds the features of the default
- * build. `status` distinguishes hardware boots, emulator runs and builds.
- * `comingSoon` lists features that the firmware does not drive yet.
- * Platforms issue 456 tracks the network of the Pico 2 W.
- * Issue 464 tracks the display of the STM32F746G-DISCO.
- * The ESP32-C6 generic board has no Wi-Fi because `drivers/espressif` has no
- * ESP32-C6 radio support yet. The generic boards (Platforms decision 0080)
- * keep their PSRAM unused by default.
+ * The values come from the Platforms board READMEs and Supported hardware.
+ * BOARD_FEATURES holds the features of the default build. `status` distinguishes
+ * hardware tests, emulator runs and builds. `comingSoon` lists capabilities that
+ * are unavailable, with the Platforms issue that tracks each one.
+ * Issue 186 tracks the trust store key of
+ * the verified HTTPS client of the WT32-SC01 Plus: without the key, the
+ * default build has no TLS code.
  */
+export interface ComingSoon {
+  name: string;
+  /** The tracking issue in Platforms. */
+  issue: number;
+}
+
 export interface BoardProfile {
   status: "Tested on hardware" | "Renode emulator" | "Build only";
   /** Processor cores and clock, when the sources state them. */
@@ -185,7 +278,7 @@ export interface BoardProfile {
   /** How a person uses the board after boot. */
   console: string;
   extras: string[];
-  comingSoon: string[];
+  comingSoon: ComingSoon[];
 }
 
 export const BOARD_PROFILES: Record<string, BoardProfile> = {
@@ -194,7 +287,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "4 MiB",
     memory: "8 MiB PSRAM, 4 MiB available to the firmware",
     console: "480 × 320 touch screen",
-    extras: ["Command-line shell", "GPIO"],
+    extras: ["Serial console and shell", "GPIO"],
     comingSoon: [],
   },
   "wt32-sc01-plus": {
@@ -202,15 +295,15 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "16 MiB",
     memory: "2 MiB PSRAM",
     console: "480 × 320 touch screen",
-    extras: ["microSD card", "Command-line shell", "GPIO"],
-    comingSoon: [],
+    extras: ["microSD card", "Serial console and shell", "GPIO"],
+    comingSoon: [{ name: "Verified HTTPS", issue: 186 }],
   },
   "nano-33-ble": {
     status: "Tested on hardware",
     flash: "1 MiB",
     memory: `${NANO_33_BLE.ram} RAM`,
     console: "USB console",
-    extras: ["Command-line shell", "GPIO"],
+    extras: ["Serial console and shell", "GPIO"],
     comingSoon: [],
   },
   "esp32-generic": {
@@ -218,23 +311,23 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "4 MiB",
     memory: "Internal RAM only, PSRAM unused",
     console: "UART0 through the USB-to-UART bridge",
-    extras: ["Command-line shell", "Package installer"],
-    comingSoon: [],
+    extras: ["Serial console and shell"],
+    comingSoon: [{ name: "Package transfer", issue: 617 }],
   },
   "esp32-s3-generic": {
     status: "Build only",
     flash: "4 MiB",
     memory: "Internal RAM only, PSRAM unused",
     console: "UART0 through the USB-to-UART bridge",
-    extras: ["Command-line shell", "Package installer"],
-    comingSoon: [],
+    extras: ["Serial console and shell"],
+    comingSoon: [{ name: "Package transfer", issue: 617 }],
   },
   "esp32-c3-generic": {
     status: "Build only",
     flash: "4 MiB",
     memory: "No PSRAM interface",
     console: "UART0 through the USB-to-UART bridge",
-    extras: ["Command-line shell"],
+    extras: ["Serial console and shell"],
     comingSoon: [],
   },
   "esp32-c6-generic": {
@@ -242,15 +335,18 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "4 MiB",
     memory: "No PSRAM interface",
     console: "UART0 through the USB-to-UART bridge",
-    extras: ["Command-line shell", "Package installer"],
-    comingSoon: ["Wi-Fi"],
+    extras: ["Serial console and shell"],
+    comingSoon: [
+      { name: "Wi-Fi", issue: 448 },
+      { name: "Package transfer", issue: 617 },
+    ],
   },
   "esp32-p4-function-ev-board": {
     status: "Build only",
     flash: "16 MiB",
     memory: "32 MiB PSRAM",
     console: "UART0",
-    extras: ["Command-line shell"],
+    extras: ["Serial console and shell"],
     comingSoon: [],
   },
   "raspberry-pi-pico-2-w": {
@@ -259,8 +355,8 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "4 MiB",
     memory: "520 KiB SRAM",
     console: "USB console",
-    extras: ["Command-line shell"],
-    comingSoon: ["Wi-Fi"],
+    extras: ["Serial console and shell"],
+    comingSoon: [{ name: "Wi-Fi", issue: 456 }],
   },
   "stm32f746g-discovery": {
     status: "Renode emulator",
@@ -268,18 +364,25 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "1 MiB, 16 MiB QSPI",
     memory: "320 KiB SRAM, 8 MiB SDRAM",
     console: "ST-LINK virtual serial port",
-    extras: ["Command-line shell"],
-    comingSoon: ["Display"],
+    extras: ["Serial console and shell"],
+    comingSoon: [{ name: "Display", issue: 464 }],
   },
 };
 
 /** The features of the default build of a board, as the names of the hardware page. */
 export function boardFeatureNames(identifier: string): string[] {
   const features = BOARD_FEATURES[identifier];
+  const extras = BOARD_PROFILES[identifier].extras;
+  // The console comes first: the other features build on it.
+  const shell = "Serial console and shell";
   return [
-    features.graphicalShell && "Graphical shell",
+    extras.includes(shell) && shell,
+    features.graphicalShell && "Graphical shell with touch",
     features.webAssembly && "WebAssembly applications",
+    features.packageInstaller && "Offline package install",
     features.wifi && "Wi-Fi",
-    ...BOARD_PROFILES[identifier].extras,
+    features.neuralNetwork && "Neural network device",
+    features.audio && "Audio playback",
+    ...extras.filter((name) => name !== shell),
   ].filter((name): name is string => Boolean(name));
 }
