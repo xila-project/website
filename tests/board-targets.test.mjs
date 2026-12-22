@@ -8,6 +8,7 @@ import {
   BOARD_FEATURES,
   BOARD_PROFILES,
   TESTED_BOARDS,
+  boardFeatureNames,
 } from "../src/data/hardware.ts";
 
 import { BOARDS } from "../scripts/board-release.mjs";
@@ -296,7 +297,7 @@ test("describes each board on the hardware page, as the tested boards do", () =>
   assert.equal(tested.length, TESTED_BOARDS.length);
 });
 
-test("shows the shell, WebAssembly and Wi-Fi of each default board build", (t) => {
+test("shows the features of each default board build", (t) => {
   const platforms = platformsCheckout(t);
   if (!platforms) return;
   const manifest = (directory) =>
@@ -306,6 +307,13 @@ test("shows the shell, WebAssembly and Wi-Fi of each default board build", (t) =
   const shared = manifest("firmware/espressif");
   assert.match(shared, /^graphics\s*=\s*\[[^\]]*"graphical-shell"/m);
   assert.match(shared, /^wifi-command\s*=\s*\[[^\]]*"wifi"/m);
+  assert.match(shared, /^package-installer\s*=/m);
+  assert.match(shared, /^neural-network\s*=/m);
+  assert.match(
+    shared,
+    /^neural-network-language-model\s*=\s*\[[^\]]*"neural-network"/m,
+  );
+  assert.match(shared, /^speaker\s*=/m);
 
   for (const { identifier } of listBoards()) {
     const source = manifest(
@@ -326,7 +334,10 @@ test("shows the shell, WebAssembly and Wi-Fi of each default board build", (t) =
       {
         graphicalShell: /"(graphics|graphical-shell)"/.test(enabled),
         webAssembly: /"wasm-engine-[^"]+"/.test(enabled),
+        packageInstaller: /"package-installer"/.test(enabled),
         wifi: /"wifi(-command)?"/.test(enabled),
+        neuralNetwork: /"neural-network(-language-model)?"/.test(enabled),
+        audio: /"speaker"/.test(enabled),
       },
       identifier,
     );
@@ -354,4 +365,105 @@ test("shows the memory and clock of the Pico 2 W and the STM32F746G-DISCO as the
   assert.match(discovery, /QSPI flash, 16 MiB/);
   assert.match(discovery, /Internal SRAM, 320 KiB/);
   assert.match(discovery, /SDRAM, 8 MiB/);
+});
+
+test("names the touch screen of each board whose crate drives a touch panel", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  for (const { identifier } of listBoards()) {
+    const screen = path.join(
+      platforms,
+      BOARD_DIRECTORY,
+      identifier,
+      "src/firmware/screen.rs",
+    );
+    const touch =
+      fs.existsSync(screen) &&
+      /\btouch_data\b/.test(fs.readFileSync(screen, "utf8"));
+    assert.equal(
+      /touch/.test(BOARD_PROFILES[identifier].console),
+      touch,
+      identifier,
+    );
+    // The graphical shell needs touch input.
+    if (BOARD_FEATURES[identifier].graphicalShell) assert.ok(touch, identifier);
+  }
+});
+
+// The hardware page names the build task of a board without browser flashing.
+// Without a pinned release, that is every board.
+test("names a Platforms build task for each board", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  const tasks = fs.readFileSync(path.join(platforms, MISE), "utf8");
+  for (const { identifier } of listBoards())
+    assert.match(
+      tasks,
+      new RegExp(`^\\[tasks\\."build:${escape(identifier)}"\\]`, "m"),
+      `Platforms ${MISE}: no build:${identifier} task`,
+    );
+});
+
+/** The cells of the rows of a board in the hardware test record. */
+function recordRows(board) {
+  const reference = fs.readFileSync(
+    path.join(ROOT, "src/content/docs/reference/supported-hardware.mdx"),
+    "utf8",
+  );
+  return reference
+    .split(/^## Hardware test record$/m)[1]
+    .split(/^### /m)[0]
+    .split("\n")
+    .map((line) =>
+      line
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    )
+    .filter((cells) => cells[0] === board.name)
+    .map(([, feature, result, evidence]) => ({ feature, result, evidence }));
+}
+
+test("dates each tested board as the hardware test record does", () => {
+  for (const board of TESTED_BOARDS) {
+    const rows = recordRows(board);
+    assert.ok(rows.length > 0, `${board.name}: no row in the test record`);
+    const dates = rows.flatMap(
+      (row) => row.result.match(/\d{4}-\d{2}-\d{2}/g) ?? [],
+    );
+    // The date is the newest result of the board.
+    assert.equal(dates.sort().at(-1), board.testDate, board.name);
+    // The newest result passed, and the card names a merge date as one.
+    const newest = rows.find((row) => row.result.includes(board.testDate));
+    assert.match(newest.result, /Passed/, board.name);
+    assert.ok(
+      newest.evidence.includes(
+        `https://github.com/xila-project/platforms/pull/${board.testPullRequest})`,
+      ),
+      `${board.name}: tested firmware pull request`,
+    );
+    assert.equal(
+      newest.result.includes(`Merged ${board.testDate}`),
+      board.mergeDate === true,
+      `${board.name}: merge date`,
+    );
+  }
+});
+
+test("marks only the capabilities with a passed result in the test record", () => {
+  for (const board of TESTED_BOARDS) {
+    const { identifier } = listBoards().find(
+      (entry) => entry.name === board.name,
+    );
+    const names = boardFeatureNames(identifier);
+    const rows = recordRows(board);
+    for (const [capability, feature] of Object.entries(
+      board.recordedFeatures,
+    )) {
+      assert.ok(names.includes(capability), `${board.name}: ${capability}`);
+      const row = rows.find((entry) => entry.feature === feature);
+      assert.ok(row, `${board.name}: no "${feature}" row`);
+      assert.match(row.result, /Passed/, `${board.name}: ${feature}`);
+    }
+  }
 });

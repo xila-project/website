@@ -9,6 +9,7 @@ import {
   checkBoardFiles,
   checkManifest,
   commitOfTag,
+  dateOfTag,
   describeTag,
   downloadBoardFiles,
   isDevelopmentTag,
@@ -228,11 +229,13 @@ test("rejects a pin that does not name a verifiable tag", () => {
   );
 });
 
-test("tells development tags from release tags and reads their commit", () => {
+test("tells development tags from release tags and reads their commit and date", () => {
   assert.equal(isDevelopmentTag(DEVELOPMENT_TAG), true);
   assert.equal(commitOfTag(DEVELOPMENT_TAG), "f6fb655c9d");
+  assert.equal(dateOfTag(DEVELOPMENT_TAG), "2026-12-12");
   assert.equal(isDevelopmentTag(RELEASE_TAG), false);
   assert.equal(commitOfTag(RELEASE_TAG), null);
+  assert.equal(dateOfTag(RELEASE_TAG), null);
   assert.deepEqual(
     describeTag({
       repository: REPOSITORY,

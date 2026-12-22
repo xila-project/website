@@ -4,6 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { fromHtml } from "hast-util-from-html";
+import { select } from "hast-util-select";
+import { toString } from "hast-util-to-string";
 
 import { BOARDS } from "../scripts/board-release.mjs";
 import { CHIPS, findBoard, listBoards } from "../scripts/board-targets.mjs";
@@ -256,15 +259,23 @@ test("without a pinned tag the built page shows the picker without actions", (t)
   assert.doesNotMatch(html, FLASHER_SCRIPT);
   assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);
 
-  // The hardware page offers no flashing and links no missing file: a board
-  // without a Platforms file links the build steps of this site.
+  // The hardware page offers no flashing and links no missing file: each
+  // board links the build steps of this site and names its build task.
   const hardware = fs.readFileSync(HARDWARE, "utf8");
   assert.doesNotMatch(hardware, /href="[^"]*undefined[^"]*"/);
   assert.doesNotMatch(hardware, /href="\/board-flasher\/#/);
   assert.equal(
     [...hardware.matchAll(new RegExp(`href="${BUILD_STEPS}"`, "g"))].length,
-    Object.keys(BOARDS).length,
+    listBoards().length,
   );
+  const overview = fromHtml(hardware);
+  for (const { identifier } of listBoards()) {
+    const command = select(
+      `#board-${identifier} .hardware-evidence code`,
+      overview,
+    );
+    assert.equal(toString(command), `mise run build:${identifier}`, identifier);
+  }
   assert.equal(
     [...hardware.matchAll(/Browser flashing coming soon/g)].length,
     listBoards().length,

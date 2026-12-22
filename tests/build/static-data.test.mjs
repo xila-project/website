@@ -6,6 +6,7 @@ import {
   BOARD_FEATURES,
   BOARD_PROFILES,
   TESTED_BOARDS,
+  boardFeatureNames,
 } from "../../src/data/hardware.ts";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
@@ -156,6 +157,12 @@ test("the overview, home page and reference share the board targets", () => {
     selectAll("th, td", row).map((cell) => toString(cell).trim()),
   );
   assert.equal(rows.length, listBoards().length);
+  assert.deepEqual(
+    selectAll(".hardware-card", select(".hardware-cards", overview)).map(
+      (card) => toString(select(".hardware-status", card)).trim(),
+    ),
+    TESTED_BOARDS.map(() => "Tested on hardware"),
+  );
   for (const board of listBoards()) {
     const chip = findChip(board.chip).name;
     const profile = BOARD_PROFILES[board.identifier];
@@ -168,10 +175,13 @@ test("the overview, home page and reference share the board targets", () => {
     assert.ok(toString(card).includes(board.name), board.name);
     assert.equal(
       toString(select(".hardware-status", card)).trim(),
-      profile.status === "Tested on hardware"
-        ? profile.status
-        : "Board test coming soon",
+      profile.status,
     );
+    // Only a tested board shows a hardware result and marks the capabilities
+    // without one.
+    const tested = profile.status === "Tested on hardware";
+    assert.equal(toString(card).includes("Last hardware result"), tested);
+
     const row = rows.find(([name]) => name === board.name);
     assert.deepEqual(row, [
       board.name,
@@ -180,10 +190,28 @@ test("the overview, home page and reference share the board targets", () => {
       profile.memory ?? "Unknown",
       profile.status,
     ]);
-    const tested = TESTED_BOARDS.find((entry) => entry.name === board.name);
-    if (tested) {
-      assert.equal(chip, tested.processor);
-      if (tested.ram) assert.ok(row[3].includes(tested.ram));
+    const record = TESTED_BOARDS.find((entry) => entry.name === board.name);
+    const expectedMarks = record
+      ? boardFeatureNames(board.identifier).filter(
+          (feature) => !record.recordedFeatures[feature],
+        )
+      : [];
+    const marks = selectAll(".unrecorded", card).map((mark) => toString(mark));
+    assert.deepEqual(
+      marks,
+      expectedMarks.map((feature) => `${feature}, no hardware result`),
+      board.name,
+    );
+    if (record) {
+      assert.ok(
+        select(
+          `.hardware-evidence a[href="https://github.com/xila-project/platforms/pull/${record.testPullRequest}"]`,
+          card,
+        ),
+        board.name,
+      );
+      assert.equal(chip, record.processor);
+      if (record.ram) assert.ok(row[3].includes(record.ram));
     }
   }
 });
