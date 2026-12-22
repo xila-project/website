@@ -3,9 +3,8 @@
  * Sidebar list, derived from starlight-theme-black's SidebarSublist (MIT).
  *
  * Differences from the theme:
- * - A group's "Overview" link is not listed; the group label links to it
- *   instead. Top-level groups become section headings, nested groups stay
- *   collapsible (the caret toggles, the label navigates).
+ * - Top-level section labels link to their "Overview" entries. Nested
+ *   groups keep an overview link beside the disclosure.
  * - Rows grow when long labels wrap with Montserrat.
  *
  * The "Overview" entries stay in astro.config.mjs: they give each group its
@@ -50,23 +49,20 @@ const overviewOf = (entries: Entry[]) =>
 
     const overview = overviewOf(entry.entries);
     const children = entry.entries.filter((e) => e !== overview);
-    const label = overview ? (
-      <a
-        class="group-link"
-        href={overview.href}
-        aria-current={overview.isCurrent && "page"}
-      >
-        {entry.label}
-      </a>
-    ) : (
-      <span>{entry.label}</span>
-    );
-
     if (!nested) {
       return (
         <li class="section" data-sidebar-group>
           <div class="section-title xila-label" data-group-label>
-            {label}
+            {overview ? (
+              <a
+                href={overview.href}
+                aria-current={overview.isCurrent && "page"}
+              >
+                {entry.label}
+              </a>
+            ) : (
+              entry.label
+            )}
           </div>
           <Astro.self sublist={children} nested />
         </li>
@@ -77,9 +73,18 @@ const overviewOf = (entries: Entry[]) =>
       flatten(entry.entries).some((link) => link.isCurrent) || !entry.collapsed;
     return (
       <li>
+        {overview && (
+          <a
+            class="overview-link"
+            href={overview.href}
+            aria-current={overview.isCurrent && "page"}
+          >
+            {entry.label} overview
+          </a>
+        )}
         <details class="group" open={open} data-sidebar-group>
           <summary class="group-title" data-group-label>
-            {label}
+            <span>{entry.label}</span>
             <Icon name="right-caret" class="caret" size="1rem" />
           </summary>
           <SidebarRestorePoint />
@@ -125,7 +130,7 @@ const overviewOf = (entries: Entry[]) =>
   }
 
   .entry-link,
-  .group-link {
+  .overview-link {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -141,7 +146,7 @@ const overviewOf = (entries: Entry[]) =>
    * current page is on paper with the rule in the signal colour. The rules
    * of one list touch, so they read as one line.
    */
-  .entry-link {
+  :is(.entry-link, .overview-link) {
     min-height: 1.875rem;
     padding: 0.375rem 0.5rem 0.375rem 0.75rem;
     border-inline-start: 2px solid var(--border);
@@ -152,13 +157,12 @@ const overviewOf = (entries: Entry[]) =>
       color var(--xila-duration) var(--xila-ease);
   }
 
-  .entry-link:hover {
+  :is(.entry-link, .overview-link):hover {
     background-color: var(--xila-hover);
     color: var(--foreground);
   }
 
-  .entry-link[aria-current="page"],
-  .group-title:has(> .group-link[aria-current="page"]) {
+  :is(.entry-link, .overview-link)[aria-current="page"] {
     border-inline-start-color: var(--xila-signal);
     background-color: var(--muted);
     color: var(--foreground);
@@ -213,6 +217,7 @@ const overviewOf = (entries: Entry[]) =>
 
   @media (prefers-reduced-motion: reduce) {
     .entry-link,
+    .overview-link,
     .caret {
       transition: none;
     }

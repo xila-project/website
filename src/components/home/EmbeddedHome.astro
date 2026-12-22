@@ -221,7 +221,7 @@ const chipGroups = [
   pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
   h1 { margin: 0; font-size: clamp(38px, 4.5vw, 66px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
-  h1 span { white-space: nowrap; }
+  .home-wrap { overflow-wrap: anywhere; }
   h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
   p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p.introduction { max-width: 46ch; color: var(--muted-foreground); }
@@ -253,7 +253,7 @@ const chipGroups = [
   .paths dd { color: var(--muted-foreground); }
   #diagnostics .source { background: var(--muted); }
   #updates code { overflow-wrap: anywhere; }
-  .option { white-space: nowrap; }
+  .option { display: inline-block; max-width: 100%; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
   :global(:root[data-datasheet="on"]) :is(.home-hero,#browser) .spread { display: block; }
   :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: clamp(26px, 6vw, 36px); }

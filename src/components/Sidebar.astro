@@ -76,10 +76,15 @@ const { sidebar } = Astro.locals.starlightRoute;
         const label = group.querySelector(
           ":scope > [data-group-label]",
         )?.textContent;
-        if (label?.toLowerCase().includes(query)) showAll(group);
+        const overview = group.parentElement?.querySelector(
+          ":scope > .overview-link",
+        )?.textContent;
+        if (
+          [label, overview].some((text) => text?.toLowerCase().includes(query))
+        )
+          showAll(group);
       }
-      // Innermost groups first, so parents see their children's result. A
-      // group's own label link does not count as one of its entries.
+      // Check the innermost groups first, so parents see their visible entries.
       for (const group of groups.reverse()) {
         const visible = [
           ...group.querySelectorAll(":scope > .group-content a, :scope > ul a"),

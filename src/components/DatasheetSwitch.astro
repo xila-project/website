@@ -18,18 +18,29 @@ interface Props {
 }
 
 const { placement } = Astro.props;
+const label = `datasheet-${placement}-label`;
+const description = `datasheet-${placement}-description`;
+const help = "Shows a compact home page and hides the browser preview.";
 ---
 
 <button
   type="button"
   role="switch"
   aria-checked="false"
+  aria-labelledby={label}
+  aria-describedby={description}
+  title={placement === "header" ? help : undefined}
   class:list={["datasheet-switch", placement]}
   data-datasheet-switch
 >
-  <span>Datasheet mode</span><span
-    class="datasheet-switch-track"
-    aria-hidden="true"></span>
+  <span id={label}>Datasheet mode</span>
+  <span class="datasheet-switch-track" aria-hidden="true"></span>
+  <span
+    id={description}
+    class={placement === "page" ? "description" : "sr-only"}
+  >
+    {help}
+  </span>
 </button>
 <script is:inline>
   document.currentScript.previousElementSibling.setAttribute(
@@ -66,6 +77,7 @@ const { placement } = Astro.props;
 
   .datasheet-switch-track {
     display: flex;
+    flex: none;
     width: 40px;
     height: 22px;
     padding: 3px;
@@ -97,7 +109,20 @@ const { placement } = Astro.props;
   }
 
   .datasheet-switch.page {
+    flex-wrap: wrap;
+    max-width: 100%;
     padding-inline: 0;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .description {
+    flex: 1 1 11rem;
+    max-width: 20rem;
+    color: var(--muted-foreground);
+    font-size: var(--sl-text-2xs);
+    line-height: 1.25;
+    overflow-wrap: break-word;
   }
 
   @media (width < 72rem) {
@@ -127,7 +152,9 @@ const { placement } = Astro.props;
       // Keep the first visible section in place while the page changes.
       const headerBottom =
         document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
-      const anchor = [...document.querySelectorAll("main section, footer")].find(
+      const anchor = [
+        ...document.querySelectorAll("main section, footer"),
+      ].find(
         (element) => element.getBoundingClientRect().bottom > headerBottom + 1,
       );
       const anchorTop = anchor?.getBoundingClientRect().top;
