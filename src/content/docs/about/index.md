@@ -5,6 +5,12 @@ description: "Find the Xila source repositories, community channels, and open-so
 
 Xila is an open-source operating system written in Rust for embedded systems, desktop Linux, and web browsers.
 
+## Project status
+
+Xila is before version 1.0 and has no stable release. It is an independent, non-commercial open-source project, as the [legal notice](/legal-notice/) states. It has one maintainer.
+
+Contact the project at [contact@xila.dev](mailto:contact@xila.dev). Do not report a vulnerability in a public issue: the [security page](/explanation/security/) gives the private channels, what Xila verifies and what it does not protect.
+
 ## Repositories
 
 The project is developed on GitHub under the [Xila Project organization](https://github.com/xila-project):
