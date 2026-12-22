@@ -1,6 +1,6 @@
 ---
 import type architecture from "../data/architecture.json";
-import { drawing, labelSize, symbols } from "../scripts/flow-layout";
+import { drawing, labelStrokeWidth, symbols } from "../scripts/flow-layout";
 
 interface Props {
   flow: (typeof architecture.flows)[number];
@@ -10,7 +10,7 @@ interface Props {
 
 const { flow, phone, prefix } = Astro.props;
 const view = drawing(flow.id, phone);
-const { halfWidth } = view;
+const { halfWidth, labelSize } = view;
 const marker = prefix + flow.id + (phone ? "-phone" : "-wide");
 const edges = view.routes.flatMap((route, index) => {
   const step = flow.steps[index + 1];
@@ -69,6 +69,7 @@ const edges = view.routes.flatMap((route, index) => {
           /[._()]/.test(label ?? "") ? ";font-family:var(--sl-font-mono)" : ""
         }`}
         dy=".32em"
+        stroke-width={labelStrokeWidth}
       >
         {label}
       </text>
@@ -167,7 +168,6 @@ const edges = view.routes.flatMap((route, index) => {
     font-family: var(--sl-font);
     font-weight: 400;
     stroke: var(--background);
-    stroke-width: 7;
     stroke-linejoin: round;
     paint-order: stroke;
   }
