@@ -2,9 +2,9 @@
 // of one step. Separate rails carry signed inputs and returned values.
 // A vertical label is turned by a quarter, to fit a narrow channel.
 
-// Font size of the arrow labels in view box units. The tests use it to check
-// the room that a label needs.
-export const labelSize = 15;
+// Arrow label outline in SVG units. The tests include half this width on
+// each side of the glyphs.
+export const labelStrokeWidth = 7;
 
 type Point = [number, number];
 type Route = [path: string, labelX: number, labelY: number, vertical?: boolean];
@@ -82,13 +82,13 @@ const phoneInstallation: Drawing = {
     ["M99 375V425", 99, 401],
     ["M99 510V528Q99 538 109 538H134Q144 538 144 548V556", 96, 535],
     ["M224 559V548Q224 538 234 538H259Q269 538 269 528V513", 269, 535],
-    ["M269 428V378", 269, 401],
+    ["M269 428V378", 274, 401],
     ["M269 293V243", 269, 266],
     ["M269 158V108", 269, 131],
   ],
   inputs: {
-    2: [["M22 64H15Q6 64 6 73V325Q6 334 15 334H19", 7, 199, true]],
-    5: [["M176 334H184V469H189", 184, 401, true]],
+    2: [["M27 64H20Q11 64 11 73V325Q11 334 20 334H24", 11, 199, true]],
+    5: [["M171 334H184V469H194", 184, 401, true]],
   },
 };
 
@@ -130,16 +130,20 @@ const phoneRefusal: Drawing = {
   routes: [
     ["M184 98V152", 184, 126],
     ["M184 237V291", 184, 265],
-    ["M107 335H64Q54 335 54 325V67Q54 57 64 57H104", 54, 196, true],
+    ["M112 335H64Q54 335 54 325V67Q54 57 64 57H109", 54, 196, true],
   ],
 };
 
 export function drawing(flow: string, phone: boolean) {
+  const dimensions = {
+    width: phone ? 368 : 916,
+    halfWidth: phone ? 72 : 96,
+    labelSize: phone ? 17 : 15,
+  };
   if (flow === "refused-access")
     return {
       ...(phone ? phoneRefusal : refusal),
-      width: phone ? 368 : 916,
-      halfWidth: phone ? 77 : 96,
+      ...dimensions,
     };
   const shape =
     flow === "install"
@@ -151,8 +155,8 @@ export function drawing(flow: string, phone: boolean) {
         : system;
   const returns: Route[] = phone
     ? [
-        ["M192 196H184V335H179", 184, 266, true],
-        ["M22 335H6V57H19", 7, 196, true],
+        ["M197 196H184V335H174", 184, 266, true],
+        ["M27 335H11V57H24", 11, 196, true],
       ]
     : [
         [
@@ -164,8 +168,7 @@ export function drawing(flow: string, phone: boolean) {
       ];
   return {
     ...shape,
-    width: phone ? 368 : 916,
-    halfWidth: phone ? 77 : 96,
+    ...dimensions,
     routes:
       flow === "system-call" ? [...shape.routes, ...returns] : shape.routes,
   };

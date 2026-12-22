@@ -557,7 +557,7 @@
           "detail": "WebAssembly",
           "icon": "code",
           "signal": "result",
-          "text": "The runtime returns the WASI status to the guest. A status of zero means success. The guest reads the byte count from memory.",
+          "text": "The host function returns the WASI status to the guest. A status of zero means success. The guest reads the byte count from memory.",
           "target": 0
         }
       ]
@@ -675,7 +675,7 @@
         },
         {
           "node": "task",
-          "title": "Kernel",
+          "title": "Task manager",
           "detail": "Subsystems",
           "icon": "kernel",
           "signal": "board data",

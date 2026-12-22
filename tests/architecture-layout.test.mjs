@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { labelSize } from "../src/scripts/flow-layout.ts";
+import { labelStrokeWidth } from "../src/scripts/flow-layout.ts";
 import { drawings, transfers } from "./helpers/architecture-drawings.mjs";
 
 // Decision record 0036: fixed routes leave room for the labels. A block has a
@@ -21,34 +21,43 @@ const BASELINE = 0.32;
 // The layout uses absolute horizontal and vertical lines with rounded corners.
 // The parser accepts only these commands and rejects any other text, so that
 // a route that it reads partly cannot pass.
-const ARGUMENTS = { M: 2, H: 1, V: 1, Q: 4 };
+const ARGUMENTS = { H: 1, V: 1, Q: 4 };
+
+function coordinates(path, part, length) {
+  const tokens = part.slice(1).split(" ");
+  assert.equal(tokens.length, length, `${path}: ${part}`);
+  for (const token of tokens)
+    assert.match(token, /^-?\d+(\.\d+)?$/, `${path}: number ${token}`);
+  return tokens.map(Number);
+}
 
 function parsePath(path) {
   const parts = path.match(/[A-Za-z][^A-Za-z]*/g) ?? [];
   assert.equal(parts.join(""), path, `${path}: unexpected text`);
-  assert.equal(parts[0]?.[0], "M", `${path}: no start`);
-  let x, y;
-  const moves = [];
-  for (const part of parts) {
+  const [move, ...segments] = parts;
+  assert.equal(move?.[0], "M", `${path}: no start`);
+  const start = coordinates(path, move, 2);
+  let [x, y] = start;
+  const bounds = [];
+  for (const part of segments) {
     const command = part[0];
     assert.ok(Object.hasOwn(ARGUMENTS, command), `${path}: command ${command}`);
-    const tokens = part.slice(1).split(" ");
-    assert.equal(tokens.length, ARGUMENTS[command], `${path}: ${part}`);
-    for (const token of tokens)
-      assert.match(token, /^-?\d+(\.\d+)?$/, `${path}: number ${token}`);
-    const numbers = tokens.map(Number);
+    const numbers = coordinates(path, part, ARGUMENTS[command]);
     const nextX = command === "V" ? x : numbers.at(command === "H" ? -1 : -2);
     const nextY = command === "H" ? y : numbers.at(-1);
-    if (command !== "M") moves.push([x, y, nextX, nextY]);
+    // A quadratic curve stays inside the convex hull of its three points.
+    // Include the control point to bound the whole rounded corner.
+    const [controlX, controlY] = command === "Q" ? numbers : [x, y];
+    bounds.push({
+      left: Math.min(x, nextX, controlX),
+      right: Math.max(x, nextX, controlX),
+      top: Math.min(y, nextY, controlY),
+      bottom: Math.max(y, nextY, controlY),
+    });
     x = nextX;
     y = nextY;
   }
-  const [, first] = parts[0].match(/^M(\S+) (\S+)$/);
-  return {
-    start: [Number(first), Number(parts[0].split(" ")[1])],
-    end: [x, y],
-    moves,
-  };
+  return { start, end: [x, y], bounds };
 }
 
 /** Whether a point lies `gap` units outside an edge of a block. */
@@ -73,20 +82,21 @@ function sourceOf(flow, index) {
  * is turned by a quarter, so its baseline is a vertical line to the right of
  * the anchor.
  */
-function labelBox({ x, y, vertical, text }) {
-  const length = text.length * labelSize * CHARACTER_WIDTH;
-  const before = (BASELINE - ASCENT) * labelSize;
-  const after = (BASELINE + DESCENT) * labelSize;
+function labelBox({ x, y, vertical, text }, labelSize) {
+  const outline = labelStrokeWidth / 2;
+  const halfLength = (text.length * labelSize * CHARACTER_WIDTH) / 2 + outline;
+  const before = (BASELINE - ASCENT) * labelSize - outline;
+  const after = (BASELINE + DESCENT) * labelSize + outline;
   return vertical
     ? {
         left: x + before,
         right: x + after,
-        top: y - length / 2,
-        bottom: y + length / 2,
+        top: y - halfLength,
+        bottom: y + halfLength,
       }
     : {
-        left: x - length / 2,
-        right: x + length / 2,
+        left: x - halfLength,
+        right: x + halfLength,
         top: y + before,
         bottom: y + after,
       };
@@ -112,7 +122,7 @@ for (const { flow, view, name } of drawings) {
 
   test(`${name}: each route leaves its source, enters its destination and avoids the blocks`, () => {
     for (const { index, step, path, input } of routes) {
-      const { start, end, moves } = parsePath(path);
+      const { start, end, bounds } = parsePath(path);
       const destination = step.target ?? index;
       assert.ok(
         attached(view, end, destination, ARROW_GAP),
@@ -131,13 +141,13 @@ for (const { flow, view, name } of drawings) {
           `${path} does not leave the source block ${source}`,
         );
       }
-      for (const [fromX, fromY, toX, toY] of moves) {
+      for (const segment of bounds) {
         for (const [centerX, centerY] of view.centers) {
           assert.ok(
-            Math.max(fromX, toX) <= centerX - view.halfWidth ||
-              Math.min(fromX, toX) >= centerX + view.halfWidth ||
-              Math.max(fromY, toY) <= centerY - HALF_HEIGHT ||
-              Math.min(fromY, toY) >= centerY + HALF_HEIGHT,
+            segment.right <= centerX - view.halfWidth ||
+              segment.left >= centerX + view.halfWidth ||
+              segment.bottom <= centerY - HALF_HEIGHT ||
+              segment.top >= centerY + HALF_HEIGHT,
             `${path} enters the block at ${centerX}, ${centerY}`,
           );
         }
@@ -147,7 +157,7 @@ for (const { flow, view, name } of drawings) {
 
   test(`${name}: each label stays in the view and clear of the blocks and other labels`, () => {
     const boxes = routes.map(({ label }) => ({
-      ...labelBox(label),
+      ...labelBox(label, view.labelSize),
       text: label.text,
     }));
     for (const box of boxes) {
