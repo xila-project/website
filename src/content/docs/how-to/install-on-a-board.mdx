@@ -69,7 +69,7 @@ The requirements of your board:
   <TabItem label="Arduino Nano 33 BLE">
 
     - An Arduino Nano 33 BLE board (Nordic Semiconductor nRF52840 SoC, 1 MiB internal flash, 256 KiB RAM) and a micro-USB cable.
-    - Flashing tools: nanoflash 0.1.1 (supplied automatically by mise) and an ARM-compatible binary copy utility (`rust-objcopy`, `llvm-objcopy`, or `arm-none-eabi-objcopy`).
+    - mise supplies nanoflash 0.1.2 and installs the Rust `llvm-tools` component, which provides `llvm-objcopy` for the export task.
     - Host serial permissions: write access to `/dev/ttyACM*` (for example membership in the `dialout` or `uucp` group on Linux).
 
   </TabItem>
@@ -143,7 +143,7 @@ The firmware builds from the Platforms repository root.
 
     The export task converts the ELF executable to a raw firmware image. nanoflash sends the 1200-baud touch, waits for the Arduino bootloader (`2341:005a`), and writes only the firmware at offset `0x10000`.
 
-    nanoflash 0.1.1 can connect before the bootloader is ready. If it reports `Protocol error while connecting`, run the same command a second time. If the board fails to enter the bootloader, double-tap the physical reset button and run the command again.
+    If nanoflash reports `Protocol error while connecting`, run the same command a second time. If the board fails to enter the bootloader, double-tap the physical reset button and run the command again.
 
     To replace the file system with an erased image, run `mise run flash:nano-33-ble-erase-storage`. This deletes all files.
 

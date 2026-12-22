@@ -11,7 +11,7 @@ The `authentication` crate provides persistent account management, user and grou
 
 ## Context
 
-The runtime `users` subsystem manages in-memory user identities and permissions for active tasks. It does not handle persistent storage on disk or cryptographic verification. The `authentication` library bridges the `users` subsystem with the virtual file system (VFS) and with device drivers for hardware hashing and entropy. It persists accounts across system reboots.
+The runtime `users` subsystem manages in-memory user identities and permissions for active tasks. It does not handle persistent storage on disk or cryptographic verification. The `authentication` library bridges the `users` subsystem with the virtual file system (VFS) and reads random bytes from an entropy device. It persists accounts across system reboots.
 
 ## How it works
 
@@ -19,10 +19,9 @@ The runtime `users` subsystem manages in-memory user identities and permissions 
 
 The library never stores passwords in plain text:
 
-1. Salt generation: Read a 16-byte random salt from `/devices/random/source`. Convert each byte to a lowercase ASCII character (`*byte % 26 + 97`).
-2. Hash device interaction: Open the character device `/devices/compute/hasher` with read and write access.
-3. Algorithm selection: Send the `SET_ALGORITHM` control command with `HashAlgorithm::Sha512`.
-4. Hashing: Write the password bytes and the salt bytes to the device. Read the 64-byte (512-bit) digest and encode it as a lowercase hexadecimal string.
+1. Read 16 random bytes from `/devices/random/source`. Encode them as 32 lowercase hexadecimal characters.
+2. Run PBKDF2-HMAC-SHA-256 for 2,000 iterations with the password and the ASCII bytes of the encoded salt.
+3. Encode the 32-byte digest in lowercase hexadecimal. Store the algorithm, iteration count and digest together in `hash`. Store the encoded salt in `salt`.
 
 ### File layout and storage format
 
@@ -38,8 +37,9 @@ The library serializes and deserializes records with `miniserde`. The <Api path=
 - `name`: human-readable username string.
 - `primary_group`: primary group identifier (`u16`).
 - `home`: path to the user's home directory.
-- `hash`: SHA-512 hexadecimal digest string.
-- `salt`: 16-character random salt string.
+- `sudo`: optional grant of supplementary membership in the `sudo` group.
+- `hash`: `pbkdf2-sha256$<iterations>$<digest>`, with a 64-character lowercase hexadecimal digest. An empty string allows first-password setup. The value `!` disables login.
+- `salt`: 16 random bytes encoded as 32 lowercase hexadecimal characters.
 
 The <Api path="authentication::group::Group" /> struct stores:
 
@@ -72,8 +72,8 @@ The <Api path="authentication::Context" /> struct bundles references to the virt
   `/system/accounts/groups` and `/system/accounts/users`. Register every record
   in the users manager.
 - <Api path="authentication::user::authenticate_user" />: Read the user record,
-  compute the SHA-512 hash with the stored salt, compare the result, and return
-  the verified user identifier.
+  derive the digest with the stored salt and iteration count, compare the
+  digests, and return the verified user identifier on a match.
 - <Api path="authentication::user::create_user" />: Allocate a new user
   identifier, add the account to the users manager, generate a salt, hash the
   password, and write the user JSON file.
@@ -84,7 +84,7 @@ The <Api path="authentication::Context" /> struct bundles references to the virt
 
 User and group mutations are serialized: one asynchronous mutex guards every create, rename, remove and password change, so the file system and the users manager stay in step. Password changes hold the mutex until they finish using the temporary record. Records are created with exclusive file creation and removed again when registration fails, and a renamed user record is moved back when the users manager rejects the new name.
 
-The following diagram shows the sequence of operations during user authentication:
+The following diagram shows a successful password check.
 
 <div className="diagram">
 
@@ -94,36 +94,32 @@ shape: sequence_diagram
 client: Client
 auth: authenticate_user
 vfs: Virtual file system
-hasher: Hasher device
 
-client -> auth: authenticate_user(username, password)
-auth -> vfs: File::open(user record)
-vfs -> auth: user JSON (salt, hash) { class: optional }
-auth -> vfs: File::open(hasher device)
-auth -> hasher: control(SET_ALGORITHM, Sha512)
-auth -> hasher: write(password)
-auth -> hasher: write(salt)
-auth -> hasher: read(hash_buffer)
-hasher -> auth: computed digest { class: optional }
-auth -> auth: compare digest with stored hash
+client -> auth: Send username and password
+auth -> vfs: Read account record
+vfs -> auth: Return account record { class: optional }
+auth -> auth: Check account and hash fields
+auth -> auth: Derive and compare digest
 auth -> client: Ok(UserIdentifier) { class: optional }
 ```
 
 </div>
 
-A client calls `authenticate_user` with a username and password. The library reads the user file from the virtual file system. If the account has no password, it returns `PasswordNotSet`. Otherwise, it opens `/devices/compute/hasher`, selects SHA-512, writes the password and salt bytes, and reads the digest. If the non-empty password matches the stored hash, the library returns the user identifier. If an empty password matches an older record, the library returns `PasswordNotSet`.
+A client calls `authenticate_user` with a username and password. The library reads the account record and checks that it matches a registered account. It returns `LoginDisabled` if login is disabled and `PasswordNotSet` if the account has no password. For a non-empty password and a valid password record, it derives a digest from the stored salt and iteration count. It compares the digests in constant time and returns the user identifier on a match.
 
 ## Design choices and trade-offs
 
-- Device-backed hashing: The library offloads hashing to `/devices/compute/hasher`. Microcontrollers can use hardware crypto engines. The library stays portable.
-- Per-user salt: Every password uses a unique 16-character salt from `/devices/random/source`. This mitigates dictionary and rainbow table attacks.
+- Password derivation: PBKDF2 repeats the hash operation to increase the work required for each password guess.
+- Salt: The library generates a fresh random salt each time it sets or changes a password.
 - JSON storage format: `miniserde` serializes account records as human-readable JSON on LittleFS with a low memory footprint in `no_std` environments.
 
 ## Limits
 
-- User and group files are read in fixed 32-byte chunks (`READ_CHUNK_SIZE`).
+- A user or group record can contain up to 4,096 bytes and two levels of JSON arrays or objects. The record itself counts as the first level.
 - User and group identifiers are 16-bit integers (`u16`).
-- Hashing is fixed to SHA-512 through the device interface. Other digest algorithms are not configurable per account.
+- Login accepts only the `pbkdf2-sha256` password format with 2,000 to 8,192 iterations. Accounts with older SHA-512 records cannot log in. See the [Core authentication README](https://github.com/xila-project/core/blob/main/libraries/authentication/README.md#password-records) for recovery options.
+
+Local login controls access to a Xila session. Xila leaves the storage unencrypted, so a person with physical access can read the stored files. Boards that enable the `recovery` Cargo feature can offer a boot-time console prompt that removes all account records or performs a factory reset without a password. Each board chooses whether to enable recovery and how to trigger it. See the [Core recovery documentation](https://github.com/xila-project/core/blob/main/libraries/authentication/README.md#recovery).
 
 ## API reference
 

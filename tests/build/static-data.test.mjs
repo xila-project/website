@@ -149,7 +149,7 @@ test("the overview, home page and reference share the board targets", () => {
   const overview = fromHtml(read("hardware/index.html"));
   const home = fromHtml(read("index.html"));
   const reference = fromHtml(read("reference/supported-hardware/index.html"));
-  const [hardware, builds, guests] = selectAll(
+  const [hardware, emulated, builds, guests] = selectAll(
     "#platforms .targets dd",
     home,
   ).map((cell) => toString(cell).split(", "));
@@ -163,12 +163,25 @@ test("the overview, home page and reference share the board targets", () => {
     ),
     TESTED_BOARDS.map(() => "Tested on hardware"),
   );
-  for (const board of listBoards()) {
+  const boards = listBoards();
+  for (const board of boards) {
     const chip = findChip(board.chip).name;
     const profile = BOARD_PROFILES[board.identifier];
-    assert.ok(hardware.includes(chip) !== builds.includes(chip), chip);
-    if (profile.status === "Tested on hardware")
-      assert.ok(hardware.includes(chip), chip);
+    const statuses = boards
+      .filter((entry) => entry.chip === board.chip)
+      .map((entry) => BOARD_PROFILES[entry.identifier].status);
+    const expectedGroup = statuses.includes("Tested on hardware")
+      ? hardware
+      : statuses.includes("Renode emulator")
+        ? emulated
+        : builds;
+    assert.ok(expectedGroup.includes(chip), chip);
+    assert.equal(
+      [hardware, emulated, builds].filter((group) => group.includes(chip))
+        .length,
+      1,
+      chip,
+    );
     if (BOARD_FEATURES[board.identifier].webAssembly)
       assert.ok(guests.includes(chip), chip);
     const card = select(`#board-${board.identifier}`, overview);

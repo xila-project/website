@@ -23,9 +23,16 @@ function chipNames(condition: (identifier: string) => boolean) {
   ).map((chip) => chip.name);
 }
 const tested = chipNames((board) => BOARD_PROFILES[board].status === "Tested on hardware");
+const emulated = chipNames((board) => BOARD_PROFILES[board].status === "Renode emulator").filter(
+  (name) => !tested.includes(name),
+);
+const buildOnly = chipNames((board) => BOARD_PROFILES[board].status === "Build only").filter(
+  (name) => !tested.includes(name) && !emulated.includes(name),
+);
 const chipGroups = [
   ["Runs on hardware", tested],
-  ["Firmware builds", CHIPS.map((chip) => chip.name).filter((name) => !tested.includes(name))],
+  ["Renode emulator", emulated],
+  ["Firmware builds only", buildOnly],
   ["WebAssembly engine included", chipNames((board) => BOARD_FEATURES[board].webAssembly)],
 ] as const;
 ---
