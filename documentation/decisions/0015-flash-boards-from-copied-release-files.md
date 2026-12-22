@@ -44,7 +44,10 @@ import crypto from 'node:crypto';
 const repository = 'xila-project/platforms';
 const tag = process.argv[1];
 const commit = process.argv[2];
-const boards = ['nano-33-ble', 'wt32-sc01', 'wt32-sc01-plus'];
+const boards = [
+  'nano-33-ble', 'wt32-sc01', 'wt32-sc01-plus', 'esp32-generic',
+  'esp32-s3-generic', 'esp32-c3-generic', 'esp32-c6-generic',
+];
 const names = boards.flatMap((board) => [
   board + '-install.json',
   board + '-update.json',
@@ -79,3 +82,9 @@ The flasher needs a Chromium-based browser (Web Serial). Other browsers see a me
 The pin includes the full Platforms commit. Check the commit against the release tag when updating the pin. The build checks the format and the prefix of a development tag. A version tag has no commit prefix. A local build has no source link.
 
 Show the staged partition file verbatim. The current Platforms layout can differ from the one in the release. A second layout parser could omit fields. Link each board to its build and recovery instructions. A full install restores the displayed build and replaces storage.
+
+## Update on 22 December 2026
+
+The release files of the seven boards are 23 MiB. A browser downloads only the files of the board that it flashes.
+
+When the pin moves, compare the layout files of the old tag and the new tag. A board with a changed layout needs a text on its panel, before the buttons, that says to use Install and that Install deletes the accounts and files. The WT32-SC01 Plus moved from layout revision 1 to revision 2 with the tag `development-2026-12-22-55a8ca2d63`.

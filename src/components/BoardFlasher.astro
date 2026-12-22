@@ -16,18 +16,28 @@ const source = `https://github.com/${release.repository}`;
 const layout = `${board}-layout.toml`;
 const partitions = readFileSync(join(getStagingDirectory(), layout), "utf8");
 const guide = "/how-to/install-on-a-board/#";
-const recovery = board === "nano-33-ble" ? "recover-the-board" : "troubleshooting";
 const description = findBoard(board);
 if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
+
+// The guide has one tab for each board with wiring, and one section for all
+// generic boards.
+const recovery = description.generic
+  ? "troubleshooting-generic"
+  : `${board === "nano-33-ble" ? "recover-the-board" : "troubleshooting"}-${board}`;
+const commandLine = description.generic
+  ? "install-on-a-generic-development-board"
+  : `build-the-firmware-${board}`;
 
 const bootloader = BOARDS[board]?.bootloader;
 const options = [
   {
     variant: "install",
     label: "Install",
-    summary: bootloader
-      ? "Writes the bootloader, partition table, firmware and storage image with applications."
-      : "Writes the firmware and storage image.",
+    summary: !bootloader
+      ? "Writes the firmware and storage image."
+      : description.generic
+        ? "Writes the bootloader, partition table, firmware and a storage image without applications."
+        : "Writes the bootloader, partition table, firmware and storage image with applications.",
   },
   {
     variant: "update",
@@ -77,6 +87,39 @@ const titleId = `flasher-target-${board}`;
         bootloader. Choose <strong>Select the board in bootloader
         mode</strong>, then select its port.
       </p>
+    )}
+    {description.generic && (
+      <div class="flasher-note">
+        <p>
+          Connect the <strong>UART port</strong> of the board, the one behind
+          the USB-to-UART bridge. A native USB port shows no console and cannot
+          reset the board for flashing. A board that has only a native USB
+          port is not supported yet.
+        </p>
+        <p>
+          Use <strong>Update firmware</strong> only on a board that already
+          runs this generic image. On a WT32 board, select the target of that
+          board. The generic image can overwrite its files.
+        </p>
+        <p>
+          The image needs at least 4 MiB of flash.
+          {board === "esp32-s3-generic" && " Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported."}
+          {board === "esp32-generic" && " It needs chip revision v1.0 or later."}
+          {board === "esp32-c3-generic" && " It needs chip revision v0.3 or later. An older chip accepts the installation, but Xila does not start."}{" "}
+          <span class="flasher-soon">Board test coming soon</span>
+        </p>
+      </div>
+    )}
+    {board === "wt32-sc01-plus" && (
+      <Aside type="caution" title="Partition layout revision 2">
+        A board with layout revision 1 needs <strong>Install</strong>. Builds
+        from before 20 December 2026 use revision 1, for example the
+        development build of 15 December 2026. Install permanently deletes the
+        accounts and files. After <strong>Update firmware</strong>, such a
+        board does not start, but its files stay in the flash until you
+        choose Install.{" "}
+        <a href={`${guide}move-from-layout-revision-1-${board}`}>Back up the flash first</a>.
+      </Aside>
     )}
     <div class="flasher-options">
       {options.map((option) => {
@@ -129,11 +172,18 @@ const titleId = `flasher-target-${board}`;
           <strong>The board does not start after an update:</strong> choose
           Install. Install erases the accounts, configurations, applications
           and files of the board.
+          {board === "wt32-sc01-plus" && (
+            <>
+              {" "}If the board had layout revision 1, its files are still in
+              the flash. <a href={`${guide}move-from-layout-revision-1-${board}`}>Restore
+              the old firmware or back up the flash</a> before you install.
+            </>
+          )}
         </li>
       </ul>
       <div class="guide">
-        <a href={`${guide}${recovery}-${board}`}>Recovery steps for {description.name}</a>
-        <a href={`${guide}build-the-firmware-${board}`}>Build from the command line</a>
+        <a href={`${guide}${recovery}`}>Recovery steps for {description.name}</a>
+        <a href={`${guide}${commandLine}`}>Build from the command line</a>
       </div>
     </section>
     <p class="flasher-files">
@@ -175,6 +225,23 @@ const titleId = `flasher-target-${board}`;
     color: var(--muted-foreground);
     font-size: var(--xila-text-small);
     line-height: 1.55;
+  }
+
+  .flasher-note p {
+    margin: 0;
+  }
+
+  .flasher-note p + p {
+    margin-top: 0.5rem;
+  }
+
+  .flasher-soon {
+    padding: 0 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-small);
+    color: var(--foreground);
+    font: 400 0.75rem / 1.5 var(--sl-font-mono);
+    white-space: nowrap;
   }
 
   .flasher-note strong,
@@ -228,6 +295,7 @@ const titleId = `flasher-target-${board}`;
     font-weight: 600;
   }
 
+  .flasher-actions > :global(.starlight-aside),
   .flasher-option > :global(.starlight-aside) {
     margin: 0;
   }

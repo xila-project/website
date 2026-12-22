@@ -19,6 +19,7 @@ import {
   readStagedRelease,
   stageBoardRelease,
 } from "../scripts/board-release.mjs";
+import { CHIPS } from "../scripts/board-targets.mjs";
 import {
   boardFixture,
   digest,
@@ -30,6 +31,12 @@ const REPOSITORY = "xila-project/platforms";
 const DEVELOPMENT_TAG = "development-2026-12-12-f6fb655c9d";
 const COMMIT = "f6fb655c9d" + "0".repeat(30);
 const RELEASE_TAG = "v0.1.0";
+// The boards with release files, and the number of their files.
+const ALL_BOARDS = Object.keys(BOARDS);
+const FILE_COUNT = ALL_BOARDS.reduce(
+  (count, board) => count + boardFileNames(board).length,
+  0,
+);
 
 test("lists the six or five files of each board", () => {
   assert.deepEqual(boardFileNames("nano-33-ble"), [
@@ -40,13 +47,8 @@ test("lists the six or five files of each board", () => {
     "nano-33-ble-update.json",
   ]);
   assert.ok(boardFileNames("wt32-sc01").includes("wt32-sc01-bootloader.bin"));
-  assert.equal(
-    Object.keys(BOARDS).reduce(
-      (count, board) => count + boardFileNames(board).length,
-      0,
-    ),
-    17,
-  );
+  // Six files for each board with a bootloader, five for the Nano 33 BLE.
+  assert.equal(FILE_COUNT, 6 * (ALL_BOARDS.length - 1) + 5);
   assert.throws(() => boardFileNames("unknown"), /unknown board/);
   assert.equal(
     manifestFileName("wt32-sc01-plus", "update"),
@@ -115,16 +117,25 @@ function pinWithDigests(files, tag = DEVELOPMENT_TAG) {
   };
 }
 
-test("refuses digests of a board that awaits a release", () => {
+test("refuses digests of a board that awaits a release", (t) => {
+  // No board awaits a release now, so the test marks one for its duration.
+  const board = CHIPS.flatMap((chip) => chip.boards).find(
+    (entry) => entry.identifier === "raspberry-pi-pico-2-w",
+  );
+  board.awaitingRelease = true;
+  t.after(() => delete board.awaitingRelease);
   const digests = digestsOf(releaseFixture());
   assert.throws(
     () =>
       parsePin({
         repository: REPOSITORY,
         tag: DEVELOPMENT_TAG,
-        sha256: { ...digests, "esp32-s3-generic-install.json": "0".repeat(64) },
+        sha256: {
+          ...digests,
+          "raspberry-pi-pico-2-w-install.json": "0".repeat(64),
+        },
       }),
-    /esp32-s3-generic, which awaits a release/,
+    /raspberry-pi-pico-2-w, which awaits a release/,
   );
 });
 
@@ -284,7 +295,7 @@ test("accepts the manifests of a complete board", () => {
 });
 
 test("rejects an image that differs from the digest of its manifest", () => {
-  const files = boardFixture("nano-33-ble");
+  const files = releaseFixture();
   files.set("nano-33-ble.bin", Buffer.from("tampered"));
   assert.throws(
     () => checkBoardFiles(files, { requireAll: true }),
@@ -304,21 +315,17 @@ test("rejects a manifest that names a file outside the release", () => {
 
 test("requires every file of every board for a release", () => {
   const files = releaseFixture();
-  assert.deepEqual(checkBoardFiles(files, { requireAll: true }), [
-    "nano-33-ble",
-    "wt32-sc01",
-    "wt32-sc01-plus",
-  ]);
+  assert.deepEqual(checkBoardFiles(files, { requireAll: true }), ALL_BOARDS);
   files.delete("wt32-sc01-bootloader.bin");
   assert.throws(
     () => checkBoardFiles(files, { requireAll: true }),
     /board wt32-sc01: missing wt32-sc01-bootloader\.bin/,
   );
   // A local directory may hold fewer boards: the incomplete board is skipped.
-  assert.deepEqual(checkBoardFiles(files, { requireAll: false }), [
-    "nano-33-ble",
-    "wt32-sc01-plus",
-  ]);
+  assert.deepEqual(
+    checkBoardFiles(files, { requireAll: false }),
+    ALL_BOARDS.filter((board) => board !== "wt32-sc01"),
+  );
   assert.throws(
     () => checkBoardFiles(new Map(), { requireAll: false }),
     /no complete board/,
@@ -344,17 +351,16 @@ test("downloads the manifests first, then every file they reference", async () =
   const { fetchFunction, requested } = releaseServer(files);
   const pin = { repository: REPOSITORY, tag: DEVELOPMENT_TAG };
   const downloaded = await downloadBoardFiles(pin, fetchFunction);
-  assert.equal(downloaded.size, 17);
-  assert.equal(requested.length, 17);
-  // The six manifests come first, so that the build knows what to download.
-  assert.deepEqual(requested.slice(0, 6), [
-    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/nano-33-ble-install.json`,
-    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/nano-33-ble-update.json`,
-    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-install.json`,
-    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-update.json`,
-    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-plus-install.json`,
-    `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/wt32-sc01-plus-update.json`,
-  ]);
+  assert.equal(downloaded.size, FILE_COUNT);
+  assert.equal(requested.length, FILE_COUNT);
+  // The manifests come first, so that the build knows what to download.
+  assert.deepEqual(
+    requested.slice(0, pinnedFileNames().length),
+    pinnedFileNames().map(
+      (name) =>
+        `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/${name}`,
+    ),
+  );
 });
 
 test("rejects an image that differs from the digest of its manifest", async () => {
@@ -427,9 +433,9 @@ test("retries a transient download failure a limited number of times", async () 
     attempts: 3,
     retryDelayMilliseconds: 0,
   });
-  assert.equal(downloaded.size, 17);
+  assert.equal(downloaded.size, FILE_COUNT);
   // The first manifest failed twice, then succeeded on the third attempt.
-  const first = `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/nano-33-ble-install.json`;
+  const first = `https://github.com/${REPOSITORY}/releases/download/${DEVELOPMENT_TAG}/${pinnedFileNames()[0]}`;
   assert.equal(requested.filter((url) => url === first).length, 3);
 });
 
@@ -533,13 +539,14 @@ test("stages the files of the pinned development tag", async (t) => {
     fetchFunction: releaseServer(files).fetchFunction,
   });
   assert.equal(result.status, "staged");
-  assert.equal(fs.readdirSync(destination).length, 18);
+  // The files of the boards and the description of the release.
+  assert.equal(fs.readdirSync(destination).length, FILE_COUNT + 1);
   assert.deepEqual(readStagedRelease(destination), {
     repository: REPOSITORY,
     tag: DEVELOPMENT_TAG,
     commit: COMMIT,
     development: true,
-    boards: ["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"],
+    boards: ALL_BOARDS,
   });
   assert.equal(
     fs.readFileSync(path.join(destination, "nano-33-ble.bin"), "utf8"),

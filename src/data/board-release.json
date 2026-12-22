@@ -1,16 +1,28 @@
 {
   "repository": "xila-project/platforms",
-  "tag": "development-2026-12-15-05eb248319",
-  "commit": "05eb248319279bc5a4d5635e5e6bef542e0b223e",
+  "tag": "development-2026-12-22-55a8ca2d63",
+  "commit": "55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad",
   "sha256": {
-    "nano-33-ble-install.json": "c1d59c2174c3676567762ddd687c7f2e946464e4706ab8c3c18ff628f122f516",
-    "nano-33-ble-update.json": "72d2d9b753fce4d5390e4df2e16c6c3ff5e1f72e2d014b754efe4aafc7720985",
+    "nano-33-ble-install.json": "74c6836273d73fd4f66c1bfe7793c9b6a551827f4c798a1b5eb46c1d83b9f60f",
+    "nano-33-ble-update.json": "8a9e9a12af071b8f8057a950be22a9e3a6aea63a2d5a593cf4fa1c85b2250bf9",
     "nano-33-ble-layout.toml": "4831fb84e983c702e8a0d5c901cd7f3701d85f1c776168848f308246d4f49849",
-    "wt32-sc01-install.json": "1970be76d60913994d529fa0c4083259be89fe17c8d8b155938546dd941b915a",
-    "wt32-sc01-update.json": "46a57f76359e336f56b11ecfa91c442feaf48511eb751462bcee63651e5eaea0",
+    "wt32-sc01-install.json": "c80824166d06bcf8f8b86ee96dc2e194833a86ac69a91887f81adc341c4931c2",
+    "wt32-sc01-update.json": "190357b626a7bc7b37f0e5d8097fd39d2538cf0fe071450e979bf2226bd4bfea",
     "wt32-sc01-layout.toml": "9acaf19617fa5c825d522b9c3c5305f240387e081ea1d87a04333d49e029d765",
-    "wt32-sc01-plus-install.json": "8f29c74e56a693ec4a08b5187c8e501e983179cabb1e3acf6018d4dda8f1acda",
-    "wt32-sc01-plus-update.json": "04e71de66b90f6619e87a43e1342eada00de658b33594cbe0d29e5a8b512b897",
-    "wt32-sc01-plus-layout.toml": "636de86cc540d5bacf33cf9985253d8540ebed175be7734aef10637583737309"
+    "wt32-sc01-plus-install.json": "7c57b0454ad881cb8eb17d5cdfdd41f96095716737482c313a4b7cc2f66975aa",
+    "wt32-sc01-plus-update.json": "77f4729c47d11ce49d8bf6b673f4145c74c0d47cf46cdda4e9273655e70a74a4",
+    "wt32-sc01-plus-layout.toml": "29b749b6d5a5dff0363e4765d807d4af80c4f3c900b8b491e68ddcf583435fb3",
+    "esp32-generic-install.json": "2f1ce854e98eba2837cd548e24a0d1e12742a07d85169561fa132f2944d0a773",
+    "esp32-generic-update.json": "40460c563b41238790e7a70aedea448d99af4fd19fb50f8791d3bbd5ac314ee9",
+    "esp32-generic-layout.toml": "7d6b4634890bf2ee97146f226692ff062013abeec5a3d22cd2f93540553931c3",
+    "esp32-s3-generic-install.json": "d227aa9b5e5bc0bb6267107997b55d5cb1b1e603940fcd9bb463808fe8b2c2dd",
+    "esp32-s3-generic-update.json": "f9aa7c5de2e2c08ade30c7a6a6f9d61f404cd9385f2db7779f3cc9d1d22d41c4",
+    "esp32-s3-generic-layout.toml": "46cabe4836bf7f5d8f7886aa513cd03cda8fcc2fff14274db6c40dbc1d813ca9",
+    "esp32-c3-generic-install.json": "7408124f5558765542168a77dc9ddc0d792ee1899949d8f72024485878758a19",
+    "esp32-c3-generic-update.json": "6ec37335226bca4983e8e71e881d077db4badf4aee55e0fe010996ee36c52f8e",
+    "esp32-c3-generic-layout.toml": "176f16443ac46eb2891c7e44a7932d6cba411f8eb67d4b5af35b7fd95377c2fb",
+    "esp32-c6-generic-install.json": "42dee638d3c63949b80338af34b762e306d6c008a3278ddc7768625821ecc169",
+    "esp32-c6-generic-update.json": "7c63b90f477b65959a0574b5ec57741e69ac8de2b37bd4a9c2d014e1935b00dd",
+    "esp32-c6-generic-layout.toml": "5a121dcf4517ddedc5683d3a998bcf7da0ad0538b8b2c56fc01c9ed04cb666f5"
   }
 }
