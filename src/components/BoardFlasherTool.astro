@@ -25,6 +25,14 @@ const targets = tree
     </p>
   </noscript>
   <div class="flasher-body">
+    {targets.length > 0 && (
+      <p class="connection-missing">
+        This browser has no Web Serial. Open this page in Chrome, Edge, Opera or
+        Zen on a computer, or{" "}
+        <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">build
+        and flash from the command line</a>.
+      </p>
+    )}
     {release?.development && release.tag !== LOCAL_TAG && (
       <p class="flasher-release-note">The browser flasher uses development builds until the first Xila release.</p>
     )}
@@ -84,6 +92,21 @@ const targets = tree
   .flasher:not([data-enhanced]) .flasher-main { display: none; }
   .flasher-notice { padding: 1rem 1.25rem 0; }
   .flasher-release-note { color: var(--muted-foreground); font-size: var(--xila-text-small); }
+
+  /* A browser without Web Serial, such as a phone browser, cannot flash. The
+     text that says what to do instead is above the picker, so it is on the
+     first screen. FlasherDevice.astro sets the state. */
+  .connection-missing {
+    display: none;
+    padding: 0.75rem 1rem;
+    border-inline-start: 3px solid var(--sl-color-red-high);
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: var(--xila-text-small);
+  }
+  .flasher:has(:global([data-state="unsupported"])) .connection-missing {
+    display: block;
+  }
 
   .flasher-main {
     display: grid;
