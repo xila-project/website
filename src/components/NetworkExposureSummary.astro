@@ -1,0 +1,93 @@
+---
+import { BOARD_EXPOSURE, RELEASE } from "@/data/network-exposure";
+import pin from "@/data/board-release.json";
+import { findBoard } from "../../scripts/board-targets.mjs";
+
+const releases = "https://github.com/xila-project/platforms/releases/tag";
+const yes = (value: boolean) => (value ? "Yes" : "No");
+---
+
+{
+  pin.tag !== RELEASE && (
+    <p>
+      The board flasher now offers the release{" "}
+      <a
+        href={`${releases}/${pin.tag}`}
+        class="external-reference-link"
+      >
+        {pin.tag}
+        <span class="sr-only">(external site)</span>
+      </a>
+      . This page describes an earlier release.
+    </p>
+  )
+}
+
+<p>
+  All rows describe the release{" "}
+  <a href={`${releases}/${RELEASE}`} class="external-reference-link">
+    <code>{RELEASE}</code>
+    <span class="sr-only">(external site)</span>
+  </a>.
+</p>
+
+<div
+  class="summary"
+  role="region"
+  aria-label="Summary of network features by image"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Image</th>
+        <th scope="col">Wi-Fi</th>
+        <th scope="col">Multicast DNS</th>
+        <th scope="col">HTTPS client</th>
+        <th scope="col">Console file transfer</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        Object.entries(BOARD_EXPOSURE).map(([identifier, { features }]) => {
+          const name = findBoard(identifier).name;
+          return (
+            <tr>
+              <th scope="row">
+                <a href={`#${name.toLowerCase().replaceAll(" ", "-")}`}>
+                  {name}
+                </a>
+              </th>
+              <td>{yes(features.wifi)}</td>
+              <td>{yes(features.multicastDns)}</td>
+              <td>{yes(features.verifiedHttps)}</td>
+              <td>{features.consoleTransfer ? "Built, off" : "No"}</td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .summary {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .summary:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 3px;
+  }
+
+  .summary table {
+    display: table;
+    inline-size: 100%;
+    margin: 0;
+  }
+
+  th[scope="row"] {
+    text-align: start;
+  }
+</style>

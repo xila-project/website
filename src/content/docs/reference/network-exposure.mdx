@@ -1,0 +1,55 @@
+---
+title: "Network exposure"
+docType: reference
+description: "Interfaces, listening ports, outbound traffic and diagnostic transports of each board image of the pinned development release."
+---
+
+import NetworkExposure from "@/components/NetworkExposure.astro";
+import NetworkExposureSummary from "@/components/NetworkExposureSummary.astro";
+
+This page lists what each released board image says to the network, and who can talk back. It is for people who put Xila in a product.
+
+<NetworkExposureSummary />
+
+## Method and limits
+
+- The rows come from the code of Platforms, Core and Applications at the revisions of the release. **No network capture confirms this list.**
+- "None found in the code" means that a search of that code found nothing. It is not a proof that nothing exists.
+- The Wi-Fi driver links binary libraries from Espressif through `esp-radio`. The code does not show what those libraries send on the radio.
+- The rows describe a fresh image with its default configuration. Your configuration files and the applications that you install can add traffic.
+- The browser demonstration, the native runtime, the emulators and the boards without release files are not listed.
+
+## ESP32 generic board
+
+<NetworkExposure board="esp32-generic" />
+
+## ESP32-S3 generic board
+
+<NetworkExposure board="esp32-s3-generic" />
+
+## ESP32-C3 generic board
+
+<NetworkExposure board="esp32-c3-generic" />
+
+## ESP32-C6 generic board
+
+<NetworkExposure board="esp32-c6-generic" />
+
+## WT32-SC01
+
+<NetworkExposure board="wt32-sc01" />
+
+## WT32-SC01 Plus
+
+The HTTPS client of this image accepts a server only when its certificate chain ends at ISRG Root X1 or Sectigo Public Server Authentication Root E46. The [development trust store](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/trust/README.md) lists both roots. It is a development trust store, not a production one.
+
+<NetworkExposure board="wt32-sc01-plus" />
+
+## Arduino Nano 33 BLE
+
+<NetworkExposure board="nano-33-ble" />
+
+## Related
+
+- [Supported hardware](/reference/supported-hardware/) gives the features and test results of each board.
+- [Network](/explanation/architecture/subsystems/network/) explains the network subsystem.

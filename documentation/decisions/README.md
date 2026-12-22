@@ -53,3 +53,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0048   | Offer three get started paths on the documentation start page               | Proposed                                                  | 2026-12-21 |
 | 0049   | Present the operating system on the home page                               | Proposed, with the order changed by 0050                  | 2026-12-21 |
 | 0050   | Show applications first on the home page                                    | Accepted                                                  | 2026-12-22 |
+| 0051   | Publish network exposure from one data file                                 | Proposed                                                  | 2026-12-22 |

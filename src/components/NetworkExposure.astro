@@ -1,0 +1,156 @@
+---
+import { BOARD_EXPOSURE, GROUPS } from "@/data/network-exposure";
+
+const { board } = Astro.props;
+const exposure = BOARD_EXPOSURE[board];
+if (!exposure) throw new Error(`No network exposure for board "${board}"`);
+
+// Text between backticks is code.
+const parts = (text: string) =>
+  text.split("`").map((value, index) => ({ value, code: index % 2 === 1 }));
+---
+
+<div
+  class="exposure"
+  role="region"
+  aria-label={`Network exposure of ${board}`}
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Item</th>
+        <th scope="col">Default state</th>
+        <th scope="col">Source</th>
+      </tr>
+    </thead>
+    {
+      GROUPS.map((group) => (
+        <tbody>
+          <tr>
+            <th class="group" colspan="3" scope="rowgroup">
+              {group.title}
+            </th>
+          </tr>
+          {exposure.rows[group.identifier].map((row) => (
+            <tr>
+              <th scope="row">
+                {parts(row.item).map(({ value, code }) =>
+                  code ? <code>{value}</code> : value,
+                )}
+              </th>
+              <td>
+                {parts(row.state).map(({ value, code }) =>
+                  code ? <code>{value}</code> : value,
+                )}
+              </td>
+              <td class="sources">
+                {row.sources.map((source) => (
+                  <a href={source.href} class="source-reference-link">
+                    {source.label.split("/").map((segment, index) => (
+                      <>
+                        {index > 0 && "/"}
+                        <wbr />
+                        {segment}
+                      </>
+                    ))}
+                    <span class="sr-only">(source on GitHub)</span>
+                  </a>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      ))
+    }
+  </table>
+</div>
+
+<style>
+  .exposure {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .exposure:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 3px;
+  }
+
+  .exposure table {
+    display: table;
+    inline-size: 100%;
+    min-inline-size: 34rem;
+    margin: 0;
+  }
+
+  th[scope="row"] {
+    inline-size: 28%;
+    font-weight: normal;
+  }
+
+  td.sources {
+    inline-size: 28%;
+  }
+
+  th.group {
+    text-align: start;
+  }
+
+  th,
+  td {
+    vertical-align: top;
+  }
+
+  .sources a {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  /* On a narrow screen, each row is a block: item, state, then sources. */
+  @media (max-width: 50rem) {
+    .exposure table,
+    .exposure tbody,
+    .exposure tr,
+    .exposure th,
+    .exposure td {
+      display: block;
+      inline-size: auto;
+      min-inline-size: 0;
+      margin: 0;
+    }
+
+    .exposure thead {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+    }
+
+    .exposure th,
+    .exposure td {
+      padding-inline: 0;
+      border: 0;
+      text-align: start;
+    }
+
+    .exposure tr {
+      padding-block: 0.5rem;
+      border-block-end: 1px solid var(--sl-color-gray-5);
+    }
+
+    .exposure th[scope="row"] {
+      font-weight: 600;
+    }
+
+    .exposure th,
+    .exposure td {
+      padding-block: 0.125rem;
+    }
+
+    .sources a {
+      font-size: var(--sl-text-sm);
+    }
+  }
+</style>
