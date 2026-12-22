@@ -13,6 +13,7 @@ import { BOARD_FEATURES, BOARD_PROFILES } from "../../data/hardware";
 
 const tutorial = "/tutorials/first-application/";
 const testRecord = "/reference/supported-hardware/#hardware-test-record";
+const source = "https://github.com/xila-project/applications/tree/main/executables/";
 const template = "https://github.com/xila-project/wasm_application_template";
 const boards = listBoards();
 
@@ -46,54 +47,47 @@ const chipGroups = [
       <h1 id="_top" data-page-title>An operating system for <span>microcontrollers.</span></h1>
       <p class="introduction">Build touch panels with one firmware image for each board model. Run isolated WebAssembly applications and update them separately.</p>
       <div class="actions">
-        <a class="home-button" href={DEMONSTRATION_PAGE}>Try in browser <Arrow /></a>
+        <a class="home-button" href={DEMONSTRATION_PAGE} aria-describedby="trial-note">Try in browser <Arrow /></a>
         <a class="home-line" href="/documentation/">Get started <Arrow /></a>
         <a class="home-line" href={testRecord}>See tested hardware</a>
+        <p id="trial-note" class="note">No board is necessary. Your account is temporary and stays in the browser.</p>
       </div>
     </div>
     <ProductScreens />
   </div>
 </section>
 
-<section id="startup" class="home-section not-content" aria-labelledby="startup-heading">
+<ApplicationGallery />
+
+<section id="updates" class="home-section home-paper not-content" aria-labelledby="keys">
   <div class="home-wrap spread">
     <div>
-      <h2 id="startup-heading">One file system for <strong>storage and hardware.</strong></h2>
-      <p>Applications reach the files of a memory card and the GPIO pins through one file interface.</p>
-      <p>Sign in with a local account. Members of the <code>sudo</code> group can run commands as an administrator with their own password.</p>
-      <h3>Cooperative tasks</h3>
-      <p>Tasks run on Embassy executors and yield cooperatively. Interrupts wake them. With the <code>watchdog</code> feature, a hardware watchdog resets the board if the executor stalls.</p>
-      <a class="home-line" href="/explanation/architecture/">See how Xila runs tasks <Arrow /></a>
+      <h2 id="keys">Update an application <strong>without reflashing.</strong></h2>
+      <p>Two panels of the same model can share one firmware image. For example, plan one panel for Dashboard and one for Home Assistant. Both applications need network access. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to choose what each panel starts.</p>
+      <p>Xila checks the signature and the hash of each file. Then it replaces the application and keeps user files. After a power loss, <code>sudo package recover</code> finishes or undoes the update.</p>
+      <a class="home-line" href="/explanation/package-management/">See how the signing keys work <Arrow /></a>
     </div>
-    <dl class="paths" aria-label="Paths on an Espressif touch panel">
-      <div><dt>/</dt><dd>LittleFS stores files in internal flash memory.</dd></div>
-      <div><dt>/media/sd_card</dt><dd>Xila mounts a LittleFS microSD card here when it detects one at startup.</dd></div>
-      <div><dt>/devices</dt><dd>Drivers expose hardware here. A program can open a device by name.</dd></div>
-    </dl>
+    <div>
+      <div class="source home-ink">
+        <div class="caption">Xila shell / Offline update</div>
+        <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
+      </div>
+      <p>Use firmware with the package installer. Copy the <code>.xpk</code> file with <a href="/how-to/use-xila-device/"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus.</p>
+      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry installation and updates still need a hardware test</a>.</p>
+    </div>
   </div>
 </section>
-
-<section id="how-it-works" class="home-section home-paper not-content" aria-labelledby="sandbox-heading">
-  <div class="home-wrap">
-    <div class="home-spread">
-      <h2 id="sandbox-heading">Inside the <strong>WebAssembly sandbox.</strong></h2>
-      <a class="home-line" href="/explanation/architecture/guest-applications/">See how Xila isolates applications <Arrow /></a>
-    </div>
-    <p>Write a guest application in Rust. Each guest has its own linear memory and the permissions of its user. Follow a guest that asks for an account record. The file system refuses, and the guest receives an error instead of the file.</p>
-    <a class="skip" href="#applications">Skip the schematic</a>
-    <ArchitectureSchematic />
-    <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
-  </div>
-</section>
-
-<ApplicationGallery />
 
 <section id="tools" class="home-section not-content" aria-labelledby="build">
   <div class="home-wrap spread">
     <div>
       <h2 id="build">Run your own application <strong>without a board.</strong></h2>
       <p>The <a href={template}>Rust template</a> opens a window and counts button presses. Build it on Linux. Then select your <code>.wasm</code> file in the browser demonstration and run it. The same file runs on a board with the graphics and runtime features it needs.</p>
-      <a class="home-line" href={tutorial}>Build your first application <Arrow /></a>
+      <p>You can also link a <a href={source + "c_demo"}>native C</a> or <a href={source + "transfer"}>native Rust</a> program into the firmware.</p>
+      <div class="links">
+        <a class="home-line" href={tutorial}>Build your first application <Arrow /></a>
+        <a class="home-line" href="/how-to/build-native/">Build a native application <Arrow /></a>
+      </div>
     </div>
     <div class="source home-ink">
       <div class="caption">Excerpt from an unsafe block / <a href={template + "/blob/main/src/main.rs"}>Full src/main.rs</a></div>
@@ -104,26 +98,29 @@ const chipGroups = [
   </div>
 </section>
 
-<section id="inference" class="home-section home-ink not-content" aria-labelledby="inference-heading">
+<section id="how-it-works" class="home-section home-paper not-content" aria-labelledby="sandbox-heading">
   <div class="home-wrap">
-    <div class="home-spread">
-      <h2 id="inference-heading"><strong>Run neural networks</strong> through a device file.</h2>
-      <a class="home-line" href={DEMONSTRATION_PAGE}>Try it in your browser <Arrow /></a>
-    </div>
-    <div class="models">
+    <div class="spread">
       <div>
-        <h3>Digits</h3>
-        <p>Draw a digit. A neural network classifies it on the device. No cloud, no network connection, no subscription.</p>
-        <div class="home-pitch"><Screen src="/screens/digits.webp" alt="Digits gives the highest score to the number 3 in the browser." maximumScale={1} /></div>
+        <h2 id="sandbox-heading">Inside the <strong>WebAssembly sandbox.</strong></h2>
+        <p>Each guest has its own linear memory and the permissions of its user. It reaches files and GPIO pins through one file interface. When a guest asks for an account record, the file system refuses and the guest receives an error.</p>
+        <p>Tasks run on Embassy executors and yield cooperatively. Interrupts wake them. With the <code>watchdog</code> feature, a hardware watchdog resets the board if the executor stalls.</p>
+        <div class="links">
+          <a class="home-line" href="/explanation/architecture/guest-applications/">See how Xila isolates applications <Arrow /></a>
+          <a class="home-line" href="/explanation/architecture/">See how Xila runs tasks <Arrow /></a>
+        </div>
       </div>
-      <div>
-        <h3>Story Writer</h3>
-        <p>A language model with <strong>260,000 parameters</strong> continues your story one token at a time in your browser. <span class="aside home-pitch">It will not replace a data center. It also does not need one.</span></p>
-        <div class="home-pitch"><Screen src="/screens/story-writer.webp" alt="Story Writer continues the prompt Once upon a time in the browser." maximumScale={1} /></div>
-      </div>
+      <dl class="paths" aria-label="Paths on an Espressif touch panel">
+        <div><dt>/</dt><dd>LittleFS stores files in internal flash memory.</dd></div>
+        <div><dt>/media/sd_card</dt><dd>Xila mounts a LittleFS microSD card here when it detects one at startup.</dd></div>
+        <div><dt>/devices</dt><dd>Drivers expose hardware here. A program can open a device by name.</dd></div>
+      </dl>
     </div>
-    <p class="home-pitch">Captured in the browser demonstration.</p>
-    <p>On builds with the neural network device, a WebAssembly application writes its model to <code>/devices/nn/cpu</code>. It sends <code>LOAD</code> to prepare the model and <code>COMPUTE</code> to run it. Nanoglia can use accelerated <code>esp-nn</code> or <code>cmsis-nn</code> kernels as well as portable Rust kernels.</p>
+    <details data-schematic>
+      <summary>Open the interactive schematic</summary>
+      <ArchitectureSchematic />
+      <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
+    </details>
   </div>
 </section>
 
@@ -133,6 +130,7 @@ const chipGroups = [
       <h2 id="processors">From a serial console to a touch panel.</h2>
       <p>A microcontroller with <strong>256 KiB of RAM</strong> runs the Xila shell over a serial connection, with user accounts and a LittleFS file system in flash.</p>
       <p>For a touch panel, add graphics and display drivers. The browser demonstration and the native Linux runtime use the same Xila Core and graphical shell as the panel.</p>
+      <p>On supported Espressif boards, the optional <code>crash</code> feature keeps a report across a reset. <a href="/reference/debugging/#retained-crash-information">Read the report with the <code>crash</code> command</a>.</p>
       <p>Xila Core is written in Rust and open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>.</p>
       <a class="home-line" href="https://github.com/xila-project/core">View on GitHub <Arrow /></a>
     </div>
@@ -152,75 +150,40 @@ const chipGroups = [
   </div>
 </section>
 
-<section id="diagnostics" class="home-section home-ink not-content" aria-labelledby="diagnostics-heading">
-  <div class="home-wrap spread">
-    <div>
-      <h2 id="diagnostics-heading">Read a crash report <strong>after a reset.</strong></h2>
-      <p>On supported Espressif boards, enable the optional <code>crash</code> feature to keep a report in memory across a reset. At the next boot, Xila saves it under <code>/system/crashes</code>.</p>
-      <p>The <code>log-ring</code> feature keeps recent messages in RAM. Members of the <code>sudo</code> group read them with <code>log</code>.</p>
-      <a class="home-line" href="https://github.com/xila-project/platforms/blob/main/examples/boards/README.md#crash-reports">Check the firmware options <Arrow /></a>
-    </div>
-    <div class="source">
-      <div class="caption">Xila shell / Member of the sudo group</div>
-      <pre><code><mark>crash</mark> list{"\n"}<mark>crash</mark> show latest{"\n"}<mark>crash</mark> export latest --raw &gt; /temporary/report.xcr</code></pre>
-      <div class="caption">Current session / Warnings and errors</div>
-      <pre><code><mark>log</mark> --level warning</code></pre>
-    </div>
-  </div>
-</section>
-
-<section id="updates" class="home-section home-paper not-content" aria-labelledby="keys">
-  <div class="home-wrap spread">
-    <div>
-      <h2 id="keys">Update an application <strong>without reflashing.</strong></h2>
-      <p>Two panels of the same model can share one firmware image. For example, plan one panel for Dashboard and one for Home Assistant. Both applications need network access. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to choose what each panel starts.</p>
-      <p>Use firmware with the package installer and a way to copy the new <code>.xpk</code> file. Use <a href="/tutorials/first-application/#install-and-run-the-application"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus. Upgrade offline with the trusted publisher key you used at installation.</p>
-      <p>The installer replaces the bundle and keeps user files. After a power loss, <code>sudo package recover</code> uses the journal to finish or undo the update.</p>
-    </div>
-    <div>
-      <div class="source home-ink">
-        <div class="caption">Xila shell / Offline update</div>
-        <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
-      </div>
-      <p>Xila checks the signature and the hash of each file before it replaces the application. A new package key needs a record signed by the previous key.</p>
-      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry installation and updates still need a hardware test</a>.</p>
-      <a class="home-line" href="/explanation/package-management/">See how the signing keys work <Arrow /></a>
-    </div>
-  </div>
-</section>
-
 <section id="browser" class="home-section home-ink not-content" aria-labelledby="try">
   <div class="home-wrap spread">
     <div>
       <h2 id="try">Try Xila before you pick a board.</h2>
-      <p>Create a local account in your browser. Open Digits from the desktop and draw a digit. Digits runs inference in your browser and shows the three highest scores. <span class="home-pitch">No board to flash, so the only thing you can brick is your afternoon.</span></p>
+      <p>Create an account with a made-up name and password. The account stays in your browser, and a reload removes it. Then open Calculator from the desktop. <span class="home-pitch">No board to flash, so the only thing you can brick is your afternoon.</span></p>
+      <p>To keep your files between visits, <a href="/how-to/manage-browser-disks/">set up a saved disk</a> before you create the account.</p>
       <div class="actions">
         <a class="home-button" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
         <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
       </div>
       <p>Are you building a device with Xila? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
     </div>
-    <div class="home-pitch"><Screen src="/screens/login.webp" alt="Xila asks for a user name and a password to create the first account" maximumScale={1} /></div>
+    <div class="home-pitch login"><Screen src="/screens/login.webp" alt="Xila asks for a user name and a password to create the first account" maximumScale={1} /></div>
   </div>
 </section>
+
+<script>
+  // The architecture guide links to #how-it-works for the schematic.
+  const schematic = document.querySelector<HTMLDetailsElement>("[data-schematic]");
+  const reveal = () => {
+    if (schematic && location.hash === "#how-it-works") schematic.open = true;
+  };
+  addEventListener("hashchange", reveal);
+  reveal();
+</script>
+
 <style>
-  section { padding-block: clamp(64px, 7.6vw, 116px); scroll-margin-top: 5rem; }
+  section { padding-block: clamp(48px, 6vw, 92px); scroll-margin-top: 5rem; }
   .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: 8%; }
-  .skip:not(:focus) { position: absolute; clip-path: inset(50%); }
   .home-hero { display: grid; align-items: center; padding-block: clamp(44px, 5vw, 80px); }
-  #startup .spread, #diagnostics .spread, #tools .spread, #browser .spread { align-items: center; }
-  #inference { padding-block: 64px; }
-  #inference h2 { max-width: none; }
-  .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 6%; margin-top: 32px; }
-  .models > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; border-top: 1px solid var(--border); }
-  h3 { margin: 20px 0 0; line-height: 1.2; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.04em; }
-  .models p:not(.home-kicker) { margin: 0; }
-  .models .aside { color: var(--muted-foreground); }
-  #inference .home-wrap > p { max-width: none; }
-  #inference p.home-pitch { color: var(--muted-foreground); font: 14px/1.5 var(--sl-font-mono); text-align: center; }
-  @media (max-width: 760px) { .models { grid-template-columns: minmax(0, 1fr); } }
-  #how-it-works .home-wrap > .home-line { margin-top: 16px; }
-  #how-it-works > div > p { max-width: 76ch; }
+  #how-it-works .spread, #tools .spread, #browser .spread { align-items: center; }
+  details { margin-top: 32px; border-block: 1px solid var(--border); }
+  summary { min-height: 52px; padding-block: 14px; font-weight: 600; cursor: pointer; }
+  summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); }
   .home-hero .spread { align-items: center; }
   .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
@@ -233,6 +196,7 @@ const chipGroups = [
   p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p.introduction { max-width: 46ch; color: var(--muted-foreground); }
   p + .home-line { margin-top: 14px; }
+  .actions .note { flex-basis: 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted-foreground); }
   .caption, dt, code { font: 400 14px/1.6 var(--sl-font-mono); }
   .caption { color: var(--muted-foreground); padding: 0 0 16px; }
   .source { background: var(--background); color: var(--foreground); padding: clamp(18px, 2.4vw, 40px); }
@@ -258,7 +222,6 @@ const chipGroups = [
   .paths div { grid-template-columns: 1fr; gap: 8px; padding-block: 22px; }
   .paths dt { font-size: clamp(20px, 2vw, 28px); letter-spacing: -.04em; }
   .paths dd { color: var(--muted-foreground); }
-  #diagnostics .source { background: var(--muted); }
   #updates code { overflow-wrap: anywhere; }
   .option { display: inline-block; max-width: 100%; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
@@ -267,6 +230,7 @@ const chipGroups = [
   @media (max-width: 370px) { .targets dt { font-size: 15px; } }
   @media (max-width: 520px) { .actions a { width: 100%; justify-content: center; } }
   @media (max-width: 899px) {
+    .login { display: none; }
     .spread, .home-hero .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     section:not(#how-it-works) .home-wrap { max-width: 650px; }
     h1 { font-size: clamp(29px, 10.5vw, 58px); }
@@ -283,6 +247,8 @@ const chipGroups = [
     .home-hero .identity { margin-bottom: 6px; }
     .home-hero .actions, p.introduction { margin-top: 14px; }
     .home-hero .actions { justify-content: space-between; }
+    .home-hero .home-line { order: 1; }
+    .home-hero .note { font-size: 14px; text-align: center; }
     .home-hero .actions .home-line { width: auto; font-size: clamp(13px, 3.6vw, 15px); }
   }
   @media (max-width: 370px) {
