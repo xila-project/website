@@ -37,6 +37,10 @@ const sidebar = [
         collapsed: true,
         items: [
           page("Install Xila on a board", "/how-to/install-on-a-board/"),
+          page(
+            "Copy files and run programs with xila device",
+            "/how-to/use-xila-device/",
+          ),
           page("Control GPIO pins", "/how-to/control-gpio-pins/"),
           page("Run Xila with Docker", "/how-to/run-xila-with-docker/"),
           page("Debug Xila on a native host", "/how-to/debug-native/"),

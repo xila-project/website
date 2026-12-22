@@ -21,6 +21,7 @@ export const links = {
   "/tutorials/first-application/": "rocket",
 
   "/how-to/install-on-a-board/": "download",
+  "/how-to/use-xila-device/": "link",
   "/how-to/control-gpio-pins/": "analytics",
   "/how-to/setup-development/": "laptop",
   "/how-to/integrate-host/": "puzzle",
@@ -83,6 +84,7 @@ export const outlineIcons = new Set([
   "forward-slash",
   "information",
   "laptop",
+  "link",
   "list-format",
   "magnifier",
   "mobile-android",
