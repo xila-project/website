@@ -40,11 +40,24 @@ A caller sends a typed command through the VFS to a driver. The driver interpret
 
 The GPIO contract uses versioned structures. Their version must equal `ABI_VERSION`, and reserved fields must be zero.
 
-| Command                                                                        | Input          | Output            | Description                                      |
-| ------------------------------------------------------------------------------ | -------------- | ----------------- | ------------------------------------------------ |
-| <Api path="device::gpio::CONFIGURE"><code>CONFIGURE</code></Api>               | `ConfigureAbi` | `VersionAbi`      | Release and request the line as input or output. |
-| <Api path="device::gpio::GET_CAPABILITIES"><code>GET_CAPABILITIES</code></Api> | `VersionAbi`   | `CapabilitiesAbi` | Report line capabilities.                        |
-| <Api path="device::gpio::RELEASE"><code>RELEASE</code></Api>                   | `VersionAbi`   | `VersionAbi`      | Release the line.                                |
+| Command                                                                        | Input          | Output            | Description                                       |
+| ------------------------------------------------------------------------------ | -------------- | ----------------- | ------------------------------------------------- |
+| <Api path="device::gpio::CONFIGURE"><code>CONFIGURE</code></Api>               | `ConfigureAbi` | `VersionAbi`      | Release and request the line as input or output.  |
+| <Api path="device::gpio::GET_CAPABILITIES"><code>GET_CAPABILITIES</code></Api> | `VersionAbi`   | `CapabilitiesAbi` | Report line capabilities.                         |
+| <Api path="device::gpio::GET_LEVEL"><code>GET_LEVEL</code></Api>               | `VersionAbi`   | `LevelAbi`        | Return the line level without waiting.            |
+| <Api path="device::gpio::RELEASE"><code>RELEASE</code></Api>                   | `VersionAbi`   | `VersionAbi`      | Release the line and return it to high impedance. |
+
+The Core GPIO adapter returns the line to high impedance when the last descriptor of the opening closes. A duplicate descriptor keeps the line configured. The Arduino Nano 33 BLE uses a separate GPIO driver that retains the pin configuration after close.
+
+#### GPIO edge events
+
+The Core GPIO adapter provides edge events and `GET_LEVEL` with the `gpio-events` Cargo feature. No board firmware on Platforms `main` exposes GPIO edge events.
+
+`GET_CAPABILITIES` reports `CapabilitiesAbi.edge = 1` when the line supports edge events. Set `ConfigureAbi.edge` to `0` for no detection, `1` for rising edges, `2` for falling edges, or `3` for both. Use a nonzero value only on an input line. Without edge support, the Core adapter returns `InvalidArgument` for a nonzero `edge` and `Unsupported` for `GET_LEVEL`.
+
+With edge detection enabled, `read` returns one byte per detection. The byte is `1` after a rising edge and `0` after a falling edge. A blocking read waits for an edge. A nonblocking read returns `WouldBlock` if no edge is pending. `poll` reports the line as readable when an edge is pending.
+
+The line does not queue events. If several edges occur before a read, it returns one event for the most recent edge. When both edges are enabled, the direction can reflect the level when the system takes the event. An event has no timestamp. Use `GET_LEVEL` to read the current level without waiting. The `level` field of `LevelAbi` is `0` for low or `1` for high.
 
 ## Design choices and trade-offs
 
