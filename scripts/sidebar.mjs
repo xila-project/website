@@ -197,6 +197,7 @@ const sidebar = [
         items: [
           page("Browser storage", "/explanation/browser-storage/"),
           page("Package management", "/explanation/package-management/"),
+          page("Security", "/explanation/security/"),
         ],
       },
     ],

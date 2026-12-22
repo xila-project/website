@@ -58,6 +58,7 @@ export const links = {
   "/explanation/development-environments/": "laptop",
   "/explanation/browser-storage/": "database",
   "/explanation/package-management/": "padlock",
+  "/explanation/security/": "padlock",
 };
 
 export const groups = {
@@ -156,8 +157,12 @@ export const sharedIcons = {
     hrefs: ["/api/", "/reference/api/", "/explanation/architecture/libraries/"],
   },
   padlock: {
-    subject: "package signing and verification",
-    hrefs: ["/how-to/package-application/", "/explanation/package-management/"],
+    subject: "signing, verification and security",
+    hrefs: [
+      "/how-to/package-application/",
+      "/explanation/package-management/",
+      "/explanation/security/",
+    ],
   },
   "list-format": {
     subject: "hardware",

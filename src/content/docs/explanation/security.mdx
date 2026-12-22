@@ -1,0 +1,76 @@
+---
+title: "Security"
+docType: explanation
+description: "What Xila verifies, what a device maker must configure, what Xila does not protect, and how to report a vulnerability."
+---
+
+import CodeReference from "@/components/CodeReference.astro";
+
+This page is for device makers and for readers who evaluate Xila. It lists the checks that Xila does, the settings that a product needs and the known limits. Xila is before version 1.0 and has no stable release.
+
+## Report a vulnerability
+
+Use a private channel. Do not report a vulnerability in a public issue or in the Matrix room.
+
+1. **GitHub private vulnerability reporting.** Open the **Security** tab of the affected repository and select **Report a vulnerability**.
+2. **Email.** Send the report to [contact@xila.dev](mailto:contact@xila.dev).
+
+The [security policy](https://github.com/xila-project/.github/blob/main/SECURITY.md) says what to include and which versions get security fixes.
+
+## What Xila verifies
+
+### Packages
+
+An installation from a repository starts with the root key that the device pins. The installer then checks the repository key, the registry entry, the package key, the package signature and the file hashes. [Package management](/explanation/package-management/) describes the trust chain.
+
+By default, a local package file must match a registry entry. Two options of `package install` change this check. `--public-key` verifies the file with a key that you supply. `--allow-untrusted` accepts an unsigned or unknown publisher and keeps the integrity checks. See [Package](/explanation/architecture/executables/package/).
+
+### Application launch
+
+The WebAssembly runner compares an installed executable with the size and the SHA-256 digest in its installed manifest. It does this before it compiles the executable. It does not check a signature at launch. A file outside an installed bundle runs without this check, and only with the `--developer-mode` argument. See the <CodeReference repo="applications" path="executables/wasm/src/host/integrity.rs">integrity check</CodeReference>.
+
+### Application isolation
+
+Each WebAssembly guest has its own linear memory. Guests share the executor, the allocator and the devices that they can open. Native code shares the address space of the kernel. See [Memory protection](/explanation/architecture/#memory-protection).
+
+### Local login
+
+An account record stores a salted PBKDF2-HMAC-SHA-256 digest of the password, not the password. See [Authentication](/explanation/architecture/libraries/authentication/).
+
+### Server certificates
+
+Among the board images, only the WT32-SC01 Plus development image verifies server certificates. It uses an interim trust store key and network time that is not authenticated. The `/devices/network/http_client` device uses plain HTTP, without encryption and without server authentication. See [registry installation on boards](/reference/supported-hardware/#registry-installation-on-boards).
+
+### Flashed files
+
+The [board flasher](/board-flasher/) compares each file with its SHA-256 digest before it writes the file. This check finds a damaged file. It does not prove who built the file, because the digests have no signature.
+
+## What a device maker configures
+
+- **First account.** On a new file system, the first person who sets up the device creates the first account, with `sudo` rights. Create this account before the device leaves your control.
+- **Package repository.** The reference storage images pin the root key of the official registry. This key is interim until Xila 1.0. To add your own registry, run `sudo package repository add <name> <url> --root-key <key>` with a key that you got through a separate channel. The official registry stays trusted until you remove it.
+- **Verified HTTPS.** A WT32-SC01 Plus build contains the HTTPS client only if you set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time. It also needs signed trust anchors. The [Platforms board guide](https://github.com/xila-project/platforms/blob/main/examples/boards/wt32-sc01-plus/README.md#verified-https) lists the steps and the reasons why this build is not ready for a release.
+- **Native code from files.** Leave the `native-dev` feature off. It loads native executables and does not sandbox them.
+- **Console file transfer.** Leave the `development_transfer` feature off. It adds file transfer and program execution over the serial console. The image refuses a transfer until root enables it. The WT32-SC01 Plus release files include this feature.
+- **Account recovery.** The `recovery` feature can let a person with physical access remove the accounts or reset the device without a password. Decide if your product needs it. See [Authentication](/explanation/architecture/libraries/authentication/#limits).
+- **Network services.** Leave out the services that you do not use. [Network exposure](/reference/network-exposure/) lists what each release image starts. For example, the default WT32-SC01 Plus build answers [multicast DNS queries](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0071-answer-multicast-dns-on-network-boards.md).
+
+## Limits
+
+- **No signed firmware images.** Development releases give SHA-256 digests and no signature. The `root.json` of the official registry lists no firmware key.
+- **No verified boot.** No board verifies its firmware at boot. Anyone with physical access can write other firmware ([Platforms issue 350](https://github.com/xila-project/platforms/issues/350)).
+- **Storage without encryption.** Xila does not encrypt stored files. A person with physical access can read the flash memory and a microSD card.
+- **No firmware update over the network.** Every firmware update needs a computer connected to the board ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
+- **Unauthenticated network time.** An attacker on the network path can change the time that certificate validation uses ([Core issue 1008](https://github.com/xila-project/core/issues/1008)).
+- **Fixed root key.** A device keeps the root key that it pins. It cannot follow a new root key or refuse a leaked one ([Applications issue 580](https://github.com/xila-project/applications/issues/580)).
+- **Repository index expiry.** The installer does not check the expiry of a repository index. It refuses an index that is older than the last one it accepted ([Applications issue 581](https://github.com/xila-project/applications/issues/581)).
+- **No external audit.** No external party has audited the security of Xila.
+- **No support period.** Xila states no security support period and no end date.
+
+## Related
+
+- [Package management](/explanation/package-management/)
+- [Network exposure](/reference/network-exposure/)
+- [Supported hardware](/reference/supported-hardware/)
+- [Guest applications](/explanation/architecture/guest-applications/)
+- [Authentication](/explanation/architecture/libraries/authentication/)
