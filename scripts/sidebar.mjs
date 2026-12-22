@@ -51,6 +51,7 @@ const sidebar = [
         label: "Build applications",
         collapsed: true,
         items: [
+          page("Build an application on GitHub", "/how-to/build-on-github/"),
           page("Build a guest application", "/how-to/build-guest/"),
           page("Build a native application", "/how-to/build-native/"),
           page("Run a guest application", "/how-to/run-guest/"),

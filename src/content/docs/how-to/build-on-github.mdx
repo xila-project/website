@@ -1,0 +1,61 @@
+---
+title: "Build an application on GitHub"
+docType: how-to
+description: "Change the starter application, build it with GitHub Actions and run it in the browser demonstration, without a Linux computer."
+---
+
+This guide shows how to build a WebAssembly application without a Linux computer. GitHub runs Linux, so you do not have to. You change the starter application in the browser, download the build and run it in the demonstration.
+
+## Before you begin
+
+- You need a GitHub account. You need it to create the repository and to download the build.
+- You need a web browser and a program that extracts `.zip` files.
+- These steps make a raw module. Xila cannot verify it, runs it in developer mode and removes it when it ends. To install or publish a signed package, follow [Build and package your first application](/tutorials/first-application/), which needs Linux.
+
+## Steps
+
+### Change the application
+
+1. Open the [Wasm application template](https://github.com/xila-project/wasm_application_template). Select **Use this template**, then **Create a new repository**, and create your repository.
+2. In your repository, open `src/main.rs` and select **Edit this file**, the pencil button.
+3. Find `c"Press me"`. Change the text between the quotation marks. Keep the `c` before the first quotation mark.
+4. Select **Commit changes**, keep the `main` branch, and confirm.
+
+### Download the build
+
+5. Open the **Actions** tab and open the `CI` run of your commit. Wait until it succeeds.
+6. In the run summary, under **Artifacts**, select `webassembly-application`. Your browser downloads a `.zip` file.
+7. Extract the `.zip` file. It contains `xila-wasm-app.wasm`.
+
+### Run the application
+
+8. Open the [browser demonstration](/demonstration/) and create an account. If **Set up your device** opens, select **Skip**.
+9. Select the arrow button that opens the Help panel (screen readers announce it as **Toggle Help Panel**). Select **Choose application file** and select `xila-wasm-app.wasm`. You can also drop the file in the upload area.
+10. Select **Run in developer mode**. Close the Help panel.
+
+## Verify the result
+
+The window shows `Button presses: 0` and a button with your text. Select the button. The number goes up.
+
+## Run the next build
+
+The demonstration runs one uploaded application at a time. Close the old one before you upload the new one.
+
+1. Drag the bar at the bottom of the screen up, past a quarter of the height, to show the desktop.
+2. On the desktop, drag upwards until **Open applications** appears.
+3. Drag the card of your application upwards.
+4. Change `src/main.rs` again, download the new build and upload it.
+
+A reload also removes the application. By default, it removes your account and your files too.
+
+## Troubleshooting
+
+- **The `CI` run fails.** The code has an error or a warning, and the workflow treats both as failures. Open the run and read the step **Build | Wasm application**.
+- **Choose application file is not active.** The previous application still runs. Close it, as described in [Run the next build](#run-the-next-build).
+- **`Log in to Xila before running an application.`** No user is logged in to the demonstration. Create an account or log in, then upload the file again.
+
+## Related
+
+- [Build and package your first application](/tutorials/first-application/) to write more, sign a package and publish it.
+- [Guest API](/reference/guest/) to see what an application can call.
+- [Run Calculator in the browser](/tutorials/browser/) to use an application without a build.
