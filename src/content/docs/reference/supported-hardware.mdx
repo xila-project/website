@@ -8,6 +8,7 @@ import { Code } from "@astrojs/starlight/components";
 import CodeReference from "@/components/CodeReference.astro";
 import { findChip, listBoards } from "../../../../scripts/board-targets.mjs";
 import {
+  BOARD_FEATURES,
   BOARD_PROFILES,
   SERIAL_EXCERPT,
   STRESS_TESTS,
@@ -15,8 +16,76 @@ import {
 } from "@/data/hardware";
 
 export const commit = TESTED_FIRMWARE.commit.slice(0, 7);
+export const boards = listBoards().map((board) => ({
+  ...board,
+  ...BOARD_PROFILES[board.identifier],
+  ...BOARD_FEATURES[board.identifier],
+}));
+export const countStatus = (status) =>
+  boards.filter((board) => board.status === status).length;
+export const names = (list) =>
+  new Intl.ListFormat("en-GB").format(list.map((board) => board.name));
+export const waitsFor = (capability) =>
+  boards.filter((board) =>
+    board.comingSoon.some((entry) => entry.name === capability),
+  );
+export const choices = [true, false].flatMap((webAssembly) =>
+  [true, false].flatMap((screen) =>
+    [true, false].flatMap((tested) => {
+      const group = boards.filter(
+        (board) =>
+          board.webAssembly === webAssembly &&
+          board.graphicalShell === screen &&
+          (board.status === "Tested on hardware") === tested,
+      );
+      const label = [
+        webAssembly
+          ? "WebAssembly applications"
+          : "No WebAssembly applications",
+        screen ? "screen" : "no screen",
+        tested ? "hardware test passed" : "no hardware test",
+      ].join(", ");
+      return group.length ? [{ label, boards: group }] : [];
+    }),
+  ),
+);
 
 Compare the default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/platforms/tree/d4973f0edb6c9f0423017eaa0c814b94d8d5083f) (20 December 2026). The [hardware test record](#hardware-test-record) identifies the firmware and dates of earlier tests. A feature in a build does not imply a hardware test.
+
+## Choose a board
+
+The list shows what the default firmware of each board gives you. A screen is one that Xila drives. A passed hardware test means that a maintainer booted Xila on the board. It does not cover every feature: see the [hardware test record](#hardware-test-record).
+
+<ul>
+  {choices.map((choice) => (
+    <li>
+      <strong>{choice.label}:</strong> {names(choice.boards)}
+    </li>
+  ))}
+</ul>
+
+{waitsFor("Package transfer").length > 0 && (
+
+  <p>
+    The release images of these boards include no application and cannot receive
+    a package yet: {names(waitsFor("Package transfer"))} (
+    <a href="https://github.com/xila-project/platforms/issues/617">
+      Platforms issue 617
+    </a>
+    ).
+  </p>
+)}
+
+{waitsFor("Display").length > 0 && (
+
+  <p>
+    Xila does not drive the screen of the {names(waitsFor("Display"))} yet (
+    <a href="https://github.com/xila-project/platforms/issues/464">
+      Platforms issue 464
+    </a>
+    ).
+  </p>
+)}
 
 ## Targets and status
 
@@ -138,6 +207,8 @@ The following build options affect application support.
 - The default builds of the ESP32 and ESP32-S3 generic boards run WebAssembly applications with the WAMR classic interpreter and install them with the package installer. The ESP32-C3 builds have no WebAssembly engine. The ESP32-C6 generic board uses Wasmi by default. The ESP32-C6 QEMU and ESP32-P4 builds offer Wasmi through `wasm-engine-wasmi` because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)). The native Linux example and the browser example also run guests with Wasmi.
 
 ## Hardware test record
+
+A maintainer booted Xila on {countStatus("Tested on hardware")} of the {boards.length} boards, continuous integration boots {countStatus("Renode emulator")} in the Renode emulator only, and {countStatus("Build only")} are build only.
 
 This table lists the results that the repositories record. A result without a date has no recorded test date. A feature that is absent from the table has no recorded hardware result.
 

@@ -26,7 +26,7 @@ const paths: Path[] = [
       "No board required. You see the Xila login screen first. After you log in, you can open Terminal on the desktop.",
     needs: "A desktop browser with a keyboard and an internet connection.",
     action: {
-      label: "Run Xila in your browser",
+      label: "Try in browser",
       href: DEMONSTRATION_PAGE,
       newTab: true,
     },
@@ -41,7 +41,7 @@ const paths: Path[] = [
     reader: "For engineers with a supported board.",
     needs:
       "The board, a USB data cable and Chrome, Edge, Opera or Zen on a computer.",
-    action: { label: "Open the board flasher", href: BOARD_FLASHER_PAGE },
+    action: { label: "Open board flasher", href: BOARD_FLASHER_PAGE },
     links: [
       ["Start Xila after flashing", `${BOARD_FLASHER_PAGE}#start-xila`],
       [
@@ -57,9 +57,9 @@ const paths: Path[] = [
     title: "Write an application",
     reader: "For developers who build software for Xila devices.",
     needs:
-      "A Debian-based Linux computer with Git, Rustup, a C compiler and libclang. You also need a GitHub account, a desktop browser and an internet connection.",
+      "A build needs Linux. Use a Debian-based computer with Git, Rustup, a C compiler and libclang. You also need a GitHub account, a desktop browser and an internet connection.",
     action: {
-      label: "Build your first WebAssembly application",
+      label: "Build an application",
       href: "/tutorials/first-application/",
     },
     links: [

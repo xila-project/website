@@ -4,19 +4,29 @@ docType: tutorial
 description: "Open the Xila desktop in your browser and run Calculator, a WebAssembly guest application."
 ---
 
+import { LinkButton } from "@astrojs/starlight/components";
 import DemonstrationLanguages from "@/components/DemonstrationLanguages.astro";
 
-Run Calculator on the Xila desktop without installing software. Calculator is a guest application, a WebAssembly program that runs inside Xila.
+<LinkButton
+  href="/demonstration/"
+  target="_blank"
+  icon="external"
+  style="min-height: 2.75rem"
+>
+  Start browser demonstration<span class="sr-only"> (opens in a new tab)</span>
+</LinkButton>
+
+<p>
+  <DemonstrationLanguages />
+</p>
 
 ## Before you begin
 
-Use a desktop browser with a keyboard and an internet connection. To save a disk between visits, your browser must support the Origin Private File System (OPFS) and the Web Locks API.
+You do not install any software. Use a desktop browser with a keyboard and an internet connection. To save a disk between visits, your browser must support the Origin Private File System (OPFS) and the Web Locks API.
 
 ## Open the hosted demonstration
 
-Start the <a href="/demonstration/" target="_blank">browser demonstration in a new tab</a>. <DemonstrationLanguages />
-
-Wait for the login screen. If the frame does not load, [open Xila in full screen](https://platforms.xila.dev/).
+The button at the top of this page opens the demonstration in a new tab. Wait for the login screen. If the frame does not load, [open Xila in full screen](https://platforms.xila.dev/).
 
 The default disk starts from a [seed image](/tutorials/native/#create-a-reference-disk-image). Reloading or closing the tab discards your changes. To keep them, [set up a saved disk](/how-to/manage-browser-disks/) before you create an account.
 
@@ -24,7 +34,7 @@ The default disk starts from a [seed image](/tutorials/native/#create-a-referenc
 
 1. On a new disk, fill in **User name**, **New password** and **Confirm the new password**. Select **Create account**. The first account belongs to the `sudo` group. If the disk already has an account, enter your user name and password and select **Login**.
 2. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
-3. Select **Calculator** on the desktop.
+3. Select **Calculator** on the desktop. Calculator is a guest application, a WebAssembly program that runs inside Xila.
 4. Select `1`, `+`, `2` and `=`.
 
 ## Check your result
@@ -36,4 +46,5 @@ Calculator shows `3`. To return to the desktop, drag the bottom bar up and relea
 - [Open Activity on the Xila desktop](/documentation/#try-xila)
 - [Build and package your first application](/tutorials/first-application/)
 - [Run Xila on Linux](/tutorials/native/)
+- [Reset or remove a saved disk](/how-to/manage-browser-disks/)
 - [Learn how browser storage works](/explanation/browser-storage/)
