@@ -30,7 +30,7 @@ rust_heap: "Rust allocations\n(Box, Vec, String via GlobalAlloc)" { class: io }
 requests: "Capability requests\nallocate(capabilities, layout)" { class: io }
 manager: "memory::Manager" { class: component }
 backend: "ManagerTrait backend" { class: component }
-heap: "Platform heap\n(linked_list_allocator, OS heap)" { class: component }
+heap: "Platform heap\n(RegionManager or linked_list_allocator)" { class: component }
 
 rust_heap -> manager
 requests -> manager
@@ -45,17 +45,20 @@ Allocation requests reach the subsystem through two channels:
 1. **Standard Rust allocations**: collections such as `Box`, `Vec`, and `String` allocate via Rust's `GlobalAlloc` trait. The <Api path="memory::Manager" /> translates these calls into `ManagerTrait::allocate` with empty capability requirements.
 2. **Capability-specific requests**: subsystems that need specialized memory call `Manager::allocate` directly. They pass a `core::alloc::Layout` and <Api path="memory::CapabilityFlags" />.
 
-The subsystem defines two capability flags:
+The subsystem defines [three capability flags](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/subsystems/memory/src/capability.rs):
 
 - `CapabilityFlags::Executable`: memory configured with execute permissions, required for dynamic code generation or machine code loaders.
 - `CapabilityFlags::DirectMemoryAccess`: memory accessible by hardware peripheral DMA controllers, avoiding cache-coherency hazards.
+- `CapabilityFlags::AlwaysAccessible`: memory that the processor can read and write while the external flash caches are off. Espressif internal SRAM has this capability. External PSRAM does not.
 
 ### Allocator instantiation
 
 Platform crates implement `ManagerTrait` and instantiate the global allocator using platform macros:
 
 - In native desktop targets, `drivers_std::memory::instantiate_global_allocator!()` hooks into the host operating system allocator.
-- In microcontroller targets, `drivers_espressif` or bare-metal drivers initialize a `linked_list_allocator` or heap partition table before runtime startup.
+- On Espressif boards, `drivers_espressif` uses <Api path="memory::RegionManager" />, with [regions for internal SRAM and, on chips that support it, PSRAM](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/drivers/espressif/src/memory.rs#L18-L44). An allocation of 4 KiB or more tries PSRAM first when the firmware registers it. A smaller allocation tries internal SRAM first. If a region is full or lacks a required capability, the manager tries the next one.
+- On the STM32F746G-DISCO, `drivers_stmicroelectronics` also uses [`RegionManager`](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/drivers/stmicroelectronics/src/memory.rs#L11-L37). With the `sdram` feature, an allocation of 4 KiB or more tries the external SDRAM first.
+- On the Arduino Nano 33 BLE and the Raspberry Pi Pico 2 W, the [Cortex-M heap](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/drivers/shared/src/heap.rs) of `drivers_shared` manages one SRAM region with `linked_list_allocator`.
 
 ## Design choices and trade-offs
 
@@ -66,6 +69,7 @@ Platform crates implement `ManagerTrait` and instantiate the global allocator us
 ## Limits
 
 - The memory manager does not compact memory or collect garbage. The underlying platform allocator must manage fragmented heaps.
+- On a board, an allocation or a release [masks interrupts](/explanation/architecture/#masked-interrupts) while the manager searches its free blocks.
 - Microcontroller targets with bounded physical RAM return null when heap capacity is exhausted.
 
 ## API reference
@@ -75,6 +79,8 @@ Platform crates implement `ManagerTrait` and instantiate the global allocator us
   `GlobalAlloc`.
 - <Api path="memory::ManagerTrait" /> - interface implemented by platform heap
   managers.
+- <Api path="memory::RegionManager" /> - heap manager with regions of different
+  capabilities.
 - <Api path="memory::CapabilityFlags" /> - flags defining allocation constraints
   such as DMA or execution.
 

@@ -11,7 +11,7 @@ The `xila-wasm` crate in the Applications repository (<CodeReference repo="appli
 
 ## Supported targets
 
-See [Supported hardware](/reference/supported-hardware/#software) for the default engine and build options by target. Device access depends on what the firmware mounts and what the guest's user can open. See the [Platforms board guide](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#webassembly-launch-limits) for board launch limits.
+See [Supported hardware](/reference/supported-hardware/#software) for the default engine and build options by target. Device access depends on what the firmware mounts and what the guest's user can open. See [Guest memory limits](#guest-memory-limits) for the limits of each board.
 
 ## Command syntax
 
@@ -121,6 +121,25 @@ See [Run your application in the browser](/tutorials/first-application/#run-your
 | Polling sleep interval    | 50 ms max per sleep chunk                                                                                                        | `executables/wasm/src/host/execution.rs`                                |
 | Control command payload   | 256 bytes                                                                                                                        | `MAX_CONTROL_PAYLOAD` in `executables/wasm/src/host/wasi/file.rs`       |
 | Control command alignment | 16 bytes                                                                                                                         | `CONTROL_PAYLOAD_ALIGNMENT` in `executables/wasm/src/host/wasi/file.rs` |
+
+## Guest memory limits
+
+The firmware sets these limits for each guest when it mounts the runner. A guest that starts above a limit does not start. The values come from the code. No board measurement confirms that a guest can use the full limit.
+
+| Target                                                                                                                                                                                                                                                                                             | Linear memory | Module file | Growth allowance | Elements in each table |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------- | ---------------- | ---------------------- |
+| [WT32-SC01 Plus](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/wt32-sc01-plus/src/firmware.rs#L319-L328)                                                                                                                                 | 1,280 KiB     | 512 KiB     | 128 KiB          | 4,096                  |
+| [WT32-SC01](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/wt32-sc01/src/firmware.rs#L199-L203)                                                                                                                                           | 512 KiB       | 512 KiB     | 16 KiB           | 4,096                  |
+| [ESP32-S3 generic board](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/esp32-s3-generic/src/firmware.rs#L114-L123) with `psram`                                                                                                          | 1,280 KiB     | 512 KiB     | 128 KiB          | 4,096                  |
+| [ESP32-P4X-Function-EV-Board](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/esp32-p4-function-ev-board/src/firmware.rs#L88-L97) with an engine feature                                                                                   | 4 MiB         | 2 MiB       | 256 KiB          | 16,384                 |
+| [Espressif boards without registered PSRAM](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/firmware/espressif/src/board.rs#L110-L112): the default images of the ESP32, ESP32-S3 and ESP32-C6 generic boards, and ESP32-C6 in QEMU with an engine feature | 96 KiB        | 64 KiB      | 16 KiB           | 1,024                  |
+| [ESP32-S3 in QEMU](https://github.com/xila-project/platforms/blob/03902a5c870814968a6e3374603da3439f8dd8f7/examples/boards/esp32-s3-qemu/src/firmware.rs#L95-L100)                                                                                                                                 | 128 KiB       | 64 KiB      | 64 KiB           | 1,024                  |
+| [Native Linux and browser](https://github.com/xila-project/applications/blob/de37b837e02e553e89d04c08cac70c7ee7114a08/executables/wasm/src/host/limits.rs#L12-L19)                                                                                                                                 | 16 MiB        | 4 MiB       | 64 KiB           | 65,536                 |
+
+- **Reservation.** At launch, the runner [reserves one block](https://github.com/xila-project/applications/blob/de37b837e02e553e89d04c08cac70c7ee7114a08/executables/wasm/src/host/operations.rs#L64-L84) for the linear memory. The size is the memory maximum that the module declares. Without a declared maximum, it is the initial memory plus the growth allowance. The linear memory limit caps both.
+- **More than one guest.** The limits apply to each guest, not to their sum. Two guests at the 1,280 KiB limit need 2,560 KiB. They do not fit in the 2 MiB of PSRAM of the WT32-SC01 Plus.
+- **Other memory.** The module file, the interpreter and the graphics objects use the same heap. Peak memory use with two guests is [not measured](/reference/firmware-size/#runtime-limits).
+- **Graphics reserve.** A graphics call that can allocate stops with `ResourceLimit` when the free memory is [below a reserve](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/subsystems/graphics/src/call.rs#L128-L155). The reserve is 16 KiB or one eighth of the memory that LVGL manages, whichever is smaller.
 
 ## Errors
 

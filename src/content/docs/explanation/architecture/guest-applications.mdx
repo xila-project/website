@@ -42,7 +42,7 @@ The shortcut starts the Wasm runner with the bundle entrypoint. The runner start
 
 ### Host and guest boundary
 
-Guests use WASI and Xila imports to call the host. Host calls use the permissions of the user who runs the guest. The target's mounts determine which devices are available. See [Memory protection](/explanation/architecture/#memory-protection) for guest linear memory and shared host resources.
+Guests use WASI and Xila imports to call the host. Host calls use the permissions of the user who runs the guest. The target's mounts determine which devices are available. See [Memory protection](/explanation/architecture/#memory-protection) for guest linear memory and shared host resources, and [Guest memory limits](/reference/wasm-runtime/#guest-memory-limits) for the limits of each board.
 
 The browser runtime compiles the Xila host kernel and drivers to `wasm32-unknown-unknown`. The browser runs that host, which executes `wasm32-wasip1` guest applications in Wasmi.
 

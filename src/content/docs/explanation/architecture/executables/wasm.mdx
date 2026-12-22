@@ -73,6 +73,7 @@ Xila uses asynchronous cooperative multitasking. To prevent a guest module from 
 ## Limits
 
 - Scheduling quantum: Execution slices are metered by instruction count, not by wall-clock time. CPU-intensive instructions can vary in duration.
+- Memory: The board limits the linear memory, the module file and the tables of each guest. See [Guest memory limits](/reference/wasm-runtime/#guest-memory-limits).
 - Polling support: The `poll_oneoff` WASI implementation supports clock timer subscriptions, but does not support arbitrary file descriptor readiness events.
 - Single root preopen: Guests receive descriptor `3` preopened to `/`; path operations resolving outside `/` are rejected with `Notcapable`.
 

@@ -287,7 +287,7 @@ These lines come from the USB console of the WT32-SC01 Plus at the first boot of
 
 ## Registry installation on boards
 
-The [board flasher](/board-flasher/#wt32-sc01-plus) offers [`development-2026-12-22-55a8ca2d63`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-22-55a8ca2d63). Only the WT32-SC01 Plus image in this release includes verified HTTPS and signed trust anchors for registry installation. Registry installation and updates still need a [hardware test](https://github.com/xila-project/platforms/issues/186).
+The [board flasher](/board-flasher/#wt32-sc01-plus) offers [`development-2026-12-22-55a8ca2d63`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-22-55a8ca2d63). Only the WT32-SC01 Plus image in this release includes verified HTTPS and signed trust anchors for registry installation. No package installation or update, offline or from the registry, has a recorded board test. [Platforms issue 186](https://github.com/xila-project/platforms/issues/186) tracks the test of verified HTTPS.
 
 The HTTPS client at `/devices/network/https_client` verifies server certificates against the signed trust anchors. It needs network time, which is [unauthenticated](https://github.com/xila-project/core/issues/1008). The firmware pins an interim trust store publisher key for development builds only. See [Platforms decision 0081](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/documentation/decisions/0081-verified-https-in-wt32-sc01-plus-development-releases.md).
 
