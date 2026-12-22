@@ -73,7 +73,7 @@ const chipGroups = [
         <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
       </div>
       <p>Use firmware with the package installer. Copy the <code>.xpk</code> file with <a href="/how-to/use-xila-device/"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus.</p>
-      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry installation and updates still need a hardware test</a>.</p>
+      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. No package installation or update, offline or from the registry, has a <a href="/reference/supported-hardware/#hardware-test-record">recorded board test</a> yet.</p>
     </div>
   </div>
 </section>
@@ -104,7 +104,7 @@ const chipGroups = [
       <div>
         <h2 id="sandbox-heading">Inside the <strong>WebAssembly sandbox.</strong></h2>
         <p>Each guest has its own linear memory and the permissions of its user. It reaches files and GPIO pins through one file interface. When a guest asks for an account record, the file system refuses and the guest receives an error.</p>
-        <p>Tasks run on Embassy executors and yield cooperatively. Interrupts wake them. With the <code>watchdog</code> feature, a hardware watchdog resets the board if the executor stalls.</p>
+        <p>Tasks run on Embassy executors and yield cooperatively. Interrupts wake them. With the <code>watchdog</code> feature, a hardware watchdog resets the board if the executor stalls. The screen can stay frozen for <a href="/reference/debugging/#recovery-after-a-panic">up to 60 seconds</a> before the reset.</p>
         <div class="links">
           <a class="home-line" href="/explanation/architecture/guest-applications/">See how Xila isolates applications <Arrow /></a>
           <a class="home-line" href="/explanation/architecture/">See how Xila runs tasks <Arrow /></a>
