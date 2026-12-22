@@ -21,7 +21,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
       </div>
     </div>
     <p class="home-lead">These browser captures show WebAssembly applications and native tools. Select an application name to read its source code. <a href="/packages/">{registry ? `Browse ${registry.packageCount} packages in the catalog` : "Browse the package catalog"}</a>.</p>
-    <a class="skip" href="#tools">Skip application examples</a>
+    <a class="skip" href="#updates">Skip application examples</a>
     <ul id="application-examples" aria-label="Application examples" tabindex="0">
       {examples.map(([file, title, description, origin]) => (
         <li>
@@ -34,11 +34,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
         </li>
       ))}
     </ul>
-    <div class="native">
-      <p><a href={source + "c_demo"}>Native C</a> / Link a C program into the firmware and write files through the system table.</p>
-      <p><a href={source + "transfer"}>Native Rust</a> / Exchange files over the console with the permissions of the logged-in user.</p>
-    </div>
-    <a class="home-line guide" href="/how-to/build-native/">Build a native application <Arrow /></a>
+    <p class="models">Digits and Story Writer <a href="/explanation/architecture/libraries/neural_network/">run neural networks through a device file</a>. Nanoglia executes the models with portable Rust kernels or accelerated <code>esp-nn</code> and <code>cmsis-nn</code> kernels. Story Writer has 260,000 parameters. <span class="home-pitch">It will not replace a data center. It also does not need one.</span></p>
   </div>
 </section>
 
@@ -65,7 +61,7 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
 </script>
 
 <style>
-  section { padding-block: clamp(62px, 7vw, 100px); scroll-margin-top: 5rem; }
+  section { padding-block: clamp(48px, 6vw, 92px); scroll-margin-top: 5rem; }
   h2 { max-width: 24ch; }
   .home-lead a { color: inherit; text-underline-offset: .25em; }
   .controls { display: flex; flex: none; gap: 8px; }
@@ -81,16 +77,14 @@ const source = "https://github.com/xila-project/applications/tree/main/executabl
   small { display: block; color: var(--xila-signal-text); margin-top: 24px; font: 400 14px/1.5 var(--sl-font-mono); }
   .home-line { font-size: 22px; }
   .home-line:focus-visible { outline-offset: -2px; }
-  .native { display: flex; gap: 32px; margin-top: 32px; }
-  .guide { margin-top: 16px; font-size: 15px; }
-  .native a { color: var(--foreground); font-weight: 600; }
+  .models { margin-top: 16px; }
+  .models a { color: var(--foreground); text-underline-offset: .25em; }
   :global(:root[data-datasheet="on"]) ul { flex-wrap: wrap; padding-top: 0; }
   :global(:root[data-datasheet="on"]) li { flex: 1 1 300px; }
   :global(:root[data-datasheet="on"]) .controls { display: none; }
   @media (max-width: 1180px) { li { flex-basis: calc((100% - 30px) / 2); } }
   @media (max-width: 760px) {
     li { flex-basis: min(508px, 94%); }
-    .native { flex-direction: column; gap: 16px; }
     ul { padding-top: 20px; }
   }
   @media (prefers-reduced-motion: no-preference) {
