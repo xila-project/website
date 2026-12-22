@@ -77,9 +77,11 @@ Key changes use signed rotation records. For example, generation 2 of `dev.xila.
 
 ## Design choices and trade-offs
 
-A repository install verifies the signed root and index metadata, the entry and the pinned package key, and the archive and manifest. The installer remembers the accepted root and index versions, but it does not check index expiry without a trustworthy clock. It also keeps key continuity: an upgrade must be signed by the installed package key or by a key that a signed rotation record authorizes. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
+A repository install verifies the signed root and index metadata, the entry and the pinned package key, and the archive and manifest. The installer remembers the accepted root and index versions and refuses an older one. It never checks the expiry of the index ([Applications issue 581](https://github.com/xila-project/applications/issues/581)). A new device has no accepted version, so a server can give it an old index. It also keeps key continuity: an upgrade must be signed by the installed package key or by a key that a signed rotation record authorizes. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
 
 ## Limits
+
+The registry cannot withdraw a published version that has a security problem ([Package manager issue 169](https://github.com/xila-project/package_manager/issues/169)). A device does not report by itself that a newer version exists ([Platforms issue 613](https://github.com/xila-project/platforms/issues/613)).
 
 Installation by name needs verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. [Registry installation and updates still need a hardware test](/reference/supported-hardware/#registry-installation-on-boards).
 

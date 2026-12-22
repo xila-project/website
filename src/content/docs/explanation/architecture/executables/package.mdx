@@ -45,7 +45,7 @@ Streaming avoids holding a complete package in memory. Staging keeps a failed ve
 
 ## Limits
 
-Only root may change packages and repositories: members of the `sudo` group run `sudo package ...` for that. Package changes run as crash-consistent transactions, journaled in `/configuration/system/packages/transaction.json`; `package recover` finishes or undoes an interrupted operation. The Wasm runtime hashes each installed package executable against the installed manifest before compiling it. It does not verify a signature at launch. Repository index expiry is not checked without a trustworthy clock.
+Only root may change packages and repositories: members of the `sudo` group run `sudo package ...` for that. Package changes run as crash-consistent transactions, journaled in `/configuration/system/packages/transaction.json`; `package recover` finishes or undoes an interrupted operation. The Wasm runtime hashes each installed package executable against the installed manifest before compiling it. It does not verify a signature at launch. The installer does not check the expiry of the repository index ([Applications issue 581](https://github.com/xila-project/applications/issues/581)).
 
 ## API reference
 

@@ -424,9 +424,11 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         ),
         row(
           "Applications that you install, for example Dashboard and Home Assistant",
-          "The server that you configure, again at each refresh period.",
+          "The server that you configure, again at each refresh period. An `http://` address sends the requests and the access token without encryption.",
           applications("executables/dashboard/README.md", "L68-L72"),
+          applications("executables/dashboard/README.md", "L170"),
           applications("executables/home_assistant/README.md", "L80-L110"),
+          applications("executables/home_assistant/README.md", "L160-L161"),
         ),
       ],
       diagnostic: [
