@@ -64,11 +64,11 @@ const boards = tree.flatMap((architecture: any) =>
   </div>
   <p class="sr-only" data-count></p>
   <p class="picker-note">
-    Boards tagged <strong>Flash now</strong> have browser images in this
-    release. A matching chip alone does not mean support: the pins, screen and
-    flash size can differ from board to board. <a href="/hardware/">Compare
-    boards</a> or use the{" "}
-    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line guide</a>.
+    Boards marked <strong>Coming soon</strong> have no browser image yet.
+    Building from the <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">command-line guide</a>
+    requires Rust. Xtensa boards need the Espressif Rust toolchain.
+    <a href="/hardware/">Compare boards</a> for build steps and to check pins,
+    screen and flash size.
   </p>
   <div hidden>
     {
@@ -260,16 +260,20 @@ const boards = tree.flatMap((architecture: any) =>
     // FlasherDevice.astro switches the target with a change event.
     for (const radio of radios) radio.addEventListener("change", () => select(radio, true));
 
-    // A fragment such as #wt32-sc01-plus selects its target. Otherwise the
-    // board of the installation guide does, when it has release files.
+    // A link to a board or its recovery heading selects that board.
+    // Otherwise use the board from the installation guide if it has files.
     let stored: string | null = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* Keep the default target. */ }
     const fragment = decodeURIComponent(location.hash.slice(1));
+    const linkTarget = document.getElementById(fragment);
+    const linkedBoard = linkTarget?.closest<HTMLElement>("[data-target]")?.dataset.target ?? fragment;
     const initial =
-      radios.find((radio) => radio.value === fragment && !radio.disabled) ??
+      radios.find((radio) => radio.value === linkedBoard && !radio.disabled) ??
       radios.find((radio) => radio.dataset.name === stored && !radio.disabled);
-    if (initial) select(initial, false);
-    else input.value = nameOf();
+    if (initial) {
+      select(initial, false);
+      if (fragment !== linkedBoard) linkTarget?.scrollIntoView();
+    } else input.value = nameOf();
     refresh();
   }
 </script>
@@ -313,6 +317,12 @@ const boards = tree.flatMap((architecture: any) =>
   /* With the script the list is a popup under the field. */
   .picker[data-enhanced] .picker-filters { display: flex; }
   .picker[data-enhanced] .picker-list { position: absolute; z-index: 5; inset-inline: 0; top: 100%; max-height: min(24rem, 60vh); margin-top: 0.25rem; padding: 0.5rem; overflow-y: auto; border: 1px solid var(--foreground); border-radius: var(--xila-radius-control); background: var(--background); box-shadow: 0 0.5rem 1.5rem color-mix(in oklab, var(--foreground) 16%, transparent); }
+  /* On narrow screens the list takes its own row below the filters. */
+  @media (width < 48rem) {
+    .picker[data-enhanced] .picker-field { display: contents; }
+    .picker[data-enhanced] .picker-filters { grid-row: 3; }
+    .picker[data-enhanced] .picker-list { position: static; grid-row: 4; margin-top: 0; }
+  }
   .picker[data-enhanced]:not([data-open="true"]) .picker-list { display: none; }
   .picker[data-enhanced] .picker-option:not([aria-disabled="true"]) { cursor: pointer; }
   .picker-option.active { background: var(--muted); box-shadow: inset 0 0 0 2px var(--foreground); }
