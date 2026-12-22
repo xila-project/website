@@ -73,6 +73,24 @@ test("the built page shows the board picker, the actions and the caution", (t) =
   assert.match(html, /<progress[^>]*aria-label="Flash progress"/);
   // Install asks for a confirmation in the page before it erases a board.
   assert.match(html, /data-confirm hidden/);
+  // The text for a browser without Web Serial is above the picker. "Connect a
+  // board" follows the USB requirement. The port and the chip come after it,
+  // hidden until the page finds them.
+  const order = [
+    'class="connection-missing"',
+    "data-picker",
+    "data-status",
+    'class="connection-help"',
+    "data-connect",
+    "data-port",
+    "data-detected",
+  ].map((marker) => html.indexOf(marker));
+  assert.ok(order[0] > 0, "the text without Web Serial is rendered");
+  assert.deepEqual(
+    order,
+    [...order].sort((left, right) => left - right),
+  );
+  assert.match(html, /<dl[^>]*data-facts[^>]*hidden/);
   assert.match(html, />\s*Erase and install\s*</);
   assert.match(html, FLASHER_SCRIPT);
   assert.doesNotMatch(html, /<script[^>]*src="[^"]*nanoflash/);

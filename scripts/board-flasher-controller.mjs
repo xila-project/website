@@ -26,7 +26,6 @@ import {
   UNSUPPORTED_MESSAGE,
 } from "./board-flasher.mjs";
 
-const CHIP_UNKNOWN = "Known after the flasher connects";
 const nameOf = (board) => findBoard(board)?.name ?? board;
 
 /** The USB filters of the port chooser for a board, from its manifests. */
@@ -57,8 +56,9 @@ export function createFlasherController({
     phase: supported ? "idle" : "unsupported",
     status: supported ? "Not connected" : "Web Serial not available",
     port: undefined,
-    portText: "None",
-    chip: CHIP_UNKNOWN,
+    // The text of the port and of the chip, once the page has found them.
+    portText: undefined,
+    chip: undefined,
     progress: null,
     description: undefined,
     busy: false,
@@ -137,7 +137,7 @@ export function createFlasherController({
   function connected(port) {
     closeConfirm("another port is connected");
     state.port = port;
-    state.chip = CHIP_UNKNOWN;
+    state.chip = undefined;
     setPhase("connected", "Connected");
     describe();
     log(`Connected to ${state.portText}.`);
@@ -176,7 +176,7 @@ export function createFlasherController({
     }
     state.busy = true;
     state.pending = undefined;
-    state.chip = CHIP_UNKNOWN;
+    state.chip = undefined;
     state.progress = 0;
     setPhase("flashing", "Connecting");
     log(
@@ -219,18 +219,18 @@ export function createFlasherController({
       state.progress = null;
       if (error?.kind === "no-port-chosen") {
         setPhase("idle", "Not connected");
-        forget("None");
+        forget();
       } else if (error?.kind === "not-granted") {
         // The board restarted in its bootloader as another USB device. The
         // browser needs a new user action to grant that port. The step
         // belongs to this board and this action only.
         state.pending = { board, variant };
-        forget("None");
+        forget();
         setPhase("bootloader", "Waiting for the bootloader port");
         log(error.message);
       } else {
         fail(error);
-        forget("None");
+        forget();
       }
     } finally {
       state.busy = false;
@@ -347,7 +347,7 @@ export function createFlasherController({
     disconnected(port) {
       if (port !== state.port || state.busy) return;
       closeConfirm("the port is disconnected");
-      forget("None");
+      forget();
       setPhase("idle", "Not connected");
       log("The board was disconnected.");
       update();

@@ -36,7 +36,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0030   | Present the direction of the project to device makers                       | Superseded by 0034                                        | 2026-12-15 |
 | 0031   | Restyle the documentation pages after the "Signal paths" concept            | Accepted                                                  | 2026-12-15 |
 | 0032   | Limit the page weight to 256 KiB                                            | Accepted                                                  | 2026-12-15 |
-| 0033   | Select the flasher target by architecture, chip and board                   | Accepted, with parts superseded by 0045 and 0046          | 2026-12-20 |
+| 0033   | Select the flasher target by architecture, chip and board                   | Accepted, with parts superseded by 0045, 0046 and 0052    | 2026-12-20 |
 | 0034   | Show application updates on the home page                                   | Superseded by 0049                                        | 2026-12-20 |
 | 0035   | Show the package README from the presentation document                      | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
@@ -54,3 +54,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0049   | Present the operating system on the home page                               | Proposed, with the order changed by 0050                  | 2026-12-21 |
 | 0050   | Show applications first on the home page                                    | Accepted                                                  | 2026-12-22 |
 | 0051   | Publish network exposure from one data file                                 | Proposed                                                  | 2026-12-22 |
+| 0052   | Put Connect a board before the port and the chip in the flasher             | Accepted                                                  | 2026-12-22 |

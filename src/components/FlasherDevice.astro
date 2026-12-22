@@ -44,25 +44,15 @@ for (const board of release?.boards ?? []) {
   data-flasher-device={JSON.stringify({ boards, devices })}
   data-state="idle"
 >
+  <p class="flasher-status">
+    <span class="flasher-light" aria-hidden="true"></span>
+    <span role="status" tabindex="-1" data-status>Not connected</span>
+  </p>
   <p class="connection-help">
     Use Chrome, Edge, Opera or Zen on a computer: these browsers have Web
     Serial. Connect a USB data cable, then select the port. Keep the cable
     connected until <strong>Done</strong>.
   </p>
-  <p class="connection-missing">
-    This browser has no Web Serial. Open this page in Chrome, Edge, Opera or
-    Zen on a computer, or{" "}
-    <a href="/how-to/install-on-a-board/#before-you-build-the-firmware">build
-    and flash from the command line</a>.
-  </p>
-  <p class="flasher-status">
-    <span class="flasher-light" aria-hidden="true"></span>
-    <span role="status" tabindex="-1" data-status>Not connected</span>
-  </p>
-  <dl class="flasher-facts">
-    <div><dt>Port</dt><dd data-port>None</dd></div>
-    <div><dt>Chip</dt><dd data-detected>Known after the flasher connects</dd></div>
-  </dl>
   <div class="flasher-buttons">
     <button type="button" class="flasher-button" data-connect>
       Connect a board
@@ -71,6 +61,10 @@ for (const board of release?.boards ?? []) {
       Select the board in bootloader mode
     </button>
   </div>
+  <dl class="flasher-facts" data-facts hidden>
+    <div hidden><dt>Port</dt><dd data-port></dd></div>
+    <div hidden><dt>Chip</dt><dd data-detected></dd></div>
+  </dl>
   <div class="flasher-warning" data-warning hidden>
     <p role="alert" data-warning-text></p>
     <button type="button" class="flasher-button" data-switch></button>
@@ -122,6 +116,7 @@ for (const board of release?.boards ?? []) {
     const status = find<HTMLElement>("[data-status]");
     const portText = find<HTMLElement>("[data-port]");
     const chip = find<HTMLElement>("[data-detected]");
+    const facts = find<HTMLElement>("[data-facts]");
     const connect = find<HTMLButtonElement>("[data-connect]");
     const bootloader = find<HTMLButtonElement>("[data-bootloader]");
     const warning = find<HTMLElement>("[data-warning]");
@@ -148,8 +143,12 @@ for (const board of release?.boards ?? []) {
       // The status line changes only with the stage, so a screen reader
       // announces stages, not percentages.
       if (status.textContent !== view.status) status.textContent = view.status;
-      portText.textContent = view.port;
-      chip.textContent = view.chip;
+      // The page shows the port and the chip only when it has found them.
+      portText.textContent = view.port ?? "";
+      portText.parentElement!.hidden = !view.port;
+      chip.textContent = view.chip ?? "";
+      chip.parentElement!.hidden = !view.chip;
+      facts.hidden = !view.port && !view.chip;
       progress.hidden = view.progress === null;
       progress.value = view.progress ?? 0;
       connect.disabled = !view.connectEnabled;
@@ -259,28 +258,17 @@ for (const board of release?.boards ?? []) {
     border-radius: var(--xila-radius-large);
   }
 
-  .connection-help,
-  .connection-missing {
+  .connection-help {
     color: var(--muted-foreground);
     font-size: var(--xila-text-small);
   }
-  .connection-missing strong,
   .connection-help strong {
     color: var(--foreground);
   }
-  /* Without Web Serial the panel shows the other routes, not the browsers. */
-  .connection-missing,
+  /* Without Web Serial the tool shows the other routes above the picker
+     (BoardFlasherTool.astro), and the panel does not name the browsers. */
   [data-state="unsupported"] .connection-help {
     display: none;
-  }
-  [data-state="unsupported"] .connection-missing {
-    display: block;
-  }
-  @media (min-width: 48rem) {
-    .flasher-device { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; }
-    .flasher-device > * { grid-column: 1 / -1; }
-    .flasher-device > :is(.flasher-status, .flasher-facts) { grid-column: 1; }
-    .flasher-device > .flasher-buttons { grid-column: 2; grid-row: 2 / 4; align-self: center; max-width: 17rem; }
   }
 
   .flasher-device p,

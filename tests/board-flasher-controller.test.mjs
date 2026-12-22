@@ -103,7 +103,11 @@ const notGranted = () =>
 
 test("Connect a board only connects", async () => {
   const { controller, calls, view } = setup({ ports: [BRIDGE] });
+  // The page shows no port and no chip before it finds them.
+  assert.equal(view().port, undefined);
+  assert.equal(view().chip, undefined);
   await controller.connect();
+  assert.equal(view().chip, undefined);
   assert.equal(calls.requestPort.length, 1);
   assert.equal(calls.prepare.length, 0);
   assert.equal(calls.flash.length, 0);
@@ -260,7 +264,7 @@ async function nanoAtBootloader(ports = [NANO]) {
   assert.equal(flasher.view().phase, "bootloader");
   assert.deepEqual(flasher.view().bootloader, { enabled: true });
   // The application port is gone: the next action asks again.
-  assert.equal(flasher.view().port, "None");
+  assert.equal(flasher.view().port, undefined);
   return flasher;
 }
 
@@ -351,7 +355,7 @@ test("an error clears the port and logs the next step", async () => {
   await controller.connect();
   await controller.act("update");
   assert.equal(view().phase, "error");
-  assert.equal(view().port, "None");
+  assert.equal(view().port, undefined);
   assert.equal(view().targetsEnabled, true);
   assert.deepEqual(
     lines.slice(-2).map((line) => line.kind),
@@ -369,13 +373,13 @@ test("the state follows the port and the progress", async () => {
   assert.ok(lines.some((line) => line.text === "Writing."));
   controller.select("nano-33-ble");
   await controller.connect();
-  assert.equal(view().chip, "Known after the flasher connects");
+  assert.equal(view().chip, undefined);
   // An unplugged board is no longer connected.
   controller.disconnected(BRIDGE);
   assert.equal(view().phase, "connected");
   controller.disconnected(NANO);
   assert.equal(view().phase, "idle");
-  assert.equal(view().port, "None");
+  assert.equal(view().port, undefined);
 });
 
 test("without Web Serial nothing can start", async () => {
