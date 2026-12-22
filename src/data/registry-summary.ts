@@ -104,7 +104,11 @@ async function readCardFacts(): Promise<Record<string, CardFacts>> {
       }
     },
   );
-  return facts;
+  // The requests end in any order. Sort the names, so that two builds of the
+  // same catalog give the same page.
+  return Object.fromEntries(
+    Object.entries(facts).sort(([left], [right]) => (left < right ? -1 : 1)),
+  );
 }
 
 /** Reads the card data of the latest version of each package once per build. */
