@@ -134,13 +134,21 @@ function quoteAsides(article, url) {
 }
 
 export function articleMarkdown(html, page) {
-  const article = select(".sl-markdown-content", fromHtml(html));
+  const root = fromHtml(html);
+  const article = select(".sl-markdown-content", root);
   if (!article) throw new Error(`Missing article in ${page.url}`);
+  // The sections of the home page and of Why Xila are before the article.
+  const inside = new Set(selectAll("section", article));
+  article.children.unshift(
+    ...selectAll("section:is(.home-section, .landing-section)", root).filter(
+      (section) => !inside.has(section),
+    ),
+  );
   expandTabs(article);
   linkDiagrams(article, page.url);
   quoteAsides(article, page.url);
   for (const node of selectAll(
-    "script, style, svg, button, .copy, .sl-anchor-link, .sr-only, .tablist-wrapper, [data-flasher-tool], .demonstration, [data-package-catalog]",
+    "script, style, svg, button, .copy, .sl-anchor-link, .sr-only:not([data-markdown]), .tablist-wrapper, [data-flasher-tool], .demonstration, [data-package-catalog]",
     article,
   )) {
     node.tagName = "span";
