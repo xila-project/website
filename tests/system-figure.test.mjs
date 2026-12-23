@@ -23,7 +23,7 @@ for (const name of ["wide", "phone"]) {
       .filter((item) => typeof item === "string");
     assert.deepEqual([...placed].sort(), [...ids].sort());
     for (const id of ids) {
-      const { x, y, width, height } = drawing.blocks[id];
+      const { x, y, width, height, shape } = drawing.blocks[id];
       assert.ok(
         x >= 0 && x + width <= drawing.width,
         `${id} is outside the width`,
@@ -34,13 +34,13 @@ for (const name of ["wide", "phone"]) {
         ),
         `${id} is outside its layer`,
       );
-      // Montserrat 500 needs about 0.62 em for each character.
-      const size = name === "wide" ? 13.5 : 12;
-      const version = id === "guest" ? 44 : 0;
-      assert.ok(
-        BLOCKS[id].title.length * size * 0.62 + version <= width,
-        `${id} is too small for its title`,
-      );
+      // Montserrat 500 needs about 0.58 em for each character. The name of a
+      // pad is smaller, and most other forms have an icon beside the name.
+      const pad = shape === "pad";
+      const size = name === "wide" ? (pad ? 10.5 : 13) : pad ? 9.5 : 11.5;
+      const icon = shape === "plate" ? 23 : 0;
+      const needed = BLOCKS[id].title.length * size * 0.58 + icon;
+      assert.ok(needed <= width, `${id} is too small for its title`);
     }
   });
 }
@@ -72,10 +72,41 @@ test("a signal always leaves a block that the sequence reached before", () => {
         `${act.label}, step ${step} needs a route and a label`,
       );
       if (from)
-        assert.match(route(arrange("wide"), from, block), /^M[\d.]+ [\d.]+V/);
+        assert.match(route(arrange("wide"), from, block), /^M[\d.]+ [\d.]+L/);
       [block, ...starts].forEach((id) => reached.add(id));
     });
     assert.ok(caption(act, 0), `${act.label} starts without a caption`);
+  }
+});
+
+test("a route goes between the blocks of the rows on its way", () => {
+  for (const name of ["wide", "phone"]) {
+    const drawing = arrange(name);
+    const blocks = Object.entries(drawing.blocks);
+    for (const { steps } of ACTS) {
+      for (const { from, block } of steps) {
+        if (!from) continue;
+        const points = route(drawing, from, block)
+          .slice(1)
+          .split(/[LQ]/)
+          .map((part) => part.split(" ").map(Number).slice(-2));
+        points.slice(1).forEach(([x, y], index) => {
+          const [before, start] = points[index];
+          if (Math.abs(x - before) > 0.2) return;
+          const [top, bottom] = [Math.min(start, y), Math.max(start, y)];
+          const hit = blocks.find(
+            ([id, box]) =>
+              id !== from &&
+              id !== block &&
+              top <= box.y + 1 &&
+              bottom >= box.y + box.height - 1 &&
+              x > box.x + 1 &&
+              x < box.x + box.width - 1,
+          );
+          assert.equal(hit?.[0], undefined, `${name}: ${from} to ${block}`);
+        });
+      }
+    }
   }
 });
 

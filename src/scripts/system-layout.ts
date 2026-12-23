@@ -74,24 +74,41 @@ export const BLOCKS = define({
   radio: { title: "Radio", node: "radio" },
 });
 
+/** The form of a block shows what kind of part it is. */
+export type Shape =
+  | "window"
+  | "engine"
+  | "gate"
+  | "plate"
+  | "cylinder"
+  | "shield"
+  | "pad"
+  | "panel"
+  | "bulb"
+  | "chip"
+  | "antenna";
+
 /** A block with its share of the width of the line. */
 type Line = (BlockId | [BlockId, number])[];
 interface LayerLines {
   label: string;
+  /** The form of the blocks that have no form of their own in SHAPES. */
+  shape: Shape;
   wide: Line[];
   phone: Line[];
-  height?: { wide: number; phone: number };
+  height: { wide: number; phone: number };
 }
 
 export const LAYERS: LayerLines[] = [
   {
     label: "Applications",
-    height: { wide: 48, phone: 30 },
+    shape: "window",
+    height: { wide: 66, phone: 30 },
     wide: [
       [
-        ["guest", 2.1],
+        ["guest", 1.9],
         ["home", 1.4],
-        ["dashboard", 1.1],
+        ["dashboard", 1.2],
         "shells",
         "settings",
         "manager",
@@ -99,59 +116,64 @@ export const LAYERS: LayerLines[] = [
       ],
     ],
     phone: [
-      [["guest", 1.7], "dashboard"],
-      ["home", "installer"],
-      ["shells", "settings", "manager"],
+      [["guest", 1.45], "home"],
+      ["dashboard", "shells"],
+      ["settings", "manager", ["installer", 1.6]],
     ],
   },
   {
     label: "Runtime",
-    wide: [[["engine", 1.3], "wasi", "calls"]],
+    shape: "gate",
+    height: { wide: 48, phone: 30 },
+    wide: [[["engine", 1.2], "wasi", "calls"]],
     phone: [
       [
         ["engine", 1.75],
-        ["wasi", 0.95],
-        ["calls", 1.3],
+        ["wasi", 1.05],
+        ["calls", 1.35],
       ],
     ],
   },
   {
     label: "Core",
+    shape: "plate",
+    height: { wide: 42, phone: 27 },
     wide: [
       [
         "tasks",
-        "memory",
-        "executables",
+        ["memory", 1.1],
+        ["executables", 1.3],
         "users",
-        "accounts",
+        ["accounts", 1.15],
         "time",
-        "log",
-        "lifecycle",
+        ["log", 0.9],
+        ["lifecycle", 1.1],
       ],
       [
-        ["graphics", 1.2],
-        "audio",
-        ["files", 1.3],
-        "little",
-        ["network", 1.1],
-        "signatures",
-        ["crash", 1.2],
-        ["neural", 1.3],
+        "graphics",
+        ["audio", 0.8],
+        ["files", 1.05],
+        ["little", 0.85],
+        "network",
+        ["signatures", 1.05],
+        ["crash", 1.3],
+        ["neural", 1.4],
         ["bluetooth", 1.1],
       ],
     ],
     phone: [
       ["tasks", "memory", "users"],
       ["accounts", "time", "log"],
-      ["executables", "lifecycle", "audio"],
-      ["graphics", ["files", 1.1], "network"],
+      [["executables", 1.1], "lifecycle", ["audio", 0.9]],
+      ["graphics", ["files", 1.05], "network"],
       ["little", "signatures", "bluetooth"],
-      ["crash", "neural"],
+      ["crash", ["neural", 1.05]],
     ],
   },
   {
     label: "Drivers",
-    height: { wide: 32, phone: 24 },
+    shape: "pad",
+    height: { wide: 55, phone: 42 },
     wide: [
       [
         "touch",
@@ -163,8 +185,6 @@ export const LAYERS: LayerLines[] = [
         "dac",
         "uart",
         "i2c",
-      ],
-      [
         "spi",
         "can",
         "wire",
@@ -178,125 +198,196 @@ export const LAYERS: LayerLines[] = [
       ],
     ],
     phone: [
-      ["touch", "display", "gpio", "wifi"],
-      ["pwm", "adc", "dac", "speaker"],
-      ["uart", "i2c", "spi", "can"],
-      ["wire", "usb", "clock", "card"],
-      ["storage", "watchdog", "power"],
+      ["touch", "display", "gpio", "pwm", "wifi", "speaker"],
+      ["adc", "dac", "uart", "i2c", "spi", "can", "wire"],
+      ["usb", "card", "clock", "storage", "watchdog", "power"],
     ],
   },
   {
     label: "Hardware",
-    height: { wide: 92, phone: 70 },
-    wide: [[["panel", 1.4], "pin", "processor", "flash", "radio"]],
+    shape: "chip",
+    height: { wide: 92, phone: 72 },
+    wide: [
+      [
+        ["panel", 1.7],
+        ["pin", 0.8],
+        ["processor", 1.3],
+        "flash",
+        ["radio", 0.8],
+      ],
+    ],
     phone: [
-      [["panel", 1.4], "pin"],
-      ["processor", "flash", "radio"],
+      [["panel", 1.5], "pin"],
+      ["processor", ["flash", 1.2], ["radio", 0.8]],
     ],
   },
 ];
+
+export const SHAPES: Partial<Record<BlockId, Shape>> = {
+  engine: "engine",
+  files: "cylinder",
+  little: "cylinder",
+  signatures: "shield",
+  panel: "panel",
+  pin: "bulb",
+  radio: "antenna",
+};
 
 export interface Box {
   x: number;
   y: number;
   width: number;
   height: number;
+  shape: Shape;
+}
+interface Row {
+  top: number;
+  bottom: number;
+  /** The free vertical lanes between the blocks of the row. */
+  lanes: number[];
 }
 export interface Drawing {
   name: "wide" | "phone";
   width: number;
   height: number;
-  gap: number;
-  layers: (Box & { label: string })[];
-  blocks: Record<BlockId, Box>;
+  rows: Row[];
+  layers: { label: string; y: number; height: number }[];
+  blocks: Record<BlockId, Box & { row: number }>;
 }
 
-const SHAPES = {
-  wide: {
-    width: 1200,
-    side: 128,
-    top: 9,
-    pad: 9,
-    gap: 9,
-    between: 17,
-    height: 40,
-  },
-  phone: {
-    width: 360,
-    side: 6,
-    top: 17,
-    pad: 6,
-    gap: 6,
-    between: 7,
-    height: 26,
-  },
+const SIZES = {
+  wide: { width: 1200, side: 128, top: 9, pad: 9, gap: 9, between: 14 },
+  phone: { width: 360, side: 6, top: 17, pad: 6, gap: 6, between: 7 },
 };
 
 export function arrange(name: "wide" | "phone"): Drawing {
-  const shape = SHAPES[name];
-  const blocks = {} as Record<BlockId, Box>;
+  const size = SIZES[name];
+  const blocks = {} as Drawing["blocks"];
   const layers: Drawing["layers"] = [];
+  const rows: Row[] = [];
   let y = 0;
   for (const layer of LAYERS) {
     const start = y;
-    y += shape.top;
-    const lines = layer[name];
-    for (const [number, line] of lines.entries()) {
-      // The second hardware line of a phone has no picture.
-      const pictures = layer.label === "Hardware" && number === 0;
+    y += size.top;
+    // The pads have a free space around them, so they need no gap.
+    const gap = layer.shape === "pad" ? 0 : size.gap;
+    const space = layer.shape === "pad" ? 4 : size.gap;
+    for (const [number, line] of layer[name].entries()) {
+      // The second hardware line of a phone has no pictures.
       const height =
-        layer.label === "Hardware" && !pictures
-          ? shape.height
-          : (layer.height?.[name] ?? shape.height);
+        layer.shape === "chip" && number > 0 ? 32 : layer.height[name];
       const items = line.map((item) =>
         Array.isArray(item) ? item : ([item, 1] as const),
       );
       const share =
-        (shape.width -
-          shape.side -
-          shape.pad -
-          (items.length - 1) * shape.gap) /
+        (size.width - size.side - size.pad - (items.length - 1) * gap) /
         items.reduce((sum, [, weight]) => sum + weight, 0);
-      let x = shape.side;
+      let x = size.side;
+      const lanes = [x - size.pad / 2];
       for (const [id, weight] of items) {
-        blocks[id] = { x, y, width: weight * share, height };
-        x += weight * share + shape.gap;
+        const width = weight * share;
+        blocks[id] = {
+          x,
+          y,
+          width,
+          height,
+          shape: SHAPES[id] ?? layer.shape,
+          row: rows.length,
+        };
+        x += width + gap;
+        lanes.push(x - gap / 2);
       }
-      y += height + shape.gap;
+      lanes[lanes.length - 1] = size.width - size.pad / 2;
+      rows.push({ top: y, bottom: y + height, lanes });
+      y += height + space;
     }
-    y += shape.pad - shape.gap;
-    layers.push({
-      label: layer.label,
-      x: 0,
-      y: start,
-      width: shape.width,
-      height: y - start,
-    });
-    y += shape.between;
+    y += size.pad - space;
+    layers.push({ label: layer.label, y: start, height: y - start });
+    y += size.between;
   }
   return {
     name,
-    width: shape.width,
-    height: y - shape.between,
-    gap: shape.gap,
+    width: size.width,
+    height: y - size.between,
+    rows,
     layers,
     blocks,
   };
 }
 
+type Point = [x: number, y: number];
+
 /**
- * A route leaves the first block, turns in the space beside the second block
- * and enters it. The blocks cover the part that goes behind them.
+ * A route turns only in the space between two rows. It goes through the other
+ * rows in a lane between two blocks. Its ends are behind the two blocks,
+ * because not every form fills its box.
  */
-export function route({ blocks, gap }: Drawing, from: BlockId, to: BlockId) {
+export function route({ blocks, rows }: Drawing, from: BlockId, to: BlockId) {
   const [a, b] = [blocks[from], blocks[to]];
   const [ax, bx] = [a.x + a.width / 2, b.x + b.width / 2];
-  const down = b.y > a.y;
-  const same = b.y === a.y;
-  const start = down ? a.y + a.height : a.y;
-  const end = down || same ? b.y : b.y + b.height;
-  const turn = down || same ? b.y - gap / 2 : b.y + b.height + gap / 2;
-  if (Math.abs(ax - bx) < 1) return `M${ax} ${start}V${end}`;
-  return `M${round(ax)} ${start}V${round(turn)}H${round(bx)}V${end}`;
+  const middle = (upper: number) =>
+    upper < 0
+      ? rows[0].top - 4
+      : (rows[upper].bottom + rows[upper + 1].top) / 2;
+  // The name of a pad is below it, so a route must not go behind it.
+  const edge = (box: Box, top: boolean) =>
+    top ? box.y + 12 : box.y + box.height - (box.shape === "pad" ? 0 : 10);
+
+  if (a.row === b.row) {
+    const turn = middle(a.row - 1);
+    return path([
+      [ax, edge(a, true)],
+      [ax, turn],
+      [bx, turn],
+      [bx, edge(b, true)],
+    ]);
+  }
+  const down = b.row > a.row;
+  const points: Point[] = [[ax, edge(a, !down)]];
+  let x = ax;
+  for (let row = a.row; row !== b.row; row += down ? 1 : -1) {
+    const next = row + (down ? 1 : -1);
+    const turn = middle(Math.min(row, next));
+    const target = next === b.row ? bx : lane(rows[next].lanes, x, bx);
+    points.push([x, turn], [target, turn]);
+    x = target;
+  }
+  points.push([bx, edge(b, down)]);
+  return path(points);
+}
+
+/** The lane with the shortest way. Of equal lanes, the one that is nearest to the end. */
+function lane(lanes: number[], from: number, to: number) {
+  const cost = (x: number) => Math.abs(x - from) + Math.abs(x - to) * 1.01;
+  return lanes.reduce((best, x) => (cost(x) < cost(best) ? x : best));
+}
+
+/** A line through the points with round corners. */
+function path(points: Point[]) {
+  const line = points.filter(([x, y], index) => {
+    const [before, after] = [points[index - 1], points[index + 1]];
+    if (!before || !after) return true;
+    const same = (axis: 0 | 1, value: number) =>
+      Math.abs(before[axis] - value) < 1 && Math.abs(after[axis] - value) < 1;
+    return !same(0, x) && !same(1, y);
+  });
+  let result = `M${line[0].map(round).join(" ")}`;
+  for (let index = 1; index < line.length - 1; index++) {
+    const [point, before, after] = [
+      line[index],
+      line[index - 1],
+      line[index + 1],
+    ];
+    const toward = ([x, y]: Point) => {
+      const length = Math.hypot(x - point[0], y - point[1]);
+      const share = length ? Math.min(7, length / 2) / length : 0;
+      return [
+        point[0] + (x - point[0]) * share,
+        point[1] + (y - point[1]) * share,
+      ];
+    };
+    result += `L${toward(before).map(round).join(" ")}Q${point.map(round).join(" ")} ${toward(after).map(round).join(" ")}`;
+  }
+  return `${result}L${line.at(-1)!.map(round).join(" ")}`;
 }
 const round = (value: number) => Math.round(value * 10) / 10;

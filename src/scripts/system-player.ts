@@ -171,6 +171,7 @@ function setup(figure: HTMLElement) {
     }
   }
   function release() {
+    forget();
     released = true;
     scrolling = false;
   }

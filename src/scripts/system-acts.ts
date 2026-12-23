@@ -259,7 +259,8 @@ export const ACTS: Act[] = [
       },
       { block: "files", from: "signatures", signal: "verified files" },
       { block: "little", from: "files", signal: "bundle" },
-      { block: "flash", from: "little", signal: "blocks" },
+      { block: "storage", from: "little", signal: "blocks" },
+      { block: "flash", from: "storage", signal: "blocks" },
       {
         block: "engine",
         from: "files",

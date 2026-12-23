@@ -17,6 +17,8 @@ The home page has a section with a map of the system after the applications. The
 - Five sequences move a signal through the map: boot, tap, connect, refuse and update.
 - On a large screen, the scroll plays the boot. Then the sequences play in a loop. A reader can select a sequence or stop the loop.
 - A pointer on a block shows its description from `src/data/architecture.json`. A test keeps each block connected to that model.
+- The form shows the kind of a part: a window for an application, a cylinder for storage, a shield for the signatures, a round pad for a driver and a chip with pins for the hardware. The icons are drawn for this map.
+- A route turns between two rows and goes through a lane between two blocks, as a track on a circuit board. It crosses no block.
 - Color shows the parts that arrive as packages. A dashed line shows a part that is not available yet.
 - The update sequence shows that its test on a board is not done.
 - With reduced motion, in datasheet mode and without the script, the map is complete and the sequences are lists.
