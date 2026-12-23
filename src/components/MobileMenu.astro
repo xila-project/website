@@ -3,11 +3,13 @@ import config from "virtual:starlight/user-config";
 import { Icon } from "@astrojs/starlight/components";
 import MobileLinks from "./MobileLinks.astro";
 import { DEMONSTRATION_ENTRIES } from "../data/demonstration-entries";
+import { HEADER_LINKS } from "../data/header-links";
 import { navigationState } from "../data/navigation-state";
 
-const destinations = [
-  ...DEMONSTRATION_ENTRIES,
-  { label: "Packages", href: "/packages/" },
+// The order of the header: the pages, the ways to try Xila, the documentation.
+const groups = [
+  { id: "site-menu-pages", title: "Xila", links: HEADER_LINKS },
+  { id: "site-menu-try", title: "Try Xila", links: DEMONSTRATION_ENTRIES },
 ];
 ---
 
@@ -29,19 +31,23 @@ const destinations = [
     </button>
   </form>
   <nav aria-label="Site">
-    <h2 id="site-menu-try">Try Xila</h2>
-    <ul role="list" aria-labelledby="site-menu-try">
-      {destinations.map(({ label, href }) => (
-        <li>
-          <a
-            href={href}
-            aria-current={navigationState(Astro.url.pathname, href)}
-          >
-            {label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    {groups.map(({ id, title, links }) => (
+      <>
+        <h2 id={id}>{title}</h2>
+        <ul role="list" aria-labelledby={id}>
+          {links.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                aria-current={navigationState(Astro.url.pathname, href)}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
     <h2 id="site-menu-learn">Learn</h2>
     <MobileLinks
       entries={Astro.locals.starlightRoute.sidebar}
