@@ -4,7 +4,7 @@
  * The board profiles supply the overview and the reference table.
  */
 
-import { findBoard } from "../../scripts/board-targets.mjs";
+import { findBoard, listBoards } from "../../scripts/board-targets.mjs";
 import { BOARD_EXPOSURE } from "./network-exposure.ts";
 
 export interface TestedBoard {
@@ -37,6 +37,19 @@ export interface TestedBoard {
    * the test record. The card marks the other capabilities.
    */
   recordedFeatures: Record<string, string>;
+  /**
+   * Results for the proof table that are not a capability of the card. Each
+   * value of `displayAndTouch` and `radioStart` is the Feature column of a row
+   * of the test record. `testFirmwarePackages` states a package test that the
+   * record does not hold, for an image that cannot receive a package.
+   */
+  displayAndTouch?: string;
+  radioStart?: string;
+  testFirmwarePackages?: {
+    before: string;
+    source: { name: string; href: string };
+    after: string;
+  };
   /** Short result of the newest row, for a board without a stress test. */
   result?: string;
 }
@@ -82,6 +95,17 @@ export const WT32_SC01: TestedBoard = {
     "Serial console and shell": "Headless boot",
     "WebAssembly applications": "Wasm applications",
   },
+  displayAndTouch: "Display and touch",
+  testFirmwarePackages: {
+    before:
+      "On 9 December 2026, a physical WT32-SC01 with a special test firmware installed and removed local package archives (",
+    source: {
+      name: "package_manager issue 123",
+      href: "https://github.com/xila-project/package_manager/issues/123",
+    },
+    after:
+      "). The published image cannot receive a package. The hardware test record does not hold this test.",
+  },
 };
 
 export const WT32_SC01_PLUS: TestedBoard = {
@@ -100,6 +124,8 @@ export const WT32_SC01_PLUS: TestedBoard = {
     "microSD card": "microSD card",
     GPIO: "GPIO devices",
   },
+  displayAndTouch: "Display, touch, graphical login",
+  radioStart: "Wi-Fi",
 };
 
 export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
@@ -440,4 +466,85 @@ export function boardFeatureNames(identifier: string): string[] {
     features.audio && "Audio playback",
     ...extras.filter((name) => name !== shell),
   ].filter((name): name is string => Boolean(name));
+}
+
+/** The boards of the proof table of the hardware page, in column order. */
+export const PROOF_BOARDS = [WT32_SC01_PLUS, WT32_SC01, NANO_33_BLE];
+
+export interface ProofCell {
+  /**
+   * `passed`: the test record has a passed result. `partial`: a test covers a
+   * part only. `untested`: the default build has the capability, without a
+   * result. `unavailable`: the default build does not have it.
+   */
+  state: "passed" | "partial" | "untested" | "unavailable";
+  text: string;
+}
+
+const PASSED: ProofCell = { state: "passed", text: "Passed" };
+const UNTESTED: ProofCell = { state: "untested", text: "Not tested" };
+const UNAVAILABLE: ProofCell = { state: "unavailable", text: "Not available" };
+
+/** What is proven on each board of PROOF_BOARDS, one row for each capability. */
+export function proofRows(): { capability: string; cells: ProofCell[] }[] {
+  const boards = PROOF_BOARDS.map((board) => {
+    const identifier = listBoards().find(
+      (entry) => entry.name === board.name,
+    )!.identifier;
+    return {
+      board,
+      identifier,
+      features: BOARD_FEATURES[identifier],
+      extras: BOARD_PROFILES[identifier].extras,
+    };
+  });
+  type Board = (typeof boards)[number];
+  const cell = (available: boolean, passed: unknown): ProofCell =>
+    !available ? UNAVAILABLE : passed ? PASSED : UNTESTED;
+  const recorded = (entry: Board, capability: string) =>
+    cell(true, entry.board.recordedFeatures[capability]);
+  const extra = (entry: Board, name: string) =>
+    cell(entry.extras.includes(name), entry.board.recordedFeatures[name]);
+  const rows: [string, (entry: Board) => ProofCell][] = [
+    [
+      "Boot, login and shell",
+      (entry) => recorded(entry, "Serial console and shell"),
+    ],
+    [
+      "Display and touch",
+      (entry) =>
+        cell(entry.features.graphicalShell, entry.board.displayAndTouch),
+    ],
+    [
+      "Applications",
+      (entry) =>
+        cell(
+          entry.features.webAssembly,
+          entry.board.recordedFeatures["WebAssembly applications"],
+        ),
+    ],
+    ["microSD card", (entry) => extra(entry, "microSD card")],
+    ["GPIO", (entry) => extra(entry, "GPIO")],
+    [
+      "Wi-Fi",
+      (entry) =>
+        entry.features.wifi && entry.board.radioStart
+          ? { state: "partial", text: "Radio start only" }
+          : cell(entry.features.wifi, false),
+    ],
+    [
+      "Package installation",
+      (entry) => {
+        if (!entry.features.packageInstaller) return UNAVAILABLE;
+        if (receivesPackages(entry.identifier)) return UNTESTED;
+        return entry.board.testFirmwarePackages
+          ? { state: "partial", text: "Test firmware only" }
+          : UNAVAILABLE;
+      },
+    ],
+  ];
+  return rows.map(([capability, of]) => ({
+    capability,
+    cells: boards.map(of),
+  }));
 }

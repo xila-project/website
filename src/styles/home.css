@@ -67,7 +67,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   max-width: 22ch;
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(31px, 4.1vw, 62px);
+  font-size: var(--xila-text-section);
   font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.052em;

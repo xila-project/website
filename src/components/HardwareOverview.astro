@@ -15,6 +15,7 @@
 import "../styles/home.css";
 import BoardIllustration from "./BoardIllustration.astro";
 import Arrow from "./home/Arrow.astro";
+import ProofTable from "./ProofTable.astro";
 import {
   LOCAL_TAG,
   dateOfTag,
@@ -173,7 +174,13 @@ const portFacts = [
         <div class="hardware-stage-board"><BoardIllustration board="wt32-sc01" /></div>
       </div>
       </div>
+    </div>
+  </section>
 
+  <ProofTable />
+
+  <section class="hardware-architectures" aria-label="Processor architectures">
+    <div class="hardware-wrap">
       <ul class="hardware-map" role="list">
         {
           tree.map((architecture) => (
@@ -266,9 +273,11 @@ const portFacts = [
                   id={`board-${board.identifier}`}
                   aria-labelledby={`hardware-name-${board.identifier}`}
                 >
-                  <div class="hardware-plate">
-                    <BoardIllustration board={board.identifier} />
-                  </div>
+                  {board.tested && (
+                    <div class="hardware-plate">
+                      <BoardIllustration board={board.identifier} />
+                    </div>
+                  )}
                   <div class="hardware-body">
                     <p class:list={["hardware-status", { tested: board.tested }]}>
                       {board.profile.status}
@@ -460,13 +469,15 @@ const portFacts = [
 
 <style>
   .hardware { --gutter: clamp(16px, 5.55vw, 80px); }
-  .hardware-wrap { width: min(100% - 2 * var(--gutter), 80rem); margin-inline: auto; }
-  .hardware section { padding-block: clamp(56px, 6vw, 96px); background: var(--background); color: var(--foreground); }
+  .hardware :global(.hardware-wrap) { width: min(100% - 2 * var(--gutter), 80rem); margin-inline: auto; }
+  .hardware :global(section) { padding-block: clamp(56px, 6vw, 96px); background: var(--background); color: var(--foreground); }
   .hardware .hardware-intro { padding-top: 0; }
+  .hardware .hardware-architectures { padding-top: 0; }
   .hardware .hardware-boards { background: var(--muted); }
-  .hardware h2 { margin: 0; font-size: var(--xila-text-section); font-weight: 600; line-height: 1.04; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
-  .hardware p { max-width: 65ch; margin: 0; color: var(--muted-foreground); text-wrap: pretty; }
+  .hardware :global(h2) { margin: 0; font-size: var(--xila-text-section); font-weight: 600; line-height: 1.04; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
+  .hardware :global(p) { max-width: 65ch; margin: 0; color: var(--muted-foreground); text-wrap: pretty; }
   .hardware .hardware-lead { max-width: 52ch; margin-top: 20px; color: var(--foreground); font-size: clamp(17px, 1.44vw, 22px); line-height: 1.5; }
+  .hardware-lead .home-tag { display: inline-block; }
   .hardware-lead .home-pitch { display: block; margin-top: 12px; color: var(--muted-foreground); }
   :root[data-datasheet="on"] .hardware-lead .home-pitch { display: none; }
   .hardware .hardware-headline { max-width: 15ch; color: var(--foreground); font-size: var(--xila-text-display); font-weight: 600; line-height: 1.02; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
@@ -487,7 +498,7 @@ const portFacts = [
 
   /* The map: the architectures side by side, their chips below. */
   .hardware-map, .hardware-architecture ul, .hardware-cards, .hardware-features, .hardware-steps { margin: 0; padding: 0; list-style: none; }
-  .hardware-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: clamp(40px, 4.5vw, 64px); }
+  .hardware-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
   .hardware-architecture { min-width: 0; border-top: 2px solid var(--foreground); }
   .hardware-architecture h2 { padding-block: 18px 14px; font-size: var(--xila-text-title); letter-spacing: -0.03em; }
   .hardware-chip { display: grid; gap: 2px; padding: 14px 0; border-top: 1px solid var(--border); color: var(--foreground); text-decoration: none; }
@@ -582,7 +593,8 @@ const portFacts = [
   }
   /* Two columns and an odd number of cards: the last card spans both columns, with its drawing beside the text. */
   @media (min-width: 720px) and (max-width: 1023px) {
-    .hardware-cards > .hardware-card:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .hardware-cards > .hardware-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .hardware-cards > .hardware-card:last-child:nth-child(odd):has(.hardware-plate) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
     .hardware-cards > .hardware-card:last-child:nth-child(odd) .hardware-plate { align-content: center; }
   }
   @media (max-width: 899px) { .hardware-map { grid-template-columns: minmax(0, 1fr); gap: 28px; } }

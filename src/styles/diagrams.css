@@ -30,6 +30,12 @@
   overflow-x: auto;
 }
 
+.sl-markdown-content .diagram-hint {
+  margin-top: 0;
+  color: var(--muted-foreground);
+  font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+}
+
 .diagram svg {
   display: block;
   height: auto;

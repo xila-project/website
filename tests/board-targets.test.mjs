@@ -7,7 +7,9 @@ import { parse } from "yaml";
 import {
   BOARD_FEATURES,
   BOARD_PROFILES,
+  PROOF_BOARDS,
   TESTED_BOARDS,
+  proofRows,
   applicationLimit,
   boardFeatureNames,
   receivesPackages,
@@ -529,4 +531,31 @@ test("marks only the capabilities with a passed result in the test record", () =
       assert.match(row.result, /Passed/, `${board.name}: ${feature}`);
     }
   }
+});
+
+test("the proof table says only what the test record and the images support", () => {
+  for (const board of PROOF_BOARDS) {
+    const rows = recordRows(board);
+    const result = (feature) =>
+      rows.find((row) => row.feature === feature)?.result ?? "";
+    if (board.displayAndTouch)
+      assert.match(result(board.displayAndTouch), /^Passed/, board.name);
+    if (board.radioStart)
+      assert.match(result(board.radioStart), /radio started/, board.name);
+  }
+  const table = Object.fromEntries(
+    proofRows().map((row) => [row.capability, row.cells.map((c) => c.text)]),
+  );
+  // Columns: WT32-SC01 Plus, WT32-SC01, Arduino Nano 33 BLE.
+  assert.deepEqual(table["Package installation"], [
+    "Not tested",
+    "Test firmware only",
+    "Not available",
+  ]);
+  assert.deepEqual(table["Wi-Fi"], [
+    "Radio start only",
+    "Not available",
+    "Not available",
+  ]);
+  assert.deepEqual(table.GPIO, ["Passed", "Not tested", "Passed"]);
 });
