@@ -210,7 +210,9 @@ site-search > button > kbd > kbd,
  */
 :root {
   --sl-nav-height: 3.5rem;
-  --xila-header-button: 2.75rem;
+  /* At a large browser font size on a narrow screen, the button stops at a
+     share of the width. It is never smaller than at the default size. */
+  --xila-header-button: min(2.75rem, max(44px, 12vw));
   scroll-padding-top: calc(var(--sl-nav-height) + 1rem);
 }
 

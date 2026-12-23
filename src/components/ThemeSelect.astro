@@ -40,6 +40,10 @@ const label = "Dark theme";
 </starlight-theme-black-select>
 
 <style>
+  /* Without this, the line box makes the element taller than the button. */
+  starlight-theme-black-select {
+    display: flex;
+  }
   button {
     all: unset;
     display: inline-flex;
