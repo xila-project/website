@@ -29,6 +29,12 @@ const movedDocumentation = [
   "/how-to/reset-browser-storage",
   "/reference/container-runtime",
   "/explanation/architecture/components",
+  "/explanation/architecture/executables/calculator",
+  "/explanation/architecture/executables/clock",
+  "/explanation/architecture/executables/pixel_painter",
+  "/explanation/architecture/executables/synth",
+  "/explanation/architecture/executables/text_editor",
+  "/explanation/architecture/executables/weather",
   "/docs",
 ];
 
