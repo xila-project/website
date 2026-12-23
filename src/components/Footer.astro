@@ -1,6 +1,6 @@
 ---
 /*
- * Both landing pages use the full width for the directory.
+ * The landing pages use the full width for the directory.
  */
 import Default from "@astrojs/starlight/components/Footer.astro";
 import "../styles/home.css";
@@ -10,7 +10,7 @@ import { CONTACT } from "../data/contact";
 
 const isLandingPage =
   Astro.url.pathname === "/" ||
-  Astro.locals.starlightRoute.entry.id === "why-xila";
+  ["why-xila", "hardware"].includes(Astro.locals.starlightRoute.entry.id);
 
 const directory = [
   {

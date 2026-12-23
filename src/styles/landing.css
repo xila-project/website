@@ -22,8 +22,20 @@ main:has(.landing-hero) .sl-container > .landing-section {
 
 main:has(.landing-hero)
   .sl-container
-  > :is(.sl-markdown-content, footer.sl-flex) {
+  > :is(.sl-markdown-content:not(:has(.landing-section)), footer.sl-flex) {
   display: none;
+}
+
+/* A page in the Markdown content keeps its Markdown version. Its first screen
+   draws the title, so the title of the page is for assistive technology. */
+main:has(.landing-hero) .sl-markdown-content {
+  margin-top: 0;
+}
+
+main:has(.landing-hero) .content-panel:has(.page-title) {
+  position: absolute;
+  height: 0;
+  overflow: hidden;
 }
 
 /* The dark footer ends the page. */

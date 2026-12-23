@@ -98,13 +98,13 @@ export const WT32_SC01: TestedBoard = {
   displayAndTouch: "Display and touch",
   testFirmwarePackages: {
     before:
-      "On 9 December 2026, a physical WT32-SC01 with a special test firmware installed and removed local package archives (",
+      "With a special test firmware, a WT32-SC01 installed and removed local packages on 9 December 2026 (",
     source: {
       name: "package_manager issue 123",
       href: "https://github.com/xila-project/package_manager/issues/123",
     },
     after:
-      "). The development build cannot receive a package. The hardware test record does not hold this test.",
+      "). The development build cannot receive a package, and the test record does not hold this test.",
   },
 };
 
@@ -213,6 +213,33 @@ export const SERIAL_EXCERPT = {
 };
 
 /**
+ * The Rust files of the board crate of the WT32-SC01, with their number of
+ * lines (`wc -l`, 23 December 2026). The hardware page shows them as the size
+ * of a port on the shared Espressif firmware.
+ */
+export const BOARD_CRATE = {
+  path: "examples/boards/wt32-sc01",
+  commit: "65caa0961d36809fbcac2131c39623147f5d53a7",
+  files: [
+    {
+      name: "src/firmware.rs",
+      lines: 321,
+      purpose: "Pins, memory and drivers",
+    },
+    {
+      name: "src/firmware/screen.rs",
+      lines: 106,
+      purpose: "Display and touch",
+    },
+    { name: "src/firmware/gpio.rs", lines: 100, purpose: "Pins for the user" },
+    { name: "build.rs", lines: 17, purpose: "Build settings" },
+    { name: "src/main.rs", lines: 15, purpose: "Entry point" },
+  ],
+  /** All the Rust files of examples/boards/wt32-sc01-plus at the same commit. */
+  linesOfPlus: 972,
+};
+
+/**
  * Features of the default firmware build, independent of the release in the
  * flasher. tests/board-targets.test.mjs reads them from the default Cargo
  * features of each board crate of Platforms:
@@ -316,7 +343,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   "wt32-sc01": {
     status: "Tested on hardware",
     flash: "4 MiB",
-    memory: "8 MiB PSRAM, 4 MiB available to the firmware",
+    memory: "8 MiB PSRAM, 4 MiB usable",
     console: "3.5-inch, 480 × 320 touch screen",
     extras: ["Serial console and shell", "GPIO"],
     comingSoon: [{ name: "Package transfer", issue: 637 }],

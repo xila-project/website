@@ -1,18 +1,34 @@
 ---
 /*
- * What a maintainer proved on each tested board, side by side. The cells come
- * from proofRows() in src/data/hardware.ts.
+ * What a maintainer proved on each tested board, side by side. The cells and
+ * the stress tests come from src/data/hardware.ts.
  */
-import "../styles/home.css";
 import Arrow from "./home/Arrow.astro";
-import { PROOF_BOARDS, proofRows } from "../data/hardware";
+import { PROOF_BOARDS, STRESS_TESTS, proofRows } from "../data/hardware";
 
 const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
 ---
 
-<section class="proof" aria-labelledby="proof-title">
-  <div class="hardware-wrap">
-    <h2 id="proof-title">What is proven on a board</h2>
+<section
+  id="proof"
+  class="landing-section not-content"
+  aria-labelledby="proof-title"
+>
+  <div class="landing-wrap">
+    <h2 id="proof-title">What passed, and what nobody ran</h2>
+    <p class="introduction">
+      {
+        STRESS_TESTS.map(({ board, starts, keptRunning, reboots }, index) => (
+          <>
+            {index > 0 && " "}
+            The {board.name} started {starts} applications over {reboots}{" "}
+            reboots, and {keptRunning === starts ? "all" : keptRunning} ran until the reboot.
+          </>
+        ))
+      } Each test took about ten minutes<span class="landing-pitch"
+        >: a coffee break, not a field test</span
+      >.
+    </p>
     <div
       class="proof-scroll"
       role="group"
@@ -57,7 +73,7 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
       ))
     }
     <a
-      class="home-line"
+      class="landing-line"
       href="/reference/supported-hardware/#hardware-test-record"
     >
       Read the hardware test record <Arrow />
@@ -66,6 +82,11 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
 </section>
 
 <style>
+  .introduction {
+    margin-top: 20px;
+    font-size: clamp(1rem, 1.25vw, 1.125rem);
+    line-height: 1.6;
+  }
   /* At a large browser font size, the table scrolls sideways. It does not
      split words. */
   .proof-scroll {
@@ -74,7 +95,8 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
   table {
     display: table;
     width: 100%;
-    min-width: 23em;
+    /* 264 pixels at the default font size fit the narrowest phones. */
+    min-width: 16.5rem;
     margin: 32px 0 0;
     border-collapse: collapse;
     table-layout: fixed;
@@ -123,7 +145,7 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     border-color: var(--xila-signal);
     background: var(--xila-signal);
   }
-  .hardware-wrap > .proof-note {
+  .landing-wrap > .proof-note {
     margin-block: 16px 0;
     font-size: var(--xila-text-small);
   }
@@ -132,24 +154,21 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     text-underline-offset: 0.2em;
     text-decoration-line: underline;
   }
-  .home-line {
+  .landing-line {
     margin-top: 8px;
   }
   @media (max-width: 599px) {
     th,
     td {
-      padding: 12px 6px 12px 0;
+      padding: 10px 6px 10px 0;
       font-size: 0.8125rem;
     }
     thead th {
       font-size: 0.8125rem;
       letter-spacing: 0;
     }
-    td::before {
-      margin-block-end: 6px;
-    }
     td:not([data-state="unavailable"])::before {
-      display: block;
+      margin-inline-end: 5px;
     }
   }
   /* The narrowest phones: "available" stays on one line. */

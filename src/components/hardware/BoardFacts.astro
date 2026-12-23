@@ -1,0 +1,106 @@
+---
+/*
+ * The facts of one board on the hardware page. A tested board shows its chip,
+ * its memory, its screen, the date of its newest result and one action. The
+ * complete result, the build and the features are in its disclosure, where a
+ * ring marks each feature that has no hardware result. Another board shows
+ * all its facts, because its row is already a disclosure. A board without
+ * release files shows its build task instead of the flasher.
+ */
+import Arrow from "../home/Arrow.astro";
+import { boardFeatureNames, hardwareResult } from "../../data/hardware";
+
+const { board, image, longDate, sourceOf } = Astro.props;
+const { identifier, profile, record } = board;
+const TEST_RECORD = "/reference/supported-hardware/#hardware-test-record";
+const FIRMWARE_SIZE = "/reference/firmware-size/#measured-builds";
+const pull = (number: number) => `https://github.com/xila-project/platforms/pull/${number}`;
+
+// The how-to guide has the command-line steps of the boards it covers. The
+// board README has the details of one board. A board without a README of its
+// own links the shared board guide. A board that the guide does not cover
+// links the section of its Platforms file instead (buildSteps).
+const BUILD_STEPS = "/how-to/install-on-a-board/#before-you-build-the-firmware";
+const BOARD_GUIDE = "examples/boards/README.md";
+
+const chip = ["Chip", `${board.chipName}, ${board.architectureName}`];
+const memory = ["Memory", profile.memory];
+const flash = ["Flash", profile.flash];
+const console = [profile.console.includes("screen") ? "Screen" : "Interface", profile.console];
+const specifications = record
+  ? [chip, memory, console]
+  : [chip, ["Core", profile.core], flash, memory, console].filter(([, value]) => value);
+const Disclosure = record ? "details" : Fragment;
+---
+
+<dl class="specifications">
+  {specifications.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+  {record && <div><dt>Result</dt><dd><a href={TEST_RECORD}>Passed, {record.mergeDate && "merged "}<time datetime={record.testDate}>{longDate(record.testDate)}</time><span class="sr-only">, hardware test record</span></a></dd></div>}
+</dl>
+{record && image && <p class="next"><a class="landing-button" href={`/board-flasher/#${identifier}`}>Flash in the browser</a></p>}
+<Disclosure>
+{record && <summary>Build, features and test</summary>}
+<dl class="hardware-evidence">
+  {record && (
+    <div>
+      <dt>Last hardware result</dt>
+      <dd>{`${hardwareResult(record)}. `}<a href={pull(record.testPullRequest)}>Tested firmware (Platforms #{record.testPullRequest})</a></dd>
+    </div>
+  )}
+  {record && <div><dt>Flash</dt><dd>{profile.flash}</dd></div>}
+  {image ? (
+    <div><dt>Development build</dt><dd>{image.page ? <a href={image.page}>{image.name}</a> : image.name}</dd></div>
+  ) : (
+    <div><dt>Build task</dt><dd><code>mise run build:<wbr /><span class="identifier">{identifier}</span></code></dd></div>
+  )}
+</dl>
+<ul class="features" role="list" aria-label="Default build">
+  {boardFeatureNames(identifier).map((feature) =>
+    record && !record.recordedFeatures[feature] ? (
+      <li class="unrecorded">{feature}<span class="sr-only">, no hardware result</span></li>
+    ) : (
+      <li class:list={{ recorded: record }}>{feature}</li>
+    ),
+  )}
+  {profile.comingSoon.map(({ name, issue, state }) => (
+    <li class="soon"><a href={`https://github.com/xila-project/platforms/issues/${issue}`}>{name}</a>{` ${state ?? "coming soon"}`}</li>
+  ))}
+</ul>
+{image && record ? (
+  <a class="landing-line" href={FIRMWARE_SIZE}>Firmware size <Arrow /></a>
+) : image ? (
+  <p class="next"><a class="landing-button" href={`/board-flasher/#${identifier}`}>Flash in the browser</a></p>
+) : (
+  <p class="next">
+    <span>Browser flashing coming soon</span>
+    <a class="landing-line" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash <Arrow /></a>
+    {board.instructions && <a class="landing-line" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"} <Arrow /></a>}
+  </p>
+)}
+</Disclosure>
+
+<style>
+  dl { display: grid; gap: 6px; margin: 0; container-type: inline-size; font-size: .875rem; line-height: 1.5; }
+  .specifications div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; }
+  dt { color: var(--muted-foreground); }
+  dd { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+  .hardware-evidence { gap: 10px; }
+  code { padding: 0; background: none; font-size: .8125rem; }
+  .identifier { white-space: nowrap; }
+  /* At a large browser font size, a value goes below its label and an identifier can break. */
+  @container (max-width: 13em) { .specifications div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+  @container (max-width: 18em) { .identifier { white-space: normal; } }
+  .features { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .875rem; line-height: 1.5; }
+  li { position: relative; padding-left: 18px; }
+  li::before { content: ""; position: absolute; top: .45em; left: 0; width: 8px; height: 8px; border: 1.5px solid var(--muted-foreground); border-radius: 50%; }
+  .recorded::before { border-color: var(--xila-signal); background: var(--xila-signal); }
+  .soon { color: var(--muted-foreground); }
+  .soon::before { border-style: dashed; }
+  summary { min-height: 44px; padding-block: 10px; color: var(--foreground); font-size: .875rem; font-weight: 600; line-height: 1.5; cursor: pointer; }
+  summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  details .hardware-evidence { margin-top: 4px; }
+  details .features { margin-block: 16px 8px; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 0 20px; }
+  .next span { color: var(--muted-foreground); font-size: .875rem; }
+</style>
