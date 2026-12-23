@@ -66,6 +66,7 @@ Graphical operations cross an explicit foreign function interface boundary; see 
 ## Design choices and trade-offs
 
 - **Portable binaries.** The guest build does not depend on the host CPU instruction set. The module still needs the imports and devices it uses.
+- **Applications in the disk image.** The build of the image adds the packages. A microcontroller with little memory then does not have to install them.
 
 ## API reference
 
