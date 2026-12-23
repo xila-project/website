@@ -74,3 +74,22 @@ test("keeps an existing class and adds the icon class after it", () => {
     EXTERNAL_LINK_CLASS,
   ]);
 });
+
+test("punctuation follows a CodeReference without a space", () => {
+  for (const after of [["\n", ": source."], ["\n: source."]]) {
+    const item = {
+      type: "element",
+      tagName: "li",
+      properties: {},
+      children: [
+        { type: "mdxJsxFlowElement", name: "CodeReference", children: [] },
+        ...after.map((value) => ({ type: "text", value })),
+      ],
+    };
+    rehypeLinkIcons()({ type: "root", children: [item] });
+    assert.deepEqual(
+      item.children.map((child) => child.value ?? child.name),
+      ["CodeReference", ": source."],
+    );
+  }
+});

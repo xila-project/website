@@ -879,18 +879,15 @@ site-search > button[data-open-modal]:focus-visible,
 }
 
 .reference-link:hover,
-.reference-link:focus-visible,
-.source-reference-link:hover,
-.source-reference-link:focus-visible,
-.external-reference-link:hover,
-.external-reference-link:focus-visible {
+.reference-link:focus-visible {
   text-decoration: underline;
 }
 
 /* Source links on GitHub and other external links: one icon after the text. */
 .source-reference-link,
 .external-reference-link {
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .source-reference-link::after,
@@ -919,8 +916,10 @@ main:has(.missing-page) {
   }
 
   .hero-actions a {
-    min-height: 44px;
+    min-height: 52px;
     padding-inline: 1.25rem;
+    border-radius: var(--xila-radius-control);
+    font-weight: 600;
   }
 
   .sl-markdown-content p {
