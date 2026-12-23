@@ -15,6 +15,7 @@
 import "../styles/home.css";
 import BoardIllustration from "./BoardIllustration.astro";
 import Arrow from "./home/Arrow.astro";
+import { CONTACT } from "../data/contact";
 import ProofTable from "./ProofTable.astro";
 import {
   LOCAL_TAG,
@@ -133,7 +134,7 @@ const configurations = [
 // the Arduino Nano 33 BLE, a tested board with 256 KiB of RAM
 // (examples/nano_33_ble/README.md).
 const portFacts = [
-  ["Espressif chips", "One board crate on the shared Espressif firmware: the chip feature, the pins, the drivers and the partition layout. Add a build:BOARD task in mise.toml and a continuous integration entry."],
+  ["Espressif chips", "One board crate on the shared Espressif firmware: the chip feature, the pins, the drivers and the partition layout. Add the crate to the Cargo workspace, its image settings to tools/dev/build_espressif_image.sh, a build:BOARD task in mise.toml and a continuous integration entry."],
   ["Other chip families", "The board crate holds its own firmware over the driver crate of its vendor. Start from the Raspberry Pi Pico 2 W or STM32F746G-DISCO crate. A new vendor also needs a driver crate."],
   ["From 256 KiB of RAM", "Enough for the serial console, the command-line shell and files in internal flash."],
 ] as const;
@@ -438,6 +439,21 @@ const portFacts = [
           Each board has a crate in Platforms. The crate sets up the chip,
           the pins and the drivers, then starts Xila.
         </p>
+        <div class="hardware-port-support">
+          <p>The Espressif firmware drives this hardware today:</p>
+          <ul>
+            <li>Panel: ST7796, 480 × 320, on SPI or on an 8-bit 8080 bus.</li>
+            <li>Touch: FT6336U on I2C.</li>
+            <li>Not supported: a parallel RGB panel and the GT911 touch controller.</li>
+          </ul>
+          <p>Another panel or touch controller needs new code in Platforms.</p>
+          <p>
+            <a href="https://github.com/xila-project/platforms/issues/549">Platforms issue 549</a>{" "}
+            lists touch screen boards that are candidates for a port. Each one
+            needs a board for the hardware check. To propose your board, write
+            to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+          </p>
+        </div>
         <p class="hardware-actions">
           <a class="home-button" href={sourceOf("examples/boards/README.md")}>
             Read how a board is added
@@ -560,6 +576,10 @@ const portFacts = [
   /* Add your board: the pitch beside the facts, joined by the signal colour as in the range. */
   .hardware .hardware-port { border-top: 1px solid var(--border); }
   .hardware-port-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(32px, 5vw, 80px); }
+  .hardware-port-support { max-width: 52ch; margin-top: 16px; font-size: var(--xila-text-small); line-height: 1.5; }
+  .hardware-port-support :is(p, ul) { margin: 10px 0 0; }
+  .hardware-port-support ul { padding-inline-start: 20px; }
+  .hardware-port-support a { color: var(--foreground); text-decoration: underline 1px var(--xila-signal); text-underline-offset: 4px; }
   .hardware-port-facts { display: grid; gap: 20px; margin: 0; padding: 0; }
   .hardware-port-facts div { display: grid; gap: 6px; padding-top: 14px; border-top: 2px solid var(--xila-signal); }
   .hardware-port-facts dt { color: var(--foreground); font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
