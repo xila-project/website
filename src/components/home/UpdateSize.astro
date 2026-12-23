@@ -1,0 +1,76 @@
+---
+/*
+ * What an update of an application sends, next to the firmware image, at true
+ * proportion (decision record 0057). One square is one sector of flash memory.
+ * The sizes come from the measured build and from the registry.
+ */
+import Arrow from "./Arrow.astro";
+import { formatBinarySize } from "../../../scripts/package-registry.mjs";
+import measurements from "../../data/firmware-measurements.json";
+import { registryCardFacts } from "../../data/registry-summary";
+
+/** The erase size of the flash memory of the Espressif chips, in bytes. */
+const SECTOR = 4096;
+const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
+const dashboard = (await registryCardFacts())["dev.xila.dashboard"];
+/** The rows of a field of squares, for a wide and for a narrow screen. */
+function field(bytes: number, wide: number, narrow: number) {
+  const count = Math.ceil(bytes / SECTOR);
+  return {
+    count,
+    style: Object.entries({ wide, narrow })
+      .map(([name, columns]) => `--${name}: ${columns}; --${name}-rows: ${Math.floor(count / columns)}; --${name}-rest: ${count % columns}`)
+      .join(";"),
+  };
+}
+const image = field(firmware.image, 50, 40);
+const archive = dashboard && field(dashboard.size, 9, 10);
+---
+
+<section id="updates" class="home-section home-paper not-content" aria-labelledby="updates-heading">
+  <div class="home-wrap">
+    <h2 id="updates-heading">Update an application, not the firmware</h2>
+    <figure>
+      <div class="part">
+        <div class="field home-pitch" style={image.style}><i></i><i></i></div>
+        <p class="size">{formatBinarySize(firmware.image)}</p>
+        <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}, without verified HTTPS and without its storage image. <span class="home-pitch">One square is a flash sector of {SECTOR / 1024} KiB. The proportion is real.</span></p>
+      </div>
+      {archive && (
+        <div class="part package">
+          <div class="field home-pitch" style={archive.style}><i></i><i></i></div>
+          <p class="size">{formatBinarySize(dashboard.size)}</p>
+          <p><strong>Changes.</strong> The <a href="/packages/?package=dev.xila.dashboard">Dashboard package</a>.</p>
+        </div>
+      )}
+    </figure>
+    <p class="rule">The installer verifies the signature and the hash of each file. Then it replaces the application and keeps the files of the user. <a href="/reference/supported-hardware/#hardware-test-record">No update on a board is recorded yet.</a></p>
+    <a class="home-line" href="/explanation/package-management/">See how packages work <Arrow /></a>
+  </div>
+</section>
+
+<style>
+  h2 { max-width: none; }
+  figure { container-type: inline-size; display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: clamp(28px, 3vw, 40px) 0 0; }
+  .field { --columns: var(--wide); --rows: var(--wide-rows); --rest: var(--wide-rest); --cell: round(down, (100cqi + 2px) / 60, 1px); --square: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
+  .field i { display: block; width: calc(var(--columns) * var(--cell)); height: calc(var(--rows) * var(--cell)); background: conic-gradient(from 90deg at 2px 2px, var(--square) 25%, transparent 0) -2px 0 / var(--cell) var(--cell); }
+  .field i + i { width: calc(var(--rest) * var(--cell)); height: calc(min(var(--rest), 1) * var(--cell)); }
+  .package .field { --square: var(--xila-signal); }
+  p { margin-top: 6px; font-size: .9375rem; line-height: 1.5; }
+  .size { margin-top: 14px; color: var(--foreground); font-size: clamp(1.75rem, 3.4cqi, 2.75rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
+  .package .size { color: var(--xila-signal-text); }
+  strong { color: var(--foreground); font-weight: 600; }
+  .package { flex: none; width: calc(9 * round(down, (100cqi + 2px) / 60, 1px)); }
+  a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
+  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  .rule { max-width: 84ch; margin: 28px 0 6px; }
+  :global(:root[data-datasheet="on"]) figure { align-items: start; }
+  @media (max-width: 999px) {
+    figure { flex-direction: column; align-items: start; gap: 28px; }
+    .field { --cell: round(down, (100cqi + 2px) / 50, 1px); }
+    .package { width: auto; }
+  }
+  @media (max-width: 599px) {
+    .field { --columns: var(--narrow); --rows: var(--narrow-rows); --rest: var(--narrow-rest); --cell: round(down, (100cqi + 2px) / 40, 1px); }
+  }
+</style>

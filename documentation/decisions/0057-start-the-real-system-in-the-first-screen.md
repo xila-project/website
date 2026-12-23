@@ -19,6 +19,8 @@ The home page has one argument in each section, and each argument has a figure.
 1. **First screen.** The heading names the category. The first action starts the browser version in the drawn panel, and a line joins the action to the panel. The second action opens the integration page.
 2. **Applications.** Six captures with the archive size of each package. Two captures have their real size. One sentence under the grid says that the pictures come from the browser version and links to the applications that ran on a board.
 3. **System map.** The map of record 0056.
+4. **Update.** The firmware image and one package as squares of 4 KiB, at true proportion. The text says which firmware image it is and what the image does not contain.
+5. **One file.** The code of the template and the three hosts of the same `.wasm` file. The board has the mark "Board test pending", because no run of a user file on a board is recorded.
 
 These rules apply:
 
