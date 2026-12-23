@@ -1,6 +1,6 @@
 # 0011. Show the browser demonstration in a frame of the site
 
-- Status: Accepted
+- Status: Accepted, with the frame size superseded by 0054
 - Date: 2026-11-24
 - Source: Recorded (https://github.com/xila-project/website/issues/122, https://github.com/xila-project/website/pull/128)
 - Crates: all
