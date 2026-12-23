@@ -7,6 +7,7 @@ import {
   TESTED_BOARDS,
   boardFeatureNames,
 } from "../../src/data/hardware.ts";
+import { formatBinarySize } from "../../scripts/package-registry.mjs";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { readStagedRelease } from "../../scripts/board-release.mjs";
@@ -168,6 +169,23 @@ test("catalog entries link to their detail pages and report snapshot availabilit
   );
   for (const name of Object.keys(JSON.parse(catalog.properties.dataCardFacts)))
     assert.ok(names.has(name), name);
+});
+
+test("the catalog and the home page give one size for the firmware", () => {
+  const figure = select(".sizes", fromHtml(read("packages/index.html")));
+  // Without the registry, the build shows no figure.
+  if (index.catalogVersion === null) return assert.equal(figure, undefined);
+  assert.equal(selectAll("i", figure).length, index.packages.length);
+  const { measurements } = JSON.parse(
+    readFileSync("src/data/firmware-measurements.json", "utf8"),
+  );
+  const { image } = measurements.find(
+    ({ board }) => board === "wt32-sc01-plus",
+  );
+  const size = formatBinarySize(image);
+  assert.ok(toString(figure).includes(size), size);
+  const updates = select("#updates", fromHtml(read("index.html")));
+  assert.ok(toString(updates).includes(size), size);
 });
 
 test("the overview, home page and reference share the board targets", () => {

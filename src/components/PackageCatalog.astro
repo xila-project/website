@@ -2,6 +2,7 @@
 import { Icon } from "@astrojs/starlight/components";
 import { DEFAULT_REGISTRY_URL } from "../../scripts/package-registry.mjs";
 import { registryCardFacts } from "../data/registry-summary";
+import PackageSizes from "./PackageSizes.astro";
 
 // The list reads the catalog summary in the browser (decision record 0014).
 // The build adds the latest entry facts missing from the catalog summary.
@@ -16,6 +17,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   data-build-date={buildDate}
 >
   <section class="catalog-list-view" data-list-view>
+    <PackageSizes />
     <div class="catalog-controls">
       <label class="control-field control-search">
         <span class="sr-only">Search packages</span>
@@ -67,14 +69,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </div>
 
     <p class="catalog-guide">
+      The copied command needs a Xila shell with verified HTTPS. Among board
+      images, only the WT32-SC01 Plus development build has it, and{" "}
+      <a href="/reference/supported-hardware/#registry-installation-on-boards"
+        >registry installation still needs a hardware test</a
+      >. You can also{" "}
       <a href="/tutorials/first-application/#install-and-run-the-application"
-        >Install offline</a
-      >{" "}from a local archive with the publisher key file. To install by name
-      from the registry, run the copied command in a Xila shell with{" "}
-      verified HTTPS. Among board images, only the WT32-SC01 Plus development build
-      includes it. <a href="/reference/supported-hardware/#registry-installation-on-boards"
-        >Registry installation still needs a hardware test</a
-      >.<span data-serial-clause hidden
+        >install offline</a
+      >{" "}from an archive with the publisher key file.<span data-serial-clause hidden
         >{" "}Install on a connected board{" "}<span class="package-badge"
           >Coming soon</span
         ></span
