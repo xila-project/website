@@ -1,7 +1,7 @@
 /** The time of one step, in milliseconds. */
-export const STEP_TIME = 1500;
+export const STEP_TIME = 1900;
 /** The share of a step in which the signal moves along its route. */
-export const TRAVEL = 0.55;
+export const TRAVEL = 0.45;
 
 type Sequence = { steps: readonly unknown[] };
 

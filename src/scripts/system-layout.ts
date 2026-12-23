@@ -86,7 +86,7 @@ interface LayerLines {
 export const LAYERS: LayerLines[] = [
   {
     label: "Applications",
-    height: { wide: 48, phone: 34 },
+    height: { wide: 48, phone: 30 },
     wide: [
       [
         ["guest", 2.1],
@@ -107,7 +107,13 @@ export const LAYERS: LayerLines[] = [
   {
     label: "Runtime",
     wide: [[["engine", 1.3], "wasi", "calls"]],
-    phone: [[["engine", 1.5], "wasi"], ["calls"]],
+    phone: [
+      [
+        ["engine", 1.75],
+        ["wasi", 0.95],
+        ["calls", 1.3],
+      ],
+    ],
   },
   {
     label: "Core",
@@ -145,7 +151,7 @@ export const LAYERS: LayerLines[] = [
   },
   {
     label: "Drivers",
-    height: { wide: 32, phone: 27 },
+    height: { wide: 32, phone: 24 },
     wide: [
       [
         "touch",
@@ -181,7 +187,7 @@ export const LAYERS: LayerLines[] = [
   },
   {
     label: "Hardware",
-    height: { wide: 92, phone: 78 },
+    height: { wide: 92, phone: 70 },
     wide: [[["panel", 1.4], "pin", "processor", "flash", "radio"]],
     phone: [
       [["panel", 1.4], "pin"],
@@ -218,11 +224,11 @@ const SHAPES = {
   phone: {
     width: 360,
     side: 6,
-    top: 19,
+    top: 17,
     pad: 6,
-    gap: 7,
-    between: 9,
-    height: 29,
+    gap: 6,
+    between: 7,
+    height: 26,
   },
 };
 
