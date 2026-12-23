@@ -111,7 +111,7 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | Task                 | Repository   | Description                                                                                                                                                                                |
 | -------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `check:guest`        | Applications | Check all WASI guest applications                                                                                                                                                          |
-| `build:applications` | Applications | Build the seven WASI application artifacts                                                                                                                                                 |
+| `build:applications` | Applications | Build the WASI application artifacts                                                                                                                                                       |
 | `test:workspace`     | Applications | Test application crates on the host                                                                                                                                                        |
 | `localization:lint`  | Applications | Validate application translation keys and catalogs                                                                                                                                         |
 | `docs:guest`         | Applications | Build WebAssembly guest API documentation                                                                                                                                                  |
@@ -191,18 +191,18 @@ CI runs the same tasks in the `Fuzz` workflow: briefly (120 seconds per target) 
 
 ## Website npm scripts
 
-| Command                  | Arguments | Description                                                                                           |
-| ------------------------ | --------- | ----------------------------------------------------------------------------------------------------- |
-| `npm run docs:dev`       | none      | Runs `astro dev`.                                                                                     |
-| `npm run docs:build`     | none      | Runs `astro build`.                                                                                   |
-| `npm run docs:rustdoc`   | none      | Runs `node scripts/build-rustdoc.mjs`.                                                                |
-| `npm run docs:api-index` | none      | Runs `node scripts/download-api-index.mjs`.                                                           |
-| `npm run docs:preview`   | none      | Runs `astro preview`.                                                                                 |
-| `npm run docs:validate`  | none      | Runs `node scripts/check-docs.mjs`.                                                                   |
-| `npm run test:reference` | none      | Runs `node --test tests/*.test.mjs`.                                                                  |
-| `npm run format:fix`     | none      | Runs `prettier --write .`.                                                                            |
-| `npm run format:check`   | none      | Runs `prettier --check .`.                                                                            |
-| `npm run check`          | none      | Runs `npm run test:reference && npm run format:check && npm run docs:build && npm run docs:validate`. |
+| Command                  | Arguments | Description                                                                                                                  |
+| ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm run docs:dev`       | none      | Runs `astro dev`.                                                                                                            |
+| `npm run docs:build`     | none      | Runs `astro build`.                                                                                                          |
+| `npm run docs:rustdoc`   | none      | Runs `node scripts/build-rustdoc.mjs`.                                                                                       |
+| `npm run docs:api-index` | none      | Runs `node scripts/download-api-index.mjs`.                                                                                  |
+| `npm run docs:preview`   | none      | Runs `astro preview`.                                                                                                        |
+| `npm run docs:validate`  | none      | Runs `node scripts/check-docs.mjs`.                                                                                          |
+| `npm run test:reference` | none      | Runs `node --test tests/*.test.mjs`.                                                                                         |
+| `npm run format:fix`     | none      | Runs `prettier --write .`.                                                                                                   |
+| `npm run format:check`   | none      | Runs `prettier --check .`.                                                                                                   |
+| `npm run check`          | none      | Runs `npm run test:reference && npm run format:check && npm run docs:build && npm run docs:validate && npm run docs:weight`. |
 
 ## Dependency inventory
 

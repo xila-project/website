@@ -119,7 +119,7 @@ export const WT32_SC01_PLUS: TestedBoard = {
   testPullRequest: TESTED_FIRMWARE.pullRequest,
   recordedFeatures: {
     "Serial console and shell": "Headless boot",
-    "Graphical shell with touch": "Display, touch, graphical login",
+    "Graphical shell": "Display, touch, graphical login",
     "WebAssembly applications": "Wasm applications",
     "microSD card": "microSD card",
     GPIO: "GPIO devices",
@@ -455,7 +455,7 @@ export function boardFeatureNames(identifier: string): string[] {
   const shell = "Serial console and shell";
   return [
     extras.includes(shell) && shell,
-    features.graphicalShell && "Graphical shell with touch",
+    features.graphicalShell && "Graphical shell",
     features.webAssembly &&
       (packages || shipsApplications(identifier)
         ? "WebAssembly applications"

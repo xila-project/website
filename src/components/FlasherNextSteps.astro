@@ -62,14 +62,15 @@ const empty = names.format(
   <li class="flasher-next-step">
     <h3>Open a shell</h3>
     <p>
-      On a board with a screen, open the application drawer and select{" "}
+      On a board with a screen, on the desktop, select{" "}
       <strong>Terminal</strong>. On a board without a screen, the serial
       console is the shell.
     </p>
     <p>
-      On a WT32 board or an Arduino Nano 33 BLE,{" "}
+      On an Arduino Nano 33 BLE,{" "}
       <a href="/how-to/control-gpio-pins/">read and write the GPIO pins</a> from
-      the shell, under <code>/devices/gpio</code>.
+      the shell, under <code>/devices/gpio</code>. On a WT32 board, an
+      application must configure a pin first.
     </p>
     <Screen
       src="/screens/desk.webp"
