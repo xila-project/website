@@ -39,7 +39,7 @@ This guide shows how to create a signed package with the desktop `xila-package` 
 
 For an unsigned development package, run `xila-package build .` without a
 signing key. Copy the archive to the device and run
-`package install <archive> --allow-untrusted` in Xila. The installer still
+`sudo package install <archive> --allow-untrusted` in Xila. The installer still
 checks the file hashes. The headless Docker image has no `package` command.
 
 The on-device installer accepts `wasm32-wasip1` and compatible native

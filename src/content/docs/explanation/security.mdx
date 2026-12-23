@@ -39,7 +39,7 @@ An account record stores a salted PBKDF2-HMAC-SHA-256 digest of the password, no
 
 ### Server certificates
 
-Among the board images, only the WT32-SC01 Plus development image verifies server certificates. It uses an interim trust store key and network time that is not authenticated. The `/devices/network/http_client` device uses plain HTTP, without encryption and without server authentication. See [registry installation on boards](/reference/supported-hardware/#registry-installation-on-boards).
+Among the board images, only the WT32-SC01 Plus development build verifies server certificates. It uses an interim trust store key and network time that is not authenticated. The `/devices/network/http_client` device uses plain HTTP, without encryption and without server authentication. See [registry installation on boards](/reference/supported-hardware/#registry-installation-on-boards).
 
 ### Flashed files
 
@@ -53,7 +53,7 @@ The [board flasher](/board-flasher/) compares each file with its SHA-256 digest 
 - **Native code from files.** Leave the `native-dev` feature off. It loads native executables and does not sandbox them.
 - **Console file transfer.** Leave the `development_transfer` feature off. It adds file transfer and program execution over the serial console. The image refuses a transfer until root enables it. The WT32-SC01 Plus release files include this feature.
 - **Account recovery.** The `recovery` feature of Core can let a person with physical access remove the accounts or reset the device without a password. No Platforms board enables this feature. If your product needs it, add it to the firmware of your board and choose the trigger. See the [Core recovery documentation](https://github.com/xila-project/core/blob/main/libraries/authentication/README.md#recovery).
-- **Network services.** Leave out the services that you do not use. [Network exposure](/reference/network-exposure/) lists what each release image starts. For example, the default WT32-SC01 Plus build answers [multicast DNS queries](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0071-answer-multicast-dns-on-network-boards.md).
+- **Network services.** Leave out the services that you do not use. [Network exposure](/reference/network-exposure/) lists what each development build starts. For example, the default WT32-SC01 Plus build answers [multicast DNS queries](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0071-answer-multicast-dns-on-network-boards.md).
 
 ## Limits
 

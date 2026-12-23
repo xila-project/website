@@ -69,7 +69,7 @@ The bootstrap runs these steps in order:
    - `/devices/compute/hasher` (`HashDevice`)
 7. If `network_enabled` is true, initialize the network manager without physical network interfaces or active HTTP clients.
 8. Create the `sudo` group (identifier 27), then create the first account `administrator` with `authentication::user::create_first_user`, which gives it a private primary group and membership in the `sudo` group. Use <Api path="testing::administrator_password" /> to get the random password shared by tests in the same process.
-9. Set the default environment variables `Paths` = `/` and `Host` = `xila`.
+9. Set the default environment variable `Host` = `xila`.
 10. Open and return `Standard<'static>` streams bound to `/devices/standard_io/*`.
 
 ### Host file injection

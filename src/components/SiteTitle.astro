@@ -20,7 +20,9 @@ import Default from "@astrojs/starlight/components/SiteTitle.astro";
   .site-title-block :global(.site-title img) {
     width: auto;
     max-width: none;
-    height: 1.625rem;
+    /* The same limit as the header buttons: a large font size on a narrow
+       screen must not push the logo out of the header. */
+    height: min(1.625rem, max(26px, 7vw));
     max-height: none;
   }
 

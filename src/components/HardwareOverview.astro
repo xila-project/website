@@ -287,7 +287,7 @@ const portFacts = [
                       )}
                       {flashable.has(board.identifier) && flasherImage && (
                         <div>
-                          <dt>Flasher image</dt>
+                          <dt>Development build</dt>
                           <dd>
                             {releasePage ? (
                               <a class="hardware-record" href={releasePage}>{flasherImage}</a>
@@ -419,7 +419,7 @@ const portFacts = [
             <li>Touch: FT6336U on I2C.</li>
             <li>Not supported: a parallel RGB panel and the GT911 touch controller.</li>
           </ul>
-          <p>Another panel or touch controller needs new code in Platforms. No guide exists yet. Start from the <a href="https://github.com/xila-project/platforms/blob/main/firmware/espressif/src/panel.rs">panel setup</a> and the <a href="https://github.com/xila-project/platforms/blob/main/drivers/shared/src/devices/touch/ft6336.rs">touch driver</a>.</p>
+          <p>Another panel or touch controller needs new code in Platforms. The <a href={sourceOf("documentation/add-a-board-with-a-screen.md")}>screen guide</a> shows how to add it.</p>
           <p>
             <a href="https://github.com/xila-project/platforms/issues/549">Platforms issue 549</a>{" "}
             lists touch screen boards that are candidates for a port. Each one
@@ -464,18 +464,18 @@ const portFacts = [
   .hardware .hardware-boards { background: var(--muted); }
   .hardware :global(h2) { margin: 0; font-size: var(--xila-text-section); font-weight: 600; line-height: 1.04; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
   .hardware :global(p) { max-width: 65ch; margin: 0; color: var(--muted-foreground); text-wrap: pretty; }
-  .hardware .hardware-lead { max-width: 52ch; margin-top: 20px; color: var(--foreground); font-size: clamp(17px, 1.44vw, 22px); line-height: 1.5; }
+  .hardware .hardware-lead { max-width: 52ch; margin-top: 20px; color: var(--foreground); font-size: clamp(1.0625rem, 1.44vw, 1.375rem); line-height: 1.5; }
   .hardware-lead .home-tag { display: inline-block; }
   .hardware-lead .home-pitch { display: block; margin-top: 12px; color: var(--muted-foreground); }
   :root[data-datasheet="on"] .hardware-lead .home-pitch { display: none; }
-  .hardware .hardware-headline { color: var(--foreground); font-size: clamp(38px, 2.4vw + 25px, 60px); font-weight: 600; line-height: 1.02; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
+  .hardware .hardware-headline { color: var(--foreground); font-size: clamp(2.375rem, 2.4vw + 1.5625rem, 3.75rem); font-weight: 600; line-height: 1.02; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
   .hardware-first { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 64px); }
   .hardware .hardware-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
   /* The range: three configurations on one line, joined by the signal colour from the smallest to the largest. */
   .hardware-range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 36px 0 0; padding: 0; }
   .hardware-range div { display: grid; align-content: start; gap: 6px; padding-top: 14px; border-top: 2px solid var(--xila-signal); }
-  .hardware-range dt { color: var(--foreground); font-size: clamp(18px, 1.6vw, 24px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+  .hardware-range dt { color: var(--foreground); font-size: clamp(1.125rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
   .hardware-range dd { margin: 0; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.45 var(--sl-font-mono); }
 
   .hardware-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: clamp(16px, 2.4vw, 32px); border-radius: var(--xila-radius-large);
@@ -503,11 +503,16 @@ const portFacts = [
   .hardware-status::before { content: ""; width: 8px; height: 8px; border: 1.5px solid var(--muted-foreground); border-radius: 50%; }
   .hardware .hardware-status.tested { color: var(--foreground); }
   .hardware-status.tested::before { border-color: var(--xila-signal); background: var(--xila-signal); }
-  .hardware-body h4 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .hardware-body h4 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.03em; }
   .hardware-specifications { display: grid; gap: 6px; margin: 0; }
   .hardware-specifications div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; font-size: var(--xila-text-small); }
+  .hardware-specifications { container-type: inline-size; }
+  /* At a large browser font size, each value goes below its label. */
+  @container (max-width: 13em) {
+    .hardware-specifications div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
   .hardware-specifications dt { color: var(--muted-foreground); }
-  .hardware-specifications dd { margin: 0; }
+  .hardware-specifications dd { margin: 0; overflow-wrap: anywhere; }
   .hardware-features { display: flex; flex-wrap: wrap; gap: 6px; }
   .hardware-features li { padding: 3px 9px; border: 1px solid var(--border); border-radius: var(--xila-radius-small); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
   .hardware-features .soon { border-style: dashed; color: var(--muted-foreground); }
@@ -522,6 +527,12 @@ const portFacts = [
   .hardware-evidence dd { margin: 0; color: var(--foreground); line-height: 1.5; }
   .hardware-evidence code { padding: 0 4px; border-radius: var(--xila-radius-small); background: var(--muted); font-size: var(--xila-text-label); overflow-wrap: break-word; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .hardware-board-identifier { white-space: nowrap; }
+  /* The identifier stays on one line while the list is wide enough for it.
+     The width is in em, so a large browser font size lets it break. */
+  .hardware-card .hardware-evidence { container-type: inline-size; }
+  @container (max-width: 18em) {
+    .hardware-board-identifier { white-space: normal; overflow-wrap: anywhere; }
+  }
   .hardware .hardware-flash { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: auto; padding-top: 6px; }
   .hardware-soon { color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); }
 
@@ -529,7 +540,7 @@ const portFacts = [
   .hardware-path-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(32px, 5vw, 80px); }
   .hardware-path p + p { margin-top: 28px; }
   .hardware-steps { counter-reset: step; }
-  .hardware-steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--border); color: var(--foreground); font-size: 17px; line-height: 1.5; }
+  .hardware-steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--border); color: var(--foreground); font-size: 1.0625rem; line-height: 1.5; }
   .hardware-steps li:last-child { border-bottom: 1px solid var(--border); }
   .hardware-steps li::before { counter-increment: step; content: counter(step); color: var(--xila-signal-text); font: 400 var(--xila-text-small) / 2 var(--sl-font-mono); }
   .hardware-steps code { padding: 0 4px; border-radius: var(--xila-radius-small); background: var(--muted); }
@@ -543,9 +554,9 @@ const portFacts = [
   .hardware-port-support :is(p, ul) { margin: 10px 0 0; }
   .hardware-port-support ul { padding-inline-start: 20px; }
   .hardware-port-support a { color: var(--foreground); text-decoration: underline 1px currentColor; text-underline-offset: 4px; }
-  .hardware-port-facts { display: grid; gap: 20px; margin: 0; padding: 0; }
+  .hardware-port-facts { display: grid; gap: 20px; margin: 0; padding: 0; overflow-wrap: anywhere; }
   .hardware-port-facts div { display: grid; gap: 6px; padding-top: 14px; border-top: 2px solid var(--xila-signal); }
-  .hardware-port-facts dt { color: var(--foreground); font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+  .hardware-port-facts dt { color: var(--foreground); font-size: clamp(1.25rem, 1.8vw, 1.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
   .hardware-port-facts dd { margin: 0; color: var(--muted-foreground); font-size: var(--xila-text-small); line-height: 1.5; }
 
   /* The choice of a board: four projects side by side. */

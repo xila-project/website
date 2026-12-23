@@ -1,7 +1,7 @@
 ---
 title: "Firmware size"
 docType: reference
-description: "Compare linked firmware images, application partitions and internal RAM for Xila board builds."
+description: "Compare linked firmware images, firmware partitions and internal RAM for Xila board builds."
 ---
 
 import FirmwareMeasurements from "@/components/FirmwareMeasurements.astro";
@@ -11,9 +11,11 @@ The smallest tested board, the Arduino Nano 33 BLE, has 256 KiB of RAM. It runs 
 
 ## Measured builds
 
-All sizes are in bytes. Partition is the flash capacity available to the application firmware. RAM region is the internal RAM region that the report uses. Static RAM counts initialized data, zero-initialized data and code that the report classifies as data RAM. Subtract **Heap in static RAM** from **Static RAM** to compare static use without the primary heap reservation.
+All sizes are in bytes. Partition is the flash capacity available to the firmware. RAM region is the internal RAM region that the report uses. Static RAM counts initialized data, zero-initialized data and the code that runs from the same internal RAM. Subtract **Heap in static RAM** from **Static RAM** to compare static use without the primary heap reservation.
 
 <FirmwareMeasurements />
+
+The WT32-SC01 Plus image of release <code>development-2026-12-22-55a8ca2d63</code> has 3,819,680 bytes, because it also contains verified HTTPS.
 
 All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration (CI) run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. The reports measure linked images. The build features differ across boards.
 

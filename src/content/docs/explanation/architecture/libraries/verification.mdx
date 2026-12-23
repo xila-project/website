@@ -1,12 +1,12 @@
 ---
 title: "Verification"
 docType: explanation
-description: "Understand the shared SHA-256 and Ed25519 verification library."
+description: "Understand the shared library that verifies hashes and signatures."
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
 
-The package manager's `xila-package-verification` library supplies `no_std` SHA-256 and Ed25519 primitives for checking content and signatures.
+The package manager's `xila-package-verification` library supplies `no_std` SHA-256, Ed25519 and SLH-DSA-SHA2-128s primitives for checking content and signatures.
 
 ## Context
 
@@ -14,7 +14,7 @@ Package tools and the Applications installer need the same cryptographic checks 
 
 ## How it works
 
-A content verifier hashes bytes incrementally. It checks the expected length and the digest. A public key verifies an Ed25519 signature over a message. The package manifest and reader code define the signed message, and they check the file inventory with these primitives.
+A content verifier hashes bytes incrementally. It checks the expected length and the digest. A public key verifies an Ed25519 or a hybrid signature over a message. The package manifest and reader code define the signed message, and they check the file inventory with these primitives.
 
 ## Design choices and trade-offs
 

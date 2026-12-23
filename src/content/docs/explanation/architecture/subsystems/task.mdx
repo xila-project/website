@@ -81,7 +81,7 @@ Tasks execute cooperatively on single-threaded or multi-threaded Embassy executo
 ## Design choices and trade-offs
 
 - **Waker-based context**: resolving identity through waker pointers makes logical task contexts available in `no_std` environments without runtime operating system threads.
-- **Multiple spawner support**: registering multiple spawners allows dual-core microcontrollers and multi-threaded desktop targets to distribute asynchronous tasks across execution threads.
+- **Multiple spawner support**: registering multiple spawners allows dual-core microcontrollers and multi-threaded desktop targets to distribute asynchronous tasks across execution threads. No board firmware uses a second executor today.
 - **Cooperative scheduling**: cooperative multitasking removes the need for complex kernel preemptive locking. A task that performs heavy synchronous computation without yielding can starve other futures.
 
 ## Limits

@@ -118,7 +118,7 @@ XILA_BUNDLES_DIR=target/local-bundles mise run image:native
 
 ### Configure local cross-repository overrides
 
-The `Cargo.toml` manifests in each repository pin dependent Git revisions by default.
+The `Cargo.toml` manifests use the `main` branch of the other repositories. `Cargo.lock` holds the exact commits.
 
 1. To develop across local working copies simultaneously, run the override script in the Platforms repository. The `--output` option accepts any path. The example writes the file to `target/xila-local-overrides.toml`, inside the Platforms checkout, where Git ignores the `target/` directory. The script does not create the parent directory of the output file, so the command creates `target/` first:
 
@@ -157,7 +157,7 @@ overrides -> cargo: "--config"
 
 </div>
 
-The script reads the manifests of the Core, Applications and Platforms repositories and writes a `[patch]` configuration that maps each pinned Git dependency to its local path. Cargo applies the file through `--config` when you build in the Platforms repository, so the build resolves the Core and Applications dependencies to the local checkouts.
+The script reads the manifests of the Core, Applications and Platforms repositories and writes a `[patch]` configuration that maps each Git dependency to its local path. Cargo applies the file through `--config` when you build in the Platforms repository, so the build resolves the Core and Applications dependencies to the local checkouts.
 
 Do not commit temporary modifications to `Cargo.lock` that reference local paths.
 

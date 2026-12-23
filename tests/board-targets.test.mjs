@@ -515,6 +515,15 @@ test("dates each tested board as the hardware test record does", () => {
   }
 });
 
+test("promises no Wi-Fi connection for an image that can only scan", () => {
+  for (const board of ["esp32-s3-generic", "esp32-c3-generic"]) {
+    const names = boardFeatureNames(board);
+    assert.ok(names.includes("Wi-Fi scan"), board);
+    assert.ok(!names.includes("Wi-Fi"), board);
+  }
+  assert.ok(boardFeatureNames("wt32-sc01-plus").includes("Wi-Fi"));
+});
+
 test("marks only the capabilities with a passed result in the test record", () => {
   for (const board of TESTED_BOARDS) {
     const { identifier } = listBoards().find(

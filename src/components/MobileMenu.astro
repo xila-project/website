@@ -56,6 +56,9 @@ const destinations = [
               <a href={href}>{label}</a>
             </li>
           ))}
+          <li>
+            <a href="mailto:contact@xila.dev">Contact</a>
+          </li>
         </ul>
       </>
     ) : null}
@@ -84,8 +87,8 @@ const destinations = [
   button {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--xila-header-button);
+    height: var(--xila-header-button);
     background: transparent;
     color: var(--foreground);
     border: 0;

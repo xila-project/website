@@ -39,7 +39,9 @@ function openDialog() {
     querySelector(selector) {
       if (selector === ".pagefind-ui__search-input") return input;
       return element({
-        textContent: `${page.results.length} results for ${page.query}`,
+        textContent: page.results.length
+          ? `${page.results.length} results for ${page.query}`
+          : `No results for ${page.query}`,
       });
     },
     querySelectorAll: () =>
@@ -109,6 +111,17 @@ test("says that no page contains a word that Pagefind shortened", () => {
     );
     assert.equal(shown.announced, shown.sentence, "screen readers");
   }
+});
+
+test("gives the address when the search has no result", () => {
+  const show = openDialog();
+  const shown = show("OPC UA", []);
+  assert.equal(shown.missing, true);
+  assert.equal(
+    shown.sentence,
+    "No page contains “OPC UA”. Write to contact@xila.dev.",
+  );
+  assert.equal(shown.announced, shown.sentence, "screen readers");
 });
 
 test("keeps the results of short, misspelled and compound words", () => {

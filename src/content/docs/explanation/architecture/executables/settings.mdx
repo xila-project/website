@@ -60,8 +60,8 @@ panels.about -> panels.system_info
 
 Settings creates an <Api path="graphics::OwnedWindow" /> with the icon "Se" (Grey palette). It flattens the window chrome and hosts a full-size LVGL tab view with five panels:
 
-1. **General**: Displays the active system language compiled into the system image (<CodeReference repo="applications" path="executables/settings/src/tabs/general.rs" />).
-2. **Appearance**: Configures interface styling. A switch toggles dark mode. Dropdowns select the primary and secondary palette hues (Blue, Green, Red, Orange, and Purple). Changes apply immediately to all open windows and are saved to `/users/<username>/configuration/graphics/appearance.json`.
+1. **General**: Shows the system language of the build, the time zone and the local time. Only root can change the time zone (<CodeReference repo="applications" path="executables/settings/src/tabs/general.rs" />).
+2. **Appearance**: Configures interface styling. A switch toggles dark mode. Dropdowns select the primary and secondary palette hues (Zinc, Blue, Green, Orange, Rose, and Violet). Changes apply immediately to all open windows and are saved to `/users/<username>/.appearance`.
 3. **Password**: Manages the user's login credentials. It has fields for the current password, the new password, and the confirmation. Submitting the form checks the current password and updates the hash through <Api path="users" />.
 4. **Network**: Shows and configures network connectivity. It lists the active interfaces (<Api path="network" />) with link state, IP address, and subnet mask. It can configure static addresses or Wi-Fi credentials. While this tab is open, Settings refreshes the statistics every 250 milliseconds.
 5. **About**: Reports system metadata, including the host machine name, operating system release, kernel version, total and used allocator heap bytes, and mounted storage statistics.
@@ -75,7 +75,7 @@ Settings runs a responsive event loop that dispatches user actions to the active
 
 ### Desktop discovery
 
-Settings does not write its own shortcut at runtime. Platforms seeds the shortcut descriptor in `/configuration/shared/applications/shortcuts/settings.json`. The graphical shell shows it in the launcher drawer.
+Settings does not write its own shortcut at runtime. Platforms seeds the shortcut descriptor in `/configuration/shared/applications/shortcuts/settings.json`. The graphical shell shows it on the desktop.
 
 ## Design choices and trade-offs
 

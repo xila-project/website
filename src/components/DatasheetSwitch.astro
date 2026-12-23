@@ -94,6 +94,13 @@ const help = "Shows a compact home page and hides the browser preview.";
     transition: transform var(--xila-duration) var(--xila-ease);
   }
 
+  /* Forced colors removes the background of the knob, not a border. */
+  @media (forced-colors: active) {
+    .datasheet-switch-track::before {
+      border: 7px solid;
+    }
+  }
+
   .datasheet-switch:hover .datasheet-switch-track {
     box-shadow: 0 0 0 2px var(--border);
   }

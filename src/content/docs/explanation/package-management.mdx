@@ -73,7 +73,7 @@ signature -> hashes: covers
 
 The [registry procedure](https://github.com/xila-project/registry#root-key) calls for offline storage of the private root key. The official registry uses [interim root and repository keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. The root key signs only `root.json`, which lists the allowed repository keys. Devices pin the root public key (`root.pub`). The repository key signs `index.json` and every registry entry. It is a delegate of the root key, so a new `root.json` replaces it without a firmware update. The [`root.json` of the official registry](https://github.com/xila-project/registry/blob/main/root.json) sets the policy `hybrid-required` for the root, repository and package keys. Each of these signatures needs a valid Ed25519 part and a valid SLH-DSA part. The package key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records, in order: root key, repository key, registry entry, package key, package signature, then file hashes.
 
-Key changes use signed rotation records. A rotation binds the package identifier, the next generation and both keys. The previous key signs the record. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time. If you lose a package key, the installer cannot upgrade the installed copies of that package. A leaked package key alone cannot publish in the registry, because the repository key signs each entry.
+Key changes use signed rotation records. A rotation binds the package identifier, the next generation and both keys. The previous key signs the record. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. The applications that the current release image includes have no saved package key. Their first upgrade accepts the package key of the registry entry. The device saves this key for the next upgrades. Namespace ownership is checked only when an identifier is published for the first time. If you lose a package key, the installer cannot upgrade the installed copies of that package. A leaked package key alone cannot publish in the registry, because the repository key signs each entry.
 
 ## Design choices and trade-offs
 
@@ -83,7 +83,7 @@ The installer remembers the accepted root and index versions and refuses an olde
 
 The registry cannot withdraw a published version that has a security problem ([Package manager issue 169](https://github.com/xila-project/package_manager/issues/169)). A device does not report by itself that a newer version exists ([Platforms issue 613](https://github.com/xila-project/platforms/issues/613)).
 
-Installation by name needs verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. [Registry installation and updates still need a hardware test](/reference/supported-hardware/#registry-installation-on-boards).
+Installation by name needs [verified HTTPS](/reference/supported-hardware/#registry-installation-on-boards).
 
 The Wasm runtime verifies installed package executables against the installed manifest before compiling them. It does not verify a signature at launch, so protect installed files from unprivileged writes.
 

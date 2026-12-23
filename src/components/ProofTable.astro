@@ -13,30 +13,37 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
 <section class="proof" aria-labelledby="proof-title">
   <div class="hardware-wrap">
     <h2 id="proof-title">What is proven on a board</h2>
-    <table aria-labelledby="proof-title">
-      <colgroup>
-        <col class="capability" />
-        {PROOF_BOARDS.map(() => <col />)}
-      </colgroup>
-      <thead>
-        <tr>
-          <th scope="col">Capability</th>
-          {PROOF_BOARDS.map((board) => <th scope="col">{board.name}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {
-          proofRows().map(({ capability, cells }) => (
-            <tr>
-              <th scope="row">{capability}</th>
-              {cells.map(({ state, text }) => (
-                <td data-state={state}>{text}</td>
-              ))}
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
+    <div
+      class="proof-scroll"
+      role="group"
+      tabindex="0"
+      aria-labelledby="proof-title"
+    >
+      <table aria-labelledby="proof-title">
+        <colgroup>
+          <col class="capability" />
+          {PROOF_BOARDS.map(() => <col />)}
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Capability</th>
+            {PROOF_BOARDS.map((board) => <th scope="col">{board.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            proofRows().map(({ capability, cells }) => (
+              <tr>
+                <th scope="row">{capability}</th>
+                {cells.map(({ state, text }) => (
+                  <td data-state={state}>{text}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
     {
       notes.map(({ before, source, after }) => (
         <p class="proof-note">
@@ -59,9 +66,15 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
 </section>
 
 <style>
+  /* At a large browser font size, the table scrolls sideways. It does not
+     split words. */
+  .proof-scroll {
+    overflow-x: auto;
+  }
   table {
     display: table;
     width: 100%;
+    min-width: 23em;
     margin: 32px 0 0;
     border-collapse: collapse;
     table-layout: fixed;
@@ -82,7 +95,7 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
   }
   thead th {
     border-bottom: 2px solid var(--foreground);
-    font-size: 18px;
+    font-size: min(1.125rem, 4vw);
     font-weight: 600;
     letter-spacing: -0.03em;
   }
@@ -126,10 +139,10 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     th,
     td {
       padding: 12px 6px 12px 0;
-      font-size: 13px;
+      font-size: 0.8125rem;
     }
     thead th {
-      font-size: 13px;
+      font-size: 0.8125rem;
       letter-spacing: 0;
     }
     td::before {
@@ -148,7 +161,7 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     td,
     thead th {
       padding-inline-end: 4px;
-      font-size: 12px;
+      font-size: 0.75rem;
     }
   }
 </style>

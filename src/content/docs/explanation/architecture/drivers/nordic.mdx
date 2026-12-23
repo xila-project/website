@@ -48,7 +48,7 @@ clock -> devices.time_clock
 
 The flash block device backs LittleFS at the root. USB standard input passes through the shared terminal input device. Output and error use USB output. GPIO, random, and time devices are mounted separately.
 
-The example mounts GPIO character devices `/devices/gpio/d0` through `/devices/gpio/d13`, `/devices/gpio/a0` through `/devices/gpio/a7`, and `led_red`, `led_green`, and `led_blue` under `/devices/gpio/`. D13 starts low, so its LED is off. The RGB LEDs are active low and start high, so they are also off.
+The example mounts GPIO character devices `d2` to `d4`, `d6` to `d9`, `a1` to `a3`, `a6`, `a7`, `led_red`, `led_green` and `led_blue` under `/devices/gpio/`. The `one_wire` feature removes `d2` and `d3`. The other header pins belong to the I2C, SPI, UART, analog input and PWM devices. The RGB LEDs are active low and start high, so they are off.
 
 The USB CDC serial console receives bytes and sends output. Input goes through the shared terminal line editor, which echoes characters, handles line editing and control keys, and commits a line on CR or LF. For its exact behavior, see [Shared](/explanation/architecture/drivers/shared/).
 

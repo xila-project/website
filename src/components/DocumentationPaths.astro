@@ -401,6 +401,12 @@ const shortcuts = [
       grid-template-columns: auto auto;
     }
   }
+  /* The width is in em, so a large browser font size gives one column. */
+  @container (max-width: 14em) {
+    .shortcuts {
+      grid-template-columns: auto;
+    }
+  }
   /* Keep the guide links easy to select when they wrap on a phone. */
   @media (max-width: 48rem) {
     .start ~ :global(ul > li > a) {

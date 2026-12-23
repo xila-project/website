@@ -1,5 +1,9 @@
 ---
-import { BOARD_EXPOSURE, RELEASE } from "@/data/network-exposure";
+import {
+  BOARD_EXPOSURE,
+  RELEASE,
+  WIFI_SCAN_ONLY,
+} from "@/data/network-exposure";
 import pin from "@/data/board-release.json";
 import { findBoard } from "../../scripts/board-targets.mjs";
 
@@ -58,7 +62,11 @@ const yes = (value: boolean) => (value ? "Yes" : "No");
                   {name}
                 </a>
               </th>
-              <td>{yes(features.wifi)}</td>
+              <td>
+                {WIFI_SCAN_ONLY.includes(identifier)
+                  ? "Scan only"
+                  : yes(features.wifi)}
+              </td>
               <td>{yes(features.multicastDns)}</td>
               <td>{yes(features.verifiedHttps)}</td>
               <td>{features.consoleTransfer ? "Built, off" : "No"}</td>

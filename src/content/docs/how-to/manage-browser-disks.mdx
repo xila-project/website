@@ -44,14 +44,14 @@ Removing a disk permanently deletes its OPFS file and all files, configuration, 
 
 ### Create a new disk
 
-1. Open the **Xila Help** sidebar panel located on the left edge of the browser demonstration.
+1. Open the **Xila Help** panel located on the left edge of the browser demonstration.
 2. In the disk actions toolbar below **Available disks**, click **New disk**.
 3. When the browser confirmation dialog asks `Restart Xila using xila_YYYY-MM-DD.img?`, click **OK**.
 4. The runtime stops active writes and commits pending changes to the current disk. It releases the Web Lock and reloads on the fresh disk image, initialized from the current seed image (`seed.img`).
 
 ### Switch between saved disks
 
-1. In the **Xila Help** sidebar, locate the **Available disks** list.
+1. In the **Xila Help** panel, locate the **Available disks** list.
 2. Click the name of the target disk to select it. Disks currently open in other tabs are marked with `(open)`.
 3. Click **Use selected disk**.
 4. When prompted to confirm the restart, click **OK**. The runtime commits pending writes, records the selection in `localStorage`, and reloads.
@@ -86,9 +86,9 @@ await root.removeEntry("xila_2026-12-23.img");
 ## Verify the result
 
 1. Reopen the demonstration page.
-2. Open the **Xila Help** sidebar.
+2. Open the **Xila Help** panel.
 3. Confirm that **Available disks** displays the expected disk list and that the target image was removed or loaded.
-4. On a freshly created or reset disk there is no account yet: fill **User name**, **New password** and **Confirm the new password**, then choose **Create account**. The account gets membership in the `sudo` group. On a disk with an existing account, fill **User name** and **Password**, then choose **Login**.
+4. Log in. A new disk asks you to create an account.
 
 ## Troubleshooting
 
@@ -102,4 +102,3 @@ await root.removeEntry("xila_2026-12-23.img");
 ## Related
 
 - [Browser storage](/explanation/browser-storage/)
-- [Contribute a Core change](/how-to/contribute-core/)

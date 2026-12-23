@@ -141,7 +141,8 @@ import Default from "@astrojs/starlight/components/Search.astro";
           ),
         );
         showMissing(
-          inventsResults(query, highlighted)
+          message.startsWith("No results") ||
+            inventsResults(query, highlighted)
             ? `No page contains “${query}”. Write to contact@xila.dev.`
             : "",
         );

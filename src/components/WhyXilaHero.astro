@@ -77,7 +77,7 @@ const applications = [
         ))}
       </div>
       <p class="sample">
-        Browser preview with sample data. No test over Wi-Fi on a board is
+        Browser demonstration with sample data. No test over Wi-Fi on a board is
         recorded yet.
       </p>
       {applications.map(({ id, alt }, index) => (
@@ -116,7 +116,8 @@ const applications = [
 
   h1 {
     margin: 0;
-    font-size: var(--xila-text-display);
+    /* The screen width caps the size at a large browser font size. */
+    font-size: min(var(--xila-text-display), 14vw);
     line-height: 1.04;
     font-weight: 600;
     letter-spacing: -0.052em;

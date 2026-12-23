@@ -67,7 +67,8 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   max-width: 22ch;
   margin: 0;
   color: var(--foreground);
-  font-size: var(--xila-text-section);
+  /* The screen width caps the size at a large browser font size. */
+  font-size: min(var(--xila-text-section), 12vw, max(48px, 4.75vw));
   font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.052em;
@@ -86,7 +87,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   max-width: 63ch;
   margin-top: 22px;
   color: var(--foreground);
-  font-size: clamp(16px, 1.44vw, 22px);
+  font-size: clamp(1rem, 1.44vw, 1.375rem);
   line-height: 1.52;
 }
 
@@ -146,7 +147,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 
 :root[data-datasheet="on"] .home-section h2 {
   max-width: none;
-  font-size: clamp(24px, 3vw, 34px);
+  font-size: min(clamp(1.5rem, 3vw, 2.125rem), 11vw);
   letter-spacing: -0.035em;
 }
 
@@ -188,7 +189,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   align-items: center;
   gap: 0.875rem;
   min-height: 44px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.32;
   text-decoration: none;

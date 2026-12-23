@@ -12,7 +12,7 @@ The network subsystem coordinates TCP/IP networking across physical and virtual 
 
 ## Context
 
-Embedded systems need an efficient, deterministic networking stack that operates without standard library socket primitives. The <Api path="network" /> integrates <DocsRsReference crate="smoltcp" /> to provide IPv4 and IPv6 networking, DHCP, TCP, UDP, and ICMP support in `no_std` environments.
+The <Api path="network" /> integrates <DocsRsReference crate="smoltcp" /> to provide IPv4 and IPv6 networking, DHCP, TCP, UDP, and ICMP support in `no_std` environments.
 
 Network interfaces appear as device files in the VFS. Applications configure addresses and routes through typed control commands. Socket abstractions provide asynchronous network I/O.
 
@@ -82,7 +82,7 @@ network = ["dep:network", "executable/network"]
 The root `xila` crate enables the feature by default. Platforms choose whether to activate it:
 
 - Microcontroller targets with constrained flash can disable default features to omit the entire networking subsystem and smoltcp dependency.
-- On desktop platforms, command-line flags activate runtime networking (such as `--networking` in `examples/native`). When enabled, the platform creates a host TUN/TAP interface, mounts it as `tunnel0`, and configures the standard IP addresses, routes, and DNS servers.
+- On desktop platforms, networking is on by default. `--no-network` turns it off. The platform creates a host TUN/TAP interface, mounts it as `tunnel0`, and configures the standard IP addresses, routes, and DNS servers.
 
 ## Design choices and trade-offs
 

@@ -5,7 +5,7 @@
  */
 
 import { findBoard, listBoards } from "../../scripts/board-targets.mjs";
-import { BOARD_EXPOSURE } from "./network-exposure.ts";
+import { BOARD_EXPOSURE, WIFI_SCAN_ONLY } from "./network-exposure.ts";
 
 export interface TestedBoard {
   name: string;
@@ -104,7 +104,7 @@ export const WT32_SC01: TestedBoard = {
       href: "https://github.com/xila-project/package_manager/issues/123",
     },
     after:
-      "). The published image cannot receive a package. The hardware test record does not hold this test.",
+      "). The development build cannot receive a package. The hardware test record does not hold this test.",
   },
 };
 
@@ -119,7 +119,7 @@ export const WT32_SC01_PLUS: TestedBoard = {
   testPullRequest: TESTED_FIRMWARE.pullRequest,
   recordedFeatures: {
     "Serial console and shell": "Headless boot",
-    "Graphical shell with touch": "Display, touch, graphical login",
+    "Graphical shell": "Display, touch, graphical login",
     "WebAssembly applications": "Wasm applications",
     "microSD card": "microSD card",
     GPIO: "GPIO devices",
@@ -393,7 +393,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "520 KiB SRAM",
     console: "USB console",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Wi-Fi", issue: 456 }],
+    comingSoon: [{ name: "Wi-Fi", issue: 460 }],
   },
   "stm32f746g-discovery": {
     status: "Renode emulator",
@@ -455,13 +455,14 @@ export function boardFeatureNames(identifier: string): string[] {
   const shell = "Serial console and shell";
   return [
     extras.includes(shell) && shell,
-    features.graphicalShell && "Graphical shell with touch",
+    features.graphicalShell && "Graphical shell",
     features.webAssembly &&
       (packages || shipsApplications(identifier)
         ? "WebAssembly applications"
         : "WebAssembly engine"),
     features.packageInstaller && packages && "Offline package install",
-    features.wifi && "Wi-Fi",
+    features.wifi &&
+      (WIFI_SCAN_ONLY.includes(identifier) ? "Wi-Fi scan" : "Wi-Fi"),
     features.neuralNetwork && "Neural network device",
     features.audio && "Audio playback",
     ...extras.filter((name) => name !== shell),

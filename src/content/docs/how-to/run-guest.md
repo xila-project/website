@@ -15,7 +15,7 @@ This guide shows how to run a WebAssembly (Wasm) guest application from Xila's t
 
 ### Run an installed guest
 
-1. In Xila, open the terminal from the application drawer or desktop.
+1. In Xila, open the terminal from the desktop.
 2. In Xila's terminal, run the Wasm executable followed by the absolute VFS path to the guest binary:
    ```sh title="Xila shell"
    /applications/executables/wasm /applications/bundles/dev.xila.calculator/executables/calculator.wasm
