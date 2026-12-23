@@ -47,9 +47,6 @@ const chipGroups = [
 <section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
   <div class="home-wrap spread">
     <div>
-      <div class="identity">
-        <DatasheetSwitch placement="page" />
-      </div>
       <h1 id="_top" data-page-title>An operating system for <span>microcontrollers.</span></h1>
       <p class="introduction">Build touch panels with one firmware image for each board model. Run isolated WebAssembly applications and update them separately.</p>
       <div class="actions">
@@ -62,6 +59,7 @@ const chipGroups = [
         </div>
       </div>
       <ReleaseStatus />
+      <DatasheetSwitch placement="page" />
     </div>
     <ProductScreens />
   </div>
@@ -198,8 +196,7 @@ const chipGroups = [
   summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); }
   .home-hero .spread { align-items: center; }
-  .identity, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
-  .identity { justify-content: flex-end; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
   pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
   .hero-links { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 12px 24px; }
@@ -250,14 +247,12 @@ const chipGroups = [
     .home-hero { padding-block: 26px; }
     .home-hero .actions { margin-top: 20px; }
     .home-hero .spread { gap: 16px; }
-    .identity { margin-bottom: 12px; }
     .caption { font-size: 13px; }
     pre code { font-size: clamp(12px, 3.2vw, 16px); }
   }
   @media (max-width: 520px) {
     .home-hero { padding-block: 12px; }
     .home-hero .spread { gap: 4px; }
-    .home-hero .identity { margin-bottom: 6px; }
     .home-hero .actions, p.introduction { margin-top: 14px; }
     .home-hero .actions { gap: 12px; }
     .home-hero .actions .try { order: -2; }

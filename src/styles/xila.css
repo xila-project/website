@@ -933,3 +933,18 @@ main:has(.missing-page) {
     }
   }
 }
+
+/*
+ * On a phone, the previous and next arrows stood alone under the title. The
+ * same links are at the end of the page.
+ */
+@media (max-width: 47.99rem) {
+  .page-title .docs-nav .nav-buttons {
+    display: none;
+  }
+
+  /* The theme pushes this row to the end, where only the arrows were. */
+  .page-title .page-title-header .docs-nav {
+    justify-content: flex-start;
+  }
+}
