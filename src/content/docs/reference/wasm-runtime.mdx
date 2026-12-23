@@ -102,7 +102,7 @@ The Platforms browser example compiles the Xila host for `wasm32-unknown-unknown
 | Guest target    | Compiled to `wasm32-wasip1`                                                     |
 | Storage         | Requires Origin Private File System (OPFS), `createWritable`, and Web Locks     |
 | Disk format     | 16 MiB MBR and LittleFS image                                                   |
-| Disk names      | Uses `xila_YYYY-MM-DD.img` or the default `xila_drive.img`                      |
+| Disk names      | Uses `xila_YYYY-MM-DD.img`, with a numeric suffix for disks of the same day     |
 | Disk management | Managed through the Xila Help panel                                             |
 | Saves           | Persisted at boot, on normal shutdown, and periodically when dirty              |
 | Guest execution | Runs installed guests. Xila Help accepts `.wasm` and `.xpk` uploads up to 4 MiB |

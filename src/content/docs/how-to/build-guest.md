@@ -8,7 +8,7 @@ This guide shows how to compile a WebAssembly (Wasm) guest application for the `
 
 ## Before you begin
 
-- Install Rust with the `wasm32-wasip1` target: run `rustup target add wasm32-wasip1`.
+- Install Rust 1.100 or newer with the `wasm32-wasip1` target: run `rustup target add wasm32-wasip1`.
 - Install [mise](https://mise.jdx.dev/) if you build existing applications in the Applications repository.
 - A guest application project, for example the [Wasm application template](https://github.com/xila-project/wasm_application_template).
 

@@ -72,12 +72,13 @@ A removed disk cannot be recovered. Ensure you select the intended image before 
 If a corrupt image prevents the interface from loading, clear the OPFS entry directly:
 
 1. Close all open Xila tabs for the current origin.
-2. Open a new tab on the same origin (for example, the site root).
-3. Open the browser developer tools console and run:
+2. Open `https://platforms.xila.dev/reset-storage` in a new tab. This address shows an error page, so Xila does not start and no disk is open.
+3. Open the browser developer tools console. List the disks, then remove the damaged one. Change the file name to yours.
 
 ```javascript frame="terminal" title="Browser console"
 const root = await navigator.storage.getDirectory();
-await root.removeEntry("xila_drive.img");
+for await (const name of root.keys()) console.log(name);
+await root.removeEntry("xila_2026-12-23.img");
 ```
 
 4. Alternatively, use the browser site settings to clear all stored data and cookies for the origin.
@@ -91,11 +92,12 @@ await root.removeEntry("xila_drive.img");
 
 ## Troubleshooting
 
-| Symptom                                                    | Cause                                                                                              | Fix                                                                                   |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| The **Remove** button remains disabled.                    | The selected disk is active in this tab or holds a Web Lock in another tab.                        | Select an inactive disk, or close other browser tabs running Xila on the same origin. |
-| The disk status displays `Browser storage is unavailable`. | The browser is in a private browsing mode that restricts OPFS, or storage permissions are blocked. | Use a standard browsing window with OPFS and Web Locks enabled.                       |
-| Startup stops with a mount error.                          | The existing disk image was corrupted or modified outside Xila.                                    | Use the developer tools console command to remove the damaged disk and reload.        |
+| Symptom                                                            | Cause                                                                                              | Fix                                                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| The **Remove** button remains disabled.                            | The selected disk is active in this tab or holds a Web Lock in another tab.                        | Select an inactive disk, or close other browser tabs running Xila on the same origin.              |
+| The disk status displays `Browser storage is unavailable`.         | The browser is in a private browsing mode that restricts OPFS, or storage permissions are blocked. | Use a standard browsing window with OPFS and Web Locks enabled.                                    |
+| Startup stops with a mount error.                                  | The existing disk image was corrupted or modified outside Xila.                                    | Use the developer tools console command to remove the damaged disk and reload.                     |
+| `Xila could not shut down: tasks did not stop before the deadline` | Applications are still running.                                                                    | Reload the page. Change the disk before you open applications. Remove a disk that you do not need. |
 
 ## Related
 
