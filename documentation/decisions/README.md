@@ -52,8 +52,9 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |
 | 0048   | Offer three get started paths on the documentation start page               | Proposed                                                  | 2026-12-21 |
 | 0049   | Present the operating system on the home page                               | Proposed, with the order changed by 0050                  | 2026-12-21 |
-| 0050   | Show applications first on the home page                                    | Accepted                                                  | 2026-12-22 |
+| 0050   | Show applications first on the home page                                    | Accepted, with the neural network item superseded by 0055 | 2026-12-22 |
 | 0051   | Publish network exposure from one data file                                 | Proposed                                                  | 2026-12-22 |
 | 0052   | Put Connect a board before the port and the chip in the flasher             | Accepted                                                  | 2026-12-22 |
 | 0053   | Select the WT32-SC01 Plus first and state the limits of each image          | Proposed                                                  | 2026-12-22 |
 | 0054   | Show the demonstration as a 480 by 320 panel                                | Proposed                                                  | 2026-12-23 |
+| 0055   | Shorten the home page and state what stops an evaluation                    | Proposed                                                  | 2026-12-23 |

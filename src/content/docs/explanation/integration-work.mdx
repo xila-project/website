@@ -8,6 +8,17 @@ import CodeReference from "@/components/CodeReference.astro";
 
 This page is for a team that evaluates Xila for its own device. It separates what Xila gives, what the team must build and what does not exist. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
 
+## What does not exist
+
+The Core, Platforms and Applications repositories did not have these parts on 22 December 2026:
+
+- **Protocols for building equipment.** No Modbus, OpenTherm, BACnet or KNX implementation.
+- **Wired Ethernet.** No board has an Ethernet driver.
+- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
+- **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
+- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits).
+- **Support and certification.** Xila has one maintainer, no support contract and no security support period. The repositories hold no conformity assessment.
+
 ## What Xila gives
 
 - **The operating system.** Tasks, memory, users, a virtual file system, a shell and a graphical shell. A device can also start one application, without the graphical shell. See the <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup application</CodeReference>.
@@ -24,7 +35,7 @@ The source code has the Apache License 2.0. Some templates and the workspace hav
 
 A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>.
 
-The Espressif firmware has one panel setup and one touch driver. Another panel or touch controller needs new code: see [which screens work](/hardware/#add-your-board). Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
+The Espressif firmware has one panel setup and one touch driver. Another panel or touch controller needs new code: see [which screens work](/hardware/#add-your-board). A board that installs official packages needs the Cargo feature `package-slh-dsa-sha2-128s`. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
 
 ### The drivers for your buses
 
@@ -39,7 +50,7 @@ An application opens a device as a file. It needs the rights of its user on that
 
 ### Your application
 
-A WebAssembly application uses the [Guest API](/reference/guest/). You can update it without new firmware. Do not put code with strict timing in an application: on the WT32-SC01, all tasks share one executor, and one task held it for 95 ms in a test ([Platforms issue 591](https://github.com/xila-project/platforms/issues/591)). The [first application tutorial](/tutorials/first-application/) shows the steps from the source to an installed package.
+A WebAssembly application uses the [Guest API](/reference/guest/). You can update it without new firmware. Do not put code with strict timing in an application: on the WT32-SC01, all tasks share one executor, and one task held it for 95 ms in a test ([Platforms issue 591](https://github.com/xila-project/platforms/issues/591)). With the `watchdog` feature, a stalled board can keep a frozen screen for [up to 60 seconds](/reference/debugging/#recovery-after-a-panic) before the reset. The [first application tutorial](/tutorials/first-application/) shows the steps from the source to an installed package.
 
 ### Your keys and your registry
 
@@ -67,20 +78,13 @@ Xila gives the installer, not a service that controls many devices.
 
 ### Your tests
 
-The Xila projects test the code on a computer and start some firmware in emulators. The [hardware test record](/reference/supported-hardware/#hardware-test-record) shows which boards a maintainer tested. The recorded guest start tests lasted less than 11 minutes each. The record has no Wi-Fi traffic test of the WT32-SC01 Plus.
+The [hardware test record](/reference/supported-hardware/#hardware-test-record) has no Wi-Fi traffic, no package update and no run longer than 11 minutes. Test in this order, and stop at the first failure that your team cannot correct:
 
-Your team must test your hardware, your network, long operation, power loss and updates.
-
-## What does not exist
-
-The Core, Platforms and Applications repositories did not have these parts on 22 December 2026:
-
-- **Protocols for building equipment.** No Modbus, OpenTherm, BACnet or KNX implementation.
-- **Wired Ethernet.** No board has an Ethernet driver.
-- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
-- **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
-- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits).
-- **Documents for product certification.** The repositories hold no conformity assessment.
+1. Build one of your screens and run it in the [browser demonstration](/demonstration/).
+2. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus).
+3. Connect it to your Wi-Fi network and let your application run for some days.
+4. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`.
+5. Estimate the drivers for your buses and your panel.
 
 ## Ask about your device
 

@@ -7,7 +7,7 @@ Xila is an open-source operating system for microcontrollers, written in Rust. I
 
 ## Project status
 
-Xila is before version 1.0 and has no stable release. It is an independent, non-commercial open-source project, as the [legal notice](/legal-notice/) states. It has one maintainer.
+Xila is before version 1.0 and has no stable release. It is an independent, non-commercial open-source project, as the [legal notice](/legal-notice/) states. It has one maintainer. The Apache License 2.0 permits use in commercial products.
 
 Contact the project at [contact@xila.dev](mailto:contact@xila.dev). Do not report a vulnerability in a public issue: the [security page](/explanation/security/) gives the private channels, what Xila verifies and what it does not protect.
 
