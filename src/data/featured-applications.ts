@@ -7,6 +7,8 @@
 export interface FeaturedApplication {
   /** The last part of the package name, and the name of the capture. */
   id: string;
+  /** Another capture, at the size in its name, for a large card. */
+  large?: string;
   title: string;
   description: string;
   /** The joke after the description. Datasheet mode hides it (record 0028). */
@@ -14,28 +16,27 @@ export interface FeaturedApplication {
   sampleData?: true;
 }
 
+/** The product screens come first and are large. The others are small. */
 export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
   {
-    id: "home-assistant",
-    title: "Home Assistant",
-    description: "Lights, pumps and media players.",
-    sampleData: true,
-  },
-  {
     id: "dashboard",
+    large: "dashboard-line-600x400",
     title: "Dashboard",
-    description: "Grafana values over time.",
+    description:
+      "Values and charts from a Grafana server, on the machine they describe.",
     sampleData: true,
   },
   {
-    id: "story-writer",
-    title: "Story Writer",
-    description: "A small language model.",
+    id: "home-assistant",
+    large: "home-assistant-600x400",
+    title: "Home Assistant",
+    description: "Heating, lights, blinds and media players.",
+    sampleData: true,
   },
   {
-    id: "synth",
-    title: "Synth",
-    description: "Plays eight voices.",
+    id: "hardware-lab",
+    title: "Hardware Lab",
+    description: "Sets and reads the GPIO pins.",
   },
   {
     id: "text-editor",
@@ -47,5 +48,10 @@ export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
     id: "digits",
     title: "Digits",
     description: "Reads a handwritten digit.",
+  },
+  {
+    id: "synth",
+    title: "Synth",
+    description: "Plays eight voices.",
   },
 ];

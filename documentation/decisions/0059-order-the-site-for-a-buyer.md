@@ -1,6 +1,6 @@
 # 0059. Order the site for a company that builds devices
 
-- Status: Proposed. Changes the header entries of 0040.
+- Status: Proposed. Changes the header entries of 0040 and parts of the home page of 0057.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
@@ -13,8 +13,19 @@ The reader to convince is a technical lead or a founder of a company that builds
 ## Decision
 
 1. **Header.** The header links Why Xila, Hardware and Packages, then the Documentation and Try Xila menus. This is the order of an evaluation: the argument, the board, the applications, the details. The mobile menu starts with the same pages. Both read them from `src/data/header-links.ts`.
+2. **First screen of the home page.** The headline stays. The introduction says that a device can start in one product screen or in a desktop, and that an application is a signed package outside the firmware. The panel shows Dashboard, not the desktop. A desktop with two rows of icons and an empty half looks like a small tablet, not like the product of the reader. The third fact is the size of the code for an ESP32 panel board, in place of the number of interface languages.
+3. **Start of the browser version.** The picture gets dark while the frame loads, then the system appears over it. The caption below the panel says that the start occurs in this frame, because the picture shows another screen than the login. It also says that Dashboard installs from the Terminal, because the browser image does not contain it.
+4. **Order of the home page.** Update, applications, system map, one file, trust, comparison, boards, last action. The update is the main argument, so it comes directly after the first screen.
+5. **Applications.** Dashboard and Home Assistant come first at their full size. Hardware Lab replaces Story Writer. A phone shows each card. A row that scrolls to the side hid four of the six.
+6. **One file, two teams.** The section says who does the work: the firmware team keeps the board image, and an application team or a customer builds and signs a screen without the firmware source.
+7. **One walkthrough.** The map shows the sequences of the system. The interactive schematic was a second walkthrough on the same page. It moves to its guide, which already explained it.
 
 ## Impact on the design priorities
 
 - RAM, flash memory, CPU time, security and stability: no effect on devices.
 - Maintainability: one data file holds the header entries.
+
+## Alternatives that were rejected
+
+- Replace the headline with "Ship panel applications outside the firmware": rejected. A complete operating system on a microcontroller is the engineering that the reader remembers. The introduction gives the use.
+- Put the system map after the trust section: rejected. The map shows how much of a system Xila supplies.

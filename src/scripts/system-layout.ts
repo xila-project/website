@@ -313,11 +313,19 @@ export interface Drawing {
 }
 
 const SIZES = {
-  wide: { width: 1200, side: 120, top: 9, pad: 9, gap: 8, between: 14 },
-  phone: { width: 360, side: 6, top: 17, pad: 6, gap: 6, between: 7 },
+  wide: {
+    width: 1200,
+    side: 120,
+    top: 9,
+    pad: 9,
+    gap: 8,
+    between: 14,
+    head: 15,
+  },
+  phone: { width: 360, side: 6, top: 17, pad: 6, gap: 6, between: 7, head: 20 },
 };
-/** The space in a group of drivers: above the pads for its name, and around them. */
-const GROUP = { head: 15, around: 4 };
+/** The space around the pads of a group of drivers. `head` is the space for its name. */
+const AROUND = 4;
 
 /** The approximate width of a name in Montserrat 500, from measured names. */
 export function textWidth(text: string, size: number) {
@@ -378,8 +386,8 @@ export function arrange(name: Drawing["name"]): Drawing {
           : { name: "", blocks: [part] },
       );
       const grouped = parts.some((part) => part.name);
-      const around = grouped ? GROUP.around : 0;
-      const head = grouped ? GROUP.head : 0;
+      const around = grouped ? AROUND : 0;
+      const head = grouped ? size.head : 0;
       const items = parts.map((part) =>
         part.blocks.map((item) => {
           const [id, share] = Array.isArray(item) ? item : [item, 1];

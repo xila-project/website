@@ -165,7 +165,8 @@ function names({ wide }: (typeof LAYERS)[number]) {
   </dl>
   <figcaption>
     <p class="caption"><span data-caption></span> <a class="home-tag" data-note hidden></a></p>
-    <details class="sequences" open data-sequences>
+    <p class="legend"><span class="firmware">Firmware</span><span class="replaced">Application package</span><span class="later">Coming soon</span></p>
+    <details class="sequences" data-sequences>
       <summary>Read the {ACTS.length} sequences</summary>
       <div>
       {ACTS.map((act) => (
@@ -177,7 +178,6 @@ function names({ wide }: (typeof LAYERS)[number]) {
       ))}
       </div>
     </details>
-    <p class="legend"><span class="firmware">Firmware</span><span class="replaced">Application package</span><span class="later">Coming soon</span></p>
   </figcaption>
 </figure>
 
@@ -227,10 +227,10 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .signal text { fill: #151617; font-weight: 600; }
 
   .acts, .caption { display: none; }
-  .sequences { margin-top: 28px; }
+  .sequences { margin-top: 12px; }
   /* The minimum gives full rows: three columns or two for six sequences. */
   .sequences > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 28px; }
-  .sequences summary { display: none; min-height: 44px; padding-block: 10px; font-weight: 600; cursor: pointer; }
+  .sequences summary { min-height: 44px; padding-block: 10px; font-weight: 600; cursor: pointer; }
   .sequences summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   .sequences strong { color: var(--foreground); font-weight: 600; }
   .sequences ol { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
@@ -245,7 +245,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   /* The player runs. */
   /* The lists stay available to screen readers. */
   .parts, [data-player] .sequences { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-  [data-player] .sequences a { display: none; }
+  [data-player] .sequences :is(a, summary) { display: none; }
   [data-player] .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-bottom: clamp(8px, 1.4svh, 16px); }
   .acts button { position: relative; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--muted-foreground); font: 500 .9375rem/1 var(--sl-font); cursor: pointer; transition: color .25s; }
   .acts button::after { content: ""; position: absolute; inset: auto 16px 6px; height: 2px; background: var(--xila-signal); transform: scaleX(var(--progress, 0)); transform-origin: left; transition: transform .5s ease-out; }
@@ -286,7 +286,6 @@ function names({ wide }: (typeof LAYERS)[number]) {
   @media (max-width: 1099px) {
     .wide { display: none; }
     .phone { display: block; max-width: clamp(430px, 45vw, 480px); margin-inline: auto; }
-    .sequences summary { display: list-item; }
     svg text { font-size: 11.5px; }
     .pad text { font-size: 9.5px; }
     svg .group-name { font-size: 10px; }
