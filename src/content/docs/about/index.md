@@ -3,7 +3,7 @@ title: "About Xila"
 description: "Find the Xila source repositories, community channels, and open-source licenses."
 ---
 
-Xila is an open-source operating system written in Rust for embedded systems, desktop Linux, and web browsers.
+Xila is an open-source operating system for microcontrollers, written in Rust. It also runs on desktop Linux and in a web browser, for development and evaluation.
 
 ## Project status
 

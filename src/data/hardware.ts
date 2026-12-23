@@ -291,7 +291,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     status: "Tested on hardware",
     flash: "4 MiB",
     memory: "8 MiB PSRAM, 4 MiB available to the firmware",
-    console: "480 × 320 touch screen",
+    console: "3.5-inch, 480 × 320 touch screen",
     extras: ["Serial console and shell", "GPIO"],
     comingSoon: [{ name: "Package transfer", issue: 637 }],
   },
@@ -299,7 +299,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     status: "Tested on hardware",
     flash: "16 MiB",
     memory: "2 MiB PSRAM",
-    console: "480 × 320 touch screen",
+    console: "3.5-inch, 480 × 320 touch screen",
     extras: ["microSD card", "Serial console and shell", "GPIO"],
     comingSoon: [
       {

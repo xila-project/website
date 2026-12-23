@@ -56,7 +56,7 @@ const chipGroups = [
         <a class="home-button" href={DEMONSTRATION_PAGE} aria-describedby="trial-note">Try in browser <Arrow /></a>
         <a class="home-line" href="/documentation/">Get started <Arrow /></a>
         <a class="home-line" href="/why-xila/">Why Xila <Arrow /></a>
-        <a class="home-line" href={testRecord}>See tested hardware <Arrow /></a>
+        <a class="home-line" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
         <p id="trial-note" class="note">No board is necessary. Your account is temporary and stays in the browser.</p>
       </div>
       <ReleaseStatus />
@@ -81,7 +81,7 @@ const chipGroups = [
         <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
       </div>
       <p>Use firmware with the package installer. Copy the <code>.xpk</code> file with <a href="/how-to/use-xila-device/"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus.</p>
-      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. No package installation or update, offline or from the registry, has a <a href="/reference/supported-hardware/#hardware-test-record">recorded board test</a> yet.</p>
+      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. The <a href="/reference/supported-hardware/#hardware-test-record">hardware test record</a> has no package installation and no package update yet.</p>
     </div>
   </div>
 </section>
@@ -149,7 +149,7 @@ const chipGroups = [
           <div><dt>{label}</dt><dd>{names.map((name, index) => <Fragment><span class="option">{name}{index < names.length - 1 && ","}</span>{" "}</Fragment>)}</dd></div>
         ))}
       </dl>
-      <p><span class="home-tag">RISC-V hardware tests coming soon</span></p>
+      <p><span class="home-tag">No RISC-V board test recorded yet</span></p>
       <div class="links">
         <a class="home-line" href={testRecord}>See tested hardware <Arrow /></a>
         <a class="home-line" href="/reference/firmware-size/">Compare firmware sizes <Arrow /></a>
@@ -168,7 +168,7 @@ const chipGroups = [
         <a class="home-button" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
         <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
       </div>
-      <p>Are you building a device with Xila? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+      <p>Do you evaluate Xila for a device? Read <a href="/explanation/integration-work/">what your team must build</a>. Then write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
     </div>
     <div class="home-pitch login"><Screen src="/screens/login.webp" alt="Xila asks for a user name and a password to create the first account" maximumScale={1} /></div>
   </div>
