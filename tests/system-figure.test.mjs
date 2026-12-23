@@ -6,8 +6,8 @@ import {
   arrange,
   BLOCKS,
   LAYERS,
+  least,
   route,
-  textWidth,
 } from "../src/scripts/system-layout.ts";
 import { locate, stepCount } from "../src/scripts/system-state.ts";
 
@@ -20,6 +20,7 @@ for (const name of ["wide", "phone"]) {
   test(`the ${name} map contains each block one time, inside its layer`, () => {
     const drawing = arrange(name);
     const placed = LAYERS.flatMap((layer) => layer[name].flat())
+      .flatMap((part) => part.blocks ?? [part])
       .map((item) => (Array.isArray(item) ? item[0] : item))
       .filter((item) => typeof item === "string");
     assert.deepEqual([...placed].sort(), [...ids].sort());
@@ -35,13 +36,10 @@ for (const name of ["wide", "phone"]) {
         ),
         `${id} is outside its layer`,
       );
-      // The name of a pad is smaller. A plate has an icon beside the name, and
-      // the first application has an icon and a version.
-      const pad = shape === "pad";
-      const size = name === "wide" ? (pad ? 10.5 : 13) : pad ? 9.5 : 11.5;
-      const beside = shape === "plate" ? 23 : id === "guest" ? 52 : 0;
-      const needed = textWidth(BLOCKS[id].title, size) + beside;
-      assert.ok(needed <= width, `${id} is too small for its title`);
+      assert.ok(
+        width >= least(name, id, shape) + 3,
+        `${id} is too small for its title`,
+      );
     }
   });
 }
