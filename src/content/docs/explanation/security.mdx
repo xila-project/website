@@ -15,7 +15,7 @@ Use a private channel. Do not report a vulnerability in a public issue or in the
 1. **GitHub private vulnerability reporting.** Open the **Security** tab of the affected repository and select **Report a vulnerability**.
 2. **Email.** Send the report to [contact@xila.dev](mailto:contact@xila.dev).
 
-The [security policy](https://github.com/xila-project/.github/blob/main/SECURITY.md) says what to include and which versions get security fixes.
+Security fixes go to `main` and to the newest development release. Older releases get none. Xila has one maintainer and states no reply time, no support period and no end date. The [security policy](https://github.com/xila-project/.github/blob/main/SECURITY.md) says what to include.
 
 ## What Xila verifies
 
@@ -59,18 +59,17 @@ The [board flasher](/board-flasher/) compares each file with its SHA-256 digest 
 
 - **No signed firmware images.** Development releases give SHA-256 digests and no signature. The `root.json` of the official registry lists no firmware key.
 - **No verified boot.** No board verifies its firmware at boot. Anyone with physical access can write other firmware ([Platforms issue 350](https://github.com/xila-project/platforms/issues/350)).
-- **Storage without encryption.** Xila does not encrypt stored files. A person with physical access can read the flash memory and a microSD card.
+- **Storage without encryption.** Xila does not encrypt stored files. A person with physical access can read the flash memory and a microSD card. The flash memory holds the Wi-Fi password and the access tokens of applications in plain text.
 - **No firmware update over the network.** Every firmware update needs a computer connected to the board ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
 - **Unauthenticated network time.** An attacker on the network path can change the time that certificate validation uses ([Core issue 1008](https://github.com/xila-project/core/issues/1008)).
 - **Fixed root key.** A device keeps the root key that it pins. It cannot follow a new root key or refuse a leaked one ([Applications issue 580](https://github.com/xila-project/applications/issues/580)).
 - **Repository index expiry.** The installer of the current development release never checks the expiry of a repository index. It refuses an index that is older than the last one it accepted. A new device has accepted none, so a server can give it an old index ([Applications issue 581](https://github.com/xila-project/applications/issues/581)).
 - **No withdrawal of a package version.** The registry cannot withdraw a published version that has a security problem ([Package manager issue 169](https://github.com/xila-project/package_manager/issues/169)). A device does not report by itself that a newer version exists ([Platforms issue 613](https://github.com/xila-project/platforms/issues/613)).
-- **Weak password protection.** The password digest uses 2,000 iterations. The login does not delay or lock after a wrong password: only `sudo` does. Xila refuses an empty password, but it sets no minimum length ([Applications issue 595](https://github.com/xila-project/applications/issues/595)).
-- **No permissions for each application.** A guest gets the file and device rights of its user. The installer refuses a package that requests a capability, because no consent step exists ([Core issue 1050](https://github.com/xila-project/core/issues/1050)).
+- **Weak password protection.** The password digest uses 2,000 iterations. The login does not delay or lock after a wrong password: only `sudo` does. Xila refuses an empty password, but only the Settings screen sets a minimum length, of 4 characters ([Applications issue 595](https://github.com/xila-project/applications/issues/595)).
+- **No permissions for each application.** A guest gets the file and device rights of its user. An application can read the files of another application of the same user, such as a saved access token, and send them to a server ([Core issue 1050](https://github.com/xila-project/core/issues/1050)).
 - **Incomplete resource limits.** The firmware limits the size of the executable and the linear memory of a guest. No limit covers all the memory that a guest uses in the system, or the time of one system call. A guest can use the memory of other programs or delay them ([Core issue 1052](https://github.com/xila-project/core/issues/1052)).
 - **No lock on application settings.** Before you put a panel where other persons can touch it, read what a person at the screen can do on the [Home Assistant package page](/packages/?package=dev.xila.home-assistant).
 - **No external audit.** No external party has audited the security of Xila.
-- **No support period.** Xila states no security support period and no end date.
 
 ## Related
 

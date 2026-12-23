@@ -16,8 +16,8 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 - **Wired Ethernet.** No board has an Ethernet driver.
 - **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
 - **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
-- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits).
-- **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment.
+- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The current release has no component list (SBOM). The release workflow writes one for each board since 22 December 2026.
+- **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
 
 ## What Xila gives
 
@@ -29,7 +29,7 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 
 ### Closed source applications
 
-You can keep the source code of your application closed (proprietary), and you can sell the application. A distributor of Xila must obey the Apache License 2.0. Some templates and the workspace have the MIT License. See [the license of each repository](/about/#authors-and-license).
+You can keep the source code of your application closed (proprietary), and you can sell the application. The repositories have the Apache License 2.0 or the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). See [the license of each repository](/about/#authors-and-license).
 
 ## What your team builds
 
