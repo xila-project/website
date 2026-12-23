@@ -11,6 +11,14 @@ Xila is before version 1.0 and has no stable release. It is an independent, non-
 
 Contact the project at [contact@xila.dev](mailto:contact@xila.dev). Do not report a vulnerability in a public issue: the [security page](/explanation/security/) gives the private channels, what Xila verifies and what it does not protect.
 
+## Versions and releases
+
+Platforms publishes [development releases](https://github.com/xila-project/platforms/releases) with board images and the SHA-256 digest of each image. The notes of a development release name its commit. They do not list the changes.
+
+Core, Platforms and Tools share one version, now 0.1.0. Before 1.0, a change that breaks compatibility raises the minor version, and another change raises the patch version. Each WebAssembly application and the package manager have their own versions.
+
+The [security page](/explanation/security/#report-a-vulnerability) says which releases get security fixes.
+
 ## Repositories
 
 The project is developed on GitHub under the [Xila Project organization](https://github.com/xila-project):
