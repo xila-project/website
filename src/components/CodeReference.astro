@@ -1,6 +1,13 @@
 ---
 import { getSourceHref } from "../../scripts/source-reference.mjs";
 const { repo = "core", path } = Astro.props;
+// MDX wraps text on its own line in a paragraph, which breaks the line inside
+// the link. A link holds its text only.
+const text = Astro.slots.has("default")
+  ? (await Astro.slots.render("default"))
+      .replace(/^\s*<p>([\s\S]*)<\/p>\s*$/, "$1")
+      .trim()
+  : "";
 ---
 
 <!--
@@ -9,8 +16,6 @@ const { repo = "core", path } = Astro.props;
   GitHub icon, and a visually hidden text for screen readers.
 -->
 <a href={getSourceHref(repo, path)} class="source-reference-link">
-  <slot>
-    <code>{path}</code>
-  </slot>
+  {text ? <Fragment set:html={text} /> : <code>{path}</code>}
   <span class="sr-only">(source on GitHub)</span>
 </a>

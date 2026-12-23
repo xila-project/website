@@ -48,7 +48,26 @@ function visit(node) {
       node.children.push(hiddenText(text));
     }
   }
+  if (node.children) joinSourceReferences(node.children);
   node.children?.forEach(visit);
+}
+
+// MDX puts a line break between a `CodeReference` on its own lines and the
+// punctuation that follows it. The break shows as a space before the colon.
+// The break is a text node of its own or the start of the next one.
+function joinSourceReferences(children) {
+  for (let index = children.length - 2; index >= 0; index -= 1) {
+    if (children[index].name !== "CodeReference") continue;
+    let next = children[index + 1];
+    if (next.type === "text" && !next.value.trim()) {
+      if (!/^[:,.]/.test(children[index + 2]?.value ?? "")) continue;
+      children.splice(index + 1, 1);
+      next = children[index + 1];
+    }
+    if (next.type === "text") {
+      next.value = next.value.replace(/^\s+(?=[:,.])/, "");
+    }
+  }
 }
 
 export function rehypeLinkIcons() {

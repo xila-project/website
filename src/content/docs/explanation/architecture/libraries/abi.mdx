@@ -29,10 +29,7 @@ When the application runs in a coroutine, on Linux x86_64 and AArch64 and on sup
 
 ### Loading native executables
 
-<CodeReference path="libraries/native_loader">
-  `xila-native-loader`
-</CodeReference>
-loads trusted static position-independent executables (PIEs) into executable
+The <CodeReference path="libraries/native_loader">`xila-native-loader`</CodeReference> crate loads trusted static position-independent executables (PIEs) into executable
 memory supplied by the platform. It validates the ELF image and its `XILA` ABI
 note, copies the loadable segments, applies relative relocations, and calls the
 image's `_xila_start` entry point. The image must be self-contained. The loader

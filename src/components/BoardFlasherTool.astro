@@ -58,6 +58,22 @@ const targets = tree
    * the target picker above the panel of the target.
    */
   :global(main:has([data-flasher-tool]) .page-title) { padding-top: 1.5rem; }
+  :global(main:has([data-flasher-tool]) .page-title .page-title-header h1) {
+    font-size: var(--xila-text-section);
+    letter-spacing: var(--xila-tracking-display);
+  }
+  /* The width and the left edge of the other wide pages. */
+  :global(.main-pane:has([data-flasher-tool])) {
+    padding-inline: 0;
+  }
+  :global(main:has([data-flasher-tool]) .content-panel) {
+    padding-inline: 0;
+  }
+  :global(main:has([data-flasher-tool]) .sl-container) {
+    width: min(100% - 2 * clamp(16px, 5.55vw, 80px), 80rem);
+    max-width: none;
+    margin-inline: auto;
+  }
 
   .flasher {
     margin-block: 0;
