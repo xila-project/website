@@ -6,6 +6,7 @@ import ApplicationGallery from "./ApplicationGallery.astro";
 import Arrow from "./Arrow.astro";
 import ProductScreens from "./ProductScreens.astro";
 import Screen from "../Screen.astro";
+import SystemFigure from "./SystemFigure.astro";
 import ReleaseStatus from "../ReleaseStatus.astro";
 import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
@@ -66,6 +67,16 @@ const chipGroups = [
 </section>
 
 <ApplicationGallery />
+
+<section id="system" class="home-section home-ink not-content" aria-labelledby="system-heading" data-system-track>
+  <div class="stage" data-system-stage>
+    <div class="home-wrap">
+      <h2 id="system-heading">A complete system, <strong>on one chip.</strong></h2>
+      <p>Tasks, users, permissions, files, network, graphics and signed packages. All of it on a microcontroller.</p>
+      <SystemFigure />
+    </div>
+  </div>
+</section>
 
 <section id="updates" class="home-section home-paper not-content" aria-labelledby="keys">
   <div class="home-wrap spread">
@@ -195,6 +206,16 @@ const chipGroups = [
   summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); }
   .home-hero .spread { align-items: center; }
+  /* The scroll plays the boot while the stage is pinned (record 0056). */
+  #system h2 { max-width: none; text-align: center; }
+  #system .home-wrap > p { max-width: none; margin: 12px auto clamp(8px, 1.6svh, 24px); text-align: center; text-wrap: balance; color: var(--muted-foreground); }
+  @media (min-width: 1024px) and (min-height: 780px) {
+    #system[data-pinned] { height: 260svh; padding-block: 0; }
+    #system[data-pinned] .stage { position: sticky; top: var(--sl-nav-height); display: grid; align-items: center; height: calc(100svh - var(--sl-nav-height)); }
+    #system[data-pinned] h2 { font-size: 2.75rem; }
+    /* The heading, the controls and the captions need about 23.5rem. The rest is for the map. */
+    #system[data-pinned] :global(svg.wide) { width: min(100%, (100svh - 23.5rem) * 2.32); margin-inline: auto; }
+  }
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
   pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
