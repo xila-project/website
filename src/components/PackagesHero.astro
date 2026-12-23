@@ -1,0 +1,126 @@
+---
+/*
+ * The first screen of the package catalog: what one application costs to
+ * ship, next to one firmware image. The archive sizes come from the registry
+ * when the site builds. The image is the measured default build that the home
+ * page uses. Without the registry, the page shows no figure.
+ *
+ * An open package is the subject of the page, so this screen is then hidden.
+ * PackageCatalog.astro sets the attribute, and the script below sets it before
+ * the first drawing.
+ */
+import "../styles/landing.css";
+import Arrow from "./home/Arrow.astro";
+import LandingBar from "./LandingBar.astro";
+import { formatBinarySize, packageTitle } from "../../scripts/package-registry.mjs";
+import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+import measurements from "../data/firmware-measurements.json";
+import { byUse, previews } from "../data/package-previews";
+import { registryCardFacts, registrySummary } from "../data/registry-summary";
+
+// The page title is the heading of the page for assistive technology. The
+// headline repeats it in display size.
+const headline = Astro.locals.starlightRoute.entry.data.title;
+const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
+const total = (await registrySummary())?.totalSize;
+const packages = Object.entries(await registryCardFacts())
+  .map(([name, { size, keyFingerprint }]) => ({ name, title: packageTitle(name), size, keyFingerprint }))
+  .sort((first, second) => second.size - first.size);
+const keys = new Set(packages.map(({ keyFingerprint }) => keyFingerprint)).size;
+const dashboard = packages.find(({ title }) => title === "Dashboard") ?? packages[0];
+const smallest = packages.at(-1);
+const share = (size: number) => `${(size / firmware.image) * 100}%`;
+// The browser version starts with some of the applications on its desktop.
+const installed = packages.filter(({ name }) => previews[name]?.screen && !previews[name].installsInDemonstration).length;
+const installable = packages.filter(({ name }) => previews[name]?.installsInDemonstration).sort(byUse).map(({ title }) => title);
+/** The start of a segment, for its label. */
+const start = (title: string) =>
+  share(packages.slice(0, packages.findIndex((entry) => entry.title === title)).reduce((sum, { size }) => sum + size, 0));
+---
+
+<script is:inline>
+  if (/[?&#]package=/.test(location.search + location.hash)) {
+    document.documentElement.dataset.packageDetail = "";
+    document.documentElement.dataset.headerGround = "page";
+  }
+</script>
+<div class="packages-hero" data-packages-hero>
+  <section class="landing-hero landing-section landing-ink not-content" aria-label="The size of an application">
+    <div class="landing-wrap layout">
+      <p class="headline" aria-hidden="true">{headline.split(/ (?=at a )/).map((line) => <span>{line} </span>)}</p>
+      <div class="words">
+        <p class="introduction">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
+        <p class="actions">
+          <a class="landing-button signal" href={DEMONSTRATION_PAGE}>Try Xila in the browser <Arrow /></a>
+          <a class="landing-line" href="/why-xila/#release">See what an installation checks <Arrow /></a>
+        </p>
+        {installed > 0 && <p class="contents">The browser version starts with {installed} applications. {new Intl.ListFormat("en-GB").format(installable)} install from its Terminal.</p>}
+      </div>
+      {total && smallest && (
+        <figure class="sizes">
+          <dl>
+            <div>
+              <dt><a href="/reference/firmware-size/">Xila firmware</a> for the {firmware.name}</dt>
+              <dd>{formatBinarySize(firmware.image)}</dd>
+              <dd class="bar image" aria-hidden="true"></dd>
+            </div>
+            <div>
+              <dt>All {packages.length} applications together</dt>
+              <dd>{formatBinarySize(total)}</dd>
+              <dd class="bar" aria-hidden="true">{packages.map(({ title, size }) => <i class:list={{ chart: title === dashboard.title }} style={`width:${share(size)}`} />)}</dd>
+            </div>
+          </dl>
+          <p class="label" style={`--start:${start(dashboard.title)}`}><strong>{dashboard.title}, {formatBinarySize(dashboard.size)}.</strong> A change of its screens ships this.</p>
+          <figcaption>
+            The applications range from {formatBinarySize(smallest.size)} to {formatBinarySize(packages[0].size)}. {packages[0].title === "Story Writer" && <span class="landing-pitch">The largest one, Story Writer, carries a language model for bedtime stories. We make no apology. </span>}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. No installation from the registry on a board is recorded yet.
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  </section>
+  <LandingBar><a href="/why-xila/#not">When not to choose Xila</a></LandingBar>
+</div>
+
+<script>
+  import "../scripts/header-ground";
+</script>
+
+<style>
+  :global(:root[data-package-detail]) .packages-hero { display: none; }
+  .landing-hero { display: grid; align-items: center; padding-block: clamp(28px, 5svh, 56px); }
+  .layout { container-type: inline-size; display: grid; gap: 24px clamp(32px, 6vw, 96px); }
+  .headline { max-width: none; color: var(--foreground); font-size: min(var(--xila-text-display), 9.6cqi); font-weight: 600; line-height: 1.04; letter-spacing: -.055em; }
+  .headline span { display: block; font-size: inherit; }
+  .introduction { max-width: 40ch; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
+  .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; }
+  .contents { max-width: 46ch; margin-top: 12px; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
+
+  figure { min-width: 0; margin: 0; }
+  dl { display: grid; gap: 24px; margin: 0; }
+  dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px 16px; }
+  dt { font-size: .9375rem; font-weight: 500; line-height: 1.4; }
+  dt a { color: inherit; text-underline-offset: .25em; }
+  dd { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
+  .bar { display: flex; gap: 2px; grid-column: 1 / -1; height: clamp(40px, 7svh, 64px); }
+  .image { border-radius: var(--xila-radius-small); background: color-mix(in oklab, var(--foreground) 34%, var(--background)); }
+  /* The package of the example is solid, the others are tinted. */
+  i { min-width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--xila-signal) 42%, var(--background)); }
+  .chart { background: var(--xila-signal); }
+  .label { position: relative; margin-top: 8px; padding: 10px 0 0 14px; margin-left: var(--start); font-size: .9375rem; line-height: 1.45; }
+  .label::before { content: ""; position: absolute; top: -8px; bottom: 4px; left: 1px; border-left: 2px solid var(--xila-signal); }
+  strong { color: var(--foreground); font-weight: 600; }
+  figcaption { max-width: 60ch; margin-top: 20px; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
+
+  @media (min-width: 64rem) {
+    :global(:root:not([data-datasheet="on"])) .landing-hero { min-height: min(100svh - var(--sl-nav-height) - 3.75rem - 1px, 37rem); }
+    .layout { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+    .headline { font-size: min(var(--xila-text-display), 4.6cqi); }
+    .sizes { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  }
+  @media (max-width: 520px) { .actions .landing-button { gap: 8px; padding-inline: 12px; font-size: .875rem; } }
+  :global(:root[data-datasheet="on"]) .headline { font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); letter-spacing: -.035em; }
+  @media (prefers-reduced-motion: no-preference) {
+    i { transform-origin: 0 50%; animation: grow .5s var(--xila-ease) backwards; }
+    @keyframes grow { from { opacity: 0; transform: scaleX(0); } }
+  }
+</style>

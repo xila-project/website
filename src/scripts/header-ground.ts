@@ -27,6 +27,8 @@ if (header) {
   const request = () => (frame ||= requestAnimationFrame(update));
   addEventListener("scroll", request, { passive: true });
   addEventListener("resize", request);
+  // The catalog hides its first screen when a package opens.
+  new ResizeObserver(request).observe(document.body);
   new MutationObserver(update).observe(header, {
     subtree: true,
     attributeFilter: ["open"],

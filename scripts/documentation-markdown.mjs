@@ -147,6 +147,11 @@ export function articleMarkdown(html, page) {
   expandTabs(article);
   linkDiagrams(article, page.url);
   quoteAsides(article, page.url);
+  // A bar of a chart repeats the value before it, and has no text.
+  for (const row of selectAll('dl :has(> dd[aria-hidden="true"])', article))
+    row.children = row.children.filter(
+      (cell) => cell.properties?.ariaHidden !== "true",
+    );
   for (const node of selectAll(
     "script, style, svg, button, .copy, .sl-anchor-link, .sr-only:not([data-markdown]), .tablist-wrapper, [data-flasher-tool], .demonstration, [data-package-catalog]",
     article,
