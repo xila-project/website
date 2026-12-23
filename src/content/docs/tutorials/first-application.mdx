@@ -99,6 +99,8 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
 
 `require_graphics` checks that the runtime supports the guest graphics interface. `window_create` opens a window and the flex calls arrange its children in a centered column. A button label is a child of its button. Pass the object handles returned by the graphics API and keep each NUL-terminated string valid for the duration of its call. See [Graphics functions](/reference/guest/#graphics-functions) and the [graphics bindings reference](/reference/graphics-bindings/).
 
+The example uses the Rust standard library of the `wasm32-wasip1` target, for example `CString` and `format!`. Xila implements only a part of WASI. A guest cannot start a thread or open a socket, so `std::thread::spawn` panics and `std::net` connections return an error. The [WASI Preview 1 imports](/reference/wasm-runtime/#wasi-preview-1-imports) list what the runtime gives to a guest.
+
 `wait_for_window_event` suspends the guest until an event arrives. Return when Xila requests that the window close. For a click, compare the event target with the button handles, update the count and call `label_set_text` to redraw the counter. To add another button, create it inside the window, create a label inside the button and handle its target in the same loop. See [`wait_for_window_event`](rust:guest:wasm::wait_for_window_event).
 
 ## Run your application in the browser
