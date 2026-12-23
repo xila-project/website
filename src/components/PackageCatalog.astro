@@ -320,6 +320,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     let pendingEntriesName: string | null = null;
     let activeController: AbortController | null = null;
     let entriesController: AbortController | null = null;
+    const listPageTitle = document.title;
     let selectedState = readCatalogUrlState(
       window.location.search,
       window.location.hash,
@@ -549,10 +550,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
         window.history.pushState(selectedState, "", nextUrl);
       }
       render();
-      // Move the focus into the view that replaced the activated control, so
-      // that keyboard and screen reader users continue from there.
-      if (packageName) {
-        window.scrollTo({ top: 0 });
+      if (packageName) window.scrollTo({ top: 0 });
+      focusView(previousPackage);
+    };
+
+    // Move the focus into the view that replaced the activated control, so
+    // that keyboard and screen reader users continue from there.
+    const focusView = (previousPackage: string) => {
+      if (selectedState.packageName) {
         detailView
           .querySelector<HTMLElement>("[data-detail-heading]")
           ?.focus({ preventScroll: true });
@@ -622,7 +627,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       copyButton.type = "button";
       copyButton.setAttribute(
         "aria-label",
-        `Copy the install command of ${packageTitle(pkg.name)}`,
+        `Copy install command of ${packageTitle(pkg.name)}`,
       );
       copyButton.append(copyIcons.content.cloneNode(true));
       copyButton.addEventListener("click", () =>
@@ -1321,6 +1326,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
         listView.hidden = false;
         renderList();
       }
+      document.title = selectedState.packageName
+        ? `${packageTitle(selectedState.packageName)} | Xila packages`
+        : listPageTitle;
     };
 
     // `retried` is true when the reader chose Retry: the focus then goes to
@@ -1411,11 +1419,20 @@ const buildDate = new Date().toISOString().slice(0, 10);
     retryButton.addEventListener("click", () => loadCatalog(true));
 
     window.addEventListener("popstate", () => {
+      const previous = selectedState;
       selectedState = readCatalogUrlState(
         window.location.search,
         window.location.hash,
       );
+      // A link to a heading of the page also sends this event. A new render
+      // would then drop the focus.
+      if (
+        previous.packageName === selectedState.packageName &&
+        previous.version === selectedState.version
+      )
+        return;
       render();
+      focusView(previous.packageName);
     });
 
     loadCatalog();
