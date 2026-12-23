@@ -46,7 +46,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
 | 0042   | Publish static documentation and data for tools                             | Proposed                                                  | 2026-12-20 |
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |
-| 0044   | Compare application updates for device makers                               | Proposed                                                  | 2026-12-20 |
+| 0044   | Compare application updates for device makers                               | Proposed, with the page parts superseded by 0058          | 2026-12-20 |
 | 0045   | Pick the flasher board with a searchable combobox                           | Accepted                                                  | 2026-12-20 |
 | 0046   | Offer a generic board for each Espressif chip in the flasher                | Accepted                                                  | 2026-12-21 |
 | 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |
@@ -60,3 +60,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0055   | Shorten the home page and state what stops an evaluation                    | Proposed, with the home page items superseded by 0057     | 2026-12-23 |
 | 0056   | Show the complete system as an animated map on the home page                | Proposed                                                  | 2026-12-23 |
 | 0057   | Start the real system in the first screen and give each argument a figure   | Proposed                                                  | 2026-12-23 |
+| 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed                                                  | 2026-12-23 |

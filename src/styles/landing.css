@@ -1,0 +1,276 @@
+/*
+ * The page frame, the grounds, the headings and the actions of the landing
+ * pages other than the home page (decision record 0058). They have the look
+ * of the home page (home.css) and do not use its classes, so a change of one
+ * page does not move another one. Put `not-content` on each section.
+ */
+
+/* The sections reach both edges of the window. */
+.main-pane:has(.landing-hero),
+main:has(.landing-hero) .content-panel {
+  padding: 0;
+}
+
+main:has(.landing-hero) .sl-container,
+.main-frame:has(.landing-hero) {
+  max-width: none;
+}
+
+main:has(.landing-hero) .sl-container > .landing-section {
+  margin-top: 0;
+}
+
+main:has(.landing-hero)
+  .sl-container
+  > :is(.sl-markdown-content, footer.sl-flex) {
+  display: none;
+}
+
+/* The dark footer ends the page. */
+main:has(.landing-hero) {
+  padding-bottom: 0;
+}
+
+/* It continues the ground of a dark last section. */
+main:has(.landing-end) {
+  .xila-closing.home-section {
+    padding-top: 32px;
+  }
+
+  :root:not([data-datasheet="on"]) & .xila-closing > .home-wrap {
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* On a phone, the footer has lower rows, as on the home page. */
+@media (max-width: 599px) {
+  main:has(.landing-hero) .xila-closing {
+    .directory-heading {
+      margin-bottom: 12px;
+    }
+
+    .xila-directory a {
+      min-height: 34px;
+      font-size: 0.875rem;
+    }
+
+    .xila-footer {
+      flex-direction: row;
+      gap: 0 16px;
+      margin-top: 20px;
+      padding-top: 12px;
+    }
+
+    .xila-footer a {
+      min-height: 28px;
+    }
+  }
+}
+
+.landing-wrap {
+  width: min(100% - 2 * clamp(16px, 5.55vw, 80px), 80rem);
+  margin-inline: auto;
+}
+
+.landing-section {
+  padding-block: clamp(48px, 5.6vw, 88px);
+  background: var(--background);
+  color: var(--foreground);
+  scroll-margin-top: 4rem;
+}
+
+.landing-section h2 {
+  margin: 0;
+  color: var(--foreground);
+  /* The screen width caps the size at a large browser font size. */
+  font-size: min(var(--xila-text-section), 9vw, max(48px, 4.75vw));
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+
+.landing-section p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* A documentation style gives a span its own size. */
+.landing-section .landing-pitch {
+  font-size: inherit;
+}
+
+.landing-section :is(p, td, dd) a:not(.landing-line, .landing-button) {
+  color: var(--foreground);
+  text-underline-offset: 0.25em;
+}
+
+/* The heading on the left, the first paragraph on the right. */
+.landing-head {
+  display: grid;
+  gap: 20px clamp(32px, 6vw, 96px);
+  align-items: first baseline;
+}
+
+.landing-head > :last-child {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+}
+
+@media (min-width: 64rem) {
+  .landing-head {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+/* A dark section in both themes. Datasheet mode keeps the page colours. */
+:root:not([data-datasheet="on"]) .landing-ink,
+:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+    .landing-hero.landing-ink
+  )
+  header.header {
+  --background: #151617;
+  --foreground: #f7f7f5;
+  --muted: #252628;
+  --muted-foreground: #c7c9cb;
+  --border: color-mix(in oklab, var(--foreground) 23%, var(--background));
+  --xila-signal: #ff7044;
+  --xila-signal-text: #ff8059;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"]:not([data-datasheet="on"]) .landing-ink,
+:root[data-theme="dark"]:not(
+    [data-datasheet="on"],
+    [data-header-ground="page"]
+  ):has(.landing-hero.landing-ink)
+  header.header {
+  --background: #08090a;
+}
+
+:root:not([data-datasheet="on"]) .landing-paper {
+  background: var(--muted);
+}
+
+/* The header takes the ground below it (src/scripts/header-ground.ts). */
+:root:has(.landing-hero.landing-ink) header.header {
+  border-color: transparent;
+  background: var(--background);
+  color: var(--foreground);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+    .landing-hero.landing-ink
+  )
+  header.header
+  .site-title {
+  /* The dark ground needs the white logo in both themes. */
+  img {
+    display: none;
+  }
+
+  img:first-of-type {
+    display: block;
+  }
+}
+
+:root:has(.landing-hero.landing-ink) header.header .try summary {
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Actions: a signal button for the first action, an ink one and a link. */
+.landing-button,
+.landing-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.32;
+  text-decoration: none;
+}
+
+.landing-button {
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--xila-radius-control);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.landing-button.signal {
+  background: var(--xila-signal);
+  color: #151617;
+}
+
+.landing-button:hover {
+  background: color-mix(in oklab, var(--foreground) 86%, var(--background));
+}
+
+.landing-button.signal:hover {
+  background: color-mix(in oklab, var(--xila-signal) 84%, #fff);
+}
+
+.landing-line {
+  color: var(--foreground);
+}
+
+.landing-line:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.landing-line svg {
+  color: var(--xila-signal-text);
+}
+
+:is(.landing-button, .landing-line) svg {
+  flex: none;
+  transition: transform var(--xila-duration) var(--xila-ease);
+}
+
+:is(.landing-button, .landing-line):hover svg {
+  transform: translateX(3px);
+}
+
+.landing-section a:focus-visible {
+  outline: 3px solid var(--xila-signal-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .landing-section {
+    padding-block: 40px;
+  }
+
+  .landing-button {
+    width: 100%;
+  }
+}
+
+/* Datasheet mode: smaller spaces, no joke and no artwork (record 0028). */
+:root[data-datasheet="on"] {
+  .landing-pitch {
+    display: none;
+  }
+
+  .landing-section {
+    padding-block: 38px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .landing-section h2 {
+    font-size: min(clamp(1.5rem, 3vw, 2.125rem), 11vw);
+    letter-spacing: -0.035em;
+  }
+}

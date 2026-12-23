@@ -40,10 +40,8 @@ test("the home page and Why Xila state that no stable release exists", () => {
     toString(select("#browser .release-status", home)),
     /no stable release/,
   );
-  assert.match(
-    toString(select(".home-hero .release-status", why)),
-    /no stable release/,
-  );
+  assert.match(toString(select(".bar", why)), /Before version 1\.0/);
+  assert.ok(select('.bar a[href="/about/#project-status"]', why));
   // The end of the first screen says it too, and links to the statement.
   assert.match(toString(select(".bar", home)), /Before version 1\.0/);
   assert.ok(select('.bar a[href="#browser"]', home));

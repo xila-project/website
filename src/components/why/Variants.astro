@@ -1,0 +1,52 @@
+---
+/* Three products from one firmware image: the startup file selects the application. */
+import CodeReference from "../CodeReference.astro";
+
+const products = [
+  { id: "dashboard", name: "A greenhouse", alt: "Dashboard shows tank levels and temperatures.", startup: "dev.xila.dashboard/main" },
+  { id: "home-assistant", name: "A living room", alt: "Home Assistant shows switches, a temperature and media controls.", startup: "dev.xila.home-assistant/main" },
+  { id: "desk", name: "A shared workshop", alt: "The Xila desktop shows twelve application shortcuts." },
+];
+---
+
+<section id="variants" class="landing-section not-content" aria-labelledby="variants-heading">
+  <div class="landing-wrap">
+    <div class="landing-head">
+      <h2 id="variants-heading">Three products, one firmware image</h2>
+      <p>Each customer wants another screen on the same panel. One file selects the application that opens at boot. Without this file, the panel opens the desktop and each person logs in. <span class="landing-pitch">Your customers stay different. Your firmware branches do not.</span></p>
+    </div>
+    <ul role="list">
+      {products.map(({ id, name, alt, startup }) => (
+        <li>
+          <div class="device landing-pitch"><img src={`/screens/${id}.webp`} {alt} width="480" height="320" loading="lazy" decoding="async" /></div>
+          <h3>{name}</h3>
+          <p>{startup ? <><span class="key">shortcut</span> <code>{startup}</code></> : "No startup file: login and desktop"}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="image"><strong>Same firmware image.</strong> Another panel model needs its own image, with its own display driver.</p>
+    <p class="source"><span class="landing-pitch">Captures of the browser version, with sample data. </span>Install Dashboard and Home Assistant first: they are not in the board image. They need a network, so they need the WT32-SC01 Plus, and no board test of them is recorded. The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>.</p>
+  </div>
+</section>
+
+<style>
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+  li { min-width: 0; container-type: inline-size; }
+  .device { padding: 1.9%; border-radius: clamp(10px, 3cqi, 18px); background: linear-gradient(160deg, #2b2d30, #0c0d0e 30%, #0a0a0c 70%, #1d1f21); box-shadow: inset 0 0 0 1px #ffffff24, 0 18px 36px -20px #0009; }
+  img { display: block; width: 100%; height: auto; border-radius: clamp(5px, 1.6cqi, 8px); }
+  h3 { margin: 14px 0 0; color: var(--foreground); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+  li p { margin-top: 4px; font-size: .9375rem; line-height: 1.5; }
+  .key { font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  code { color: var(--xila-signal-text); font: 400 .8125rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
+  /* The bar below the three products is the part that they share. */
+  .image { max-width: none; margin-top: 24px; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--muted); font-size: .9375rem; line-height: 1.5; }
+  strong { color: var(--foreground); font-weight: 600; }
+  .source { max-width: 100ch; margin-top: 12px; font-size: .875rem; }
+  @media (max-width: 767px) {
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+    li:first-child { grid-column: 1 / -1; }
+    h3 { margin-top: 10px; font-size: 1rem; }
+    .key { display: none; }
+    .image { padding: 12px 16px; }
+  }
+</style>
