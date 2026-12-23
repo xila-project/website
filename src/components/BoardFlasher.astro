@@ -71,13 +71,15 @@ const erasures = (update.erase ?? []).map((entry) => {
   const size =
     partition?.size ??
     (entry.size === undefined ? undefined : `${entry.size} bytes`);
+  if (name === "update-state")
+    return "resets the record of which firmware to start";
   const at = entry.offset === undefined ? "" : ` at offset ${entry.offset}`;
-  return `the ${name} partition${size === undefined ? "" : ` (${size}${at})`}`;
+  return `erases the ${name} partition${size === undefined ? "" : ` (${size}${at})`}`;
 });
 const updateSummary =
   erasures.length === 0
     ? `Writes the firmware only. ${keeps}`
-    : `Writes the firmware and erases ${erasures.join(" and ")}. ${keeps}`;
+    : `Writes the firmware and ${erasures.join(" and ")}. ${keeps}`;
 
 const options = [
   {
@@ -182,11 +184,14 @@ const titleId = `flasher-target-${board}`;
       <Aside type="caution" title="Partition layout revision 2">
         A board with layout revision 1 needs <strong>Install</strong>. Builds
         from before 20 December 2026 use revision 1, for example the
-        development build of 15 December 2026. Install permanently deletes the
-        accounts and files. After <strong>Update firmware</strong>, such a
-        board does not start, but its files stay in the flash until you
-        choose Install.{" "}
+        development build of 15 December 2026. Do not use{" "}
+        <strong>Update firmware</strong> on such a board: it will not start.
+        Your files are still there until you choose Install.{" "}
         <a href={`${guide}move-from-layout-revision-1-${board}`}>Back up the flash first</a>.
+        Install can leave old password hashes and the Wi-Fi password of such a
+        board in the flash. Before you give it away,{" "}
+        <a href="/how-to/look-after-a-panel/#give-a-panel-away">erase the complete flash</a>, then
+        choose Install.
       </Aside>
     )}
     <div class="flasher-options">
@@ -202,12 +207,9 @@ const titleId = `flasher-target-${board}`;
             <p>{option.summary}</p>
             {option.variant === "update" && bootloader && (
               <Aside type="caution">
-                The update cannot read the partition table of the board. It
-                writes the firmware at the offset of the partition layout
-                above. If the board has another layout, for example after a
-                release that changed it, the board does not start: use
-                Install instead. Install writes a new storage image and
-                deletes the accounts and files.
+                Update does not check how the memory of your board is divided.
+                If it is different, for example after a release that changed
+                it, the board does not start: use Install instead.
               </Aside>
             )}
             {option.variant === "install" && (
@@ -251,13 +253,11 @@ const titleId = `flasher-target-${board}`;
           <a href={`${guide}${recovery}`}>recovery steps of the installation guide</a>{" "}
           first. Choose <strong>Install</strong> only as the last step: it
           deletes the accounts and files of the board.
-          {board === "wt32-sc01-plus" && (
-            <>
-              {" "}If the board had layout revision 1, its files are still in
-              the flash. <a href={`${guide}move-from-layout-revision-1-${board}`}>Restore
-              the old firmware or back up the flash</a> before you install.
-            </>
-          )}
+        </li>
+        <li>
+          <strong>The power or the cable failed while the page was writing:</strong>{" "}
+          connect again and choose the same button again. No test of this case
+          is recorded.
         </li>
       </ul>
       <div class="guide">

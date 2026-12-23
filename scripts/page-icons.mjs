@@ -21,6 +21,7 @@ export const links = {
   "/tutorials/first-application/": "rocket",
 
   "/how-to/install-on-a-board/": "download",
+  "/how-to/look-after-a-panel/": "approve-check",
   "/how-to/use-xila-device/": "link",
   "/how-to/control-gpio-pins/": "analytics",
   "/how-to/setup-development/": "laptop",
@@ -78,6 +79,7 @@ export const pages = { ...links, ...groups };
 export const outlineIcons = new Set([
   "add-document",
   "analytics",
+  "approve-check",
   "approve-check-circle",
   "bars",
   "cloud-download",

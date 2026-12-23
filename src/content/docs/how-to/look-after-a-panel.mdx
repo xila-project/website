@@ -1,0 +1,63 @@
+---
+title: "Look after a panel"
+docType: how-to
+description: "Check the version of a WT32-SC01 Plus panel, change its Wi-Fi network and password, back it up and give it away."
+---
+
+This page is for a WT32-SC01 Plus that runs a published image. The Settings steps come from the source code and were not tested on a board.
+
+## What a published image cannot do
+
+- **Add a second account.** A panel has the account that you created first.
+- **Reset a password.** See [Forgotten password](/how-to/install-on-a-board/#forgotten-password).
+- **Do a factory reset from the screen.** To clear a panel, [give it away](#give-a-panel-away).
+- **Tell you about a new version.** [Check the version](#check-the-version) yourself.
+
+## Check the version
+
+1. Open **Settings**, then **About**.
+2. Compare **Commit** with the first characters of the commit on the [board flasher](/board-flasher/#wt32-sc01-plus).
+
+## Change the Wi-Fi network
+
+1. Open **Settings**, then **Network**, then **wlan0**.
+2. Choose **Scan**, select the network and type its password.
+3. Choose **Connect**.
+
+The panel saves the new network when the connection succeeds. If the connection fails, it keeps the old one.
+
+## Change your password
+
+Open **Settings**, then **Password**. Type the current password, then the new one twice. The new password needs 4 characters or more.
+
+## Set the time zone
+
+Set it in the first boot assistant, which opens after you create the account. After you close the assistant, no screen of this board changes it. If you skipped the step, the time zone is UTC.
+
+## Back up
+
+Read the complete flash, as in step 2 of [Move from layout revision 1](/how-to/install-on-a-board/#move-from-layout-revision-1-wt32-sc01-plus). The file holds the password hashes and the Wi-Fi password, so keep it private. Restore was not tested on a board.
+
+## Give a panel away
+
+A new installation alone can leave old data in the flash of a panel that had partition layout revision 1.
+
+1. Remove the microSD card. Install does not erase it.
+2. Erase the complete flash. [Set `FLASH_PORT`](/how-to/install-on-a-board/#find-the-serial-port-wt32-sc01-plus) first.
+
+   ```sh
+   espflash erase-flash --chip esp32s3 --port "$FLASH_PORT"
+   ```
+
+3. Choose **Install** in the [board flasher](/board-flasher/#wt32-sc01-plus).
+
+## Several panels
+
+Do these steps on each panel. Xila has no service that manages several devices: see [what does not exist](/explanation/integration-work/).
+
+## What not to do
+
+- Do not choose **Install** if you need the files and have no backup.
+- Do not use **Update firmware** on a panel with partition layout revision 1.
+- Do not remove the cable before the flasher shows **Done**.
+- Do not lose the password of the account.
