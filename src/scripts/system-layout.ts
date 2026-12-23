@@ -81,7 +81,6 @@ export type Shape =
   | "gate"
   | "plate"
   | "cylinder"
-  | "shield"
   | "pad"
   | "panel"
   | "bulb"
@@ -227,7 +226,6 @@ export const SHAPES: Partial<Record<BlockId, Shape>> = {
   engine: "engine",
   files: "cylinder",
   little: "cylinder",
-  signatures: "shield",
   panel: "panel",
   pin: "bulb",
   radio: "antenna",
@@ -243,6 +241,8 @@ export interface Box {
 interface Row {
   top: number;
   bottom: number;
+  /** The height at which a route turns above the row. */
+  turn: number;
   /** The free vertical lanes between the blocks of the row. */
   lanes: number[];
 }
@@ -298,7 +298,9 @@ export function arrange(name: "wide" | "phone"): Drawing {
         lanes.push(x - gap / 2);
       }
       lanes[lanes.length - 1] = size.width - size.pad / 2;
-      rows.push({ top: y, bottom: y + height, lanes });
+      // Between two layers, the space inside the lower layer has its label.
+      const turn = number > 0 ? y - space / 2 : start - size.between / 2;
+      rows.push({ top: y, bottom: y + height, turn, lanes });
       y += height + space;
     }
     y += size.pad - space;
@@ -315,6 +317,23 @@ export function arrange(name: "wide" | "phone"): Drawing {
   };
 }
 
+/** The approximate width of a name in Montserrat 500, from measured names. */
+export function textWidth(text: string, size: number) {
+  const em = (letter: string) =>
+    /[ijlI ]/.test(letter)
+      ? 0.28
+      : /[frt1-]/.test(letter)
+        ? 0.4
+        : /[wM]/.test(letter)
+          ? 0.93
+          : /[mW]/.test(letter)
+            ? 1.08
+            : /[A-Z]/.test(letter)
+              ? 0.74
+              : 0.62;
+  return [...text].reduce((sum, letter) => sum + em(letter), 0) * size;
+}
+
 type Point = [x: number, y: number];
 
 /**
@@ -325,16 +344,12 @@ type Point = [x: number, y: number];
 export function route({ blocks, rows }: Drawing, from: BlockId, to: BlockId) {
   const [a, b] = [blocks[from], blocks[to]];
   const [ax, bx] = [a.x + a.width / 2, b.x + b.width / 2];
-  const middle = (upper: number) =>
-    upper < 0
-      ? rows[0].top - 4
-      : (rows[upper].bottom + rows[upper + 1].top) / 2;
-  // The name of a pad is below it, so a route must not go behind it.
+  // The name of a pad is below its circle. The route goes behind the name.
   const edge = (box: Box, top: boolean) =>
-    top ? box.y + 12 : box.y + box.height - (box.shape === "pad" ? 0 : 10);
+    box.y + (top || box.shape === "pad" ? 12 : box.height - 10);
 
   if (a.row === b.row) {
-    const turn = middle(a.row - 1);
+    const { turn } = rows[a.row];
     return path([
       [ax, edge(a, true)],
       [ax, turn],
@@ -347,7 +362,7 @@ export function route({ blocks, rows }: Drawing, from: BlockId, to: BlockId) {
   let x = ax;
   for (let row = a.row; row !== b.row; row += down ? 1 : -1) {
     const next = row + (down ? 1 : -1);
-    const turn = middle(Math.min(row, next));
+    const { turn } = rows[Math.max(row, next)];
     const target = next === b.row ? bx : lane(rows[next].lanes, x, bx);
     points.push([x, turn], [target, turn]);
     x = target;

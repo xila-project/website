@@ -7,6 +7,7 @@ import {
   BLOCKS,
   LAYERS,
   route,
+  textWidth,
 } from "../src/scripts/system-layout.ts";
 import { locate, stepCount } from "../src/scripts/system-state.ts";
 
@@ -34,12 +35,12 @@ for (const name of ["wide", "phone"]) {
         ),
         `${id} is outside its layer`,
       );
-      // Montserrat 500 needs about 0.58 em for each character. The name of a
-      // pad is smaller, and most other forms have an icon beside the name.
+      // The name of a pad is smaller. A plate has an icon beside the name, and
+      // the first application has an icon and a version.
       const pad = shape === "pad";
       const size = name === "wide" ? (pad ? 10.5 : 13) : pad ? 9.5 : 11.5;
-      const icon = shape === "plate" ? 23 : 0;
-      const needed = BLOCKS[id].title.length * size * 0.58 + icon;
+      const beside = shape === "plate" ? 23 : id === "guest" ? 52 : 0;
+      const needed = textWidth(BLOCKS[id].title, size) + beside;
       assert.ok(needed <= width, `${id} is too small for its title`);
     }
   });
@@ -92,7 +93,16 @@ test("a route goes between the blocks of the rows on its way", () => {
           .map((part) => part.split(" ").map(Number).slice(-2));
         points.slice(1).forEach(([x, y], index) => {
           const [before, start] = points[index];
-          if (Math.abs(x - before) > 0.2) return;
+          if (Math.abs(x - before) > 0.2) {
+            const label = drawing.layers.find(
+              (layer) => y > layer.y && y < layer.y + 17 && name === "phone",
+            );
+            assert.ok(
+              !label || Math.abs(y - start) > 0.2,
+              `${from} to ${block} crosses ${label?.label}`,
+            );
+            return;
+          }
           const [top, bottom] = [Math.min(start, y), Math.max(start, y)];
           const hit = blocks.find(
             ([id, box]) =>

@@ -48,12 +48,13 @@ export const ACTS: Act[] = [
         text: "The task manager starts. The time, the log and the users follow.",
       },
       {
-        block: "files",
+        block: "storage",
         from: "flash",
-        signal: "mount /",
-        starts: ["storage", "little"],
+        signal: "blocks",
         text: "LittleFS becomes the root file system.",
       },
+      { block: "little", from: "storage", signal: "blocks" },
+      { block: "files", from: "little", signal: "mount /" },
       {
         block: "gpio",
         from: "files",
