@@ -44,7 +44,7 @@ The <Api path="executable::ExecutableContext" /> struct carries the system manag
 
 ### Standard streams
 
-The <Api path="executable::Standard" /> struct holds three VFS file descriptors, `standard_in`, `standard_out`, and `standard_error`, and a static reference to the `ExecutableContext`. Helpers include `read_line` for reading standard input, `split` for extracting individual streams, and `duplicate` for cloning descriptors across tasks.
+The <Api path="executable::Standard" /> struct holds three VFS file descriptors, `standard_in`, `standard_out`, and `standard_error`, and a static reference to the `ExecutableContext`. The `input`, `out`, and `error` methods borrow one stream. `split` extracts the three streams, `duplicate` clones the descriptors for another task, and `close` closes them.
 
 ### Launching an executable
 
@@ -95,7 +95,7 @@ The caller passes an execution context, target path, arguments, standard streams
 
 ## Limits
 
-- `Standard::read_line` operates on single-byte reads with a 10 ms sleep between polls when no input is available.
+- `Standard` has no function that reads a line. A program reads from `standard_in` and must stop when a read returns zero bytes, which is the end of the input.
 - `ExecutableWrapper` returns `io_error::Kind::Unsupported` for raw data read and write calls; it only responds to `GET_MAIN_FUNCTION` control commands.
 - The `building` feature (which compiles guest Wasm crates via Cargo) requires the host standard library and is intended for build tooling and host integration tests.
 
