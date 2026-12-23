@@ -1,13 +1,13 @@
 ---
 title: "Activity"
 docType: explanation
-description: "System activity dashboard, its metrics, bounded demonstration workload and provider limitations."
+description: "System activity dashboard, its metrics, processor load, task control and limitations."
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
-The Activity executable (<CodeReference repo="applications" path="executables/activity"><code>activity</code> crate</CodeReference>) is a system monitoring dashboard for Xila. It samples metrics at a configurable interval. It reports uptime, the number of active tasks, and global allocator usage. It also includes an optional bounded workload that demonstrates resource consumption under load.
+The Activity executable (<CodeReference repo="applications" path="executables/activity"><code>activity</code> crate</CodeReference>) is a system monitoring dashboard for Xila. It samples metrics at a configurable interval. It reports uptime, the number of active tasks, global allocator usage, the processor load of each executor and the five busiest tasks.
 
 ## Context
 
@@ -15,10 +15,9 @@ Resource monitoring on embedded systems trades observability against CPU and hea
 
 Activity solves this problem as a standalone graphical executable:
 
-- It runs in the native runtime (<CodeReference repo="platforms" path="examples/native/src/main.rs" />) and in the browser runtime (<CodeReference repo="platforms" path="examples/wasm/src/main.rs" />). Both mount it at `/applications/executables/activity`.
+- It runs in the native runtime (<CodeReference repo="platforms" path="examples/native/src/main.rs" />) and in the browser runtime (<CodeReference repo="platforms" path="examples/wasm/src/main.rs" />). Both mount it at `/applications/executables/activity`. The WT32-SC01 and the WT32-SC01 Plus also include it.
 - It samples metrics asynchronously from core subsystems outside the graphics lock.
 - It uses bounded allocations and keeps a fixed number of samples for chart rendering.
-- It provides a transient test workload that expires automatically. The workload does not spawn detached threads or tasks.
 
 ## How it works
 
@@ -46,7 +45,7 @@ model -> view: Format and scale
 
 </div>
 
-The application runs a continuous asynchronous event loop. Each iteration checks for pending user interface events. Each iteration also evaluates the status of any active test workload. The application also collects fresh metrics when the configured sample interval expires:
+The application runs a continuous asynchronous event loop. Each iteration checks for pending user interface events. The application also collects fresh metrics when the configured sample interval expires:
 
 1. **Task count**: Queries <Api path="task::Manager" /> via `get_task_count()`. This gives the number of currently scheduled tasks.
 2. **Memory allocation**: Reads heap utilization from <Api path="memory" /> via `global_manager().get_used()` and `get_total_size()`. If the capacity is zero or smaller than the used bytes, the application marks the capacity as unavailable.
@@ -71,24 +70,18 @@ A segmented button control lets the user choose the sampling rate. The choices a
 /applications/executables/activity --interval-ms 500
 ```
 
-### Bounded demonstration workload
+### Stop a task
 
-Activity includes a demonstration workload for observing memory and CPU activity. When the user toggles it on:
-
-- It allocates an exact 4,096-byte scratch buffer.
-- The asynchronous loop processes at most one 512-byte slice every 25 milliseconds.
-- Missed ticks are discarded instead of queued. This avoids CPU saturation.
-- The workload expires after 10 seconds and frees its scratch buffer. It leaves no background tasks and no persistent executor allocations.
+**Next task** selects a task and **Stop** asks it to stop. In the current release, Activity, File manager, Settings and Terminal do not react to this request.
 
 ## Design choices and trade-offs
 
 - **Asynchronous polling over push telemetry**: Polling at a user-controlled interval avoids event subscriptions and notification buffers inside the kernel task and memory managers.
 - **Scaled integer chart points**: Dividing sample byte counts by 16 lets large memory sizes fit into standard integer coordinates. This avoids floating-point math on platforms without a hardware floating-point unit.
-- **Inline workload execution**: The test workload runs directly in the application's cooperative tick loop instead of launching separate kernel tasks. Stopping the workload therefore halts it immediately.
 
 ## Limits
 
-- **Global metrics only**: The dashboard shows total task counts and aggregate heap metrics. It does not show per-task CPU utilization or per-task memory breakdowns.
+- **Five busiest tasks only**: The dashboard shows the processor time of the five busiest tasks. It does not show the memory of each task.
 - **Fixed historical depth**: The history chart retains exactly 60 samples. Older samples are dropped as new ones arrive.
 - **Unavailable memory capacity**: When the allocator reports a capacity of zero or less than the used bytes, the capacity is unavailable. Activity then shows only the used bytes, hides the capacity bar, and marks the capacity as unavailable.
 

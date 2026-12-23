@@ -192,14 +192,26 @@ const NO_HTTPS = row(
   platforms(FIRMWARE, "L823-L847"),
   platforms("firmware/espressif/build.rs"),
 );
+/**
+ * Images of this release that scan for networks and cannot join one:
+ * `wifi connect` needs root, and they mount no shell that `sudo` can start
+ * (xila-project/platforms#636, corrected by platforms#646).
+ */
+export const WIFI_SCAN_ONLY = ["esp32-s3-generic", "esp32-c3-generic"];
+
 const wifiCommand = row(
   "`wifi` shell command",
-  "Scans for access points and joins the network that you name. The profile is then saved.",
+  "Scans for access points. Only root can join a network, and this image has no root shell. So you cannot join a network with this image.",
   applications(
     "executables/shell/command_line/src/commands/mod.rs",
     "L344-L348",
   ),
   platforms(`${WIFI}/controller.rs`, "L591-L605"),
+  applications(
+    "executables/shell/command_line/src/commands/wifi.rs",
+    "L220-L245",
+  ),
+  platforms("firmware/espressif/src/applications.rs", "L42-L50"),
 );
 
 const uart = (board: string, pins: string, line: string) =>
@@ -408,7 +420,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         ),
         row(
           "Weather application: `geocoding-api.open-meteo.com` and `api.open-meteo.com`, HTTPS",
-          "When you press Refresh or confirm a city.",
+          "When you press Refresh.",
           applications("executables/weather/src/api.rs", "L8-L25"),
           applications("executables/weather/src/interface.rs", "L540-L565"),
         ),

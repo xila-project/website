@@ -5,7 +5,7 @@
  */
 
 import { findBoard, listBoards } from "../../scripts/board-targets.mjs";
-import { BOARD_EXPOSURE } from "./network-exposure.ts";
+import { BOARD_EXPOSURE, WIFI_SCAN_ONLY } from "./network-exposure.ts";
 
 export interface TestedBoard {
   name: string;
@@ -393,7 +393,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "520 KiB SRAM",
     console: "USB console",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Wi-Fi", issue: 456 }],
+    comingSoon: [{ name: "Wi-Fi", issue: 460 }],
   },
   "stm32f746g-discovery": {
     status: "Renode emulator",
@@ -461,7 +461,8 @@ export function boardFeatureNames(identifier: string): string[] {
         ? "WebAssembly applications"
         : "WebAssembly engine"),
     features.packageInstaller && packages && "Offline package install",
-    features.wifi && "Wi-Fi",
+    features.wifi &&
+      (WIFI_SCAN_ONLY.includes(identifier) ? "Wi-Fi scan" : "Wi-Fi"),
     features.neuralNetwork && "Neural network device",
     features.audio && "Audio playback",
     ...extras.filter((name) => name !== shell),
