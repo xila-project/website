@@ -55,7 +55,7 @@ Up and Down recall commands from the current session. History holds eight comman
 
 The shell redraws the edited line with relative cursor movement (carriage return, `CSI n A`, `CSI J`, `CSI n C`) computed from the prompt width, the line width and an assumed 80-column terminal, so a line that wraps past the bottom row still redraws correctly once the screen scrolls. No device control reports the terminal size yet, so 80 columns is assumed.
 
-Display width is measured per character: East Asian Wide and Fullwidth characters take two columns and combining marks take none. The widths come from a small built-in table that covers the common CJK ideograph and radical ranges, Hiragana, Katakana, Bopomofo, Hangul, the Yi script, CJK compatibility ideographs and forms, fullwidth forms and signs, the East Asian Wide subranges of the emoji blocks, and the combining diacritical marks. Text presentation emoji (for example U+1F321) are Neutral and take one column. Rarer wide or combining characters, for example from the miscellaneous symbols, Tangut, Khitan or extended Kana blocks, or other combining blocks such as Devanagari or Hebrew marks, count as one column.
+Display width is measured per character: East Asian Wide and Fullwidth characters take two columns and combining marks take none. The widths come from a small built-in table that covers the common CJK ideograph and radical ranges, Hiragana, Katakana, Bopomofo, Hangul, the Yi script, CJK compatibility ideographs and forms, fullwidth forms and signs, the East Asian Wide subranges of the emoji blocks, and the combining diacritical marks. Text presentation emoji (for example U+1F321) are Neutral and take one column. Rare wide or combining characters count as one column.
 
 ## Tab completion
 

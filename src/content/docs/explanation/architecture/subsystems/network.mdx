@@ -12,7 +12,7 @@ The network subsystem coordinates TCP/IP networking across physical and virtual 
 
 ## Context
 
-Embedded systems need an efficient, deterministic networking stack that operates without standard library socket primitives. The <Api path="network" /> integrates <DocsRsReference crate="smoltcp" /> to provide IPv4 and IPv6 networking, DHCP, TCP, UDP, and ICMP support in `no_std` environments.
+The <Api path="network" /> integrates <DocsRsReference crate="smoltcp" /> to provide IPv4 and IPv6 networking, DHCP, TCP, UDP, and ICMP support in `no_std` environments.
 
 Network interfaces appear as device files in the VFS. Applications configure addresses and routes through typed control commands. Socket abstractions provide asynchronous network I/O.
 
