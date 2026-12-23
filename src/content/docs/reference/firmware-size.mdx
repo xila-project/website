@@ -7,17 +7,17 @@ description: "Compare linked firmware images, application partitions and interna
 import FirmwareMeasurements from "@/components/FirmwareMeasurements.astro";
 import measurements from "@/data/firmware-measurements.json";
 
-## Measured builds
+The smallest tested board, the Arduino Nano 33 BLE, has 256 KiB of RAM. It runs a serial console and a shell. The two WT32 boards also have external RAM: 8 MiB on the WT32-SC01 (4 MiB available) and 2 MiB on the WT32-SC01 Plus. No measurement gives the minimum for a touch panel.
 
-All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration (CI) run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. Each row links to the board manifest and the CI job that produced the size report. The reports measure linked images. The build features differ across boards.
+## Measured builds
 
 All sizes are in bytes. Partition is the flash capacity available to the application firmware. RAM region is the internal RAM region that the report uses. Static RAM counts initialized data, zero-initialized data and code that the report classifies as data RAM. Subtract **Heap in static RAM** from **Static RAM** to compare static use without the primary heap reservation.
 
-The primary heap on Espressif targets is a static reservation. It excludes reclaimed SRAM and external RAM. On the Nano 33 BLE and the Pico 2 W, the heap fills the gap between static data and the 32 KiB main stack at the top of RAM. On the STM32F746G-DISCO, the 32 KiB main stack is at the bottom of SRAM and the heap fills the RAM above static data. The table marks those heap sizes as estimates because the reports omit linker padding and other small reservations.
-
-Scroll the table horizontally to see all columns.
-
 <FirmwareMeasurements />
+
+All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration (CI) run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. The reports measure linked images. The build features differ across boards.
+
+The primary heap on Espressif targets is a static reservation. It excludes reclaimed SRAM and external RAM. On the Nano 33 BLE and the Pico 2 W, the heap fills the gap between static data and the 32 KiB main stack at the top of RAM. On the STM32F746G-DISCO, the 32 KiB main stack is at the bottom of SRAM and the heap fills the RAM above static data. The table marks those heap sizes as estimates because the reports omit linker padding and other small reservations.
 
 The <a href={`https://github.com/xila-project/platforms/blob/${measurements.revision}/tools/ci/size_budgets.toml`}>Platforms size budgets</a> give the CI limits and record earlier measurements. The <a href={`https://github.com/xila-project/platforms/blob/${measurements.revision}/tools/ci/size_report.py`}>size reporter</a> defines how it counts sections.
 
@@ -25,4 +25,4 @@ The <a href={`https://github.com/xila-project/platforms/blob/${measurements.revi
 
 Peak heap use and peak internal RAM and PSRAM with two guests active have no published board measurements. [Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks those measurements and the longest observed interrupt-to-task delay with display and storage load.
 
-See [Guest memory limits](/reference/wasm-runtime/#guest-memory-limits) for the memory that one guest can reserve. See [Supported hardware](/reference/supported-hardware/) for board capabilities and hardware test results.
+See [Guest memory limits](/reference/wasm-runtime/#guest-memory-limits) for the memory that one guest can reserve.
