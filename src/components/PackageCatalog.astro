@@ -1388,9 +1388,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
     padding-top: 1.5rem;
   }
 
-  :global(main:has([data-package-catalog]) .page-title h1) {
+  :global(main:has([data-package-catalog]) .page-title .page-title-header h1) {
     font-size: var(--xila-text-section);
     letter-spacing: var(--xila-tracking-display);
+  }
+
+  /* The width and the left edge of the other wide pages. */
+  :global(.main-pane:has([data-package-catalog])) {
+    padding-inline: 0;
+  }
+  :global(main:has([data-package-catalog]) .content-panel) {
+    padding-inline: 0;
+  }
+  :global(main:has([data-package-catalog]) .sl-container) {
+    width: min(100% - 2 * clamp(16px, 5.55vw, 80px), 80rem);
+    max-width: none;
+    margin-inline: auto;
   }
 
   .package-catalog {
@@ -1661,6 +1674,13 @@ const buildDate = new Date().toISOString().slice(0, 10);
     .catalog-loading,
     .catalog-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .catalog-loading,
+    .catalog-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
