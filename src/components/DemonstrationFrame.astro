@@ -78,6 +78,7 @@ const initial = DEMONSTRATION_LOCALES.find(
       <Icon name="external" size="1rem" />
     </a>
   </div>
+  <p class="notice" role="status" data-unreachable></p>
   <div class="stage">
     <div class="bezel">
       <iframe class="frame" title="Xila browser demonstration" data-frame
@@ -110,6 +111,27 @@ const initial = DEMONSTRATION_LOCALES.find(
   const hint = document.querySelector<HTMLElement>("[data-leave-hint]")!;
   const leave = document.querySelector<HTMLAnchorElement>("[data-leave-link]")!;
 
+  const unreachable = document.querySelector<HTMLElement>(
+    "[data-unreachable]",
+  )!;
+
+  // A frame from another origin fires `load` for the demonstration and for the
+  // error page of the browser alike, and its resource timing does not tell
+  // them apart. A request without a body does: it fails only when no answer
+  // arrives. An answer that is a block page of a proxy is not detected.
+  function checkHost(address: string) {
+    fetch(address, { method: "HEAD", mode: "no-cors", credentials: "omit" })
+      .then(() => "")
+      .catch(
+        () =>
+          "This page cannot reach platforms.xila.dev, which serves the demonstration. Check your connection, then reload the page.",
+      )
+      .then((message) => {
+        // The answer for a previous language can arrive last.
+        if (fullScreen.href === address) unreachable.textContent = message;
+      });
+  }
+
   // Load only the demonstration in the requested locale.
   function show(code: string): boolean {
     const option = [...select.options].find(({ value }) => value === code);
@@ -117,7 +139,13 @@ const initial = DEMONSTRATION_LOCALES.find(
     select.value = code;
     const address = option.dataset.href!;
     fullScreen.href = address;
-    frame.src = address;
+    // A new `src` adds a history entry. Back would then change the frame only,
+    // and not the menu or the address of this page. Replace the address of a
+    // frame that already shows the demonstration.
+    if (frame.hasAttribute("src"))
+      frame.contentWindow!.location.replace(address);
+    else frame.src = address;
+    checkHost(address);
     return true;
   }
 
@@ -346,6 +374,12 @@ const initial = DEMONSTRATION_LOCALES.find(
 
   .notice {
     margin: 1rem;
+  }
+
+  /* The status region stays in the page: a screen reader does not reliably
+     announce a region that appears. It takes no room while it is empty. */
+  .notice:empty {
+    margin: 0;
   }
 
   /* Visible only while it has keyboard focus. */

@@ -8,6 +8,7 @@ import {
   xilaApiSitemap,
 } from "./scripts/api-sitemap.mjs";
 import { getPagefindOptions, xilaSearch } from "./scripts/search-index.mjs";
+import { xilaThemeTextSize } from "./scripts/theme-text-size.mjs";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightThemeBlack from "starlight-theme-black";
@@ -91,6 +92,7 @@ export default defineConfig({
             showMarkdownActions: { agents: { v0: false, scira: false } },
           },
         }),
+        xilaThemeTextSize(),
       ],
       customCss: [
         "./src/styles/xila.css",

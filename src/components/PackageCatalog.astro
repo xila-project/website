@@ -1,5 +1,6 @@
 ---
 import { Icon } from "@astrojs/starlight/components";
+import { DEFAULT_REGISTRY_URL } from "../../scripts/package-registry.mjs";
 import { registryCardFacts } from "../data/registry-summary";
 
 // The list reads the catalog summary in the browser (decision record 0014).
@@ -79,6 +80,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
         ></span
       >
     </p>
+
+    <noscript>
+      <p>
+        This list needs JavaScript.{" "}
+        <a href={`${DEFAULT_REGISTRY_URL}/catalog.json`}
+          >Open the registry catalog</a
+        >.
+      </p>
+    </noscript>
 
     <div class="catalog-loading" data-loading-state>
       {
@@ -1413,6 +1423,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
 </script>
 
 <style>
+  /* Without a script, no package arrives and the search filters nothing. */
+  :global(:root:not([data-xila-script]))
+    :is(.catalog-controls, .catalog-status-bar, .catalog-loading) {
+    display: none;
+  }
+
   /*
      * The catalog in the "Signal paths" look (decision record 0023): white and
      * paper surfaces, hairlines, Geist Mono for measured values, and the
