@@ -278,7 +278,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="seed-the-storage-wt32-sc01">Seed the storage</h3>
 
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
@@ -357,7 +357,7 @@ The firmware builds from the Platforms repository root.
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The update or an erase removed the stored files                                                                                             | Restore the files from a backup or write a storage image.                                                                                                       |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
-    | The application menu is empty                                                            | The storage has no shortcuts                                                                               | Write the seeded storage image, as in the section "Seed the storage".                                                                                             |
+    | The desktop is empty                                                                     | The storage has no shortcuts                                                                               | Write the seeded storage image, as in the section "Seed the storage".                                                                                             |
 
   </TabItem>
   <TabItem label="WT32-SC01 Plus">
@@ -482,7 +482,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="seed-the-storage-wt32-sc01-plus">Seed the storage</h3>
 
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the application menu is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
@@ -556,7 +556,7 @@ The firmware builds from the Platforms repository root.
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The update or an erase removed the stored files                                                         | Restore the files from a backup or write a storage image.                                                                                                       |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
-    | The application menu is empty                                                            | The storage has no shortcuts                                                                               | Write the seeded storage image, as in the section "Seed the storage".                                                                                             |
+    | The desktop is empty                                                                     | The storage has no shortcuts                                                                               | Write the seeded storage image, as in the section "Seed the storage".                                                                                             |
 
   </TabItem>
 </Tabs>
@@ -648,12 +648,12 @@ On a board with a screen:
   </TabItem>
   <TabItem label="WT32-SC01">
 
-    Log in on the screen with the same account. The graphical shell opens. With a seeded storage image, the application drawer lists the applications.
+    Log in on the screen with the same account. The graphical shell opens. With a seeded storage image, the desktop shows the applications.
 
   </TabItem>
   <TabItem label="WT32-SC01 Plus">
 
-    Log in on the screen with the same account. The graphical shell opens. With a seeded storage image, the application drawer lists the applications.
+    Log in on the screen with the same account. The graphical shell opens. With a seeded storage image, the desktop shows the applications.
 
   </TabItem>
 </Tabs>

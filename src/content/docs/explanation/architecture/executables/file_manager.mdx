@@ -18,7 +18,7 @@ File manager fills this role:
 - It provides an interactive graphical interface backed directly by the VFS.
 - It displays files, directories, character devices, and block devices and marks each type visually.
 - It supports parent directory traversal, a home directory shortcut, and direct path entry.
-- Platforms seeds a launcher shortcut for it, so the graphical desktop shows it in the application drawer.
+- Platforms seeds a launcher shortcut for it, so the graphical desktop shows it on the desktop.
 
 ## How it works
 
@@ -82,7 +82,7 @@ When navigating to a new path:
 
 ### Desktop integration
 
-File manager does not create its own shortcut file at runtime. Platforms seeds the launcher shortcut at `/configuration/shared/applications/shortcuts/file_manager.json` (<CodeReference repo="platforms" path="tools/fs_image/shortcuts/file_manager.json" />). The graphical shell then shows it in the application drawer.
+File manager does not create its own shortcut file at runtime. Platforms seeds the launcher shortcut at `/configuration/shared/applications/shortcuts/file_manager.json` (<CodeReference repo="platforms" path="tools/fs_image/shortcuts/file_manager.json" />). The graphical shell then shows it on the desktop.
 
 ## Design choices and trade-offs
 
@@ -92,8 +92,8 @@ File manager does not create its own shortcut file at runtime. Platforms seeds t
 
 ## Limits
 
-- **Read-only navigation**: File manager only browses and inspects directories. It does not currently create, rename, move, or delete files or directories from the user interface.
-- **No file opening or execution**: Clicking a regular file does not open it in a viewer application and does not run it. File launching is handled through the shell or the launcher drawer.
+- **File actions**: With the `file-actions` feature, press and hold a row to rename, delete, copy or move an item. There is no progress indication and no cancellation. File manager cannot create a file.
+- **No file opening or execution**: Clicking a regular file does not open it in a viewer application and does not run it. File launching is handled through the shell or the desktop.
 
 ## API reference
 
