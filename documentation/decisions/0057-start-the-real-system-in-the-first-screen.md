@@ -1,0 +1,42 @@
+# 0057. Start the real system in the first screen and give each argument a figure
+
+- Status: Proposed. Changes the home page parts of 0025, 0028, 0049, 0050 and 0055.
+- Date: 2026-12-23
+- Source: Recorded (https://github.com/xila-project/website/issues/374)
+- Crates: none
+- Review trigger: a recorded package update on a board, a stable release, or a photograph of a tested board
+
+## Context
+
+The strongest arguments of Xila were in long paragraphs. The first screen had six links next to small captures. Each section repeated its limits, so a reader saw more limits than functions. A white header was above a dark first screen.
+
+A review also found that the first phone screen did not name the licence or the language, and that the Datasheet switch used room there.
+
+## Decision
+
+The home page has one argument in each section, and each argument has a figure.
+
+1. **First screen.** The heading names the category. The first action starts the browser version in the drawn panel, and a line joins the action to the panel. The second action opens the integration page.
+
+These rules apply:
+
+- **Start on demand.** The page loads no part of the demonstration before the click. The note gives the size of the download and says that it includes the disk image. The build measures this size on the server, because it changes with each deployment.
+- **Size of the panel.** The browser version draws one pixel for each CSS pixel, so each scale makes it blurred. The panel has 720 by 480, 600 by 400 or 480 by 320 pixels, and nothing scales it. There is one capture for each size, so the picture and the running system have the same pixels. When the panel is narrower than 480 pixels, in Datasheet mode and without the script, the action opens the demonstration page.
+- **State.** The page cannot see what the system in the frame does. The text below the panel is true before, during and after the start. The system does not continue to run when Datasheet mode hides the panel.
+- **Keyboard.** The system takes the focus after it starts, but only when the reader did not go to another part of the page. A link after the frame leads out of it, because Xila uses the Escape key.
+- **Numbers.** Sizes, counts and test results come from the registry, the measured build and the hardware data. When the build cannot read the registry, the page shows no number.
+- **Header.** On this page, the header takes the ground of the section below it. Its "Try Xila" menu has an outline, because the first screen has the main action.
+- **Datasheet switch.** It is below the first screen at all widths, not in the header. Datasheet mode hides the jokes, the captures and the drawings.
+- **Page weight.** `index.mdx` imports the sections, not `Hero.astro`. All documentation pages load the styles of `Hero.astro`, so the home page made each of them heavier. `MarkdownContent.astro` puts the sections outside the documentation styles.
+- **Movement.** The panel turns on one time, and the map plays its sequences. No other part moves without the reader. With reduced motion, all parts are still.
+
+## Impact on the design priorities
+
+- RAM, flash memory, CPU time, security and stability: no effect on devices.
+- Maintainability: the page has one component for each section. The build makes requests to `platforms.xila.dev` for the download size. A failure gives a warning and removes the number.
+
+## Alternatives that were rejected
+
+- Start the system when the page opens: rejected. It downloads more than 2 MiB before the reader asks for it.
+- Type the download size in the text: rejected. The first estimate did not include the disk image and was too small.
+- Put the home page in the Markdown content: rejected. The documentation styles change the text sizes there.

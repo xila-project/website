@@ -9,9 +9,7 @@
 /*
  * The home page sections use the whole width of the page: the main pane and
  * the content panel of the splash template lose their width limit and their
- * side padding. The
- * Markdown content that follows the sections keeps the width of the splash
- * template.
+ * side padding.
  */
 .main-pane:has(.home-hero),
 main:has(.home-hero) .content-panel {
@@ -22,6 +20,25 @@ main:has(.home-hero) .sl-container {
   max-width: none;
 }
 
+/* The grounds of the home page reach both edges of a very wide window. */
+.main-frame:has(.home-hero.home-ink) {
+  max-width: none;
+}
+
+/* The dark footer continues the ground of the last section and ends the page. */
+main:has(.home-hero.home-ink) {
+  padding-bottom: 0;
+
+  .xila-closing.home-section {
+    padding-top: 32px;
+  }
+
+  :root:not([data-datasheet="on"]) & .xila-closing > .home-wrap {
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+}
+
 main:has(.home-hero) .sl-container > :not(.home-section) {
   max-width: 67.5rem;
   margin-inline: auto;
@@ -30,8 +47,8 @@ main:has(.home-hero) .sl-container > :not(.home-section) {
 
 /*
  * The sections touch each other: Starlight puts a margin between the
- * children of the container. The home page has no Markdown content and no
- * edit link, so their empty elements are hidden.
+ * children of the container. The page has no Markdown content and no edit link,
+ * so their empty elements are hidden.
  */
 main:has(.home-hero) .sl-container > .home-section {
   margin-top: 0;
@@ -54,13 +71,12 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 .home-section {
   background: var(--background);
   color: var(--foreground);
+  scroll-margin-top: 4rem;
 }
 
-.home-section-layout {
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
-  padding-block: clamp(74px, 7.2vw, 104px) clamp(50px, 4.4vw, 64px);
+/* Why Xila has its own spaces. */
+:where(main:has(.home-hero.home-ink)) .home-section {
+  padding-block: clamp(38px, 5.6vw, 88px);
 }
 
 .home-section h2 {
@@ -95,6 +111,24 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   margin-top: 18px;
 }
 
+/* The head of a section: the heading on the left, the lead on the right. */
+.home-head {
+  display: grid;
+  gap: 20px clamp(32px, 6vw, 96px);
+  align-items: first baseline;
+}
+
+.home-head > :last-child {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.6;
+}
+
+@media (min-width: 64rem) {
+  .home-head {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
 /* A heading on the left and a link on the right. */
 .home-spread {
   display: flex;
@@ -120,7 +154,11 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 }
 
 /* A dark section in both colour themes. Datasheet mode keeps the page colours. */
-:root:not([data-datasheet="on"]) .home-ink {
+:root:not([data-datasheet="on"]) .home-ink,
+:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+    .home-hero.home-ink
+  )
+  header.header {
   --background: #151617;
   --foreground: #f7f7f5;
   --muted: #252628;
@@ -131,8 +169,52 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   color-scheme: dark;
 }
 
-:root[data-theme="dark"]:not([data-datasheet="on"]) .home-ink {
+:root[data-theme="dark"]:not([data-datasheet="on"]) .home-ink,
+:root[data-theme="dark"]:not(
+    [data-datasheet="on"],
+    [data-header-ground="page"]
+  ):has(.home-hero.home-ink)
+  header.header {
   --background: #08090a;
+}
+
+/*
+ * The header of the home page is part of the dark first screen, then it takes
+ * the ground of the section below it (src/scripts/header-ground.ts).
+ */
+:root:has(.home-hero.home-ink) header.header {
+  border-color: transparent;
+  background: var(--background);
+  color: var(--foreground);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+    .home-hero.home-ink
+  )
+  header.header
+  .site-title
+  img {
+  /* Starlight shows the logo of the theme. The dark ground needs the white one. */
+  display: none;
+}
+
+:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+    .home-hero.home-ink
+  )
+  header.header
+  .site-title
+  img:first-of-type {
+  display: block;
+}
+
+/* The first screen has the main action, so the menu of the header is quiet. */
+:root:has(.home-hero.home-ink) header.header .try summary {
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 /* A section on the paper colour. Datasheet mode keeps the page colour. */
@@ -141,18 +223,15 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 }
 
 /* Datasheet mode: smaller spaces and headings without the display tracking. */
-:root[data-datasheet="on"] .home-section-layout {
-  padding-block: 48px;
+:where(:root[data-datasheet="on"] main:has(.home-hero.home-ink)) .home-section {
+  padding-block: 38px;
+  border-bottom: 1px solid var(--border);
 }
 
 :root[data-datasheet="on"] .home-section h2 {
   max-width: none;
   font-size: min(clamp(1.5rem, 3vw, 2.125rem), 11vw);
   letter-spacing: -0.035em;
-}
-
-:root[data-datasheet="on"] .home-section .home-technical:not(h2 *) {
-  max-width: none;
 }
 
 /* The status of a part that is not ready, as in the schematic. */
@@ -162,24 +241,6 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   border-radius: var(--xila-radius-small);
   color: var(--muted-foreground);
   font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-}
-
-/* A label above a heading: Geist Mono with a square of the signal colour. */
-.home-kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 0 1.5rem;
-  color: var(--muted-foreground);
-  font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
-}
-
-.home-kicker::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--xila-signal);
 }
 
 /* Actions: a solid ink button, an outlined button and a text link. */
@@ -261,19 +322,11 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 }
 
 /*
- * The two modes of the copy (decision record 0028). `home-pitch` holds the
- * jokes and the artwork, `home-technical` its replacement in Datasheet mode.
+ * `home-pitch` holds the jokes and the artwork. Datasheet mode hides them
+ * (decision record 0028).
  */
-.home-technical {
-  display: none;
-}
-
 :root[data-datasheet="on"] .home-pitch {
   display: none;
-}
-
-:root[data-datasheet="on"] .home-technical {
-  display: revert;
 }
 
 /* A control that needs the page script stays hidden without it. */

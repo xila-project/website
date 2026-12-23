@@ -1,6 +1,6 @@
 # 0055. Shorten the home page and state what stops an evaluation
 
-- Status: Proposed
+- Status: Proposed, with the home page items superseded by 0057
 - Date: 2026-12-23
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

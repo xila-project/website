@@ -1,6 +1,6 @@
 # 0049. Present the operating system on the home page
 
-- Status: Proposed, with the section order and detail changed by 0050. Supersedes 0034.
+- Status: Proposed, with the section order and detail changed by 0050 and 0057. Supersedes 0034.
 - Date: 2026-12-21
 - Source: Recorded (https://github.com/xila-project/website/issues/356)
 - Crates: none

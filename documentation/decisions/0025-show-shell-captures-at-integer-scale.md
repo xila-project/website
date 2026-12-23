@@ -1,6 +1,6 @@
 # 0025. Show captures of the shell at an integer scale
 
-- Status: Accepted
+- Status: Accepted, with an exception for the home page in 0057
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none

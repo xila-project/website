@@ -16,6 +16,8 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | File                  | Content                                                                         |
 | --------------------- | ------------------------------------------------------------------------------- |
 | `desk.webp`           | First page of the desk, twelve application shortcuts                            |
+| `desk-720x480.webp`   | Desk at 720 x 480 pixels, fourteen application shortcuts, for the home page     |
+| `desk-600x400.webp`   | Desk at 600 x 400 pixels, for the home page                                     |
 | `login.webp`          | Login card when no account exists yet                                           |
 | `calculator.webp`     | Calculator showing 262144                                                       |
 | `story-writer.webp`   | Story Writer after a story from the prompt "Once upon a time"                   |
@@ -34,6 +36,10 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `synth.webp`          | Synth with the keyboard after the browser audio was enabled                     |
 | `weather.webp`        | Weather with sample data for Paris                                              |
 
+- `desk-720x480.webp` and `desk-600x400.webp` have another source:
+  - Build: the [public demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms 7340a4b](https://github.com/xila-project/platforms/commit/7340a4ba35563f53d5634b376c6d12839c6df2f3). Its lock file selects [Core 8a19f85](https://github.com/xila-project/core/commit/8a19f8570bc37640c490409794ae1a9a77f41438) and [Applications 8f63995](https://github.com/xila-project/applications/commit/8f6399569645e81ad93fffd53dfb36a8da085185).
+  - Time: 22:02 UTC on 23 December 2026.
+  - Viewport: the size in the file name, with the side bar of the demonstration page hidden. The home page shows the system at these sizes, so the picture and the system have the same pixels.
 - The values on these screens (memory, time, token rate, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
 - `activity.webp`: the browser heap grows when an allocation needs more memory and does not shrink. The memory share is the share of the heap that the page has taken from the browser, not of a fixed heap as on a board. The processor load showed 0 % in all captures of Activity, also with Story Writer or Serpent open. The chart shows this value as a flat line.
 - `story-writer.webp`: the model chooses each token at random. The capture was selected from 200 generations, because it is a complete and grammatical story. Most stories stop in the middle of a sentence, when the context of the model is full.

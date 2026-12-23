@@ -24,14 +24,16 @@ const captures = fs
   .readdirSync(SCREENS)
   .filter((name) => name.endsWith(".webp"));
 
-test("every capture is a lossless WebP file of 480 x 320 pixels", () => {
+test("every capture is a lossless WebP file at its display size", () => {
   assert.ok(captures.length > 0);
   for (const name of captures) {
     const size = losslessWebpSize(fs.readFileSync(new URL(name, SCREENS)));
+    // Another size than the display of the board is in the name of the file.
+    const [, width, height] = name.match(/-(\d+)x(\d+)\.webp$/) ?? [, 480, 320];
     assert.deepEqual(
       size,
-      { width: 480, height: 320 },
-      `public/screens/${name} must be lossless WebP at 480 x 320 pixels.`,
+      { width: Number(width), height: Number(height) },
+      `public/screens/${name} must be lossless WebP at ${width} x ${height} pixels.`,
     );
   }
 });

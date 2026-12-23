@@ -28,7 +28,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0022   | Keep the recent assets of the previous deployment                           | Accepted                                                  | 2026-12-15 |
 | 0023   | Base the visual design on the "Signal paths" concept with one set of tokens | Accepted                                                  | 2026-12-15 |
 | 0024   | Restyle the header after the "Signal paths" concept                         | Accepted                                                  | 2026-12-15 |
-| 0025   | Show captures of the shell at an integer scale                              | Accepted                                                  | 2026-12-15 |
+| 0025   | Show captures of the shell at an integer scale                              | Accepted, with an exception for the home page in 0057     | 2026-12-15 |
 | 0026   | Build the home page from the approved "Signal paths" prototype              | Superseded by 0034                                        | 2026-12-15 |
 | 0027   | Play the boot animation of Xila on the home page                            | Superseded by 0034                                        | 2026-12-15 |
 | 0028   | Offer a Datasheet mode on the home page                                     | Home page examples superseded by 0034                     | 2026-12-15 |
@@ -51,11 +51,12 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0046   | Offer a generic board for each Espressif chip in the flasher                | Accepted                                                  | 2026-12-21 |
 | 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |
 | 0048   | Offer three get started paths on the documentation start page               | Proposed                                                  | 2026-12-21 |
-| 0049   | Present the operating system on the home page                               | Proposed, with the order changed by 0050                  | 2026-12-21 |
-| 0050   | Show applications first on the home page                                    | Accepted, with the neural network item superseded by 0055 | 2026-12-22 |
+| 0049   | Present the operating system on the home page                               | Proposed, with parts superseded by 0050 and 0057          | 2026-12-21 |
+| 0050   | Show applications first on the home page                                    | Accepted, with parts superseded by 0055 and 0057          | 2026-12-22 |
 | 0051   | Publish network exposure from one data file                                 | Proposed                                                  | 2026-12-22 |
 | 0052   | Put Connect a board before the port and the chip in the flasher             | Accepted                                                  | 2026-12-22 |
 | 0053   | Select the WT32-SC01 Plus first and state the limits of each image          | Proposed                                                  | 2026-12-22 |
 | 0054   | Show the demonstration as a 480 by 320 panel                                | Proposed                                                  | 2026-12-23 |
-| 0055   | Shorten the home page and state what stops an evaluation                    | Proposed                                                  | 2026-12-23 |
+| 0055   | Shorten the home page and state what stops an evaluation                    | Proposed, with the home page items superseded by 0057     | 2026-12-23 |
 | 0056   | Show the complete system as an animated map on the home page                | Proposed                                                  | 2026-12-23 |
+| 0057   | Start the real system in the first screen and give each argument a figure   | Proposed                                                  | 2026-12-23 |

@@ -1,6 +1,6 @@
 # 0028. Offer a Datasheet mode on the home page
 
-- Status: Home page examples superseded by 0034. Record 0044 changes the header width for the switch.
+- Status: Home page examples superseded by 0034. Record 0044 changes the header width for the switch. Record 0057 moves the switch below the first screen.
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none
