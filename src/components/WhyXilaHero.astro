@@ -116,7 +116,8 @@ const applications = [
 
   h1 {
     margin: 0;
-    font-size: var(--xila-text-display);
+    /* The screen width caps the size at a large browser font size. */
+    font-size: min(var(--xila-text-display), 14vw);
     line-height: 1.04;
     font-weight: 600;
     letter-spacing: -0.052em;

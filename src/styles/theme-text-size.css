@@ -6,13 +6,11 @@
  *
  * The rule must have the layer and the specificity of the theme rule, and must
  * load after it: scripts/theme-text-size.mjs does that. `:where()` adds no
- * specificity. It limits the rule to the pages with a sidebar, and leaves out
- * the link buttons: their own size in the theme loads before this file.
+ * specificity. It leaves out the link buttons: their own size in the theme
+ * loads before this file.
  */
 @layer black {
-  :where(html[data-has-sidebar])
-    .sl-markdown-content
-    *:where(:not(.sl-link-button)) {
+  .sl-markdown-content *:where(:not(.sl-link-button)) {
     @media (min-width: 40rem) {
       font-size: 0.9375rem;
     }

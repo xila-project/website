@@ -54,12 +54,12 @@
   --xila-radius-large: 8px; /* cards, panels, code */
 
   /* Display type: the home page, the header and section titles. */
-  --xila-text-display: clamp(38px, 3.24vw + 25.4px, 72px);
-  --xila-text-section: clamp(30px, 1.72vw + 23.3px, 48px);
-  --xila-text-title: 24px;
-  --xila-text-lead: 18px;
-  --xila-text-small: 14px;
-  --xila-text-label: 13px;
+  --xila-text-display: clamp(2.375rem, 3.24vw + 1.5875rem, 4.5rem);
+  --xila-text-section: clamp(1.875rem, 1.72vw + 1.45625rem, 3rem);
+  --xila-text-title: 1.5rem;
+  --xila-text-lead: 1.125rem;
+  --xila-text-small: 0.875rem;
+  --xila-text-label: 0.8125rem;
   --xila-tracking-display: -0.042em;
 
   /* Motion: short and calm. Every motion stops under reduced motion. */
@@ -69,8 +69,8 @@
 
 @media (min-width: 1024px) {
   :root {
-    --xila-text-title: 28px;
-    --xila-text-lead: 20px;
+    --xila-text-title: 1.75rem;
+    --xila-text-lead: 1.25rem;
   }
 }
 
