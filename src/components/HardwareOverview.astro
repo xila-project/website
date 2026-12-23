@@ -533,7 +533,7 @@ const portFacts = [
   .hardware-steps li:last-child { border-bottom: 1px solid var(--border); }
   .hardware-steps li::before { counter-increment: step; content: counter(step); color: var(--xila-signal-text); font: 400 var(--xila-text-small) / 2 var(--sl-font-mono); }
   .hardware-steps code { padding: 0 4px; border-radius: var(--xila-radius-small); background: var(--muted); }
-  .hardware-record { color: var(--foreground); text-decoration: underline 1px var(--xila-signal); text-underline-offset: 4px; }
+  .hardware-record { color: var(--foreground); text-decoration: underline 1px currentColor; text-underline-offset: 4px; }
   .hardware-record:hover { text-decoration-thickness: 2px; }
 
   /* Add your board: the pitch beside the facts, joined by the signal colour as in the range. */
@@ -542,7 +542,7 @@ const portFacts = [
   .hardware-port-support { max-width: 52ch; margin-top: 16px; font-size: var(--xila-text-small); line-height: 1.5; }
   .hardware-port-support :is(p, ul) { margin: 10px 0 0; }
   .hardware-port-support ul { padding-inline-start: 20px; }
-  .hardware-port-support a { color: var(--foreground); text-decoration: underline 1px var(--xila-signal); text-underline-offset: 4px; }
+  .hardware-port-support a { color: var(--foreground); text-decoration: underline 1px currentColor; text-underline-offset: 4px; }
   .hardware-port-facts { display: grid; gap: 20px; margin: 0; padding: 0; }
   .hardware-port-facts div { display: grid; gap: 6px; padding-top: 14px; border-top: 2px solid var(--xila-signal); }
   .hardware-port-facts dt { color: var(--foreground); font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
@@ -551,7 +551,7 @@ const portFacts = [
   /* The choice of a board: four projects side by side. */
   .hardware-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: clamp(28px, 3vw, 44px); }
   .hardware-choices div { align-content: start; }
-  .hardware-choices a { color: var(--foreground); text-decoration: underline 1px var(--xila-signal); text-underline-offset: 4px; }
+  .hardware-choices a { color: var(--foreground); text-decoration: underline 1px currentColor; text-underline-offset: 4px; }
 
   /* Motion: the first screen enters once, and the cards, plates and chips react to the pointer. */
   @media (prefers-reduced-motion: no-preference) {

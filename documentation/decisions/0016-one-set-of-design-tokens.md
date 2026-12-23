@@ -17,7 +17,7 @@ The site uses the palette and the layout of `starlight-theme-black`. The local c
 - Colours: the theme variables only, plus `--xila-hover` for the hover and current-item background of every control. `--sl-color-white` and `--sl-color-black` map to `--foreground` and `--background`. In the light theme, `--muted-foreground` is a mix of the theme's `--gray-4` and `--gray-3` that reaches 5.2:1 on the muted surfaces.
 - Radii: `--xila-radius-small` for chips, keys and badges, `--xila-radius-control` for buttons, inputs and items, the theme's `--radius` for menus and frames, and `--xila-radius-large` for cards, panels, code blocks and asides.
 - Spacing: multiples of the theme's `--spacing` (0.25rem), with 0.125rem half steps for tight insets.
-- Type: use Starlight's `--sl-text-*` tokens wherever the scale has a matching size. The shared label rule sets the uppercase label size. Keyboard hints and two package catalog rules use values outside the scale. Headings and titles use the brand heading weight 600.
+- Type: use Starlight's `--sl-text-*` tokens wherever the scale has a matching size. The shared label rule sets the label style of record 0031. Keyboard hints and two package catalog rules use values outside the scale. Headings and titles use the brand heading weight 600.
 - Cards: one style for Starlight cards, icon link cards and the "Next steps" lists. The package cards keep a border, because they hold a filled command box.
 - Tabs: every tab group uses the underlined tabs. The theme uses a filled variant when a tab panel contains a direct code block. On this site, each of those groups also contains text.
 

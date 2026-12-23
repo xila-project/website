@@ -148,28 +148,25 @@ site-search > button > kbd > kbd,
 }
 
 /*
- * Uppercase labels: one style for every label of the site, including the
- * table of contents heading and the language badge of code blocks.
+ * Labels: one style for every label of the site, Geist Mono at the label
+ * size in sentence case (decision record 0031).
  */
-.xila-label {
-  color: var(--muted-foreground);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/*
- * Mono labels of the "Signal paths" documentation (decision record 0031):
- * the table of contents heading, the language badge of code blocks and the
- * tabs use Geist Mono at the label size, in sentence case.
- */
+.xila-label,
 .right-sidebar-panel starlight-toc h2,
 .expressive-code .frame:not(.has-title) pre[data-language]::after {
   color: var(--muted-foreground);
   font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   letter-spacing: 0;
   text-transform: none;
+}
+
+/*
+ * The theme sets one size on each element of the content. A link or a bold
+ * word in smaller text takes the size of its sentence.
+ */
+.sl-markdown-content
+  :is(a, strong, em):not([class]):not(:is(h1, h2, h3, h4, h5, h6) *) {
+  font-size: inherit;
 }
 
 /*
@@ -681,7 +678,7 @@ starlight-tabs .tab > [role="tab"] {
 }
 
 starlight-tabs .tab > [role="tab"]:focus-visible {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid var(--xila-signal-text);
   outline-offset: -2px;
 }
 

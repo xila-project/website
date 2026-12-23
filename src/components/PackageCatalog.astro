@@ -1411,7 +1411,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
      * signal colour for the selection, never for text.
      */
   :global(main:has([data-package-catalog]) .page-title) {
-    padding-top: 1.5rem;
+    padding-top: clamp(1.5rem, 3.75vw, 3.5rem);
+  }
+
+  :global(main:has([data-package-catalog]) .page-description) {
+    margin-top: 0.75rem;
   }
 
   :global(main:has([data-package-catalog]) .page-title .page-title-header h1) {
@@ -1600,7 +1604,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   .package-catalog
     :global(:is(input, select, button, a, summary):focus-visible) {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
   }
 
