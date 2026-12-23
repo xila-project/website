@@ -80,7 +80,7 @@ function places(id: BlockId, { shape, width: w, height: h }: Box, size: number) 
 }
 /** The first two sentences of the block in the architecture model. */
 function about({ node: id, about, soon }: { node?: string; about?: string; soon?: true }) {
-  if (about) return about;
+  if (about) return soon ? `Coming soon. ${about}` : about;
   const description = model.nodes.find((node) => node.id === id)?.description;
   if (!description) return;
   const text = description.split(/(?<=\.) (?=[A-Z])/).slice(0, 2).join(" ");
@@ -112,7 +112,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
         <path class="trace" data-trace={`${act}.${step}`} d={route(drawing, from, block)} pathLength="1" />
       )))}
       {drawing.layers.map(({ label, y, height }) => <text class="label" x={drawing.name === "wide" ? 16 : 8} y={drawing.name === "wide" ? y + height / 2 + 4 : y + 13}>{label}</text>)}
-      {drawing.groups.map(({ name, x, y }) => <text class="group-name" x={x + 10} y={y + 13}>{name}</text>)}
+      {drawing.groups.map(({ name, x, y, width }) => <text class="group-name" x={x + width - 10} y={y + 13}>{name}</text>)}
       {blocks.map(([id, block]) => {
         const box = drawing.blocks[id];
         const { x, y, width, height, shape } = box;
@@ -189,7 +189,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   svg text { fill: var(--foreground); font: 500 13px/1 var(--sl-font); text-anchor: middle; text-rendering: geometricPrecision; pointer-events: none; }
   .layer { fill: var(--ground); }
   .group { fill: var(--raised); stroke: color-mix(in oklab, var(--foreground) 10%, var(--background)); }
-  svg .group-name { fill: var(--muted-foreground); font: 400 10px/1 var(--sl-font-mono); text-anchor: start; }
+  svg .group-name { fill: var(--muted-foreground); font: 400 10px/1 var(--sl-font-mono); text-anchor: end; }
   svg .label { fill: var(--muted-foreground); font: 400 13px/1 var(--sl-font-mono); text-anchor: start; }
   .body { fill: color-mix(in oklab, var(--foreground) 9%, var(--background)); stroke: var(--line); }
   .package .body { fill: color-mix(in oklab, var(--xila-signal) 13%, var(--background)); stroke: var(--accent); }
@@ -276,9 +276,9 @@ function names({ wide }: (typeof LAYERS)[number]) {
   [data-updated] .version .new { opacity: 1; }
   [data-updated] .version rect { fill: var(--accent); }
 
-  @media (max-width: 899px) {
+  @media (max-width: 1099px) {
     .wide { display: none; }
-    .phone { display: block; max-width: 430px; margin-inline: auto; }
+    .phone { display: block; max-width: clamp(430px, 60vw, 560px); margin-inline: auto; }
     svg text { font-size: 11.5px; }
     .pad text { font-size: 9.5px; }
     svg .label { font-size: 11px; }
@@ -286,6 +286,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
     [data-player] .acts button { padding-inline: clamp(3px, 1.2vw, 8px); font-size: clamp(.71875rem, 3.2vw, .875rem); }
     [data-player] .acts { gap: 0; }
     .acts button::after { inset-inline: 4px; }
+    [data-player] .acts .pause { min-width: clamp(36px, 10vw, 44px); }
     /* The map is taller than a phone, so the caption stays above it. */
     [data-player] figcaption { display: contents; }
     [data-player] .caption { order: 1; position: sticky; top: var(--sl-nav-height); z-index: 1; min-height: 4.6em; margin: 0 0 8px; padding-block: 8px; background: var(--background); }

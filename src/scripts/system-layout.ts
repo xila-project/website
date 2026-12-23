@@ -38,7 +38,7 @@ export const BLOCKS = define({
   interface: {
     title: "Native interface",
     about:
-      "A table of C functions for files, time, tasks, network and graphics. The software development kit adds the POSIX functions of C. A call that waits lets the other tasks run.",
+      "A table of C functions for files, time, tasks, network and graphics. The software development kit adds a POSIX layer. A call that waits lets the other tasks run.",
   },
   loader: {
     title: "Native loader",
@@ -70,8 +70,9 @@ export const BLOCKS = define({
   },
   firmware: {
     title: "Firmware update",
+    soon: true,
     about:
-      "It writes a new firmware image, checks it and starts it. A platform gives the backend.",
+      "Core can write a new firmware image, check it and start it. No board uses it yet.",
   },
   files: { title: "File system", node: "virtual-file-system" },
   little: { title: "LittleFS", node: "little-fs" },
@@ -79,14 +80,15 @@ export const BLOCKS = define({
   signatures: { title: "Signatures", node: "package-verification" },
   services: {
     title: "Services",
+    soon: true,
     about:
-      "Programs that start with the board, one file for each. A policy decides when a program starts again. A Cargo feature adds this subsystem.",
+      "Core can start programs with the board and start them again after a failure. No board uses it yet.",
   },
   crash: { title: "Crash", node: "crash" },
   neural: {
     title: "Neural network",
     about:
-      "Models run behind a device file. Any program can open one. A Cargo feature adds this library.",
+      "Models run behind a device file. A program with access to the file can use them. A Cargo feature adds this library.",
   },
   bluetooth: { title: "Bluetooth", node: "bluetooth", soon: true },
 
@@ -147,7 +149,7 @@ interface LayerLines {
 }
 
 const SCREEN: Group = {
-  name: "Screen and sound",
+  name: "Front panel",
   blocks: ["touch", "display", "speaker"],
 };
 const PINS: Group = { name: "Pins", blocks: ["gpio", "pwm", "adc", "dac"] };
@@ -472,7 +474,9 @@ export function route({ blocks, rows }: Drawing, from: BlockId, to: BlockId) {
   for (let row = a.row; row !== b.row; row += down ? 1 : -1) {
     const next = row + (down ? 1 : -1);
     const { turn } = rows[Math.max(row, next)];
-    const target = next === b.row ? bx : lane(rows[next].lanes, x, bx);
+    const near = lane(rows[next].lanes, x, bx);
+    // A lane is wide enough for a route that is not exactly in its middle.
+    const target = next === b.row ? bx : Math.abs(near - x) <= 2 ? x : near;
     points.push([x, turn], [target, turn]);
     x = target;
   }

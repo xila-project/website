@@ -19,7 +19,7 @@ The home page has a section with a map of the system after the applications. The
 - A pointer on a block shows its description from `src/data/architecture.json`. A test keeps each block connected to that model. A block that the model does not have has its own text in `src/scripts/system-layout.ts`.
 - The form shows the kind of a part: a window for an application, a cylinder for storage, a round pad for a driver and a chip with pins for the hardware. The icons are drawn for this map.
 - A route turns between two rows and goes through a lane between two blocks, as a track on a circuit board. It crosses no block.
-- The drivers are in groups: screen and sound, pins, buses, storage, links and board.
+- The drivers are in groups: front panel, pins, buses, storage, links and board.
 - The native interface and the native loader are beside the WebAssembly engine. The texts say that native code is trusted and has no sandbox, and that only developer builds load a native file.
 - A block gets its width from its name. The blocks of a line share the free width.
 - Color shows the parts that arrive as packages. A dashed line shows a part that is not available yet.

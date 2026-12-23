@@ -248,7 +248,7 @@ export const ACTS: Act[] = [
     title: "A C program runs without an engine",
     note: {
       text: "Developer builds",
-      href: "/explanation/architecture/libraries/abi/",
+      href: "/reference/supported-hardware/#software",
     },
     steps: [
       { block: "shells", text: "You start a C program from the shell." },
@@ -262,7 +262,7 @@ export const ACTS: Act[] = [
         block: "loader",
         from: "executables",
         signal: "ELF file",
-        text: "The loader checks the processor and the Xila version, then copies the program to memory.",
+        text: "The loader checks the instruction set and the Xila version, then copies the program to memory.",
       },
       {
         block: "program",
@@ -274,7 +274,7 @@ export const ACTS: Act[] = [
         block: "interface",
         from: "program",
         signal: "read()",
-        text: "Standard C functions go through one table. No firmware build is necessary.",
+        text: "Its system calls go through one table. In a developer build, a new program needs no new firmware.",
       },
       { block: "files", from: "interface", signal: "read" },
       {
