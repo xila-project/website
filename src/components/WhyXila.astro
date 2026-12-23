@@ -108,44 +108,6 @@ const approaches = [
   </div>
 </section>
 
-<section class="home-section not-content" aria-labelledby="uses">
-  <div class="home-wrap">
-    <div class="home-spread">
-      <h2 id="uses">Try two applications in your browser</h2>
-      <a class="home-line" href={DEMONSTRATION_PAGE}>
-        Run Xila in your browser <Arrow />
-      </a>
-    </div>
-    <div class="examples">
-      <div>
-        <h3>Draw with Pixel Painter</h3>
-        <p>
-          Give each student an account. Students can draw with a mouse or touch,
-          then save their work in their own home directory.
-        </p>
-        <Screen
-          src="/screens/pixel-painter.webp"
-          alt="Pixel Painter shows a drawing of mountains and the sun in the browser."
-          maximumScale={1}
-        />
-      </div>
-      <div>
-        <h3>Compare sounds with Synth</h3>
-        <p>
-          Enable audio in the browser and open Synth. Play the same note with
-          sine, square and triangle waves to hear how the waveform changes the
-          sound.
-        </p>
-        <Screen
-          src="/screens/synth.webp"
-          alt="Synth shows a piano keyboard with controls for octave, waveform and volume in the browser."
-          maximumScale={1}
-        />
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="home-section home-paper not-content" aria-labelledby="hardware">
   <div class="home-wrap split">
     <div>
@@ -268,6 +230,37 @@ const approaches = [
     <a class="home-button" href="/tutorials/first-application/">
       Build your first package <Arrow />
     </a>
+  </div>
+</section>
+
+<section class="home-section home-paper not-content" aria-labelledby="uses">
+  <div class="home-wrap">
+    <div class="home-spread">
+      <h2 id="uses">Try two applications in your browser</h2>
+      <a class="home-line" href={DEMONSTRATION_PAGE}>
+        Run Xila in your browser <Arrow />
+      </a>
+    </div>
+    <div class="examples">
+      <div>
+        <h3>Draw with Pixel Painter</h3>
+        <p>Give each student an account. Each one saves drawings in their own home directory.</p>
+        <Screen
+          src="/screens/pixel-painter.webp"
+          alt="Pixel Painter shows a drawing of mountains and the sun in the browser."
+          maximumScale={1}
+        />
+      </div>
+      <div>
+        <h3>Compare sounds with Synth</h3>
+        <p>Open Synth to hear how the waveform changes a note.</p>
+        <Screen
+          src="/screens/synth.webp"
+          alt="Synth shows a piano keyboard with controls for octave, waveform and volume in the browser."
+          maximumScale={1}
+        />
+      </div>
+    </div>
   </div>
 </section>
 

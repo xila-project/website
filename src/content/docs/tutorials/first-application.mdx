@@ -282,7 +282,7 @@ The runtime imports the seed only when the live disk does not exist. The new pat
 :::note[Optional installation on a board]
 This tutorial uses the native runtime. The following transfer procedure has not been tested on physical hardware.
 
-Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. The board crate must enable `package-slh-dsa-sha2-128s`, which turns on the installer's `slh-dsa-sha2-128s` feature to verify the hybrid signature used here. Check the default features of the board. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
+Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. The WT32-SC01 Plus development build can verify the hybrid signature used here. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
 
 In the Xila shell, run `sudo transfer enable`. Leave the session at an empty prompt. Disconnect the terminal without resetting the board or logging out.
 
