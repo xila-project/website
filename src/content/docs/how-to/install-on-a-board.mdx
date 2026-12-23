@@ -18,6 +18,8 @@ Use the [board flasher](/board-flasher/) to install or update Xila from your bro
 The current build of the flasher uses partition layout revision 2 on the WT32-SC01 Plus. A Plus with revision 1 needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. [Back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
 :::
 
+A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
+
 ## Install on a generic development board
 
 A generic development board has an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6 chip and only a serial console, for example the ESP32-DevKitC or the ESP32-S3-DevKitC-1. Platforms builds one headless image for each chip. The image needs no board wiring. [Supported hardware](/reference/supported-hardware/) lists the features of each image. No generic image has run on a board yet.
@@ -255,7 +257,7 @@ The firmware builds from the Platforms repository root.
 
     </div>
 
-    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. A changed partition layout can prevent the firmware from mounting storage. In this case, boot stops. Erase the storage partition before you boot. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
+    `nanoflash flash` writes the bootloader, the partition table and the `factory` application partition. It never writes the `storage` partition, so the accounts, the installed applications and the stored files survive a firmware update. The merged `-flash.bin` image spans the whole flash: a raw write at offset `0x0` also replaces the `storage` partition with erased content. Use the merged image only to provision a new or wiped board.
 
     <h3 id="find-the-serial-port-wt32-sc01">Find the serial port</h3>
 
@@ -277,8 +279,6 @@ The firmware builds from the Platforms repository root.
     Do not use `/dev/ttyACM0` or `/dev/ttyUSB0`. The number of the device can change after you flash the board, and other boards on the same computer can take a number. The `/dev/serial/by-id/` path stays the same. Set `FLASH_PORT` for every nanoflash task.
 
     <h3 id="seed-the-storage-wt32-sc01">Seed the storage</h3>
-
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
@@ -481,8 +481,6 @@ The firmware builds from the Platforms repository root.
     Do not use `/dev/ttyACM0` or `/dev/ttyUSB0`. The `ttyACM` number of the Plus can change after you flash it, and other boards on the same computer can take a number. The `/dev/serial/by-id/` path stays the same. Set `FLASH_PORT` for every nanoflash task.
 
     <h3 id="seed-the-storage-wt32-sc01-plus">Seed the storage</h3>
-
-    A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
     :::caution
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
