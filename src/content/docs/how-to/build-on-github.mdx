@@ -10,6 +10,8 @@ This guide shows how to build a WebAssembly application without a Linux computer
 
 - You need a GitHub account. You need it to create the repository and to download the build.
 - You need a web browser and a program that extracts `.zip` files.
+- The starter application opens a window. The browser demonstration has a screen. A board needs a screen too, see the [hardware page](/hardware/). For a board without a screen, [build a console application](https://github.com/xila-project/wasm_application_template#build-a-console-application).
+- The template keeps the linear memory of the application at 64 KiB or less. A default Rust build starts with more than 1 MiB, and a board with little RAM refuses it. See [guest memory limits](/reference/wasm-runtime/#guest-memory-limits).
 - These steps make a raw module. Xila cannot verify it, runs it in developer mode and removes it when it ends. To install or publish a signed package, follow [Build and package your first application](/tutorials/first-application/), which needs Linux.
 
 ## Steps

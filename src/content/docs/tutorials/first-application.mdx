@@ -282,6 +282,10 @@ The runtime imports the seed only when the live disk does not exist. The new pat
 :::note[Optional installation on a board]
 This tutorial uses the native runtime. The following transfer procedure has not been tested on physical hardware.
 
+The application opens a window, so it needs a board with a screen. It does not start on a board without a screen. The [hardware page](/hardware/) shows the boards that have a screen. For a board without a screen, [build a console application](https://github.com/xila-project/wasm_application_template#build-a-console-application).
+
+The template keeps the linear memory of the application at 64 KiB or less. A default Rust build starts with more than 1 MiB, and a board with little RAM refuses it. See [guest memory limits](/reference/wasm-runtime/#guest-memory-limits).
+
 Use [firmware](/how-to/install-on-a-board/) with the package installer and `development_transfer`. The board crate must enable `package-slh-dsa-sha2-128s`, which turns on the installer's `slh-dsa-sha2-128s` feature to verify the hybrid signature used here. Check the default features of the board. [Install the `xila` command line](https://github.com/xila-project/tools/blob/main/README.md#install) on your computer. Read the [connection requirements](https://github.com/xila-project/tools/blob/main/README.md#running-devices).
 
 In the Xila shell, run `sudo transfer enable`. Leave the session at an empty prompt. Disconnect the terminal without resetting the board or logging out.

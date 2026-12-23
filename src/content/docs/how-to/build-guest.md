@@ -32,10 +32,14 @@ This guide shows how to compile a WebAssembly (Wasm) guest application for the `
 ### Configure and build a standalone guest application
 
 1. In your project Cargo manifest (`Cargo.toml`), add `xila-wasm` with default features disabled and guest features enabled:
+
    ```toml title="Cargo.toml" ins={1-2}
    [target.'cfg(target_arch = "wasm32")'.dependencies]
-   wasm = { package = "xila-wasm", git = "https://github.com/xila-project/applications", default-features = false, features = ["default_guest"] }
+   wasm = { package = "xila-wasm", git = "https://github.com/xila-project/applications", default-features = false, features = ["guest", "memory_32"] }
    ```
+
+   These features build a console application. For an application that opens a window, start from the [Wasm application template](https://github.com/xila-project/wasm_application_template), which also configures the graphics bindings. Such an application needs a screen, see the [hardware page](/hardware/).
+
 2. Configure Cargo to target `wasm32-wasip1` in `.cargo/config.toml`:
    ```toml title=".cargo/config.toml" ins={1-2}
    [build]
@@ -48,7 +52,23 @@ This guide shows how to compile a WebAssembly (Wasm) guest application for the `
    lto = true
    strip = true
    ```
-4. In your project root, compile the release binary:
+4. For a board with little RAM, add the linker arguments that keep the linear memory small. A default Rust build starts with more than 1 MiB of linear memory. An Espressif generic board without PSRAM accepts 96 KiB and refuses it, see [guest memory limits](/reference/wasm-runtime/#guest-memory-limits).
+
+   ```toml title=".cargo/config.toml" ins={4-9}
+   [build]
+   target = "wasm32-wasip1"
+
+   [target.wasm32-wasip1]
+   rustflags = [
+     "-C", "link-arg=--page-size=1",
+     "-C", "link-arg=-zstack-size=16384",
+     "-C", "link-arg=--max-memory=65536",
+   ]
+   ```
+
+   The `RUSTFLAGS` environment variable replaces these arguments. Increase `--max-memory` when the application needs more memory.
+
+5. In your project root, compile the release binary:
    ```sh
    cargo build --release
    ```
@@ -79,6 +99,7 @@ target/wasm32-wasip1/release-wasm/calculator.wasm: WebAssembly (wasm) binary mod
 | Missing target `wasm32-wasip1`            | The Rust toolchain lacks the WASI target               | Run `rustup target add wasm32-wasip1`                         |
 | Host dependencies pulled into compilation | Default features were not disabled on `xila-wasm`      | Set `default-features = false` on `xila-wasm` in `Cargo.toml` |
 | Missing `_start` export when running      | The crate was compiled as a library or lacks `fn main` | Add a binary target (`src/main.rs`) with `fn main`            |
+| `exceeds the board limit` when running    | The linear memory is too large for the board           | Set the linker arguments of step 4                            |
 
 ## Related
 
