@@ -164,6 +164,6 @@ const holes = (x: number, y: number, count: number, step = 8) =>
   .signal, .led { fill: #ff7044; }
   .tile { fill: #252b33; stroke: #3d4651; stroke-width: 0.8; }
   .wave { stroke: #ff7044; stroke-width: 2.2; stroke-linecap: round; }
-  @media (prefers-reduced-motion: no-preference) { .led { animation: board-led 2.8s ease-in-out infinite; } }
+  @media (prefers-reduced-motion: no-preference) { .led { animation: board-led 2.8s ease-in-out 3; } }
   @keyframes board-led { 50% { opacity: 0.35; } }
 </style>

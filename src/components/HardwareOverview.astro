@@ -1,8 +1,8 @@
 ---
 /*
- * The hardware page (decision record 0039): the architectures and chips of
- * the board flasher as a map, a card for each board with what its default
- * firmware does, and the path from a board to a login prompt in the browser.
+ * The hardware page (decision record 0039): a card for each board with what
+ * its default firmware does, and the path from a board to a login prompt in
+ * the browser.
  *
  * The chips and boards come from scripts/board-targets.mjs, the one list of
  * boards of the website. The values of a card come from src/data/hardware.ts.
@@ -179,36 +179,6 @@ const portFacts = [
   </section>
 
   <ProofTable />
-
-  <section class="hardware-architectures" aria-label="Processor architectures">
-    <div class="hardware-wrap">
-      <ul class="hardware-map" role="list">
-        {
-          tree.map((architecture) => (
-            <li class="hardware-architecture">
-              <h2>{architecture.name}</h2>
-              <ul role="list">
-                {architecture.chips.map((chip) => (
-                  <li>
-                    <a
-                      class="hardware-chip"
-                      href={`#board-${chip.boards[0].identifier}`}
-                    >
-                      <span class="hardware-chip-name">{chip.name}</span>
-                      <code>{chip.rustTarget}</code>
-                      <span class="hardware-chip-boards">
-                        {chip.boards.map((board) => board.name).join(", ")}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
 
   <section class="hardware-choice" id="choose-a-board" aria-labelledby="hardware-choice-title">
     <div class="hardware-wrap">
@@ -490,8 +460,7 @@ const portFacts = [
   .hardware { --gutter: clamp(16px, 5.55vw, 80px); }
   .hardware :global(.hardware-wrap) { width: min(100% - 2 * var(--gutter), 80rem); margin-inline: auto; }
   .hardware :global(section) { padding-block: clamp(56px, 6vw, 96px); background: var(--background); color: var(--foreground); }
-  .hardware .hardware-intro { padding-top: 0; }
-  .hardware .hardware-architectures { padding-top: 0; }
+  .hardware .hardware-intro { padding-top: clamp(1.5rem, 3.75vw, 3.5rem); }
   .hardware .hardware-boards { background: var(--muted); }
   .hardware :global(h2) { margin: 0; font-size: var(--xila-text-section); font-weight: 600; line-height: 1.04; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
   .hardware :global(p) { max-width: 65ch; margin: 0; color: var(--muted-foreground); text-wrap: pretty; }
@@ -499,8 +468,8 @@ const portFacts = [
   .hardware-lead .home-tag { display: inline-block; }
   .hardware-lead .home-pitch { display: block; margin-top: 12px; color: var(--muted-foreground); }
   :root[data-datasheet="on"] .hardware-lead .home-pitch { display: none; }
-  .hardware .hardware-headline { max-width: 15ch; color: var(--foreground); font-size: var(--xila-text-display); font-weight: 600; line-height: 1.02; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
-  .hardware-first { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
+  .hardware .hardware-headline { color: var(--foreground); font-size: clamp(38px, 2.4vw + 25px, 60px); font-weight: 600; line-height: 1.02; letter-spacing: var(--xila-tracking-display); text-wrap: balance; }
+  .hardware-first { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 64px); }
   .hardware .hardware-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
   /* The range: three configurations on one line, joined by the signal colour from the smallest to the largest. */
@@ -515,17 +484,8 @@ const portFacts = [
   .hardware-stage-board.large { grid-column: 1 / -1; }
   .hardware-stage-board.large :global(svg) { max-width: 320px; }
 
-  /* The map: the architectures side by side, their chips below. */
-  .hardware-map, .hardware-architecture ul, .hardware-cards, .hardware-features, .hardware-steps { margin: 0; padding: 0; list-style: none; }
-  .hardware-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
-  .hardware-architecture { min-width: 0; border-top: 2px solid var(--foreground); }
-  .hardware-architecture h2 { padding-block: 18px 14px; font-size: var(--xila-text-title); letter-spacing: -0.03em; }
-  .hardware-chip { display: grid; gap: 2px; padding: 14px 0; border-top: 1px solid var(--border); color: var(--foreground); text-decoration: none; }
-  .hardware-chip:hover .hardware-chip-name { text-decoration: underline 2px var(--xila-signal); text-underline-offset: 5px; }
-  .hardware-chip-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
-  .hardware-chip code { padding: 0; border: 0; background: none; color: var(--muted-foreground); font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
-  .hardware-chip-boards { color: var(--muted-foreground); font-size: var(--xila-text-small); }
-  :is(.hardware-chip, .hardware-record, .hardware-features a):focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  .hardware-cards, .hardware-features, .hardware-steps { margin: 0; padding: 0; list-style: none; }
+  :is(.hardware-record, .hardware-features a):focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
 
   /* Boards. */
   .hardware .hardware-group { margin: 48px 0 16px; color: var(--muted-foreground); font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono); }
@@ -600,12 +560,9 @@ const portFacts = [
     .hardware-card { transition: transform var(--xila-duration) var(--xila-ease), border-color var(--xila-duration) var(--xila-ease); }
     .hardware-card:hover { transform: translateY(-2px); }
     .hardware-card:hover .hardware-plate :global(svg) { transform: scale(1.025); }
-    .hardware-chip { transition: padding var(--xila-duration) var(--xila-ease); }
-    .hardware-chip:hover { padding-left: 6px; }
     .hardware-enter { animation: hardware-enter 600ms var(--xila-ease) both; }
     .hardware-copy .hardware-enter:nth-child(n + 2) { animation-delay: 100ms; }
     .hardware-stage { animation-delay: 200ms; }
-    .hardware-map { animation: hardware-enter 700ms 320ms var(--xila-ease) both; }
   }
   @keyframes hardware-enter { from { opacity: 0; transform: translateY(12px); } }
 
@@ -620,7 +577,6 @@ const portFacts = [
     .hardware-cards > .hardware-card:last-child:nth-child(odd):has(.hardware-plate) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
     .hardware-cards > .hardware-card:last-child:nth-child(odd) .hardware-plate { align-content: center; }
   }
-  @media (max-width: 899px) { .hardware-map { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
   @media (max-width: 719px) {
     .hardware-range { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .hardware-choices, .hardware-cards, .hardware-cards[data-count="4"] { grid-template-columns: minmax(0, 1fr); }
