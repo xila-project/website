@@ -31,6 +31,7 @@ const architecture = ARCHITECTURES.find(
     </ul>
     <p class="summary-more">
       {profile.flash} flash{profile.memory && `, ${profile.memory}`}.{" "}
+      {board.startsWith("wt32-") && "The drawing shows the desktop of the browser version. "}
       <a href={`/hardware/#board-${board}`}>All specifications</a>
     </p>
   </div>

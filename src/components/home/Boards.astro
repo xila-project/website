@@ -1,0 +1,83 @@
+---
+/*
+ * The boards by the state of their test (decision record 0057). The results
+ * come from the hardware test record (record 0029), the names from the targets.
+ */
+import BoardIllustration from "../BoardIllustration.astro";
+import Arrow from "./Arrow.astro";
+import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
+import { BOARD_PROFILES, STRESS_TESTS, TESTED_BOARDS, WT32_SC01_PLUS, type TestedBoard } from "../../data/hardware";
+
+const boards = listBoards();
+const named = (status: string) => boards.filter(({ identifier }) => BOARD_PROFILES[identifier].status === status);
+const tested = named("Tested on hardware")
+  .map((board) => ({ ...board, record: TESTED_BOARDS.find(({ name }) => name === board.name)! }))
+  // The touch panel that runs each part comes first.
+  .sort((left, right) => Number(right.record === WT32_SC01_PLUS) - Number(left.record === WT32_SC01_PLUS));
+const date = (value: string) =>
+  new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const emulated = named("Renode emulator").length;
+const others = emulated + named("Build only").length;
+/** The last result in a few words. The hardware page has the complete one. */
+const result = (record: TestedBoard) => {
+  const stress = STRESS_TESTS.find(({ board }) => board === record);
+  return stress ? `Passed: ${stress.starts} guest starts, ${stress.reboots} reboots` : record.result!;
+};
+const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === identifier)!.name;
+---
+
+<section id="platforms" class="home-section home-paper not-content" aria-labelledby="processors">
+  <div class="home-wrap">
+    <div class="home-head">
+      <h2 id="processors">Tested on {tested.length} boards</h2>
+      <p>Two have a touch screen, the third has a serial shell. <span class="home-pitch">At 256&nbsp;KiB of RAM, a desktop loses to arithmetic.</span></p>
+    </div>
+    <ul role="list" class="tested">
+      {tested.map(({ identifier, name, chip: processor, record }) => (
+        <li>
+          <div class="plate home-pitch"><BoardIllustration board={identifier} /></div>
+          <div class="about">
+          <h3><a href={`/hardware/#board-${identifier}`}>{name}</a> <span>{chip(processor)}</span></h3>
+          <p>{BOARD_PROFILES[identifier].memory!.replace(/(\d) (?=[KM]iB)/g, "$1\u00a0")}</p>
+          <p class="result">{result(record)}. {record.mergeDate ? "Merged" : "Tested"} {date(record.testDate)}.</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="others">
+      <p>Builds for {others} more boards, {emulated} of them tested in an emulator. No RISC-V board test yet. <span class="home-pitch">The drawings show the desktop of the browser version.</span></p>
+      <a class="home-line" href="/hardware/">Compare all boards <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tested { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+  .tested li { position: relative; }
+  .plate { padding: 3% 7%; border-radius: var(--xila-radius-large); background: var(--background); }
+  .plate :global(svg) { transition: transform .35s var(--xila-ease); }
+  li:hover .plate :global(svg) { transform: translateY(-4px); }
+  h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 14px 0 0; color: var(--foreground); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a::after { content: ""; position: absolute; inset: 0; }
+  li:hover h3 a { text-decoration: underline; text-underline-offset: .25em; }
+  h3 a:focus-visible { outline: 0; }
+  li:has(:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 6px; }
+  h3 span { color: var(--xila-signal-text); font: 400 .875rem/1.5 var(--sl-font-mono); letter-spacing: 0; }
+  p { margin-top: 4px; font-size: .9375rem; line-height: 1.5; }
+  .result { color: var(--foreground); }
+  .others { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 32px; margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .others p { max-width: none; margin: 0; }
+  /* On a phone, each board is one row. */
+  @media (max-width: 1023px) { h3, h3 span { display: block; } }
+  @media (max-width: 767px) {
+    .tested { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .tested li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 14px; border-top: 1px solid var(--border); }
+    .plate { padding: 0; background: none; }
+    h3 { gap: 0 8px; margin-top: 0; font-size: 1rem; }
+    h3 span { font-size: .75rem; }
+    .tested p { margin-top: 2px; font-size: .875rem; }
+    .others { margin-top: 0; }
+    :global(:root[data-datasheet="on"]) .tested li { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
