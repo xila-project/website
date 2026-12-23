@@ -35,6 +35,12 @@ note, copies the loadable segments, applies relative relocations, and calls the
 image's `_xila_start` entry point. The image must be self-contained. The loader
 rejects dynamic library dependencies.
 
+The entry points of the SDK run the constructors and the destructors of the image. When a program returns, exits or is cancelled, the loader closes its open handles and frees its stack, its arguments and its image. The optional `gdb-jit` feature registers each loaded image with GDB.
+
+### Software development kit
+
+The SDK contains a C library (picolibc), a POSIX layer, the C stubs of the function table and the raw Rust bindings `xila-sys`. The POSIX layer adds file, process, thread and socket functions. The SDK has a CMake toolchain file for each target: Linux on x86-64 and AArch64, Cortex-M4F, RISC-V (`riscv32imac` and `riscv32imafc`) and the ESP32-S3.
+
 The following diagram shows the load path of a native executable.
 
 <div className="diagram">
@@ -77,13 +83,13 @@ An executable records the Xila `major.minor` that it was built for in its ELF AB
 
 ## Limits
 
-- No threads or synchronization primitives yet ([Core #718](https://github.com/xila-project/core/issues/718)).
-- No dynamic linking, POSIX compatibility layer, or published SDK archives yet ([Core #334](https://github.com/xila-project/core/issues/334), [Core #686](https://github.com/xila-project/core/issues/686)).
-- The loader runs no constructors. It rejects images that have them.
+- Only builds with the `native-dev` feature load a separate executable. The [supported hardware page](/reference/supported-hardware/#software) lists these builds.
+- No dynamic linking: the loader rejects shared libraries ([Core #690](https://github.com/xila-project/core/issues/690)).
+- No Rust standard library for native applications ([Core #688](https://github.com/xila-project/core/issues/688)). Rust applications use the `no_std` bindings of the SDK. The SDK does not build Rust applications for Xtensa.
+- Threads are cooperative. They share one coroutine scheduler and do not run in parallel.
+- No Xila release contains the SDK archives yet. Core continuous integration builds them as workflow artifacts, and a developer can build them from the Core sources.
 - Coroutine suspension is only available on the targets listed above. Elsewhere, and outside a coroutine, file reads, writes, and flushes poll once and return `WouldBlock`. Other waiting calls block the whole executor thread.
-- Xtensa images are recognized but cannot run yet ([Core #648](https://github.com/xila-project/core/issues/648)).
-- Cancelling a native task leaks its stack, arguments, and startup streams ([Core #731](https://github.com/xila-project/core/issues/731)).
-- Loaded images are not registered with debuggers automatically ([Core #722](https://github.com/xila-project/core/issues/722)).
+- On Xtensa, the loader cannot check which processor an image was built for. An image for a different Xtensa processor can pass the checks and fail at run time.
 
 ## Internal C library support
 
