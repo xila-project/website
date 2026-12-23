@@ -37,7 +37,18 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
         }
       </tbody>
     </table>
-    {notes.map((note) => <p class="proof-note">{note}</p>)}
+    {
+      notes.map(({ before, source, after }) => (
+        <p class="proof-note">
+          {before}
+          <a class="external-reference-link" href={source.href}>
+            {source.name}
+            <span class="sr-only">(external site)</span>
+          </a>
+          {after}
+        </p>
+      ))
+    }
     <a
       class="home-line"
       href="/reference/supported-hardware/#hardware-test-record"
@@ -102,6 +113,11 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
   .hardware-wrap > .proof-note {
     margin-block: 16px 0;
     font-size: var(--xila-text-small);
+  }
+  .proof-note a {
+    color: var(--foreground);
+    text-underline-offset: 0.2em;
+    text-decoration-line: underline;
   }
   .home-line {
     margin-top: 8px;

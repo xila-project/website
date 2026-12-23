@@ -45,7 +45,11 @@ export interface TestedBoard {
    */
   displayAndTouch?: string;
   radioStart?: string;
-  testFirmwarePackages?: string;
+  testFirmwarePackages?: {
+    before: string;
+    source: { name: string; href: string };
+    after: string;
+  };
   /** Short result of the newest row, for a board without a stress test. */
   result?: string;
 }
@@ -92,8 +96,16 @@ export const WT32_SC01: TestedBoard = {
     "WebAssembly applications": "Wasm applications",
   },
   displayAndTouch: "Display and touch",
-  testFirmwarePackages:
-    "On 9 December 2026, a physical WT32-SC01 with a special test firmware installed and removed local package archives (package_manager issue 123). The published image cannot receive a package. The hardware test record does not hold this test.",
+  testFirmwarePackages: {
+    before:
+      "On 9 December 2026, a physical WT32-SC01 with a special test firmware installed and removed local package archives (",
+    source: {
+      name: "package_manager issue 123",
+      href: "https://github.com/xila-project/package_manager/issues/123",
+    },
+    after:
+      "). The published image cannot receive a package. The hardware test record does not hold this test.",
+  },
 };
 
 export const WT32_SC01_PLUS: TestedBoard = {

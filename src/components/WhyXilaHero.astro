@@ -35,11 +35,14 @@ const applications = [
         signed package, separate from the firmware.
       </p>
       <div class="actions">
-        <a class="home-button" href="/documentation/">
-          Get started <Arrow />
+        <a class="home-button" href="/explanation/integration-work/">
+          Evaluate Xila for your device <Arrow />
         </a>
         <a class="home-line" href="#comparison">
           Compare systems <Arrow />
+        </a>
+        <a class="home-line" href="/documentation/">
+          Get started <Arrow />
         </a>
       </div>
       <ReleaseStatus />
@@ -249,6 +252,17 @@ const applications = [
         opacity: 0;
         transform: translateY(8px);
       }
+    }
+  }
+
+  /* Beside the preview, the title takes at most four lines, so that the board
+     proof stays on the first screen. */
+  @media (min-width: 60.01rem) {
+    .layout > div {
+      container-type: inline-size;
+    }
+    h1 {
+      font-size: min(var(--xila-text-display), 9.5cqi);
     }
   }
 
