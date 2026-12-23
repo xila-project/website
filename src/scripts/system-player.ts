@@ -11,6 +11,8 @@ function setup(figure: HTMLElement) {
   const stage = track?.querySelector<HTMLElement>("[data-system-stage]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const choices = [...figure.querySelectorAll<HTMLButtonElement>("[data-act]")];
+  const lists = figure.querySelector<HTMLDetailsElement>("[data-sequences]")!;
+  const narrow = matchMedia("(max-width: 1099px)");
   const pause = figure.querySelector<HTMLButtonElement>("[data-pause]")!;
   const text = figure.querySelector<HTMLElement>("[data-caption]")!;
   const note = figure.querySelector<HTMLAnchorElement>("[data-note]")!;
@@ -202,6 +204,9 @@ function setup(figure: HTMLElement) {
     const active = !reduced.matches && root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
     track?.toggleAttribute("data-pinned", active);
+    // On a narrow screen, the lists are three screens of text. The reader opens
+    // them. The player hides them from sight only, so they stay open for it.
+    lists.open = active || !narrow.matches;
     if (!active) return;
     shown = "";
     draw();
@@ -270,6 +275,7 @@ function setup(figure: HTMLElement) {
   });
   document.addEventListener("visibilitychange", update);
   reduced.addEventListener("change", start);
+  narrow.addEventListener("change", start);
   new MutationObserver(start).observe(root, {
     attributeFilter: ["data-datasheet"],
   });

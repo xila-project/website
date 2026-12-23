@@ -1,21 +1,20 @@
 ---
 import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
 import ArchitectureSchematic from "../ArchitectureSchematic.astro";
-import ApplicationGallery from "./ApplicationGallery.astro";
+import Applications from "./Applications.astro";
 import Arrow from "./Arrow.astro";
 import HomeHero from "./HomeHero.astro";
+import OneFile from "./OneFile.astro";
 import Screen from "../Screen.astro";
 import SystemFigure from "./SystemFigure.astro";
+import UpdateSize from "./UpdateSize.astro";
 import ReleaseStatus from "../ReleaseStatus.astro";
 import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 import { BOARD_FEATURES, BOARD_PROFILES } from "../../data/hardware";
 
-const tutorial = "/tutorials/first-application/";
 const testRecord = "/reference/supported-hardware/#hardware-test-record";
-const source = "https://github.com/xila-project/applications/tree/main/executables/";
-const template = "https://github.com/xila-project/wasm_application_template";
 const boards = listBoards();
 
 /** The names of the chips with a board that meets the condition. */
@@ -46,56 +45,20 @@ const chipGroups = [
 
 <HomeHero />
 
-<ApplicationGallery />
+<Applications />
 
 <section id="system" class="home-section home-ink not-content" aria-labelledby="system-heading" data-system-track>
   <div class="stage" data-system-stage>
     <div class="home-wrap">
-      <h2 id="system-heading">A complete system, <strong>on one chip.</strong></h2>
-      <p>Tasks, users, permissions, files, network, graphics and signed packages. All of it on a microcontroller.</p>
+      <h2 id="system-heading">What runs below your application</h2>
       <SystemFigure />
     </div>
   </div>
 </section>
 
-<section id="updates" class="home-section home-paper not-content" aria-labelledby="keys">
-  <div class="home-wrap spread">
-    <div>
-      <h2 id="keys">Update an application <strong>without reflashing.</strong></h2>
-      <p>Two panels of the same model can share one firmware image. For example, plan one panel for Dashboard and one for Home Assistant. Both applications need network access. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to choose what each panel starts.</p>
-      <p>Xila checks the signature and the hash of each file. Then it replaces the application and keeps user files. After a power loss, <code>sudo package recover</code> finishes or undoes the update.</p>
-      <a class="home-line" href="/explanation/package-management/">See how the signing keys work <Arrow /></a>
-    </div>
-    <div>
-      <div class="source home-ink">
-        <div class="caption">Xila shell / Offline update</div>
-        <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
-      </div>
-      <p>Use firmware with the package installer. Copy the <code>.xpk</code> file with <a href="/how-to/use-xila-device/"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus.</p>
-      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. <a href="/reference/supported-hardware/#hardware-test-record">No installation or update on a board is recorded yet</a>.</p>
-    </div>
-  </div>
-</section>
+<UpdateSize />
 
-<section id="tools" class="home-section not-content" aria-labelledby="build">
-  <div class="home-wrap spread">
-    <div>
-      <h2 id="build">Run your own application <strong>without a board.</strong></h2>
-      <p>The <a href={template}>Rust template</a> opens a window and counts button presses. Build it on Linux. Then select your <code>.wasm</code> file in the browser demonstration and run it. The same file runs on a board with the graphics and runtime features it needs.</p>
-      <p>You can also link a <a href={source + "c_demo"}>native C</a> or <a href={source + "transfer"}>native Rust</a> program into the firmware.</p>
-      <div class="links">
-        <a class="home-line" href={tutorial}>Build your first application <Arrow /></a>
-        <a class="home-line" href="/how-to/build-native/">Build a native application <Arrow /></a>
-      </div>
-    </div>
-    <div class="source home-ink">
-      <div class="caption">Excerpt from an unsafe block / <a href={template + "/blob/main/src/main.rs"}>Full src/main.rs</a></div>
-      <pre><code><mark>let</mark> button = button_create(window)?;{"\n"}<mark>let</mark> button_label = label_create(button)?;{"\n"}label_set_text(button_label, c"Press me".as_ptr())?;</code></pre>
-      <div class="caption">Host shell / Build the .wasm file</div>
-      <pre><code><mark>cargo</mark> build --release</code></pre>
-    </div>
-  </div>
-</section>
+<OneFile />
 
 <section id="how-it-works" class="home-section home-paper not-content" aria-labelledby="sandbox-heading">
   <div class="home-wrap">
@@ -182,36 +145,31 @@ const chipGroups = [
 <style>
   section { padding-block: clamp(48px, 6vw, 92px); scroll-margin-top: 5rem; }
   .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: 8%; }
-  #how-it-works .spread, #tools .spread, #browser .spread { align-items: center; }
+  #how-it-works .spread, #browser .spread { align-items: center; }
   details { margin-top: 32px; border-block: 1px solid var(--border); }
   summary { min-height: 52px; padding-block: 14px; font-weight: 600; cursor: pointer; }
   summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   /* The scroll plays the boot while the stage is pinned (record 0056). */
-  #system h2 { max-width: none; text-align: center; }
-  #system .home-wrap > p { max-width: none; margin: 12px auto clamp(8px, 1.6svh, 24px); text-align: center; text-wrap: balance; color: var(--muted-foreground); }
-  @media (min-width: 1100px) and (min-height: 860px) {
-    #system[data-pinned] { height: 260svh; padding-block: 0; }
+  #system h2 { margin-bottom: clamp(8px, 1.6svh, 20px); }
+  @media (min-width: 64rem) { #system h2 { max-width: none; } }
+  /*
+   * The scroll plays the boot while the stage is pinned (record 0056). The map
+   * keeps the width of the page, so a lower window does not pin the stage. A higher
+   * window shows the complete map and does not need it.
+   */
+  @media (min-width: 1100px) and (min-height: 890px) and (max-height: 1100px) {
+    #system[data-pinned] { height: 141svh; padding-block: 0; }
     #system[data-pinned] .stage { position: sticky; top: var(--sl-nav-height); display: grid; align-items: center; height: calc(100svh - var(--sl-nav-height)); }
-    #system[data-pinned] h2 { font-size: 2.75rem; }
-    /* The heading, the controls and the captions need about 23.5rem. The rest is for the map. */
-    #system[data-pinned] :global(svg.wide) { width: min(100%, (100svh - 23.5rem) * 2.27); margin-inline: auto; }
   }
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
-  pre, dl, dd { margin: 0; }
+  dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
   .home-wrap { overflow-wrap: anywhere; }
-  mark, strong { color: var(--xila-signal-text); background: transparent; }
+  strong { color: var(--xila-signal-text); }
   p:not(.home-kicker) { font-size: clamp(1rem, 1.25vw, 1.1875rem); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p + .home-line { margin-top: 14px; }
   .actions .note { flex-basis: 100%; margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--muted-foreground); }
-  .caption, dt, code { font: 400 0.875rem/1.6 var(--sl-font-mono); }
-  .caption { color: var(--muted-foreground); padding: 0 0 16px; }
-  .source { background: var(--background); color: var(--foreground); padding: clamp(18px, 2.4vw, 40px); }
-  pre + .caption { margin-top: 28px; }
-  .source .caption { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
-  pre { margin-top: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  p + .source { margin-top: 24px; }
-  pre code { font-size: clamp(0.875rem, 1.16vw, 1.125rem); line-height: 1.9; }
+  dt, code { font: 400 0.875rem/1.6 var(--sl-font-mono); }
   p code { overflow-wrap: anywhere; }
   dl div { display: grid; grid-template-columns: minmax(92px, 23%) 1fr; border-bottom: 1px solid var(--border); padding-block: 18px; }
   dt { color: var(--xila-signal-text); }
@@ -233,7 +191,6 @@ const chipGroups = [
   .paths div { grid-template-columns: 1fr; gap: 8px; padding-block: 22px; }
   .paths dt { font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -.04em; }
   .paths dd { color: var(--muted-foreground); }
-  #updates code { overflow-wrap: anywhere; }
   .option { display: inline-block; max-width: 100%; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
   :global(:root[data-datasheet="on"]) #browser .spread { display: block; }
@@ -242,7 +199,5 @@ const chipGroups = [
   @media (max-width: 899px) {
     .login { display: none; }
     .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-    .caption { font-size: 0.8125rem; }
-    pre code { font-size: clamp(0.75rem, 3.2vw, 1rem); }
   }
 </style>

@@ -258,13 +258,13 @@ test("the overview, home page and reference share the board targets", () => {
   }
 });
 
-test("the home page counts catalog packages separately from gallery examples", () => {
+test("the home page counts the packages of the catalog, not the captures", () => {
   const home = fromHtml(read("index.html"));
-  const link = select('#applications a[href="/packages/"]', home);
-  assert.equal(
-    toString(link),
-    index.catalogVersion === null
-      ? "Browse the package catalog"
-      : `Browse ${index.packages.length} packages in the catalog`,
-  );
+  const heading = toString(select("#applications h2", home));
+  if (index.catalogVersion === null) assert.doesNotMatch(heading, /\d/);
+  else
+    assert.match(
+      heading.trim(),
+      new RegExp(`^${index.packages.length} applications\\b`),
+    );
 });

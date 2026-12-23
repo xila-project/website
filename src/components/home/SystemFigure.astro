@@ -165,7 +165,9 @@ function names({ wide }: (typeof LAYERS)[number]) {
   </dl>
   <figcaption>
     <p class="caption"><span data-caption></span> <a class="home-tag" data-note hidden></a></p>
-    <div class="sequences">
+    <details class="sequences" open data-sequences>
+      <summary>Read the {ACTS.length} sequences</summary>
+      <div>
       {ACTS.map((act) => (
         <div>
           <strong>{act.title}</strong>
@@ -173,7 +175,8 @@ function names({ wide }: (typeof LAYERS)[number]) {
           {act.note && <a class="home-tag" href={act.note.href}>{act.note.text}</a>}
         </div>
       ))}
-    </div>
+      </div>
+    </details>
     <p class="legend"><span class="firmware">Firmware</span><span class="replaced">Application package</span><span class="later">Coming soon</span></p>
   </figcaption>
 </figure>
@@ -224,12 +227,16 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .signal text { fill: #151617; font-weight: 600; }
 
   .acts, .caption { display: none; }
-  .sequences { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 28px; margin-top: 28px; }
+  .sequences { margin-top: 28px; }
+  /* The minimum gives full rows: three columns or two for six sequences. */
+  .sequences > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 28px; }
+  .sequences summary { display: none; min-height: 44px; padding-block: 10px; font-weight: 600; cursor: pointer; }
+  .sequences summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   .sequences strong { color: var(--foreground); font-weight: 600; }
   .sequences ol { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
   .home-tag { text-decoration: none; }
   .home-tag:hover { color: var(--foreground); }
-  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; max-width: none; margin-top: 16px; font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; max-width: none; margin-top: 8px; font: 400 .8125rem/1.5 var(--sl-font-mono); }
   .legend span { display: inline-flex; align-items: center; gap: 9px; }
   .legend span::before { content: ""; width: 13px; height: 13px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in oklab, var(--foreground) 9%, var(--background)); }
   .legend .replaced::before { border-color: var(--accent); background: color-mix(in oklab, var(--xila-signal) 13%, var(--background)); }
@@ -239,7 +246,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   /* The lists stay available to screen readers. */
   .parts, [data-player] .sequences { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   [data-player] .sequences a { display: none; }
-  [data-player] .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-bottom: clamp(12px, 2svh, 24px); }
+  [data-player] .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-bottom: clamp(8px, 1.4svh, 16px); }
   .acts button { position: relative; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--muted-foreground); font: 500 .9375rem/1 var(--sl-font); cursor: pointer; transition: color .25s; }
   .acts button::after { content: ""; position: absolute; inset: auto 16px 6px; height: 2px; background: var(--xila-signal); transform: scaleX(var(--progress, 0)); transform-origin: left; transition: transform .5s ease-out; }
   .acts :is(button:hover, [aria-pressed="true"]) { color: var(--foreground); }
@@ -247,7 +254,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .pause .play, .pause[aria-label="Play"] .stop { display: none; }
   .pause[aria-label="Play"] .play { display: revert; }
   .acts button:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: -2px; }
-  [data-player] .caption { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; max-width: none; min-height: 3.6em; margin-top: clamp(10px, 2svh, 22px); color: var(--foreground); font-size: clamp(1rem, 1.3vw, 1.1875rem); line-height: 1.45; text-align: center; }
+  [data-player] .caption { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; max-width: none; min-height: 2.9em; margin-top: clamp(10px, 1.6svh, 18px); color: var(--foreground); font-size: clamp(1rem, 1.3vw, 1.1875rem); line-height: 1.45; text-align: center; }
   .caption span { max-width: 104ch; text-wrap: balance; }
   .caption .home-tag[hidden] { display: none; }
   [data-player] .trace { display: revert; transition: opacity .6s; }
@@ -255,9 +262,9 @@ function names({ wide }: (typeof LAYERS)[number]) {
   [data-player] .signal[data-moving] { opacity: 1; }
   /* A block that waits stays opaque, so that no route shows through it. */
   [data-player] .block > * { transition: opacity .5s calc(var(--order, 0) * 45ms); }
-  [data-player] .block:not([data-started]) > :not(.body, .area) { opacity: .38; }
+  [data-player] .block:not([data-started]) > :not(.body, .area) { opacity: .72; }
   [data-player] .body { transition: stroke .4s calc(var(--order, 0) * 45ms), fill .4s calc(var(--order, 0) * 45ms), filter .3s; }
-  [data-player] .block:not([data-started]) .body { fill: color-mix(in oklab, var(--foreground) 3.5%, var(--background)); stroke: color-mix(in oklab, var(--foreground) 9%, var(--background)); }
+  [data-player] .block:not([data-started]) .body { fill: color-mix(in oklab, var(--foreground) 6%, var(--background)); stroke: color-mix(in oklab, var(--foreground) 19%, var(--background)); }
   [data-player] .block[data-started][data-used] .body { stroke: var(--xila-signal); }
   [data-player] .block[data-active] .body { fill: color-mix(in oklab, var(--xila-signal) 34%, var(--background)); stroke: var(--xila-signal); filter: drop-shadow(0 0 12px var(--glow)); }
   [data-player] .block[data-active] :is(.icon, .lines) { stroke: var(--foreground); }
@@ -279,6 +286,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   @media (max-width: 1099px) {
     .wide { display: none; }
     .phone { display: block; max-width: clamp(430px, 45vw, 480px); margin-inline: auto; }
+    .sequences summary { display: list-item; }
     svg text { font-size: 11.5px; }
     .pad text { font-size: 9.5px; }
     svg .group-name { font-size: 10px; }
@@ -294,7 +302,19 @@ function names({ wide }: (typeof LAYERS)[number]) {
     [data-player] .phone { order: 2; width: 100%; }
     [data-player] .legend { order: 3; }
   }
+  /* The narrow map uses half of a medium window. The controls and the caption use the other half. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    figure[data-player] { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) clamp(430px, 45vw, 480px); gap: 16px 32px; margin-top: 28px; }
+    [data-player] .acts { flex-direction: column; align-items: flex-start; margin: 0; }
+    [data-player] .acts button { padding-inline: 0; font-size: 1rem; }
+    .acts button::after { inset-inline: 0; }
+    [data-player] .acts .pause svg { margin-left: -4px; }
+    [data-player] .caption { top: calc(var(--sl-nav-height) + 16px); align-self: start; align-items: flex-start; min-height: 0; padding: 0; text-align: left; }
+    [data-player] .phone { grid-area: 1 / 2 / -1; align-self: start; }
+    [data-player] .legend { flex-direction: column; margin: 0; }
+  }
   /* The names need the width of the page margins on a phone. */
+  @media (max-width: 359px) { [data-player] .acts button { padding-inline: 2px; } [data-player] .acts .pause { padding: 0; } }
   @media (max-width: 480px) {
     [data-player] .acts { margin-inline: -16px; }
     :is(figure, [data-player]) .phone { width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
