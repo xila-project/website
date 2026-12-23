@@ -40,6 +40,21 @@ guest -> api: Uses
 
 The shortcut starts the Wasm runner with the bundle entrypoint. The runner starts the guest, which uses the guest API for its interface.
 
+### Bundled applications
+
+The native and browser disk images include these guest applications. Each one uses the guest API for graphics and input.
+
+| Application                                                                                                                                                              | Function                                                                         | Design                                                                                                                                                        | Limits                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| <span id="calculator" data-pagefind-weight="10">**Calculator**</span> (<CodeReference repo="applications" path="executables/calculator">source</CodeReference>)          | Evaluates mathematical expressions, with a basic and a scientific layout.        | The `nanoexpr` crate evaluates the expressions.                                                                                                               | A window smaller than 560 by 360 pixels has a compact layout.         |
+| <span id="clock" data-pagefind-weight="10">**Clock**</span> (<CodeReference repo="applications" path="executables/clock">source</CodeReference>)                         | Shows the time. Has an alarm, a stopwatch and a countdown timer.                 | Two alternating files hold the settings, so an interrupted write keeps the last valid settings. The tones use `/devices/audio/playback` when it is available. | 32 laps. A countdown of 23 hours, 59 minutes and 59 seconds.          |
+| <span id="pixel-painter" data-pagefind-weight="10">**Pixel Painter**</span> (<CodeReference repo="applications" path="executables/pixel_painter">source</CodeReference>) | Draws, opens and saves images.                                                   | The fixed canvas of 160 by 100 pixels and the palette of eight colors limit the size of an image.                                                             | A file has an eight-byte header and 16,000 pixel indices.             |
+| <span id="synth" data-pagefind-weight="10">**Synth**</span> (<CodeReference repo="applications" path="executables/synth">source</CodeReference>)                         | Plays notes from a keyboard on the screen, with sine, square and triangle waves. | Writes blocks of 128 frames, at 48 kHz with two channels, to `/devices/audio/playback`.                                                                       | Eight voices.                                                         |
+| <span id="text-editor" data-pagefind-weight="10">**Text Editor**</span> (<CodeReference repo="applications" path="executables/text_editor">source</CodeReference>)       | Edits UTF-8 text files.                                                          | Edits a temporary copy of the file in pages, so the full document is never in memory. Saving writes the copy back to the file.                                | A page has 4,096 bytes.                                               |
+| <span id="weather" data-pagefind-weight="10">**Weather**</span> (<CodeReference repo="applications" path="executables/weather">source</CodeReference>)                   | Shows the forecast for a location.                                               | Gets the location and the forecast from Open-Meteo through `/devices/network/https_client`.                                                                   | Needs network access and an HTTPS device. Shows 24 hours and 10 days. |
+
+The images also include [Digits](/explanation/architecture/executables/digits/), Serpent, Story Writer and Tile Merge. The [package catalog](/packages/) lists each published application.
+
 ### Host and guest boundary
 
 Guests use WASI and Xila imports to call the host. Host calls use the permissions of the user who runs the guest. The target's mounts determine which devices are available. See [Memory protection](/explanation/architecture/#memory-protection) for guest linear memory and shared host resources, and [Guest memory limits](/reference/wasm-runtime/#guest-memory-limits) for the limits of each board.
@@ -51,12 +66,15 @@ Graphical operations cross an explicit foreign function interface boundary; see 
 ## Design choices and trade-offs
 
 - **Portable binaries.** The guest build does not depend on the host CPU instruction set. The module still needs the imports and devices it uses.
+- **Applications in the disk image.** The build of the image adds the packages. A microcontroller with little memory then does not have to install them.
 
 ## API reference
 
 - <Api api="guest" path="wasm" />: the guest WebAssembly API.
 - <CodeReference repo="applications" path="executables/wasm" />: the `xila-wasm`
   host runtime and guest API helpers.
+- <CodeReference repo="applications" path="packaging" />: package metadata of
+  each application.
 
 ## Related
 

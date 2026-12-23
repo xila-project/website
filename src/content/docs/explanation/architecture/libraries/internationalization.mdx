@@ -7,79 +7,32 @@ description: Understand Xila's build-time locale selection and external embedded
 import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
 
-Xila uses the external `embedded-i18n` 0.2.0 dependency for build-time localization. Core re-exports it as `xila::internationalization`; there is no separate `internationalization` crate under the new `libraries/` tree.
+The language of Xila is selected when you build it. Core re-exports the external `embedded-i18n` crate as `xila::internationalization`. Each crate with translated text has its own catalogs.
 
 ## Build-time language selection
 
-Core's `.cargo/config.toml` selects the build locale with `EMBEDDED_I18N_LOCALE`. Each translating crate configures its catalog directory, English fallback and strict checking in `[package.metadata.i18n]`. Executables use `embedded_i18n::t!` for ordinary and C-string literals and keep translations in their `locales/` directories. The removed `EMBEDDED_I18N_FALLBACK` and `EMBEDDED_I18N_STRICT` environment overrides no longer control translations.
+The `EMBEDDED_I18N_LOCALE` variable selects the locale of a build. Core's `.cargo/config.toml` sets it to `en`. Each crate with translations sets its catalog directory, its English fallback and strict checks in `[package.metadata.i18n]`.
 
-Core and Applications maintain compiled catalogs for **English (`en`), French (`fr`), Spanish (`es`), German (`de`), Brazilian Portuguese (`pt-BR`), Italian (`it`), Polish (`pl`) and Simplified Chinese (`zh-CN`)**. The seven Latin-script locales are included in the deployment demonstrations; Chinese can be built and validated but has not completed native-speaker/embedded-device review and is **not enabled in deployment bundles**. Languages require separately built, matching host, guest and seed-image artifacts; no runtime language selector is implemented.
+Core and Applications have catalogs for English (`en`), French (`fr`), Spanish (`es`), German (`de`), Brazilian Portuguese (`pt-BR`), Italian (`it`), Polish (`pl`), Japanese (`ja`) and Simplified Chinese (`zh-CN`). The [browser demonstration](/demonstration/) has one build for each of these locales.
 
-The selected translations are embedded in the build. This avoids carrying a dynamic catalog lookup in each runtime call; language choice belongs to the build configuration rather than a live session-language service. Quantity-dependent text uses CLDR plural variants where needed (for example, stopwatch laps, DNS record counts and ping byte counts); Polish requires `one`, `few`, `many` and `other`.
-
-## Graphics assets and translation tooling
-
-The Graphics crate's Rust build helpers generate and cache deduplicated font-range variants in Cargo `OUT_DIR`. Every font C object has a unique symbol; `subsystems/graphics/src/fonts.rs` selects the six active locale/fallback symbols at compile time so unselected archive members do not add font data to the linked executable (Core #508). For `zh-CN`, Source Han Sans SC provides only the Chinese characters and punctuation found in selected translation **values**, rather than the full CJK range (Core #456). Arbitrary user-supplied Chinese is not guaranteed covered. The standalone `fonts_generator` task remains removed. Node is used to run `lv_font_conv`, not for Rust catalog discovery.
-
-Core #517 migrated the Rust macro calls and JSON catalogs from English-message keys to **stable semantic IDs**, formatted as lowercase snake_case segments separated by dots (`feature.component.purpose`). Wording-only edits retain the ID; meaning or placeholder-contract changes require a new ID and translator review. Separate contexts should not share a key solely because their English text matches. CLDR plural suffixes (for example `.one`, `.few`, `.many`, `.other`) remain locale-specific. Catalogs are edited in pull requests. Historical server descriptions and translation history are not stored in the repositories.
-
-The repository uses a dependency-free token-aware Rust macro scanner in `translation.extractor.mjs`. Per-namespace old-to-new mappings and validation are in <CodeReference path="tools/localization/mappings" /> and <CodeReference path="tools/localization/check.mjs" />. See <CodeReference path="tools/localization/README.md" /> for conventions and the [development command reference](/reference/development-commands/) for current mise commands.
-
-## Nested catalog files (Core #528)
-
-All **160 non-empty catalogs across 20 localized namespaces and eight locales** now use **nested JSON objects** instead of flat keys. Rust macro calls and catalogs use stable dotted semantic identifiers. Translated values and locale-specific CLDR plurals stay in the repository.
-
-```json
-{
-  "alarm": {
-    "controls": {
-      "delete": "Delete"
-    }
-  }
-}
-```
-
-This is accessed as `t!("alarm.controls.delete")`. The shared `tools/localization/catalog.mjs` flattener rejects duplicate paths and parent/leaf collisions rather than silently overwriting keys. The catalog checker preserves nested JSON and rejects duplicate paths, invalid keys, placeholder changes, and invalid plural categories.
-
-Test the new catalog behavior with `node --test tools/localization/catalog.test.mjs`, `mise run localization:lint` and the usual strict per-locale builds. See <CodeReference path="tools/localization/README.md" />.
+The build embeds the selected translations. A call then does not search a catalog at run time. A running system cannot change its language.
 
 ## Compile-time integration contract
 
-Xila does not currently maintain a separate `internationalization` crate in `libraries/`. Instead, its entrypoint re-exports the external `embedded-i18n` crate and the project provides locale catalogs and build tooling. This page describes that **cross-cutting build integration**, not a runtime manager.
+- **One locale for each system.** Use the same `EMBEDDED_I18N_LOCALE` value for the host, the WebAssembly guests, the fonts and the seed image. To change the language, build all of them again.
+- **Declaration.** `i18n!("locales")` declares the catalogs at the crate root, before the module declarations. A crate with translations needs a direct `embedded-i18n` dependency, also when it calls the macros through the re-export of Core.
+- **Keys.** A catalog is a nested JSON file, `locales/<locale>.json`. `t!("alarm.controls.delete")` reads the value `delete` in the object `controls` of the object `alarm`. A key names the purpose of the text, so a change of the English wording does not change the key.
+- **Arguments.** Arguments have names: `t!("errors.failed_to_read_user_file", arg0 = error)` fills `{arg0}` in the catalog.
+- **Plurals.** `t!("stopwatch.laps.recorded", count = count)` selects and formats a plural message without allocation. Each locale needs its own CLDR plural categories. For example, Polish needs `one`, `few`, `many` and `other`.
 
-Use the build-time locale and fallback consistently across host binaries, WebAssembly guests, generated fonts and reference seed images. Locale strings are compiled into the binaries, so changing the preferred language **requires rebuilding compatible artifacts**; there is no persistent per-user runtime language selector.
-
-`embedded_i18n::i18n!("locales")` declares the translation integration at the crate root, before module declarations, while `t!` selects the compiled key. Translating applications need a direct `embedded-i18n` dependency even when calling the macros through Xila's re-export. Arguments are named: `t!("errors.device_error", arg0 = error)` fills `{arg0}` in the catalog. Positional placeholders from 0.1 are migrated consistently across locales; IDs and wording remain unchanged. `t!("stopwatch.laps.recorded", count = count)` selects and formats a plural message without allocation. Pluralized strings need the CLDR categories supported by each locale: missing `few` or `many` variants are especially noticeable in Polish.
-
-## End-to-end update workflow
-
-1. Add a stable dotted semantic ID to an executable/library `t!` call, keeping user-facing English text in its `en.json` catalog. Do not use the English message itself as the key.
-2. Add translations under that crate's `locales/<locale>.json`, preserving the intended namespace and plural categories.
-3. Run `mise run localization:lint` and `node --test translation.extractor.test.mjs`; check `tools/localization/mappings/` for historical key mapping and use strict per-locale compilation (`EMBEDDED_I18N_LOCALE=fr mise run localization:check`) for affected locales. Intentional unused keys require an `allow_unused` entry in the namespace mapping. Strict checks cover source and nonplural keys. Locale-specific plural forms can be absent when the locale does not use that category.
-4. Build **host, guests and seeded disk content for the same locale**. Cargo regenerates and compiles the locale-dependent graphics font archive as needed; install the Core workspace's Node dependencies with `npm ci` before building graphics.
-5. Check text truncation, symbol availability and UI layout in Graphics.
-
-The Graphics font inputs live in `subsystems/graphics/fonts/` and generation is handled by `subsystems/graphics/build.rs`, rather than by a separate executable. These build artifacts are not a runtime localization subsystem.
+The <CodeReference path="tools/localization/README.md">localization guide</CodeReference> of Core gives the rules and the commands for a change of the catalogs. `mise run localization:check` checks the locale in `EMBEDDED_I18N_LOCALE`.
 
 ## Limitations and references
 
-English fallback remains configured, while strict builds reject missing messages in the selected locale. These checks do not guarantee appropriate terminology or glyph coverage. Language completeness needs review on the actual display and guest programs.
-
-- <CodeReference path="core/src/lib.rs" /> - public re-export.
-- <CodeReference path=".cargo/config.toml" /> - locale defaults.
-- <CodeReference path="subsystems/graphics/build.rs" /> - glyph generation.
-- <CodeReference path="tools/localization/README.md" /> - semantic naming and
-  translation conventions.
-- <CodeReference path="tools/localization/check.mjs" /> - semantic catalog
-  validation.
-- <CodeReference path="subsystems/graphics/fonts/README.md" /> - Latin and
-  Chinese font coverage.
-- [Graphics](/explanation/architecture/subsystems/graphics) - runtime text rendering.
-
-## Related documentation
+A strict build refuses a missing message in the selected locale. The checks do not prove that a translation is correct or that it fits on the screen. The review of the Chinese catalogs by a native speaker is not done. The fonts hold only a part of the Chinese and Japanese characters: see [Typography and glyph selection](/explanation/architecture/subsystems/graphics/#typography-and-glyph-selection).
 
 - <DocsRsReference crate="embedded-i18n" />
-- <CodeReference path="core/src/lib.rs" /> and
-  <CodeReference path=".cargo/config.toml" />.
-- <CodeReference path="subsystems/graphics/build.rs" />.
-- [Graphics](/explanation/architecture/subsystems/graphics).
+- <CodeReference path=".cargo/config.toml" /> - locale defaults.
+- <CodeReference path="subsystems/graphics/fonts/README.md" /> - fonts and the
+  preparation of a Japanese build.
+- [Development commands](/reference/development-commands/) - localization tasks.

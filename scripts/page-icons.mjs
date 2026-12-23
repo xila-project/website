@@ -55,7 +55,6 @@ export const links = {
   "/reference/headless-runtime/": "cloud-download",
   "/reference/graphics-bindings/": "pen",
 
-  "/explanation/architecture/components/": "magnifier",
   "/explanation/architecture/schematic/": "random",
   "/explanation/architecture/guest-applications/": "mobile-android",
   "/explanation/development-environments/": "laptop",
@@ -114,11 +113,7 @@ export const outlineIcons = new Set([
 export const sharedIcons = {
   magnifier: {
     subject: "inspection",
-    hrefs: [
-      "/how-to/debug-native/",
-      "/reference/debugging/",
-      "/explanation/architecture/components/",
-    ],
+    hrefs: ["/how-to/debug-native/", "/reference/debugging/"],
   },
   analytics: {
     subject: "hardware measurements",

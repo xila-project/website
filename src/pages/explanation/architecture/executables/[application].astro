@@ -1,0 +1,35 @@
+---
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+
+// Removed pages of the guest applications, mapped to the anchor of their row
+// in the table of the "Guest applications" page.
+export function getStaticPaths() {
+  return Object.entries({
+    calculator: "calculator",
+    clock: "clock",
+    pixel_painter: "pixel-painter",
+    synth: "synth",
+    text_editor: "text-editor",
+    weather: "weather",
+  }).map(([application, anchor]) => ({
+    params: { application },
+    props: { anchor },
+  }));
+}
+
+const { anchor } = Astro.props;
+const target = "/explanation/architecture/guest-applications/";
+const row = `${target}#${anchor}`;
+// The empty key is the old address without a fragment.
+const fragments: Record<string, string> = {
+  "": row,
+  context: row,
+  "how-it-works": row,
+  "design-choices-and-trade-offs": row,
+  limits: row,
+  "api-reference": row,
+  related: row,
+};
+---
+
+<LegacyRedirect target={target} fragments={fragments} />

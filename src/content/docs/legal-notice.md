@@ -8,7 +8,7 @@ This notice identifies the people and services responsible for publishing and ho
 
 ## Publisher
 
-Xila is an independent, non-commercial open-source project. The website is published by **Alix ANNERAUD**, an individual, who is also its publication director and editorial lead.
+Xila is an independent open-source project. The website is published by **Alix ANNERAUD**, an individual, who is also its publication director and editorial lead.
 
 Contact: [alix@anneraud.fr](mailto:alix@anneraud.fr)
 
