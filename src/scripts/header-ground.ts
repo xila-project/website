@@ -1,9 +1,11 @@
 /*
- * The header of the home page takes the ground of the section below it
- * (decision record 0057). Without this script, it stays dark.
+ * The header of a page with a dark first screen takes the ground of the section below it
+ * (decision records 0057 and 0058). Without this script, it stays dark.
  */
 const header = document.querySelector<HTMLElement>("header.header");
-const sections = [...document.querySelectorAll<HTMLElement>(".home-section")];
+const sections = [
+  ...document.querySelectorAll<HTMLElement>(".home-section, .landing-section"),
+];
 
 if (header) {
   let frame = 0;
@@ -18,7 +20,7 @@ if (header) {
     // The search and the menu are inside the header and use the page colours.
     const dialog = header.querySelector("dialog[open]");
     document.documentElement.dataset.headerGround =
-      !dialog && (!below || below.classList.contains("home-ink"))
+      !dialog && (!below || below.matches(".home-ink, .landing-ink"))
         ? "ink"
         : "page";
   };

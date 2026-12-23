@@ -1,13 +1,15 @@
 ---
 /*
- * The sections of the home page come from index.mdx (decision record 0057),
- * so that no other page loads their styles. They are before the Markdown
- * content, not in it, because the documentation styles apply to all of it.
+ * The sections of the home page and of Why Xila come from their .mdx files
+ * (decision records 0057 and 0058), so that no other page loads their styles.
+ * They are before the Markdown content, not in it, because the documentation
+ * styles apply to all of it.
  */
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 
-const isHome = Astro.url.pathname === "/";
+const { id } = Astro.locals.starlightRoute.entry;
+const isLandingPage = Astro.url.pathname === "/" || id === "why-xila";
 ---
 
-{isHome && <slot />}
-<Default>{!isHome && <slot />}</Default>
+{isLandingPage && <slot />}
+<Default>{!isLandingPage && <slot />}</Default>

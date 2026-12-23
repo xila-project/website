@@ -1,28 +1,33 @@
 ---
 import CodeReference from "./CodeReference.astro";
 import Screen from "./Screen.astro";
-import WhyXilaHero from "./WhyXilaHero.astro";
+import Crash from "./why/Crash.astro";
+import Variants from "./why/Variants.astro";
+import WhyHero from "./why/WhyHero.astro";
+import "../styles/landing.css";
 import PackageJourney from "./home/PackageJourney.astro";
 import Arrow from "./home/Arrow.astro";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 import { UPDATE_METHODS } from "../data/update-methods";
 ---
 
-<WhyXilaHero />
+<WhyHero />
+<Variants />
+<Crash />
 
-<section class="home-section home-ink not-content" aria-labelledby="release">
-  <div class="home-wrap">
+<section class="landing-section landing-ink not-content" aria-labelledby="release">
+  <div class="landing-wrap">
     <div class="split">
       <div>
         <h2 id="release">
           Which changes need a <span>firmware release?</span>
         </h2>
-        <p class="home-lead">
+        <p class="landing-lead">
           Suppose two customers want different screens on the same panel model.
           Build each screen as a WebAssembly application. Keep the drivers in one
           firmware image for that model.
         </p>
-        <a class="home-line" href="/explanation/architecture/schematic/">
+        <a class="landing-line" href="/explanation/architecture/schematic/">
           Trace an installation <Arrow />
         </a>
       </div>
@@ -65,40 +70,12 @@ import { UPDATE_METHODS } from "../data/update-methods";
   </div>
 </section>
 
-<section class="home-section home-paper not-content" aria-labelledby="hardware">
-  <div class="home-wrap split">
-    <div>
-      <h2 id="hardware">One panel or a shared device</h2>
-      <p class="home-lead">
-        A microcontroller can run a shell and store files in internal flash. For
-        a dedicated panel, build in the display driver and start your
-        application directly. Leave the graphical shell and file manager out of
-        the firmware.
-      </p>
-      <p>
-        For a shared device, include the graphical shell so users can switch
-        between applications.
-      </p>
-      <p>
-      </p>
-      <a class="home-line" href="/reference/supported-hardware/">
-        Check board support <Arrow />
-      </a>
-    </div>
-    <Screen
-      src="/screens/desk.webp"
-      alt="The browser desktop shows application shortcuts, including Calculator and Terminal."
-      maximumScale={1}
-    />
-  </div>
-</section>
-
-<section class="home-section not-content" aria-labelledby="comparison">
-  <div class="home-wrap">
+<section class="landing-section not-content" aria-labelledby="comparison">
+  <div class="landing-wrap">
     <div class="split">
       <div>
         <h2 id="comparison">What do you ship when code changes?</h2>
-        <p class="home-lead">
+        <p class="landing-lead">
           In Xila, an update replaces a bundle under <code>/applications</code>.
           The operator’s files stay under <code>/users</code>.
         </p>
@@ -182,17 +159,17 @@ import { UPDATE_METHODS } from "../data/update-methods";
       <a href="/explanation/integration-work/">Integration work for a product</a>{" "}
       lists what your team must build around Xila.
     </p>
-    <a class="home-button" href="/tutorials/first-application/">
+    <a class="landing-button" href="/tutorials/first-application/">
       Build your first package <Arrow />
     </a>
   </div>
 </section>
 
-<section class="home-section home-paper not-content" aria-labelledby="uses">
-  <div class="home-wrap">
-    <div class="home-spread">
+<section class="landing-section landing-paper not-content" aria-labelledby="uses">
+  <div class="landing-wrap">
+    <div class="landing-spread">
       <h2 id="uses">Try two applications in your browser</h2>
-      <a class="home-line" href={DEMONSTRATION_PAGE}>
+      <a class="landing-line" href={DEMONSTRATION_PAGE}>
         Run Xila in your browser <Arrow />
       </a>
     </div>
@@ -219,6 +196,10 @@ import { UPDATE_METHODS } from "../data/update-methods";
   </div>
 </section>
 
+<script>
+  import "../scripts/header-ground";
+</script>
+
 <style>
   section {
     padding-block: clamp(3rem, 7.5vw, 8rem);
@@ -238,8 +219,25 @@ import { UPDATE_METHODS } from "../data/update-methods";
   .split p {
     color: var(--foreground);
   }
-  .home-tag {
-    display: inline-block;
+  .landing-lead {
+    margin-top: 22px;
+    font-size: clamp(1rem, 1.44vw, 1.375rem);
+  }
+  .landing-spread {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  .split :global(.home-control) {
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 1px solid var(--muted-foreground);
+    border-radius: var(--xila-radius-control);
+    background: none;
+    color: var(--foreground);
+    cursor: pointer;
   }
   h2 span {
     color: var(--xila-signal-text);
@@ -350,7 +348,7 @@ import { UPDATE_METHODS } from "../data/update-methods";
   }
 
   @media (max-width: 60rem) {
-    .home-wrap {
+    .landing-wrap {
       max-width: 40rem;
     }
     dl,
@@ -409,7 +407,7 @@ import { UPDATE_METHODS } from "../data/update-methods";
     }
   }
   @media (max-width: 30rem) {
-    .home-button {
+    .landing-button {
       width: 100%;
     }
   }
