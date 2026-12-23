@@ -1,0 +1,40 @@
+---
+/* The last section of Why Xila: the evaluation, its first action and the status. */
+import ReleaseStatus from "../ReleaseStatus.astro";
+import Arrow from "../home/Arrow.astro";
+import { CONTACT } from "../../data/contact";
+
+const steps = ["List the drivers for your buses and your panel.", "Run one of your screens in the browser.", "Flash a WT32-SC01 Plus.", "Let it run on your Wi-Fi for some days.", "Cut the power during an update."];
+---
+
+<section id="evaluate" class="landing-section landing-ink landing-end not-content" aria-labelledby="evaluate-heading">
+  <div class="landing-wrap">
+    <h2 id="evaluate-heading"><span>Five tests.</span> <span>Stop at the first failure.</span></h2>
+    <ol role="list">{steps.map((step, index) => <li><b aria-hidden="true">{index + 1}</b>{step}</li>)}</ol>
+    <p class="actions">
+      <a class="landing-button signal" href="/explanation/integration-work/#your-tests">Read the evaluation steps <Arrow /></a>
+      <a class="landing-line" href={`mailto:${CONTACT}`}>Write to {CONTACT} <Arrow /></a>
+    </p>
+    <div class="open">
+      <ReleaseStatus />
+      <p><strong>Not there yet:</strong> a recorded package update on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a>, <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a>, a recorded Wi-Fi traffic test and an external security audit.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  :global(:root:not([data-datasheet="on"])) .landing-section { padding-block: clamp(44px, 7vw, 104px) clamp(40px, 4vw, 56px); }
+  :global(:root:not([data-datasheet="on"])) h2 { font-size: min(var(--xila-text-display), 11.4vw); line-height: 1.02; letter-spacing: -.055em; }
+  h2 span { display: block; }
+  :global(:root[data-datasheet="on"]) h2 span { display: inline; }
+  ol { display: grid; gap: 0 24px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+  li { padding-block: 14px; border-top: 2px solid var(--xila-signal); color: var(--foreground); font-size: 1rem; line-height: 1.45; }
+  b { display: block; color: var(--xila-signal-text); font: 400 .875rem/1.5 var(--sl-font-mono); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; max-width: none; margin-top: 24px; }
+  .open { display: grid; gap: 16px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 3.6vw, 52px); padding-top: 24px; border-top: 1px solid var(--border); }
+  .open > p, .open :global(.release-status) { max-width: 60ch; margin: 0; font-size: .9375rem; line-height: 1.5; }
+  strong { color: var(--foreground); font-weight: 600; }
+  @media (min-width: 48rem) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { li { display: grid; grid-template-columns: 1.5rem 1fr; align-items: baseline; padding-block: 10px; border-width: 1px; border-color: var(--border); } }
+  @media (min-width: 64rem) { .open { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
