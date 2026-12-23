@@ -43,6 +43,8 @@ The native and browser runtimes and Espressif firmware mount the CPU loader at `
 
 The backend supplies views directly into execution or model storage. The adapter does not stage tensors. Each loader defines its maximum model size. A fixed-model device can expose an already prepared backend without the loading stage.
 
+The CPU loader in Platforms uses Nanoglia. Nanoglia executes models with portable Rust kernels or with accelerated `esp-nn` and `cmsis-nn` kernels.
+
 ## Limits
 
 Inference commands before a successful load return `InvalidContext`. A second load on a ready descriptor also returns `InvalidContext`. Model writes must be contiguous. The version-one tensor metadata supports a maximum rank of six.
