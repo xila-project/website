@@ -17,10 +17,14 @@ The page also used the style classes of the home page. A change of the home page
 1. **Start from the present method.** The first screen shows the parts that one change rebuilds, with a linked image and with Xila. The reader can select a change where Xila has no advantage: a new display driver.
 2. **One argument and one figure for each section.** Each fact about another system links its official documentation or a source file at a fixed commit.
 3. **Prove the isolation.** The page shows an application of 59 bytes that writes outside its memory, and the real answer of the browser version. The reader can download this application and do the test again.
-4. **State the limit next to its claim, one time.** The captures and the crash come from the browser version, not from a board.
-5. **Own styles.** `src/styles/landing.css` holds the frame, the grounds and the actions of the landing pages other than the home page. It has the look of `home.css` and does not use its classes.
-6. **Own sections.** `why-xila.mdx` imports the sections, as `index.mdx` does. Documentation pages do not load their styles.
-7. **Header.** The header is a part of the dark first screen, as on the home page. The same script selects its ground.
+4. **State the limit next to its claim, one time.** The captures and the crash come from the browser version, not from a board. The browser version uses another WebAssembly engine than the WT32 boards.
+5. **Regulation.** The page quotes four duties of the Cyber Resilience Act with their articles. Next to each duty, it says what Xila has or does not have. It states no conformity, gives no legal advice and does not say which duties apply to Xila.
+6. **When not to choose Xila.** The page lists the cases where another system is better. The first screen links to this list.
+7. **Answer "I can add an engine myself".** The page agrees: a team can add a WebAssembly engine to ESP-IDF and get the same isolation. Then it names the parts that this team must still write, and only parts that exist in Xila. This section replaces the steps of an installation, which repeated the comparison.
+8. **One next step.** The last section gives the five tests of the evaluation and tells the reader to stop at the first failure.
+9. **Own styles.** `src/styles/landing.css` holds the frame, the grounds and the actions of the landing pages other than the home page. It has the look of `home.css` and does not use its classes.
+10. **Own sections.** `why-xila.mdx` imports the sections, as `index.mdx` does. Documentation pages do not load their styles.
+11. **Header.** The header is a part of the dark first screen, as on the home page. The same script selects its ground.
 
 ## Impact on the design priorities
 

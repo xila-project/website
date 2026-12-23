@@ -1,0 +1,32 @@
+---
+/* The cases where another system is the better answer. */
+import CodeReference from "../CodeReference.astro";
+---
+
+<section id="not" class="landing-section not-content" aria-labelledby="not-heading">
+  <div class="landing-wrap layout">
+    <div class="head">
+      <h2 id="not-heading">When not to choose Xila</h2>
+      <p>If one line describes your product, use the other tool. <span class="landing-pitch">A page without this list is an advertisement. This is an advertisement with a list.</span></p>
+    </div>
+    <dl>
+      <div><dt>One application that rarely changes</dt><dd>LVGL with ESP-IDF or Zephyr can be enough. You then do not need accounts, packages and a registry.</dd></div>
+      <div><dt>Strict timing</dt><dd>During file uploads to a WT32-SC01, the system <a href="https://github.com/xila-project/platforms/issues/591">did not switch tasks for 95 ms</a>. All applications wait that long.</dd></div>
+      <div><dt>Modbus, BACnet, KNX or wired Ethernet</dt><dd>Xila has none of them. Zephyr has <a href="https://docs.zephyrproject.org/latest/services/modbus/index.html">Modbus</a>.</dd></div>
+      <div><dt>Heavy computation in the application</dt><dd>Boards <CodeReference repo="applications" path="documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md">interpret WebAssembly</CodeReference>. Native code computes faster.</dd></div>
+      <div><dt>A product that ships now, with a support contract</dt><dd>Xila has no stable release, no support period, one maintainer and no external audit.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; gap: 28px clamp(32px, 6vw, 96px); }
+  .head p { margin-top: 20px; font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.6; }
+  dl { margin: 0; border-top: 1px solid var(--border); }
+  dl div { display: grid; gap: 4px 32px; padding-block: 16px; border-bottom: 1px solid var(--border); }
+  dt { color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
+  dd { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
+  @media (max-width: 39.99rem) { dl div { padding-block: 11px; } }
+  @media (min-width: 40rem) { dl div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
+  @media (min-width: 64rem) { .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+</style>

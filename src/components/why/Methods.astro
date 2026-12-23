@@ -1,0 +1,84 @@
+---
+/*
+ * The comparison of record 0044. The home page has a short one. The section
+ * shows what each system ships, and its disclosure holds the checks, the
+ * device actions and the sources.
+ */
+import { UPDATE_METHODS } from "../../data/update-methods";
+---
+
+<section id="comparison" class="landing-section landing-paper not-content" aria-labelledby="comparison-heading">
+  <div class="landing-wrap">
+    <h2 id="comparison-heading">Five systems, five ways to ship a change</h2>
+    <div class="split">
+      <table class="short">
+        <caption class="sr-only">What you ship with each system</caption>
+        <thead><tr><th scope="col">System</th><th scope="col">What you ship</th></tr></thead>
+        <tbody>{UPDATE_METHODS.map(({ name, file }) => <tr><th scope="row">{name}</th><td>{file}</td></tr>)}</tbody>
+      </table>
+      <div class="words">
+        <p><strong>A signature is not the difference:</strong> ESP-IDF and FreeRTOS can verify one too. One file is not the difference: Zephyr and NuttX also load one. Xila adds the signed package, the installer that keeps user data, and the registry.</p>
+        <p>No update of a Xila package on a board is recorded yet. An administrator can <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">allow an unsigned archive</a>.</p>
+        <p><a href="https://tockos.org/">Tock</a> isolates applications. <a href="https://toit.io/">Toit</a> runs them in containers and updates them separately.</p>
+        <p>ELF is the Executable and Linkable Format.</p>
+      </div>
+    </div>
+    <details>
+      <summary>Checks and sources</summary>
+      <table role="table">
+        <caption class="sr-only">One way to deliver or load code on each system</caption>
+        <thead role="rowgroup">
+          <tr role="row"><th role="columnheader" scope="col">System</th><th role="columnheader" scope="col">Checks</th><th role="columnheader" scope="col">Device action</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          {UPDATE_METHODS.map(({ name, check, action, source, href }) => (
+            <tr role="row">
+              <th role="rowheader" scope="row">{name}</th>
+              <td role="cell" data-label="Checks">{check}</td>
+              <td role="cell" data-label="Device action">{action} <a href={href}>{source}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Each row is one documented method, and a system can have others.</p>
+    </details>
+  </div>
+</section>
+
+<style>
+  .split { display: grid; gap: 24px clamp(32px, 6vw, 96px); align-items: start; margin-top: clamp(24px, 3vw, 40px); }
+  table { display: table; width: 100%; margin: 0; border-collapse: collapse; text-align: left; line-height: 1.5; }
+  tr { border-top: 1px solid var(--border); }
+  thead tr { border: 0; }
+  tbody th { color: var(--foreground); font-weight: 600; letter-spacing: -.02em; }
+  td { color: var(--muted-foreground); }
+  .short { border-bottom: 1px solid var(--border); }
+  .short :is(th, td) { padding: 12px 16px 12px 0; vertical-align: baseline; font-size: 1.0625rem; line-height: 1.4; }
+  .short thead th { padding-top: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  .short td { color: var(--foreground); }
+  .short tbody tr:first-child { border-top: 3px solid var(--xila-signal); background: var(--background); }
+  .short tbody tr:first-child th { padding-left: 14px; }
+  .words p + p { margin-top: 12px; }
+  .words p { font-size: 1rem; line-height: 1.55; }
+  strong { color: var(--foreground); font-weight: 600; }
+  details { margin-top: 16px; }
+  summary { width: fit-content; min-height: 44px; padding-block: 11px; color: var(--foreground); font-size: .9375rem; font-weight: 600; line-height: 1.5; cursor: pointer; }
+  summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  details table { margin-top: 12px; table-layout: fixed; }
+  details thead th { padding: 0 24px 12px 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  details thead th:first-child { width: 16%; }
+  details tbody :is(th, td) { padding: 14px 24px 14px 0; vertical-align: baseline; font-size: 1rem; }
+  details p { padding-top: 16px; border-top: 1px solid var(--border); max-width: none; font-size: .9375rem; }
+  @media (max-width: 767px) {
+    .words p { font-size: .9375rem; line-height: 1.5; }
+    .short tbody :is(th, td) { padding-block: 9px; font-size: 1rem; }
+    details :is(table, tbody, tr, th, td) { display: block; }
+    details thead { position: absolute; clip-path: inset(50%); }
+    details tbody tr { padding-block: 14px; }
+    details tbody :is(th, td) { padding: 0; }
+    details tbody td { margin-top: 4px; font-size: .9375rem; }
+    td[data-label]::before { content: attr(data-label) ": "; color: var(--foreground); }
+  }
+  @media (min-width: 64rem) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

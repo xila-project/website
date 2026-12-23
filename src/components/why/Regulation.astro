@@ -1,0 +1,68 @@
+---
+/*
+ * What the Cyber Resilience Act asks about updates, next to the state of Xila
+ * (decision record 0058). The section states no conformity.
+ */
+const act = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847";
+const dates = [
+  { date: "2026-09-11", text: "11 September 2026", what: "Reporting applies", article: "Article 14" },
+  { date: "2027-12-11", text: "11 December 2027", what: "All duties apply", article: "Article 71" },
+];
+const duties = [
+  { duty: "Security updates separate from new functions, where technically feasible", where: "Annex I, Part II (2)", xila: "Each application updates alone. To give a security fix without new functions, release it as its own version. A firmware fix is a firmware image, over USB." },
+  { duty: "A software bill of materials", where: "Annex I, Part II (1)", xila: "The next release will hold one for each board. The current release has none." },
+  { duty: "A warning to the authorities within 24 hours about a vulnerability that attackers use", where: "Article 14 (2)", xila: "Xila has a private reporting channel. It states no reply time." },
+  { duty: "At least five years of support, or the expected time of use if it is shorter", where: "Article 13 (8)", xila: "Xila states no support period. You must supply it." },
+];
+---
+
+<section id="regulation" class="landing-section not-content" aria-labelledby="regulation-heading">
+  <div class="landing-wrap">
+    <div class="landing-head">
+      <h2 id="regulation-heading">European law now asks how you update</h2>
+      <p>The <a href={act}>Cyber Resilience Act</a>, Regulation (EU) 2024/2847, covers products with digital elements on the market of the European Union. The maker of a product has its own duties, and Xila does not carry them for you. <span class="landing-pitch">The act has 71 articles. None accepts “it works on my desk”.</span></p>
+    </div>
+    <ol class="dates" role="list">
+      {dates.map(({ date, text, what, article }) => <li><time datetime={date}>{text}</time>{" "}<span>{what}, {article}</span></li>)}
+    </ol>
+    <table role="table">
+      <caption class="sr-only">Duties of a manufacturer about updates and the state of Xila</caption>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">The regulation asks for</th><th role="columnheader" scope="col">Xila on 23 December 2026</th></tr></thead>
+      <tbody role="rowgroup">
+        {duties.map(({ duty, where, xila }) => (
+          <tr role="row"><th role="rowheader" scope="row">{duty} <span>{where}</span></th><td role="cell">{xila}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="limit"><strong>Xila gives you no conformity.</strong> This page is not legal advice. See the <a href="https://digital-strategy.ec.europa.eu/en/policies/cra-reporting">reporting page of the European Commission</a>.</p>
+  </div>
+</section>
+
+<style>
+  .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+  .dates li { position: relative; padding-top: 24px; border-top: 2px solid var(--border); }
+  .dates li::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border: 2px solid var(--xila-signal); border-radius: 50%; background: var(--background); }
+  .dates li:first-child { border-color: var(--xila-signal); }
+  .dates li:first-child::before { background: var(--xila-signal); }
+  time { display: block; color: var(--foreground); font-size: clamp(1.125rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.15; }
+  .dates span { display: block; margin-top: 4px; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
+  table { width: 100%; margin-top: 36px; border-collapse: collapse; table-layout: fixed; text-align: left; }
+  thead th { padding: 0 24px 12px 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  tbody tr { border-top: 1px solid var(--border); }
+  tbody :is(th, td) { padding: 14px 24px 14px 0; vertical-align: baseline; font-size: 1rem; line-height: 1.5; }
+  tbody th { color: var(--foreground); font-weight: 600; }
+  tbody th span { display: block; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  tbody td { padding-right: 0; color: var(--muted-foreground); }
+  .limit { max-width: none; padding-top: 16px; border-top: 1px solid var(--border); font-size: .9375rem; line-height: 1.5; }
+  strong { color: var(--foreground); font-weight: 600; }
+
+  @media (max-width: 767px) {
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; clip-path: inset(50%); }
+    table { margin-top: 24px; }
+    tbody tr { padding-block: 12px; }
+    tbody :is(th, td) { padding: 0; font-size: .9375rem; }
+    tbody th span { display: inline-block; }
+    tbody td { margin-top: 4px; }
+  }
+</style>
