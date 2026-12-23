@@ -6,22 +6,19 @@
  * The theme's hero reads the current route, so it is given a copy of the
  * route entry without actions; the shared content entry is not modified.
  *
- * The home page and Why Xila use full-width sections (records 0049 and 0044).
+ * Why Xila uses full-width sections (record 0044). The home page has no hero
+ * here: index.mdx imports its sections, so that no other page loads their
+ * styles.
  */
 import { LinkButton } from "starlight-theme-black/components";
 import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
 import WhyXila from "./WhyXila.astro";
-import EmbeddedHome from "./home/EmbeddedHome.astro";
 
 const route = Astro.locals.starlightRoute;
 const hero = route.entry.data.hero;
 const actions = hero?.actions ?? [];
-const LandingPage =
-  Astro.url.pathname === "/"
-    ? EmbeddedHome
-    : route.entry.id === "why-xila"
-      ? WhyXila
-      : undefined;
+const isHome = Astro.url.pathname === "/";
+const isWhyXila = route.entry.id === "why-xila";
 
 if (hero && actions.length > 0) {
   route.entry = {
@@ -32,8 +29,8 @@ if (hero && actions.length > 0) {
 ---
 
 {
-  LandingPage ? (
-    <LandingPage />
+  isHome ? null : isWhyXila ? (
+    <WhyXila />
   ) : (
     <div class="hero-copy">
       <ThemeHero />

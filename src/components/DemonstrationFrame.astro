@@ -104,6 +104,7 @@ const initial = DEMONSTRATION_LOCALES.find(
 
 <script>
   import { DEFAULT_LOCALE } from "../data/demonstration-locales";
+  import { demonstrationAnswers } from "../scripts/demonstration-host";
 
   const frame = document.querySelector<HTMLIFrameElement>("[data-frame]")!;
   const select = document.querySelector<HTMLSelectElement>("[data-language]")!;
@@ -116,21 +117,12 @@ const initial = DEMONSTRATION_LOCALES.find(
     "[data-unreachable]",
   )!;
 
-  // A frame from another origin fires `load` for the demonstration and for the
-  // error page of the browser alike, and its resource timing does not tell
-  // them apart. A request without a body does: it fails only when no answer
-  // arrives. An answer that is a block page of a proxy is not detected.
-  function checkHost(address: string) {
-    fetch(address, { method: "HEAD", mode: "no-cors", credentials: "omit" })
-      .then(() => "")
-      .catch(
-        () =>
-          "This page cannot reach platforms.xila.dev, which serves the demonstration. Check your connection, then reload the page.",
-      )
-      .then((message) => {
-        // The answer for a previous language can arrive last.
-        if (fullScreen.href === address) unreachable.textContent = message;
-      });
+  async function checkHost(address: string) {
+    const message = (await demonstrationAnswers(address))
+      ? ""
+      : "This page cannot reach platforms.xila.dev, which serves the demonstration. Check your connection, then reload the page.";
+    // The answer for a previous language can arrive last.
+    if (fullScreen.href === address) unreachable.textContent = message;
   }
 
   // Load only the demonstration in the requested locale.

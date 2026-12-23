@@ -7,7 +7,7 @@ import { toString } from "hast-util-to-string";
 
 const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 
-// Decision record 0050: an application in use comes before the internals.
+// Decision records 0050 and 0057: an application in use comes before the internals.
 test("the home page shows applications directly after the first section", () => {
   const sections = selectAll("section.home-section", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
@@ -29,18 +29,39 @@ test("the trial states its requirement and the life of the account", () => {
   const trial = select('.home-hero a[href="/demonstration/"]', home);
   assert.ok(trial.properties.className.includes("home-button"));
   const note = select(`#${trial.properties.ariaDescribedBy}`, home);
-  assert.match(toString(note), /No board is necessary/);
-  assert.match(toString(note), /account is temporary/);
+  assert.match(toString(note), /needs no board/);
+  assert.match(toString(select("#browser", home)), /A reload deletes it/);
 });
 
 test("the home page and Why Xila state that no stable release exists", () => {
   const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  for (const page of [home, why])
-    assert.match(
-      toString(select(".home-hero .release-status", page)),
-      /no stable release/,
-    );
-  assert.ok(select('.home-hero a[href="/why-xila/"]', home));
+  assert.match(
+    toString(select("#browser .release-status", home)),
+    /no stable release/,
+  );
+  assert.match(
+    toString(select(".home-hero .release-status", why)),
+    /no stable release/,
+  );
+  // The end of the first screen says it too, and links to the statement.
+  assert.match(toString(select(".bar", home)), /Before version 1\.0/);
+  assert.ok(select('.bar a[href="#browser"]', home));
+});
+
+// Decision record 0057: only the action of the reader loads the system.
+test("the home page loads no demonstration before the start", () => {
+  assert.equal(select("iframe", home), undefined);
+  assert.ok(select(".home-hero [data-start][href='/demonstration/']", home));
+});
+
+// Decision record 0028: Datasheet mode hides the artwork.
+test("each capture of the home page is hidden in Datasheet mode", () => {
+  const captures = selectAll('img[src^="/screens/"]', home);
+  assert.ok(captures.length > 0);
+  assert.equal(
+    selectAll('.home-pitch img[src^="/screens/"]', home).length,
+    captures.length,
+  );
 });
 
 // The architecture guide and the schematic guide link to this anchor.

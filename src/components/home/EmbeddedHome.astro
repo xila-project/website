@@ -1,10 +1,9 @@
 ---
 import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
 import ArchitectureSchematic from "../ArchitectureSchematic.astro";
-import DatasheetSwitch from "../DatasheetSwitch.astro";
 import ApplicationGallery from "./ApplicationGallery.astro";
 import Arrow from "./Arrow.astro";
-import ProductScreens from "./ProductScreens.astro";
+import HomeHero from "./HomeHero.astro";
 import Screen from "../Screen.astro";
 import SystemFigure from "./SystemFigure.astro";
 import ReleaseStatus from "../ReleaseStatus.astro";
@@ -45,26 +44,7 @@ const chipGroups = [
 ] as const;
 ---
 
-<section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
-  <div class="home-wrap spread">
-    <div>
-      <h1 id="_top" data-page-title>An operating system for <span>microcontrollers.</span></h1>
-      <p class="introduction">Build touch panels with one firmware image for each board model. Run isolated WebAssembly applications and update them separately.</p>
-      <div class="actions">
-        <a class="home-button try" href={DEMONSTRATION_PAGE} aria-describedby="trial-note">Try in browser <Arrow /></a>
-        <a class="home-button secondary" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
-        <p id="trial-note" class="note">No board is necessary. Your account is temporary and stays in the browser.</p>
-        <div class="hero-links">
-          <a class="home-line" href="/documentation/">Get started <Arrow /></a>
-          <a class="home-line" href="/why-xila/">Why Xila <Arrow /></a>
-        </div>
-      </div>
-      <ReleaseStatus />
-      <DatasheetSwitch placement="page" />
-    </div>
-    <ProductScreens />
-  </div>
-</section>
+<HomeHero />
 
 <ApplicationGallery />
 
@@ -173,7 +153,8 @@ const chipGroups = [
   <div class="home-wrap spread">
     <div>
       <h2 id="try">Try Xila before you pick a board.</h2>
-      <p>Create an account with a made-up name and password. The account stays in your browser, and a reload removes it. Then open Calculator from the desktop.</p>
+      <ReleaseStatus />
+      <p>Create an account with a made-up name and password. The account stays in your browser. A reload deletes it. Then open Clock from the desktop.</p>
       <p>To keep your files between visits, <a href="/how-to/manage-browser-disks/">set up a saved disk</a> before you create the account.</p>
       <div class="actions">
         <a class="home-button" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
@@ -187,6 +168,8 @@ const chipGroups = [
 </section>
 
 <script>
+  import "../../scripts/header-ground";
+
   // The architecture guide links to #how-it-works for the schematic.
   const schematic = document.querySelector<HTMLDetailsElement>("[data-schematic]");
   const reveal = () => {
@@ -199,13 +182,10 @@ const chipGroups = [
 <style>
   section { padding-block: clamp(48px, 6vw, 92px); scroll-margin-top: 5rem; }
   .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: 8%; }
-  .home-hero { display: grid; align-items: center; padding-block: clamp(44px, 5vw, 80px); }
   #how-it-works .spread, #tools .spread, #browser .spread { align-items: center; }
   details { margin-top: 32px; border-block: 1px solid var(--border); }
   summary { min-height: 52px; padding-block: 14px; font-weight: 600; cursor: pointer; }
   summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height)); }
-  .home-hero .spread { align-items: center; }
   /* The scroll plays the boot while the stage is pinned (record 0056). */
   #system h2 { max-width: none; text-align: center; }
   #system .home-wrap > p { max-width: none; margin: 12px auto clamp(8px, 1.6svh, 24px); text-align: center; text-wrap: balance; color: var(--muted-foreground); }
@@ -219,14 +199,9 @@ const chipGroups = [
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
   pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
-  .hero-links { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 12px 24px; }
-  /* The display size, limited so that the longest word of the title fits its column. */
-  .home-hero .spread > div:first-child { container-type: inline-size; }
-  h1 { margin: 0; font-size: min(var(--xila-text-display), 11cqi); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
   .home-wrap { overflow-wrap: anywhere; }
-  h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
+  mark, strong { color: var(--xila-signal-text); background: transparent; }
   p:not(.home-kicker) { font-size: clamp(1rem, 1.25vw, 1.1875rem); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
-  p.introduction { max-width: 46ch; color: var(--muted-foreground); }
   p + .home-line { margin-top: 14px; }
   .actions .note { flex-basis: 100%; margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--muted-foreground); }
   .caption, dt, code { font: 400 0.875rem/1.6 var(--sl-font-mono); }
@@ -261,31 +236,13 @@ const chipGroups = [
   #updates code { overflow-wrap: anywhere; }
   .option { display: inline-block; max-width: 100%; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
-  :global(:root[data-datasheet="on"]) :is(.home-hero,#browser) .spread { display: block; }
-  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); }
+  :global(:root[data-datasheet="on"]) #browser .spread { display: block; }
   @media (max-width: 370px) { .targets dt { font-size: 0.9375rem; } }
   @media (max-width: 520px) { .actions a { width: 100%; justify-content: center; } }
   @media (max-width: 899px) {
     .login { display: none; }
-    .spread, .home-hero .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-    .home-hero { padding-block: 26px; }
-    .home-hero .actions { margin-top: 20px; }
-    .home-hero .spread { gap: 16px; }
+    .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .caption { font-size: 0.8125rem; }
     pre code { font-size: clamp(0.75rem, 3.2vw, 1rem); }
-  }
-  @media (max-width: 520px) {
-    .home-hero { padding-block: 12px; }
-    .home-hero .spread { gap: 4px; }
-    .home-hero .actions, p.introduction { margin-top: 14px; }
-    .home-hero .actions { gap: 12px; }
-    .home-hero .actions .try { order: -2; }
-    .home-hero .note { order: -1; margin-top: -6px; }
-    .home-hero .hero-links { justify-content: space-between; }
-    .home-hero .note { font-size: 0.875rem; text-align: center; }
-    .home-hero .actions .home-line { width: auto; font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); }
-  }
-  @media (max-width: 370px) {
-    .home-hero .home-line :global(svg) { display: none; }
   }
 </style>

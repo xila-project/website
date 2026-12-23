@@ -1,6 +1,6 @@
 ---
 /*
- * The Datasheet mode switch of the header (decision record 0028). It hides
+ * The Datasheet mode switch of the home page (decision record 0028). It hides
  * the jokes and the artwork of the home page and keeps the specifications,
  * the commands and the sources.
  *
@@ -9,37 +9,24 @@
  * stored mode at once. The switch needs a script, so it stays hidden
  * without one. Without storage, the mode lasts until the page is left.
  *
- * The header has no room for the switch below 1152 pixels (72rem), so the
- * home page places a second switch in its first screen. `placement` selects
- * the widths at which each one shows.
+ * The switch is at the end of the first screen of the home page, the only page
+ * with jokes and artwork to hide (decision record 0057).
  */
-interface Props {
-  placement: "header" | "page";
-}
-
-const { placement } = Astro.props;
-const label = `datasheet-${placement}-label`;
-const description = `datasheet-${placement}-description`;
-const help = "Shows a compact home page and hides the browser preview.";
 ---
 
 <button
   type="button"
   role="switch"
   aria-checked="false"
-  aria-labelledby={label}
-  aria-describedby={description}
-  title={placement === "header" ? help : undefined}
-  class:list={["datasheet-switch", placement]}
+  aria-labelledby="datasheet-label"
+  aria-describedby="datasheet-description"
+  class="datasheet-switch"
   data-datasheet-switch
 >
-  <span id={label}>Datasheet mode</span>
+  <span id="datasheet-label">Datasheet mode</span>
   <span class="datasheet-switch-track" aria-hidden="true"></span>
-  <span
-    id={description}
-    class={placement === "page" ? "description" : "sr-only"}
-  >
-    {help}
+  <span id="datasheet-description" class="description">
+    Specifications only, no artwork.
   </span>
 </button>
 <script is:inline>
@@ -52,17 +39,18 @@ const help = "Shows a compact home page and hides the browser preview.";
 <style>
   .datasheet-switch {
     display: inline-flex;
-    flex: none;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 4px 10px;
+    max-width: 100%;
     min-height: var(--xila-header-button);
-    padding: 0 0.25rem;
+    padding: 0;
     border: 0;
     border-radius: var(--xila-radius-control);
     background: none;
     color: var(--foreground);
     font: 500 var(--xila-text-small) / 1 var(--sl-font);
-    white-space: nowrap;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -115,45 +103,21 @@ const help = "Shows a compact home page and hides the browser preview.";
     transform: translateX(18px);
   }
 
-  .datasheet-switch.page {
-    flex-wrap: wrap;
-    margin-top: 0.5rem;
-    max-width: 100%;
-    padding-inline: 0;
-    text-align: start;
-    white-space: normal;
-  }
-
   .description {
-    flex: 1 1 11rem;
-    max-width: 20rem;
     color: var(--muted-foreground);
-    font-size: var(--sl-text-2xs);
+    font-weight: 400;
     line-height: 1.25;
-    overflow-wrap: break-word;
-  }
-
-  @media (width < 72rem) {
-    .datasheet-switch.header {
-      display: none;
-    }
-  }
-
-  @media (min-width: 72rem) {
-    .datasheet-switch.page {
-      display: none;
-    }
   }
 </style>
 
 <script>
   const STORAGE_KEY = "xila-datasheet";
 
-  const buttons = document.querySelectorAll<HTMLButtonElement>(
+  const button = document.querySelector<HTMLButtonElement>(
     "[data-datasheet-switch]",
   );
 
-  for (const button of buttons) {
+  if (button) {
     button.addEventListener("click", () => {
       const root = document.documentElement;
       const on = root.dataset.datasheet !== "on";
@@ -168,9 +132,7 @@ const help = "Shows a compact home page and hides the browser preview.";
       const anchorTop = anchor?.getBoundingClientRect().top;
       if (on) root.dataset.datasheet = "on";
       else delete root.dataset.datasheet;
-      // The home page has two switches, one for each range of widths.
-      for (const other of buttons)
-        other.setAttribute("aria-checked", String(on));
+      button.setAttribute("aria-checked", String(on));
       try {
         if (on) localStorage.setItem(STORAGE_KEY, "on");
         else localStorage.removeItem(STORAGE_KEY);

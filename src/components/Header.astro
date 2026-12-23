@@ -25,7 +25,6 @@ import Search from "virtual:starlight/components/Search";
 import SiteTitle from "virtual:starlight/components/SiteTitle";
 import SocialIcons from "virtual:starlight/components/SocialIcons";
 import ThemeSelect from "virtual:starlight/components/ThemeSelect";
-import DatasheetSwitch from "./DatasheetSwitch.astro";
 import MobileMenu from "./MobileMenu.astro";
 import HeaderNav from "./HeaderNav.astro";
 
@@ -35,9 +34,6 @@ import HeaderNav from "./HeaderNav.astro";
 const shouldRenderSearch =
   config.pagefind ||
   config.components.Search !== "@astrojs/starlight/components/Search.astro";
-
-// The Datasheet mode switch acts on the home page only (record 0028).
-const isHome = Astro.url.pathname === "/";
 ---
 
 <div class="header">
@@ -46,7 +42,6 @@ const isHome = Astro.url.pathname === "/";
   </div>
   <HeaderNav />
   <div class="header-actions">
-    {isHome && <DatasheetSwitch placement="header" />}
     {shouldRenderSearch && (
       <div class="sl-flex print:hidden">
         <Search />

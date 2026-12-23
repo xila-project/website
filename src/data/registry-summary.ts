@@ -19,6 +19,11 @@ import {
 export interface RegistrySummary {
   /** Number of packages in the catalog summary, one per package name. */
   packageCount: number;
+  /**
+   * Size of the latest archive of each package together, in bytes. It is not
+   * set when the size of one package is unknown.
+   */
+  totalSize?: number;
 }
 
 /** Archive size and key fingerprint of the latest version of one package. */
@@ -58,7 +63,18 @@ export function registryCatalog(): Promise<Catalog | undefined> {
 
 export async function registrySummary(): Promise<RegistrySummary | undefined> {
   const result = await registryCatalog();
-  return result && { packageCount: result.packages.length };
+  if (!result) return undefined;
+  const packageCount = result.packages.length;
+  const sizes = Object.values(await registryCardFacts()).map(
+    ({ size }) => size,
+  );
+  return {
+    packageCount,
+    totalSize:
+      sizes.length === packageCount
+        ? sizes.reduce((sum, size) => sum + size, 0)
+        : undefined,
+  };
 }
 
 /*

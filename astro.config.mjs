@@ -189,6 +189,7 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
         Header: "./src/components/Header.astro",
         LastUpdated: "./src/components/LastUpdated.astro",
+        MarkdownContent: "./src/components/MarkdownContent.astro",
         PageSidebar: "./src/components/PageSidebar.astro",
         PageTitle: "./src/components/PageTitle.astro",
         Search: "./src/components/Search.astro",

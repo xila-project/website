@@ -1,6 +1,6 @@
 # 0050. Show applications first on the home page
 
-- Status: Accepted, with the neural network item superseded by 0055. Changes the section order and the detail of 0049.
+- Status: Accepted, with the neural network item superseded by 0055, and the gallery, the trial note and the photograph by 0057. Changes the section order and the detail of 0049.
 - Date: 2026-12-22
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
