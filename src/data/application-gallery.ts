@@ -62,7 +62,7 @@ export const examples: Example[] = [
   [
     "story-writer",
     "Story Writer",
-    "Write a story from a prompt with a language model on the device.",
+    "Write a simple story with a 260,000-parameter language model. No board test is recorded.",
     "WebAssembly",
   ],
   [

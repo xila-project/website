@@ -16,6 +16,14 @@ import { findChip, listBoards } from "../../scripts/board-targets.mjs";
 const read = (path) => readFileSync(`dist/${path}`, "utf8");
 const index = JSON.parse(read("xila.json"));
 const site = new URL(index.documentation[0].url).origin;
+// Pages that replace the title of the browser tab and of search results.
+const SEARCH_PAGES = [
+  "/",
+  "/why-xila/",
+  "/hardware/",
+  "/tutorials/browser/",
+  "/packages/",
+];
 
 test("each Starlight article has one indexed Markdown alternate", () => {
   assert.equal(index.schemaVersion, 1);
@@ -31,14 +39,20 @@ test("each Starlight article has one indexed Markdown alternate", () => {
     const url = new URL(path.slice(0, -"index.html".length), site).href;
     const page = pages.get(url);
     assert.ok(page, url);
-    assert.equal(
-      select("head title", document).children[0].value.split(" | ")[0],
-      page.title,
-    );
-    assert.equal(
-      select('meta[name="description"]', document).properties.content,
-      page.description,
-    );
+    const title = select("head title", document).children[0].value;
+    const description = select('meta[name="description"]', document).properties
+      .content;
+    if (SEARCH_PAGES.includes(new URL(url).pathname)) {
+      // A title and a description for search results, which cut longer text.
+      assert.notEqual(title, `${page.title} | Xila`, url);
+      assert.ok(title.length <= 60, `${url}: ${title}`);
+      assert.ok(description.length <= 155, `${url}: ${description}`);
+      assert.equal(
+        select('meta[property="og:title"]', document).properties.content,
+        title.replace(/ \| Xila$/, ""),
+      );
+    } else assert.equal(title.split(" | ")[0], page.title);
+    assert.equal(description, page.description);
     assert.equal(page.markdownUrl, new URL("index.md", url).href);
     const alternates = selectAll(
       'head link[rel="alternate"][type="text/markdown"]',
@@ -59,6 +73,18 @@ test("each Starlight article has one indexed Markdown alternate", () => {
     pages.delete(url);
   }
   assert.deepEqual([...pages.keys()], []);
+});
+
+// The theme draws the title row. A change of its markup drops the line for
+// phones without an error.
+test("a documentation page says what Xila is, on each screen width", () => {
+  const document = fromHtml(read("reference/firmware-size/index.html"));
+  for (const selector of [".docs-nav > .about-xila", ".about-xila-wide"])
+    assert.equal(
+      select(selector, document)?.properties.href,
+      "/why-xila/",
+      selector,
+    );
 });
 
 test("the reading list resolves and the full download includes every page in order", () => {
