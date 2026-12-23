@@ -81,10 +81,10 @@ The lock file pins each released package by URL and SHA-256 and carries the publ
 1. In the Platforms repository root, run the native runtime:
 
 ```sh
-cargo run -p xila-native-example --bin native_example -- --gui --no-network --seed-image target/seed/native/seed.img
+mise exec rust@1.100.0 -- cargo run -p xila-native-example --bin native_example -- --gui --no-network --seed-image target/seed/native/seed.img
 ```
 
-Cargo builds the runtime. A window then opens with the Xila login screen. On first start, the runtime imports the seed into a new live disk at `./drive.img`.
+`mise exec` supplies Rust 1.100.0, because the Platforms mise files give Rust to tasks only. Cargo builds the runtime. A window then opens with the Xila login screen. On first start, the runtime imports the seed into a new live disk at `./drive.img`.
 
 ## Log in and launch Calculator
 

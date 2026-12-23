@@ -36,7 +36,7 @@ split: "Split pipelines and operators (|, &&, ||, ;, &)" { class: component }
 resolve: Command resolution { class: decision }
 builtin: Execute built-in command { class: component }
 direct: "Execute absolute or relative path" { class: component }
-search: "Search directories in Paths variable" { class: component }
+search: "Search directories in PATH variable" { class: component }
 external: "executable::execute" { class: component }
 
 input -> tokenizer
@@ -65,7 +65,7 @@ In interactive mode, the shell sets standard input to raw mode, edits each line 
 
 Each interactive line is limited to 512 bytes; an overlong command is discarded on Enter. Up and Down recall commands from the session history, which holds eight commands by default and can be resized from 0 to 32 with the `XILA_SHELL_HISTORY_CAPACITY` environment variable set before the shell starts. Blank lines and consecutive duplicates are not recorded.
 
-Tab completes the command name from the built-ins and the `Paths` directories, or a path component from the named or current directory. A single match completes the word, a shared prefix is filled on the first Tab, and a second Tab lists up to 12 matches. Each search is bounded in time (150 ms), directories (16), entries (256), matches (64) and match text (4,096 bytes).
+Tab completes the command name from the built-ins and the `PATH` directories, or a path component from the named or current directory. A single match completes the word, a shared prefix is filled on the first Tab, and a second Tab lists up to 12 matches. Each search is bounded in time (150 ms), directories (16), entries (256), matches (64) and match text (4,096 bytes).
 
 The redraw of the edited line uses relative cursor movement and assumes an 80-column terminal, because no device control reports the terminal size yet. Display width is measured per character from a small built-in table: East Asian Wide and Fullwidth characters take two columns, combining marks take none, and rarer wide or combining characters count as one column. The exact keys, rules and limits are in [Shell commands](/reference/shell/#interactive-line-editing).
 
@@ -95,7 +95,7 @@ The shell resolves each command as follows:
 
 1. **Built-in commands**: The shell checks its built-in lookup table first. Built-ins include file system commands (`ls`, `cat`, `mkdir`, `rm`, `cp`, `mv`, `stat`), environment commands (`export`, `unset`, `printenv`), network commands (`ping`, `ip`, `dns_resolve`, `web_request`), and navigation commands (`cd`, `pwd`). For the complete list, see [Shell commands](/reference/shell/).
 2. **Explicit paths**: A command that contains a forward slash (`/`) is a path. Absolute paths such as `/applications/executables/...` run directly. The shell joins relative paths against the task's `Current_directory` environment variable.
-3. **Path variable search**: A command without a slash is looked up in the colon-separated directory list of the `Paths` environment variable, for example `/applications/executables`. The shell searches the directories in order and runs the first match via <Api path="executable::execute" />.
+3. **Path variable search**: A command without a slash is looked up in the colon-separated directory list of the `PATH` environment variable, for example `/applications/executables`. The shell searches the directories in order and runs the first match via <Api path="executable::execute" />.
 
 ## Design choices and trade-offs
 

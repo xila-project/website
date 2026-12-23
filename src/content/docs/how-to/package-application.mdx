@@ -10,9 +10,9 @@ This guide shows how to create a signed package with the desktop `xila-package` 
 
 ## Before you begin
 
-- Install the <CodeReference repo="package_manager" path="crates/builder">package builder</CodeReference> and the toolchain for your project.
+- Install the <CodeReference repo="package_manager" path="crates/builder">package builder</CodeReference> with Rust 1.100 or newer: `cargo install --locked --git https://github.com/xila-project/package_manager --tag xila-package-builder-v0.8.0 xila-package-builder`. Or download a binary from the [release page](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.8.0). Install the toolchain for your project.
 - Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-a-project).
-- For a signed package, generate a package key with `xila-package key generate --suite ed25519+slh-dsa-sha2-128s <seed> <public key>`. The official registry requires hybrid package keys. Keep the seed outside the project.
+- For a signed package, generate a package key. Create the key directory first, for example `mkdir ../signing`. Then run `xila-package key generate --suite ed25519+slh-dsa-sha2-128s ../signing/private.seed ../signing/public.key`. The official registry requires hybrid package keys. Keep the seed outside the project.
 
 ## Steps
 
@@ -40,7 +40,7 @@ This guide shows how to create a signed package with the desktop `xila-package` 
 For an unsigned development package, run `xila-package build .` without a
 signing key. Copy the archive to the device and run
 `package install <archive> --allow-untrusted` in Xila. The installer still
-checks the file hashes.
+checks the file hashes. The headless Docker image has no `package` command.
 
 The on-device installer accepts `wasm32-wasip1` and compatible native
 archives. A native archive must be compatible with the device's target and
