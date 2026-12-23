@@ -5,16 +5,77 @@
  */
 import model from "../../data/architecture.json";
 import { ACTS } from "../../scripts/system-acts";
-import { arrange, BLOCKS, LAYERS, route, type BlockId } from "../../scripts/system-layout";
+import { ICONS } from "../../scripts/system-icons";
+import { arrange, BLOCKS, LAYERS, route, textWidth, type BlockId, type Box } from "../../scripts/system-layout";
 
 const drawings = [arrange("wide"), arrange("phone")];
 const blocks = Object.entries(BLOCKS) as [BlockId, (typeof BLOCKS)[BlockId]][];
-/** Pictures of the hardware, around the point 0 0. A phone has no space for them. */
-const ICONS: Partial<Record<BlockId, string>> = {
-  processor: "M-13-13H13V13H-13ZM-6-6H6V6H-6ZM-8-13v-6M0-13v-6M8-13v-6M-8 13v6M0 13v6M8 13v6M-13-8h-6M-13 0h-6M-13 8h-6M13-8h6M13 0h6M13 8h6",
-  flash: "M-24-11H24V11H-24ZM-17-5h8V5h-8ZM-4-5H4V5H-4ZM9-5h8V5H9ZM-18 11v6M-9 11v6M0 11v6M9 11v6M18 11v6",
-  radio: "M0 0V19M-6 19H6M-8 7a11 11 0 0 1 0-15M8 7a11 11 0 0 0 0-15M-15 13a20 20 0 0 1 0-27M15 13a20 20 0 0 0 0-27M-2-1a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+/** The second line of the blocks that connect applications to the system. */
+const DETAILS: Partial<Record<BlockId, string>> = {
+  engine: "isolated memory",
+  wasi: "files, clocks, random",
+  calls: "windows, widgets",
 };
+/** The outline of a block. */
+function outline({ shape, width: w, height: h }: Box) {
+  const box = (x: number, y: number, right: number, bottom: number, r: number) =>
+    `M${x + r} ${y}H${right - r}a${r} ${r} 0 0 1 ${r} ${r}V${bottom - r}a${r} ${r} 0 0 1-${r} ${r}H${x + r}a${r} ${r} 0 0 1-${r}-${r}V${y + r}a${r} ${r} 0 0 1 ${r}-${r}Z`;
+  switch (shape) {
+    // The notch is the sign of WebAssembly.
+    case "engine":
+      return `M6 0H${w / 2 - 10}a10 10 0 0 0 20 0H${w - 6}a6 6 0 0 1 6 6V${h - 6}a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Z`;
+    case "gate": {
+      const i = h > 40 ? 13 : 8;
+      return `M6 0H${w - 6}Q${w} 0 ${w - 2} 6L${w - i} ${h - 6}Q${w - i - 2} ${h} ${w - i - 8} ${h}H${i + 8}Q${i + 2} ${h} ${i} ${h - 6}L2 6Q0 0 6 0Z`;
+    }
+    case "cylinder":
+      return `M0 5a${w / 2} 5 0 0 1 ${w} 0V${h - 5}a${w / 2} 5 0 0 1-${w} 0Z`;
+    case "pad": {
+      const r = h > 50 ? 17 : 13;
+      return `M${w / 2 - r} ${r + 1}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1-${2 * r} 0Z`;
+    }
+    case "chip":
+      return h > 50 ? box(0, 9, w, h - 9, 4) : box(0, 4, w, h - 4, 3);
+    case "bulb":
+    case "antenna":
+      return box(0, 0, w, h, h > 50 ? 20 : 16);
+    case "plate":
+      return box(0, 0, w, h, 7);
+    default:
+      return box(0, 0, w, h, h > 50 ? 10 : 7);
+  }
+}
+/** The lines on and around the outline. */
+function details({ shape, width: w, height: h }: Box) {
+  if (shape === "cylinder") return `M0 5a${w / 2} 5 0 0 0 ${w} 0`;
+  if (shape === "window" && h > 50) return `M0 14H${w}`;
+  if (shape !== "chip") return;
+  const [pin, step] = h > 50 ? [7, 15] : [4, 11];
+  const count = Math.floor((w - 16) / step);
+  const start = (w - (count - 1) * step) / 2;
+  return Array.from({ length: count }, (_, index) => start + index * step)
+    .map((x) => `M${x.toFixed(1)} 0v${pin}M${x.toFixed(1)} ${h - pin}v${pin}`)
+    .join("");
+}
+/** The places of the icon and of the name in a block. */
+function places(id: BlockId, { shape, width: w, height: h }: Box, size: number) {
+  const length = textWidth(BLOCKS[id].title, size);
+  const base = h / 2 + size * 0.35;
+  if (shape === "window" && h > 50)
+    return { icon: [w / 2 - (id === "guest" ? 26 : 0), 30], text: [w / 2 - (id === "guest" ? 26 : 0), h - 10] };
+  if (shape === "pad") return { icon: [w / 2, h > 50 ? 18 : 14], text: [w / 2, h - 3] };
+  if (shape === "panel" || shape === "bulb") return { text: [w / 2, h - 9] };
+  if (shape === "antenna" && h > 50) return { icon: [w / 2, 32], text: [w / 2, h - 11] };
+  if (shape === "chip")
+    return h > 50 ? { icon: [w / 2, h / 2 - 9], text: [w / 2, h - 17] } : { text: [w / 2, base] };
+  if (shape === "engine" && h < 40) return { text: [w / 2, base + 4] };
+  if (shape === "cylinder") return { text: [w / 2, base + 3] };
+  if (id === "guest") return { icon: [17, h / 2], text: [30, base], start: true };
+  if (!ICONS[id] || shape === "antenna") return { text: [w / 2, DETAILS[id] && h > 40 ? base - 5 : base] };
+  // The icon and the name are one group in the middle of the block.
+  const left = (w - length - 23) / 2;
+  return { icon: [left + 8, h / 2], text: [left + 23, base], start: true };
+}
 /** The first two sentences of the block in the architecture model. */
 function about({ node: id, soon }: { node?: string; soon?: true }) {
   const description = model.nodes.find((node) => node.id === id)?.description;
@@ -41,23 +102,23 @@ function names({ wide }: (typeof LAYERS)[number]) {
   </div>
   {drawings.map((drawing) => (
     <svg class={drawing.name} viewBox={`0 0 ${drawing.width} ${drawing.height}`} aria-hidden="true">
-      {drawing.layers.map(({ label, x, y, width, height }) => (
-        <g class="layer">
-          <rect x={x} y={y} width={width} height={height} rx={drawing.name === "wide" ? 14 : 10} />
-          <text x={drawing.name === "wide" ? 16 : 8} y={drawing.name === "wide" ? y + height / 2 + 4 : y + 13}>{label}</text>
-        </g>
-      ))}
+      {drawing.layers.map(({ y, height }) => <rect class="layer" y={y} width={drawing.width} height={height} rx={drawing.name === "wide" ? 14 : 10} />)}
       {ACTS.map(({ steps }, act) => steps.map(({ from, block }, step) => from && (
         <path class="trace" data-trace={`${act}.${step}`} d={route(drawing, from, block)} pathLength="1" />
       )))}
+      {drawing.layers.map(({ label, y, height }) => <text class="label" x={drawing.name === "wide" ? 16 : 8} y={drawing.name === "wide" ? y + height / 2 + 4 : y + 13}>{label}</text>)}
       {blocks.map(([id, block]) => {
-        const { x, y, width, height } = drawing.blocks[id];
+        const box = drawing.blocks[id];
+        const { x, y, width, height, shape } = box;
         const small = drawing.name === "phone";
-        const icon = small ? undefined : ICONS[id];
-        const picture = id === "panel" || id === "pin" || icon;
+        const { icon, text, start } = places(id, box, small ? 11.5 : 13);
+        const lines = details(box);
         return (
-          <g class:list={["block", { package: "package" in block, soon: "soon" in block }]} data-block={id} data-about={about(block)} transform={`translate(${Math.round(x * 10) / 10} ${y})`}>
-            <rect class="body" width={Math.round(width * 10) / 10} height={height} rx={small ? 7 : 9} />
+          <g class:list={["block", shape, { package: "package" in block, soon: "soon" in block }]} data-block={id} data-about={about(block)} transform={`translate(${Math.round(x * 10) / 10} ${y})`}>
+            <rect class="area" width={width} height={height} />
+            <path class="body" d={outline(box)} />
+            {lines && <path class="lines" d={lines} />}
+            {shape === "window" && !small && <path class="dots" d="M10 7h.1M16 7h.1M22 7h.1" />}
             {id === "panel" && (
               <g transform={`translate(${width / 2} ${height / 2 - 10})`}>
                 <rect class="glass" x={-width / 2 + 7} y={-height / 2 + 17} width={width - 14} height={height - 34} rx="5" />
@@ -72,11 +133,12 @@ function names({ wide }: (typeof LAYERS)[number]) {
                 <path d="M-7 10c0-6-7-8-7-17a14 14 0 0 1 28 0c0 9-7 11-7 17ZM-6 15H6M-4 20H4" />
               </g>
             )}
-            {icon && <path class="icon" transform={`translate(${width / 2} ${height / 2 - 10})`} d={icon} />}
-            <text x={id === "guest" ? width / 2 - 24 : width / 2} y={picture ? height - 9 : height / 2 + 4.5}>{block.title}</text>
+            {icon && <path class="icon" transform={`translate(${icon.map((value) => Math.round(value * 10) / 10).join(" ")})`} d={ICONS[id]} />}
+            <text class:list={{ start }} x={text[0]} y={text[1]}>{block.title}</text>
+            {DETAILS[id] && !small && <text class="detail" x={width / 2} y={height - 10}>{DETAILS[id]}</text>}
             {id === "guest" && (
-              <g class="version" transform={`translate(${width - (small ? 26 : 38)} ${height / 2})`}>
-                <rect x={small ? -19 : -24} y="-11" width={small ? 38 : 48} height="22" rx="11" />
+              <g class="version" transform={`translate(${width - (small ? 23 : 32)} ${small ? height / 2 : 40})`}>
+                <rect x={small ? -17 : -22} y={small ? -9 : -11} width={small ? 34 : 44} height={small ? 18 : 22} rx={small ? 9 : 11} />
                 <text class="old" y="4.5">1.0</text>
                 <text class="new" y="4.5">1.1</text>
               </g>
@@ -115,21 +177,32 @@ function names({ wide }: (typeof LAYERS)[number]) {
 </script>
 
 <style>
-  figure { position: relative; --line: color-mix(in oklab, var(--foreground) 26%, var(--background)); --accent: color-mix(in oklab, var(--xila-signal) 62%, var(--background)); --glow: color-mix(in oklab, var(--xila-signal) 55%, transparent); display: flex; flex-direction: column; min-width: 0; margin: 0; }
+  figure { position: relative; --ground: color-mix(in oklab, var(--foreground) 3.5%, var(--background)); --line: color-mix(in oklab, var(--foreground) 26%, var(--background)); --accent: color-mix(in oklab, var(--xila-signal) 62%, var(--background)); --glow: color-mix(in oklab, var(--xila-signal) 55%, transparent); display: flex; flex-direction: column; min-width: 0; margin: 0; }
   svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; }
   .phone { display: none; }
-  svg text { fill: var(--foreground); font: 500 13.5px/1 var(--sl-font); text-anchor: middle; pointer-events: none; }
-  .layer rect { fill: color-mix(in oklab, var(--foreground) 3.5%, var(--background)); }
-  .layer text { fill: var(--muted-foreground); font: 400 13px/1 var(--sl-font-mono); text-anchor: start; }
+  svg text { fill: var(--foreground); font: 500 13px/1 var(--sl-font); text-anchor: middle; pointer-events: none; }
+  .layer { fill: var(--ground); }
+  svg .label { fill: var(--muted-foreground); font: 400 13px/1 var(--sl-font-mono); text-anchor: start; }
   .body { fill: color-mix(in oklab, var(--foreground) 9%, var(--background)); stroke: var(--line); }
   .package .body { fill: color-mix(in oklab, var(--xila-signal) 13%, var(--background)); stroke: var(--accent); }
   .soon .body { fill: var(--background); stroke-dasharray: 4 4; }
   .soon text { fill: var(--muted-foreground); }
+  svg text.start { text-anchor: start; }
+  .area { fill: none; pointer-events: all; }
+  .lines { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-linecap: round; }
+  .chip .lines { stroke: var(--muted-foreground); stroke-width: 2; stroke-linecap: butt; }
+  .dots { fill: none; stroke: var(--muted-foreground); stroke-width: 3; stroke-linecap: round; }
+  .package .lines { stroke: var(--accent); }
+  .package .icon { stroke: var(--xila-signal); }
+  .pad text { font-size: 10.5px; fill: var(--muted-foreground); }
+  /* A route that goes behind a name stops at its edge. */
+  svg .label, .pad text { stroke: var(--ground); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+  svg .detail { font: 400 11px/1 var(--sl-font-mono); fill: var(--muted-foreground); }
   .glass { fill: #050506; }
   .switch { fill: #3a3c3f; }
   .knob { fill: #f7f7f5; }
   .finger { fill: none; stroke: var(--xila-signal); stroke-width: 2; opacity: 0; }
-  :is(.lamp, .icon) { fill: none; stroke: var(--muted-foreground); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  :is(.lamp, .icon) { fill: none; stroke: var(--muted-foreground); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .light { fill: var(--xila-signal); stroke: none; opacity: 0; filter: blur(12px); }
   .version rect { fill: var(--background); stroke: var(--accent); }
   .version text, .signal text { font: 400 12px/1 var(--sl-font-mono); }
@@ -170,11 +243,13 @@ function names({ wide }: (typeof LAYERS)[number]) {
   [data-player] .signal[data-moving] { opacity: 1; }
   /* A block that waits stays opaque, so that no route shows through it. */
   [data-player] .block > * { transition: opacity .5s calc(var(--order, 0) * 45ms); }
-  [data-player] .block:not([data-started]) > :not(.body) { opacity: .38; }
+  [data-player] .block:not([data-started]) > :not(.body, .area) { opacity: .38; }
   [data-player] .body { transition: stroke .4s calc(var(--order, 0) * 45ms), fill .4s calc(var(--order, 0) * 45ms), filter .3s; }
   [data-player] .block:not([data-started]) .body { fill: color-mix(in oklab, var(--foreground) 3.5%, var(--background)); stroke: color-mix(in oklab, var(--foreground) 9%, var(--background)); }
   [data-player] .block[data-started][data-used] .body { stroke: var(--xila-signal); }
   [data-player] .block[data-active] .body { fill: color-mix(in oklab, var(--xila-signal) 34%, var(--background)); stroke: var(--xila-signal); filter: drop-shadow(0 0 12px var(--glow)); }
+  [data-player] .block[data-active] :is(.icon, .lines) { stroke: var(--foreground); }
+  [data-player] .block:is([data-active], [data-used]).pad text { fill: var(--foreground); }
   [data-player] .block[data-about]:hover .body { stroke: var(--foreground); }
   [data-player][data-denied] [data-block="files"] .body { fill: #64161b; stroke: #ff5a5f; filter: drop-shadow(0 0 14px #ff5a5f80); }
   [data-player] :is(.switch, .knob, .lamp, .light, .version text) { transition: all .4s cubic-bezier(.2, .8, .2, 1); }
@@ -192,9 +267,10 @@ function names({ wide }: (typeof LAYERS)[number]) {
   @media (max-width: 899px) {
     .wide { display: none; }
     .phone { display: block; max-width: 430px; margin-inline: auto; }
-    svg text { font-size: 12px; }
-    .layer text { font-size: 11px; }
-    .version text, .signal text { font-size: 11.5px; }
+    svg text { font-size: 11.5px; }
+    .pad text { font-size: 9.5px; }
+    svg .label { font-size: 11px; }
+    .version text, .signal text { font-size: 11px; }
     [data-player] .acts button { padding-inline: 6px; font-size: .8125rem; }
     [data-player] .acts { gap: 0; }
     .acts button::after { inset-inline: 6px; }
