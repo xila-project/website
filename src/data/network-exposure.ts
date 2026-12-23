@@ -420,7 +420,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         ),
         row(
           "Weather application: `geocoding-api.open-meteo.com` and `api.open-meteo.com`, HTTPS",
-          "When you press Refresh or confirm a city.",
+          "When you press Refresh.",
           applications("executables/weather/src/api.rs", "L8-L25"),
           applications("executables/weather/src/interface.rs", "L540-L565"),
         ),

@@ -393,7 +393,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "520 KiB SRAM",
     console: "USB console",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Wi-Fi", issue: 456 }],
+    comingSoon: [{ name: "Wi-Fi", issue: 460 }],
   },
   "stm32f746g-discovery": {
     status: "Renode emulator",
