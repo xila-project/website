@@ -40,3 +40,7 @@ sidebar tree so breadcrumbs and previous and next links use the same order.
 - `astro.config.mjs` sidebar.
 - https://github.com/xila-project/website/issues/150.
 - https://github.com/xila-project/website/pull/152.
+
+## Update on 23 December 2026
+
+The component map is removed from the Architecture group. It promised every crate of three repositories, but nobody updated it for new crates. The index pages of the Subsystems, Libraries, Drivers and Executables groups link to the page of each component.

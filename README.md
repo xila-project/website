@@ -20,13 +20,13 @@ developer documentation.
 
 ## Find your starting point
 
-| Your goal                                  | Start here                                                                                                                                      |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Run Xila for the first time                | [Native tutorial](https://www.xila.dev/tutorials/native) or [browser tutorial](https://www.xila.dev/tutorials/browser).                         |
-| Build a Wasm application                   | [Guest application guide](https://www.xila.dev/how-to/build-guest).                                                                             |
-| Understand the OS                          | [Architecture and design](https://www.xila.dev/explanation/) and the [component map](https://www.xila.dev/explanation/architecture/components). |
-| Look up commands, capabilities, or APIs    | [Reference](https://www.xila.dev/reference/).                                                                                                   |
-| Improve a guide or fix a documentation gap | [Documentation contribution guide](src/how-to/write-documentation.md).                                                                          |
+| Your goal                                  | Start here                                                                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run Xila for the first time                | [Native tutorial](https://www.xila.dev/tutorials/native) or [browser tutorial](https://www.xila.dev/tutorials/browser).                       |
+| Build a Wasm application                   | [Guest application guide](https://www.xila.dev/how-to/build-guest).                                                                           |
+| Understand the OS                          | [Architecture and design](https://www.xila.dev/explanation/) and the [architecture overview](https://www.xila.dev/explanation/architecture/). |
+| Look up commands, capabilities, or APIs    | [Reference](https://www.xila.dev/reference/).                                                                                                 |
+| Improve a guide or fix a documentation gap | [Documentation contribution guide](src/how-to/write-documentation.md).                                                                        |
 
 Xila's Rust implementation lives in **[xila-project/core](https://github.com/xila-project/core)**.
 The Node.js commands below build the documentation website; use the
@@ -74,7 +74,7 @@ src/
     tutorials/     # Guided learning experiences
     how-to/        # Task-focused procedures
     reference/     # Commands, capabilities, limits, and the generated API reference
-    explanation/   # Concepts, architecture, component map, and design choices
+    explanation/   # Concepts, architecture, and design choices
     about/         # Project information
   components/      # Reference links, API frame, footer, and card components
   styles/          # Xila adjustments to the Starlight Black theme

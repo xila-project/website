@@ -28,6 +28,7 @@ const movedDocumentation = [
   "/how-to/run-container-guest",
   "/how-to/reset-browser-storage",
   "/reference/container-runtime",
+  "/explanation/architecture/components",
   "/docs",
 ];
 

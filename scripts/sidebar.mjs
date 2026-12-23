@@ -128,7 +128,6 @@ const sidebar = [
         items: [
           page("Architecture overview", `${architecture}/`),
           page("Architecture schematic", `${architecture}/schematic/`),
-          page("Component map", `${architecture}/components/`),
           page("Guest applications", `${architecture}/guest-applications/`),
           page(
             "Development environments and targets",
