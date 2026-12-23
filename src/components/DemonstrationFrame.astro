@@ -117,7 +117,12 @@ const initial = DEMONSTRATION_LOCALES.find(
     select.value = code;
     const address = option.dataset.href!;
     fullScreen.href = address;
-    frame.src = address;
+    // A new `src` adds a history entry. Back would then change the frame only,
+    // and not the menu or the address of this page. Replace the address of a
+    // frame that already shows the demonstration.
+    if (frame.hasAttribute("src"))
+      frame.contentWindow!.location.replace(address);
+    else frame.src = address;
     return true;
   }
 
