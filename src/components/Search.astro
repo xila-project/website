@@ -2,6 +2,7 @@
 /*
  * Wraps Starlight's search (Pagefind in a dialog) with:
  * - an empty state shown until something is typed,
+ * - a sentence in place of the results when no page contains a typed word,
  * - a footer with keyboard hints,
  * - arrow-key navigation between results (Pagefind's UI has none), so the
  *   "Navigate" hint is true.
@@ -20,6 +21,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
     aria-live="polite"
     aria-atomic="true"
   ></div>
+  <p class="xila-search-missing" aria-hidden="true"></p>
   <div class="xila-search-empty" aria-hidden="true">
     <Icon name="magnifier" size="2.5rem" />
     <p>Start typing to search</p>
@@ -52,10 +54,35 @@ import Default from "@astrojs/starlight/components/Search.astro";
     "#xila-search-extras",
   );
 
+  // Pagefind has no option to stop this: when no page contains a word, it
+  // searches a shorter beginning of it, down to one letter ("price" finds
+  // "-p"). A result is real only if a highlighted word holds the first three
+  // characters of a typed word.
+  const normalize = (text: string) =>
+    text
+      .normalize("NFD")
+      .toLowerCase()
+      .replace(/[^\p{Letter}\p{Number}]/gu, "");
+  const inventsResults = (query: string, highlighted: string[]) => {
+    const beginnings = query
+      .split(/\s+/)
+      .map((word) => normalize(word).slice(0, 3))
+      .filter(Boolean);
+    return (
+      beginnings.length > 0 &&
+      highlighted.length > 0 &&
+      !highlighted
+        .map(normalize)
+        .some((word) => beginnings.some((part) => word.includes(part)))
+    );
+  };
+
   if (dialog && frame && extras) {
     frame.append(extras.content.cloneNode(true));
     const status = frame.querySelector<HTMLElement>('[role="status"]')!;
     const search = frame.querySelector("#starlight__search");
+    const missing = frame.querySelector<HTMLElement>(".xila-search-missing")!;
+    search?.after(missing);
 
     let input: HTMLInputElement | null = null;
     let announcement: number | undefined;
@@ -68,6 +95,10 @@ import Default from "@astrojs/starlight/components/Search.astro";
       cancelAnnouncement();
       status.textContent = "";
     };
+    const showMissing = (sentence: string) => {
+      missing.textContent = sentence;
+      search?.toggleAttribute("data-xila-missing", sentence !== "");
+    };
 
     const updateSearch = () => {
       if (!input) {
@@ -79,14 +110,43 @@ import Default from "@astrojs/starlight/components/Search.astro";
 
       // Pagefind uses the same message class while it is searching. Only
       // the completed message is followed by the results list.
-      const message =
+      let message =
         search
           ?.querySelector(".pagefind-ui__message:has(+ .pagefind-ui__results)")
           ?.textContent?.trim() ?? "";
-      if (!dialog.open || !input.value.trim() || !message) {
+      const query = input.value.trim();
+      if (!query) showMissing("");
+      if (!dialog.open || !query || !message) {
         cancelAnnouncement();
         return;
       }
+
+      // The message names the searched words. The list of an earlier query
+      // says nothing about the words that are in the field now.
+      if (message.includes(query)) {
+        const results = [
+          ...search!.querySelectorAll(".pagefind-ui__result"),
+        ].slice(0, 5);
+        if (
+          results.some((result) =>
+            result.querySelector(".pagefind-ui__loading"),
+          )
+        ) {
+          cancelAnnouncement();
+          return;
+        }
+        const highlighted = results.flatMap((result) =>
+          [...result.querySelectorAll("mark")].map(
+            (mark) => mark.textContent ?? "",
+          ),
+        );
+        showMissing(
+          inventsResults(query, highlighted)
+            ? `No page contains “${query}”. Write to contact@xila.dev.`
+            : "",
+        );
+      }
+      message = missing.textContent || message;
 
       if (message === pendingMessage || message === status.textContent) return;
       cancelAnnouncement();
@@ -339,6 +399,21 @@ import Default from "@astrojs/starlight/components/Search.astro";
     outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
     border-radius: var(--xila-radius-small);
+  }
+
+  /* No page contains a typed word: the sentence replaces the results. */
+  #starlight__search[data-xila-missing] .pagefind-ui__drawer {
+    display: none;
+  }
+
+  .xila-search-missing {
+    margin: 0;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .xila-search-missing:empty {
+    display: none;
   }
 
   /* Empty state, shown until something is typed. */
