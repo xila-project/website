@@ -37,6 +37,8 @@ Discussions and development coordination take place in the Matrix room:
 
 The Xila logo was designed by [Martin Legand](https://www.behance.net/martinlegand).
 
+The Apache License 2.0 gives no right to use the Xila name or logo as a product mark. To ask about such a use, write to [contact@xila.dev](mailto:contact@xila.dev).
+
 ## Authors and license
 
 Xila was created by [Alix ANNERAUD](https://alix.anneraud.fr).

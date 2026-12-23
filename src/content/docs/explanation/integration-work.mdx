@@ -24,7 +24,7 @@ The source code has the Apache License 2.0. Some templates and the workspace hav
 
 A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>.
 
-A new display or touch controller can need a driver. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
+The Espressif firmware has one panel setup and one touch driver. Another panel or touch controller needs new code: see [which screens work](/hardware/#add-your-board). Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
 
 ### The drivers for your buses
 
@@ -85,7 +85,7 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 
 Write to [contact@xila.dev](mailto:contact@xila.dev). Give these facts:
 
-- the chip, the memory and the display of your device;
+- the chip, the flash memory, the PSRAM type, the panel controller and its bus, and the touch controller of your device;
 - the buses and protocols that it uses;
 - how you update your devices today;
 - the number of devices that you plan.
