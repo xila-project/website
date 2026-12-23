@@ -205,41 +205,45 @@ const chipGroups = [
   h1 { margin: 0; font-size: min(var(--xila-text-display), 11cqi); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
   .home-wrap { overflow-wrap: anywhere; }
   h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
-  p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
+  p:not(.home-kicker) { font-size: clamp(1rem, 1.25vw, 1.1875rem); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p.introduction { max-width: 46ch; color: var(--muted-foreground); }
   p + .home-line { margin-top: 14px; }
-  .actions .note { flex-basis: 100%; margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted-foreground); }
-  .caption, dt, code { font: 400 14px/1.6 var(--sl-font-mono); }
+  .actions .note { flex-basis: 100%; margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--muted-foreground); }
+  .caption, dt, code { font: 400 0.875rem/1.6 var(--sl-font-mono); }
   .caption { color: var(--muted-foreground); padding: 0 0 16px; }
   .source { background: var(--background); color: var(--foreground); padding: clamp(18px, 2.4vw, 40px); }
   pre + .caption { margin-top: 28px; }
   .source .caption { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
   pre { margin-top: 24px; white-space: pre-wrap; overflow-wrap: anywhere; }
   p + .source { margin-top: 24px; }
-  pre code { font-size: clamp(14px, 1.16vw, 18px); line-height: 1.9; }
+  pre code { font-size: clamp(0.875rem, 1.16vw, 1.125rem); line-height: 1.9; }
   p code { overflow-wrap: anywhere; }
   dl div { display: grid; grid-template-columns: minmax(92px, 23%) 1fr; border-bottom: 1px solid var(--border); padding-block: 18px; }
   dt { color: var(--xila-signal-text); }
   a:not(.home-line,.home-button) { color: inherit; text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 4px; }
-  .kernel { font-size: clamp(28px, 4.4vw, 64px); letter-spacing: -.06em; line-height: 1; font-weight: 600; }
+  .kernel { font-size: clamp(1.75rem, 4.4vw, 4rem); letter-spacing: -.06em; line-height: 1; font-weight: 600; }
   .kernel span { color: var(--xila-signal-text); }
   .targets { margin: 32px 0 18px; border-top: 1px solid var(--border); }
   .targets div { grid-template-columns: 40% 1fr; gap: 16px; align-items: baseline; }
-  .targets dt { font: 500 clamp(17px, 1.6vw, 24px)/1.2 var(--sl-font); letter-spacing: -.04em; color: var(--foreground); }
+  .targets { container-type: inline-size; }
+  @container (max-width: 16em) {
+    .targets div { grid-template-columns: 1fr; gap: 8px; }
+  }
+  .targets dt { font: 500 clamp(1.0625rem, 1.6vw, 1.5rem)/1.2 var(--sl-font); letter-spacing: -.04em; color: var(--foreground); }
   .home-tag { display: inline-block; }
   .links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; }
-  .targets dd { font: 400 clamp(13px, 1.2vw, 17px)/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
+  .targets dd { font: 400 clamp(0.8125rem, 1.2vw, 1.0625rem)/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
   .paths { border-top: 1px solid var(--border); }
   .paths div { grid-template-columns: 1fr; gap: 8px; padding-block: 22px; }
-  .paths dt { font-size: clamp(20px, 2vw, 28px); letter-spacing: -.04em; }
+  .paths dt { font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -.04em; }
   .paths dd { color: var(--muted-foreground); }
   #updates code { overflow-wrap: anywhere; }
   .option { display: inline-block; max-width: 100%; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
   :global(:root[data-datasheet="on"]) :is(.home-hero,#browser) .spread { display: block; }
-  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: clamp(26px, 6vw, 36px); }
-  @media (max-width: 370px) { .targets dt { font-size: 15px; } }
+  :global(:root[data-datasheet="on"]) h1 { max-width: 36ch; font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); }
+  @media (max-width: 370px) { .targets dt { font-size: 0.9375rem; } }
   @media (max-width: 520px) { .actions a { width: 100%; justify-content: center; } }
   @media (max-width: 899px) {
     .login { display: none; }
@@ -247,8 +251,8 @@ const chipGroups = [
     .home-hero { padding-block: 26px; }
     .home-hero .actions { margin-top: 20px; }
     .home-hero .spread { gap: 16px; }
-    .caption { font-size: 13px; }
-    pre code { font-size: clamp(12px, 3.2vw, 16px); }
+    .caption { font-size: 0.8125rem; }
+    pre code { font-size: clamp(0.75rem, 3.2vw, 1rem); }
   }
   @media (max-width: 520px) {
     .home-hero { padding-block: 12px; }
@@ -258,8 +262,8 @@ const chipGroups = [
     .home-hero .actions .try { order: -2; }
     .home-hero .note { order: -1; margin-top: -6px; }
     .home-hero .hero-links { justify-content: space-between; }
-    .home-hero .note { font-size: 14px; text-align: center; }
-    .home-hero .actions .home-line { width: auto; font-size: clamp(13px, 3.6vw, 15px); }
+    .home-hero .note { font-size: 0.875rem; text-align: center; }
+    .home-hero .actions .home-line { width: auto; font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); }
   }
   @media (max-width: 370px) {
     .home-hero .home-line :global(svg) { display: none; }

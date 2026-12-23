@@ -190,12 +190,13 @@ const isHome = Astro.url.pathname === "/";
     display: flex;
     align-items: center;
     justify-self: end;
-    gap: 0.5rem;
+    gap: min(0.5rem, max(8px, 2vw));
   }
 
   @media (max-width: 63.999rem) {
     .header {
       display: flex;
+      gap: min(var(--sl-nav-gap), max(16px, 4vw));
     }
 
     .social-icons {

@@ -287,6 +287,9 @@ const titleId = `flasher-target-${board}`;
     gap: 1rem;
     align-content: start;
     min-width: 0;
+    /* A large browser font size must not make this column wider than the
+       screen. */
+    overflow-wrap: anywhere;
   }
 
   .flasher-actions > *,
@@ -359,7 +362,7 @@ const titleId = `flasher-target-${board}`;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    padding: 1.25rem;
+    padding: 1.25rem min(1.25rem, max(20px, 4vw));
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-large);
   }
@@ -373,6 +376,7 @@ const titleId = `flasher-target-${board}`;
   .flasher-actions > :global(.starlight-aside),
   .flasher-option > :global(.starlight-aside) {
     margin: 0;
+    padding-inline: min(1rem, max(16px, 3vw));
   }
 
   /* The button sits at the bottom of each option, at the same height. Update
