@@ -148,7 +148,7 @@ The firmware builds from the Platforms repository root.
 
     <h3 id="recover-the-board-nano-33-ble">Recover the board</h3>
 
-    The following diagram shows the bootloader entry, crash detection, and recovery paths for the Arduino Nano 33 BLE.
+    The diagram shows this path. After a reset, the board starts the bootloader on a double tap or when `GPREGRET` is `0xB0`. If not, the firmware mounts the file system, clears the crash count and starts the shell. A panic or fault resets the board. The third crash in a row starts the bootloader.
 
     <div className="diagram">
 
@@ -160,20 +160,20 @@ The firmware builds from the Platforms repository root.
     boot: "Bootloader requested?" { class: decision }
     bootloader: "Arduino bootloader" { class: component }
     firmware: "Xila firmware" { class: component }
-    crash: "Crash record" { class: stored }
-    log: "Log previous crash message" { class: component }
-    start: "Mount file system and start shell" { class: component }
+    mount: "Mount file system" { class: component }
     stable: "mark_stable clears crash count" { class: component }
+    shell: "Start shell" { class: component }
+    reboot: "Reset" { class: component }
 
     reset -> boot
     boot -> bootloader: "double-tap or GPREGRET 0xB0"
     boot -> firmware: No
-    firmware -> log
-    log -> start
-    start -> stable
-    firmware -> crash: "panic or fault"
-    crash -> reset: "count below 3"
-    crash -> bootloader: "third crash in a row"
+    firmware -> mount
+    mount -> stable
+    stable -> shell
+    firmware -> reboot: "panic or fault"
+    reboot -> reset: "count below 3"
+    reboot -> bootloader: "third crash in a row"
     touch -> reset: "sets GPREGRET and resets"
     ```
 
@@ -183,7 +183,7 @@ The firmware builds from the Platforms repository root.
 
     - **1200-baud touch:** Host flashing scripts open the serial port at 1200 baud and close it. The USB console driver detects this request, sets `0xB0` in the `NRF_POWER->GPREGRET` register, and triggers a system reset into the Arduino bootloader.
     - **Double-tap reset:** Pressing the physical reset button twice enters the Arduino bootloader, whatever the firmware state.
-    - **Panic preservation:** When a panic or hard fault occurs, `board::crash()` writes up to 248 bytes of the error message into the uninitialized RAM crash record and increments `GPREGRET2`. The subsequent boot reads and logs this message through the USB console.
+    - **Panic preservation:** Only a build with the `crash-report` feature, which is off by default, keeps the error message: up to 248 bytes in RAM. The next start logs it once.
     - **Three-panic bootloader latch:** `board::crash()` counts crashes in `GPREGRET2`. On the third crash in a row before the firmware reaches `mark_stable()`, it resets into the bootloader instead of restarting the firmware.
     - **Bring-up timeout:** When built with `--features bring-up`, hardware timer `TIMER1` counts down 60 seconds. If no host terminal opens the serial port within this period, the board automatically resets into the bootloader.
 
@@ -193,7 +193,7 @@ The firmware builds from the Platforms repository root.
     | -------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
     | Serial device `/dev/ttyACM0` does not appear | Firmware halted or USB disconnected       | Double-tap the physical reset button to force the Arduino bootloader mode (`2341:005a` in `lsusb`).                                     |
     | Flashing fails with missing objcopy          | ARM binary utilities not installed        | Install `cargo-binutils` (for `rust-objcopy`) or LLVM, as the error message from `flash.sh` says.                                       |
-    | Board continuously resets                    | Panic loop during startup                 | Connect a serial terminal to read the panic message logged on boot. After three consecutive crashes, the board halts in the bootloader. |
+    | Board continuously resets                    | Panic loop during startup                 | Build with `crash-report` and read the message on a serial terminal. After three consecutive crashes, the board halts in the bootloader. |
     | LittleFS fails to mount                      | Flash corruption in the storage partition | Erase the storage partition (`0x80000`-`0x100000`) through the bootloader or reflash with a full chip erase.                            |
 
   </TabItem>

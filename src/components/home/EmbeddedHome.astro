@@ -112,7 +112,7 @@ const chipGroups = [
     <div class="spread">
       <div>
         <h2 id="sandbox-heading">Inside the <strong>WebAssembly sandbox.</strong></h2>
-        <p>Each guest has its own linear memory and the permissions of its user. It reaches files and GPIO pins through one file interface. When a guest asks for an account record, the file system refuses and the guest receives an error.</p>
+        <p>Each guest has its own linear memory and the permissions of its user. It reaches files and GPIO pins through one file interface. A guest of a normal user cannot read an account record. It can read the files of the other applications of the same user.</p>
         <p>With the <code>watchdog</code> feature, the hardware restarts a board that stops responding.</p>
         <div class="links">
           <a class="home-line" href="/explanation/architecture/guest-applications/">See how Xila isolates applications <Arrow /></a>

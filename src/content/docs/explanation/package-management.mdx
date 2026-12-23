@@ -73,11 +73,11 @@ signature -> hashes: covers
 
 The [registry procedure](https://github.com/xila-project/registry#root-key) calls for offline storage of the private root key. The official registry uses [interim root and repository keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. The root key signs only `root.json`, which lists the allowed repository keys. Devices pin the root public key (`root.pub`). The repository key signs `index.json` and every registry entry. It is a delegate of the root key, so a new `root.json` replaces it without a firmware update. The [`root.json` of the official registry](https://github.com/xila-project/registry/blob/main/root.json) sets the policy `hybrid-required` for the root, repository and package keys. Each of these signatures needs a valid Ed25519 part and a valid SLH-DSA part. The package key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records, in order: root key, repository key, registry entry, package key, package signature, then file hashes.
 
-Key changes use signed rotation records. For example, generation 2 of `dev.xila.weather` uses `rotations/dev/xila/weather/2.json` and its detached signature. A rotation binds the package identifier, the next generation and both keys. The previous key signs the record. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time.
+Key changes use signed rotation records. A rotation binds the package identifier, the next generation and both keys. The previous key signs the record. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time. If you lose a package key, the installer cannot upgrade the installed copies of that package. A leaked package key alone cannot publish in the registry, because the repository key signs each entry.
 
 ## Design choices and trade-offs
 
-The installer remembers the accepted root and index versions and refuses an older one. It never checks the expiry of the index ([Applications issue 581](https://github.com/xila-project/applications/issues/581)). A new device has no accepted version, so a server can give it an old index. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
+The installer remembers the accepted root and index versions and refuses an older one. A new device has no accepted version, so a server can give it an old index. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
 
 ## Limits
 
@@ -89,7 +89,7 @@ The Wasm runtime verifies installed package executables against the installed ma
 
 ### Power loss during an update
 
-If the power fails during an application upgrade, the next command that changes packages (`install`, `upgrade`, `remove` or `recover`) finishes or undoes it. The device then has the old or the new version. To do this immediately, run `sudo package recover`. No board test of this case is recorded. A firmware update over USB has no such protection: if it stops, repeat it.
+If the power fails during an application upgrade, the application can be missing after the restart. Xila does not repair this at boot: a repair is planned ([Platforms issue 673](https://github.com/xila-project/platforms/issues/673)). Run `sudo package recover`, or another command that changes packages. The device then has the old or the new version. No board test of this case is recorded. A firmware update over USB has no such protection: if it stops, repeat it.
 
 ## API reference
 
