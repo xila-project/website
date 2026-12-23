@@ -3,10 +3,13 @@
  * Renders its slot with the theme's "Copy page" actions marked
  * data-pagefind-ignore to keep their labels out of search excerpts.
  * Starlight runs Pagefind without exclude selectors. Also give the
- * dropdown button an accessible name.
+ * dropdown button an accessible name. `lead` is HTML that goes before the
+ * buttons of the title row.
  */
+const { lead = "" } = Astro.props;
 const html = await Astro.slots.render("default");
 const marked = html
+  .replace(/<div class="docs-nav"[^>]*>/, (row) => row + lead)
   .replaceAll(
     '<div class="markdown-actions',
     '<div data-pagefind-ignore class="markdown-actions',

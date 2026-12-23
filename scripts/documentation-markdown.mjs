@@ -7,6 +7,13 @@ import { gfmTableToMarkdown } from "mdast-util-gfm-table";
 import { toMarkdown } from "mdast-util-to-markdown";
 
 const sections = {
+  "About Xila": [
+    "/why-xila/",
+    "/about/",
+    "/hardware/",
+    "/packages/",
+    "/demonstration/",
+  ],
   "Get started": [
     "/documentation/",
     "/tutorials/browser/",
@@ -36,7 +43,11 @@ export function readingList(pages, site) {
   const byPath = new Map(
     pages.map((page) => [new URL(page.url).pathname, page]),
   );
-  const lines = ["# Xila", "", `> ${byPath.get("/").description}`];
+  const lines = [
+    "# Xila",
+    "",
+    `> ${byPath.get("/").description} It has no stable release.`,
+  ];
   for (const [heading, paths] of Object.entries(sections)) {
     lines.push("", `## ${heading}`, "");
     for (const path of paths) {

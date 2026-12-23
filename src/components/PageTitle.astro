@@ -17,9 +17,17 @@ const issueUrl =
     title: `Documentation: ${entry.data.title}`,
     body: `Page: ${pageUrl}\n\n`,
   });
+// A reader who arrives from a search can start on any documentation page. A
+// phone shows this line beside the previous and next buttons, where it adds
+// no height. A wider screen shows it at the end of the metadata line.
+const documentation = entry.data.template !== "splash";
+const about = "Xila: an operating system for microcontrollers";
+const lead = documentation
+  ? `<a class="about-xila" href="/why-xila/" data-pagefind-ignore>${about}</a>`
+  : "";
 ---
 
-<PagefindIgnoreMarkdownActions>
+<PagefindIgnoreMarkdownActions lead={lead}>
   <ThemePageTitle />
 </PagefindIgnoreMarkdownActions>
 {(lastUpdated || editUrl) && (
@@ -43,6 +51,11 @@ const issueUrl =
       <Icon name="github" size="0.875rem" />
       Report issue
     </a>
+    {documentation && (
+      <a class="about-xila-wide" href="/why-xila/">
+        {about}
+      </a>
+    )}
   </div>
 )}
 
@@ -81,5 +94,20 @@ const issueUrl =
   }
   a:hover {
     color: var(--foreground);
+  }
+  :global(.about-xila) {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    :global(.about-xila) {
+      display: block;
+      font-size: var(--sl-text-xs);
+      line-height: 1rem;
+      text-wrap: balance;
+      color: var(--muted-foreground);
+    }
+    .page-meta-line > .about-xila-wide {
+      display: none;
+    }
   }
 </style>

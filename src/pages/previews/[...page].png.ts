@@ -6,7 +6,7 @@ export async function getStaticPaths() {
   const pages = await getCollection("docs", ({ data }) => !data.draft);
   return pages.map(({ id, data }) => ({
     params: { page: id || "index" },
-    props: { title: data.title },
+    props: { title: data.title, line: data.previewLine },
   }));
 }
 
@@ -37,19 +37,36 @@ const artwork =
   <path fill="#ff7044" d="M330 70h20v20h-20zM280 544h20v20h-20z"/>
 </svg>`);
 
-export async function GET({ props }: { props: { title: string } }) {
+export async function GET({
+  props,
+}: {
+  props: { title: string; line?: string };
+}) {
   const heading = await lettering(props.title, 68, "#f7f7f5");
   if (heading.info.height > 260)
     throw new Error(`Preview title is too tall: ${props.title}`);
   const domain = await lettering("www.xila.dev", 22, "#f7f7f5");
+  const line = props.line
+    ? await lettering(props.line, 31, "#c4c5c6")
+    : undefined;
+  // The title, and the line under it, share the centre of the card.
+  const gap = 28;
+  const block = heading.info.height + (line ? gap + line.info.height : 0);
+  if (block > 300) throw new Error(`Preview text is too tall: ${props.title}`);
+  const top = Math.round(325 - block / 2);
   const image = await sharp(artwork)
     .composite([
       { input: "public/images/xila-horizontal-white.svg", top: 62, left: 80 },
-      {
-        input: heading.data,
-        left: 80,
-        top: Math.round(325 - heading.info.height / 2),
-      },
+      { input: heading.data, left: 80, top },
+      ...(line
+        ? [
+            {
+              input: line.data,
+              left: 80,
+              top: top + heading.info.height + gap,
+            },
+          ]
+        : []),
       { input: domain.data, left: 80, top: 544 },
     ])
     .png()

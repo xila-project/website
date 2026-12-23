@@ -9,7 +9,21 @@
 import Default from "@astrojs/starlight/components/Head.astro";
 const { id, data } = Astro.locals.starlightRoute.entry;
 const image = new URL(`/previews/${id || "index"}.png`, Astro.site);
-const description = `Xila: ${data.title}`;
+const description = data.previewLine
+  ? `Xila: ${data.title}. ${data.previewLine}`
+  : `Xila: ${data.title}`;
+// Structured data of the project, for the home page only. The page states
+// each of these facts.
+const softwareSourceCode = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "Xila",
+  description: data.description,
+  url: Astro.site?.href,
+  codeRepository: "https://github.com/xila-project/core",
+  programmingLanguage: "Rust",
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+};
 const markdownUrl = new URL(id ? `/${id}/index.md` : "/index.md", Astro.site);
 ---
 
@@ -27,6 +41,13 @@ const markdownUrl = new URL(id ? `/${id}/index.md` : "/index.md", Astro.site);
 <meta property="og:image:alt" content={description} />
 <meta name="twitter:image" content={image.href} />
 <meta name="twitter:image:alt" content={description} />
+{(id === "" || id === "index") && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(softwareSourceCode)}
+  />
+)}
 {id !== "404" && (
   <link rel="alternate" type="text/markdown" href={markdownUrl} />
 )}

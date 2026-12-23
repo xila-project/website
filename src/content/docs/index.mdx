@@ -1,6 +1,6 @@
 ---
 title: An operating system for microcontrollers
-description: Xila is an open source operating system for microcontrollers, written in Rust. Build touch panels, run isolated WebAssembly applications and try it in your browser.
+description: "Open-source operating system in Rust. Signed WebAssembly applications on microcontroller touch panels. Before version 1.0. Try it in a browser."
 template: splash
 editUrl: false
 lastUpdated: false
@@ -8,4 +8,12 @@ pagefind: false
 # The home page draws its own sections (src/components/Hero.astro, decision
 # records 0049 and 0050). The empty hero keeps the splash layout without a page title.
 hero: {}
+head:
+  - tag: title
+    content: "Operating system for microcontroller touch panels | Xila"
+  - tag: meta
+    attrs:
+      property: og:title
+      content: "Operating system for microcontroller touch panels"
+previewLine: "Open source, for touch panels, with applications as signed packages"
 ---
