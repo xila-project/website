@@ -72,7 +72,7 @@ The manager calculates UTC time by applying a checked signed offset to the monot
 
 - **Derived UTC**: anchoring UTC to monotonic time allows fast in-memory timestamp reads protected by a brief critical section, avoiding bus contention with I2C/SPI real-time clocks.
 - **Immediate step corrections**: Xila does not implement gradual frequency slewing in kernel space. Clock updates take effect instantly.
-- **No timezone or DST logic**: timezone conversions, daylight saving time, and network time synchronization protocols are handled by user-space libraries.
+- **No time zone in this crate**: Core handles time zones and daylight saving time in `local_time` and `time_zone`, and network time in `network::sntp`.
 
 ## Limits
 
