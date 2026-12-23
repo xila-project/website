@@ -358,6 +358,21 @@ header.header {
   color: var(--muted-foreground);
 }
 
+/* The theme removes the focus ring of the two buttons, and leaves the links
+   of the closed menu in the keyboard order. */
+:root:root :is(.copy-page-action, .markdown-actions-trigger):focus-visible {
+  outline: 2px solid var(--xila-signal-text);
+  outline-offset: 2px;
+}
+
+:root:root .markdown-actions-menu {
+  transition-property: opacity, transform, visibility;
+}
+
+:root:root .markdown-actions-menu:not(.open) {
+  visibility: hidden;
+}
+
 /*
  * Cards: one style for the Starlight cards, the icon link cards and the
  * "Related documentation" and "Next steps" lists, which render as cards. The
@@ -685,6 +700,14 @@ starlight-tabs .tab > [role="tab"]:focus-visible {
 starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   --sl-tab-color-border: var(--xila-signal);
   color: var(--foreground);
+}
+
+/* Forced colors removes the line and the colour of the selected tab. */
+@media (forced-colors: active) {
+  starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
 }
 
 @media (width < 48rem) {

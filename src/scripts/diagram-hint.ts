@@ -13,9 +13,9 @@ const observer = new ResizeObserver((entries) => {
   for (const [hint, hidden] of changes) hint.hidden = hidden;
 });
 for (const block of document.querySelectorAll<HTMLElement>(
-  ".diagram, .sl-markdown-content table",
+  ".diagram, .summary, .sl-markdown-content table:not(.summary table)",
 )) {
-  const name = block.matches("table") ? "table" : "diagram";
+  const name = block.matches(".diagram") ? "diagram" : "table";
   const hint = document.createElement("p");
   hint.className = "diagram-hint";
   hint.textContent = `Scroll sideways to see the full ${name}.`;
