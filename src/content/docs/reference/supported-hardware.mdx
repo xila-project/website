@@ -78,7 +78,7 @@ The list shows what the default firmware of each board gives you. A screen is on
 {withoutPackages.length > 0 && (
 
   <p>
-    The release images of these boards cannot receive a package yet:{" "}
+    The development builds of these boards cannot receive a package yet:{" "}
     {names(withoutPackages)}. They have no verified HTTPS, no console file
     transfer and no microSD card. See Platforms issues{" "}
     <a href="https://github.com/xila-project/platforms/issues/617">617</a> and{" "}
@@ -299,7 +299,7 @@ These lines come from the USB console of the WT32-SC01 Plus at the first boot of
 - The WT32-SC01 Plus microSD slot has no card-detect line. The firmware looks for a card once, at boot. The slot shares GPIO 38 with the RS-485 connector, so do not connect an RS-485 device while a card is in the slot.
 - The default WT32-SC01 Plus build can dim and turn off the screen. Set the times in Settings, Appearance. No board test is recorded.
 - The WT32-SC01 Plus reserves pin 11 for PWM. The default firmware exposes five GPIO devices. The `can` feature reserves pins 14 and 21. The `one_wire` feature reserves pin 13 (<CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/src/firmware/gpio.rs" />).
-- The WT32-SC01 Plus has no recorded Wi-Fi traffic test. Its firmware exposes plain HTTP at `/devices/network/http_client`. 
+- The WT32-SC01 Plus has no recorded Wi-Fi traffic test. Its firmware exposes plain HTTP at `/devices/network/http_client`.
 - The default WT32-SC01 firmware has no Wi-Fi. Wi-Fi does not link with the default features on this chip: the code overflows the flash region and the main stack falls below its 40 KiB minimum. The Wi-Fi-only check build disables all default features, for example WebAssembly, the neural-network loader and the package installer ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
 - The firmware of the Nano 33 BLE sets its clock to the build date at every power-up. The board keeps no time without power.
 - The browser runtime keeps its disk in memory. A saved disk needs more browser functions. See [Browser storage](/explanation/browser-storage/).
