@@ -14,6 +14,8 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 Loading either native executable from the file system requires a developer build with `native-dev`. Native applications are trusted code. They run in the same address space as Xila, without the isolation of WebAssembly guests.
 
+Start with WebAssembly. Use native code only when the application needs a function that the [guest interface](/reference/guest/) does not provide, or when a measurement shows that the guest is too slow or needs too much memory.
+
 Xila has no TypeScript guest workflow.
 
 <CardGrid>
