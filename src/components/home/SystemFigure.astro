@@ -295,5 +295,8 @@ function names({ wide }: (typeof LAYERS)[number]) {
     [data-player] .legend { order: 3; }
   }
   /* The names need the width of the page margins on a phone. */
-  @media (max-width: 480px) { figure { margin-inline: -16px; } }
+  @media (max-width: 480px) {
+    [data-player] .acts { margin-inline: -16px; }
+    :is(figure, [data-player]) .phone { width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
+  }
 </style>
