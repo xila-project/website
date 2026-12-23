@@ -53,10 +53,12 @@ const chipGroups = [
       <h1 id="_top" data-page-title>An operating system for <span>microcontrollers.</span></h1>
       <p class="introduction">Build touch panels with one firmware image for each board model. Run isolated WebAssembly applications and update them separately.</p>
       <div class="actions">
-        <a class="home-button" href={DEMONSTRATION_PAGE} aria-describedby="trial-note">Try in browser <Arrow /></a>
-        <a class="home-line" href="/documentation/">Get started <Arrow /></a>
-        <a class="home-line" href="/why-xila/">Why Xila <Arrow /></a>
-        <a class="home-line" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
+        <a class="home-button try" href={DEMONSTRATION_PAGE} aria-describedby="trial-note">Try in browser <Arrow /></a>
+        <a class="home-button secondary" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
+        <div class="hero-links">
+          <a class="home-line" href="/documentation/">Get started <Arrow /></a>
+          <a class="home-line" href="/why-xila/">Why Xila <Arrow /></a>
+        </div>
         <p id="trial-note" class="note">No board is necessary. Your account is temporary and stays in the browser.</p>
       </div>
       <ReleaseStatus />
@@ -198,7 +200,8 @@ const chipGroups = [
   .identity { justify-content: flex-end; }
   pre, dl, dd { margin: 0; }
   .actions { margin-top: 32px; }
-  h1 { margin: 0; font-size: clamp(38px, 4.5vw, 66px); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
+  .hero-links { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 12px 24px; }
+  h1 { margin: 0; font-size: var(--xila-text-display); font-weight: 600; line-height: 1.055; letter-spacing: -.055em; text-wrap: balance; }
   .home-wrap { overflow-wrap: anywhere; }
   h1 span, mark, strong { color: var(--xila-signal-text); background: transparent; }
   p:not(.home-kicker) { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
@@ -240,10 +243,8 @@ const chipGroups = [
   @media (max-width: 899px) {
     .login { display: none; }
     .spread, .home-hero .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-    section:not(#how-it-works) .home-wrap { max-width: 650px; }
-    h1 { font-size: clamp(29px, 10.5vw, 58px); }
     .home-hero { padding-block: 26px; }
-    .home-hero .actions { margin-top: 20px; gap: 6px 16px; }
+    .home-hero .actions { margin-top: 20px; }
     .home-hero .spread { gap: 16px; }
     .identity { margin-bottom: 12px; }
     .caption { font-size: 13px; }
@@ -251,11 +252,13 @@ const chipGroups = [
   }
   @media (max-width: 520px) {
     .home-hero { padding-block: 12px; }
-    .home-hero .spread, .home-hero .actions { gap: 4px; }
+    .home-hero .spread { gap: 4px; }
     .home-hero .identity { margin-bottom: 6px; }
     .home-hero .actions, p.introduction { margin-top: 14px; }
-    .home-hero .actions { justify-content: space-between; }
-    .home-hero .home-line { order: 1; }
+    .home-hero .actions { gap: 12px; }
+    .home-hero .actions .try { order: -2; }
+    .home-hero .note { order: -1; margin-top: -6px; }
+    .home-hero .hero-links { justify-content: space-between; }
     .home-hero .note { font-size: 14px; text-align: center; }
     .home-hero .actions .home-line { width: auto; font-size: clamp(13px, 3.6vw, 15px); }
   }

@@ -1,0 +1,126 @@
+---
+/*
+ * What a maintainer proved on each tested board, side by side. The cells come
+ * from proofRows() in src/data/hardware.ts.
+ */
+import "../styles/home.css";
+import Arrow from "./home/Arrow.astro";
+import { PROOF_BOARDS, proofRows } from "../data/hardware";
+
+const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
+---
+
+<section class="proof" aria-labelledby="proof-title">
+  <div class="hardware-wrap">
+    <h2 id="proof-title">What is proven on a board</h2>
+    <table aria-labelledby="proof-title">
+      <colgroup>
+        <col class="capability" />
+        {PROOF_BOARDS.map(() => <col />)}
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Capability</th>
+          {PROOF_BOARDS.map((board) => <th scope="col">{board.name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          proofRows().map(({ capability, cells }) => (
+            <tr>
+              <th scope="row">{capability}</th>
+              {cells.map(({ state, text }) => (
+                <td data-state={state}>{text}</td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    {notes.map((note) => <p class="proof-note">{note}</p>)}
+    <a
+      class="home-line"
+      href="/reference/supported-hardware/#hardware-test-record"
+    >
+      Read the hardware test record <Arrow />
+    </a>
+  </div>
+</section>
+
+<style>
+  table {
+    display: table;
+    width: 100%;
+    margin: 32px 0 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+    font-size: var(--xila-text-small);
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+  .capability {
+    width: 34%;
+  }
+  th,
+  td {
+    padding: 14px 12px 14px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  thead th {
+    border-bottom: 2px solid var(--foreground);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  tbody th {
+    font-weight: 500;
+  }
+  td {
+    color: var(--muted-foreground);
+  }
+  td[data-state="passed"] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  td:not([data-state="unavailable"])::before {
+    content: "";
+    display: inline-block;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 8px;
+    border: 1.5px solid var(--muted-foreground);
+    border-radius: 50%;
+  }
+  td[data-state="passed"]::before {
+    border-color: var(--xila-signal);
+    background: var(--xila-signal);
+  }
+  .hardware-wrap > .proof-note {
+    margin-block: 16px 0;
+    font-size: var(--xila-text-small);
+  }
+  .home-line {
+    margin-top: 8px;
+  }
+  @media (max-width: 599px) {
+    th,
+    td {
+      padding: 12px 6px 12px 0;
+      font-size: 13px;
+    }
+    thead th {
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+    td::before {
+      margin-block-end: 6px;
+    }
+    td:not([data-state="unavailable"])::before {
+      display: block;
+    }
+  }
+</style>
