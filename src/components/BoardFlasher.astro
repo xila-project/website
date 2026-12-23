@@ -172,6 +172,13 @@ const titleId = `flasher-target-${board}`;
       </div>
     )}
     {board === "wt32-sc01-plus" && (
+      <p class="flasher-note">
+        The storage image includes ten WebAssembly applications. It does not
+        include <a href="/packages/?package=dev.xila.home-assistant">Home
+        Assistant</a> or <a href="/packages/?package=dev.xila.dashboard">Dashboard</a>.
+      </p>
+    )}
+    {board === "wt32-sc01-plus" && (
       <Aside type="caution" title="Partition layout revision 2">
         A board with layout revision 1 needs <strong>Install</strong>. Builds
         from before 20 December 2026 use revision 1, for example the

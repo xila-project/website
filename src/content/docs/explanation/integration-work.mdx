@@ -58,6 +58,7 @@ The <CodeReference repo="registry" path="README.md">registry documentation</Code
 Xila gives the installer, not a service that controls many devices.
 
 - **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results.
+- **Settings.** Xila has no service that copies a configuration to many devices or restores it on a replacement device. With a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md), the graphical Settings screen is not available. To change the Wi-Fi password, a person must then work on the serial console of each device.
 - **Firmware.** A firmware update needs a computer connected to the board. The update over the network is in development ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
 
 ### The security settings
