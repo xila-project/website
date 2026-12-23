@@ -6,18 +6,7 @@ description: "What Xila gives to a device maker, what the team must build, and w
 
 import CodeReference from "@/components/CodeReference.astro";
 
-This page is for a team that evaluates Xila for its own device. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
-
-## What does not exist
-
-The Core, Platforms and Applications repositories did not have these parts on 22 December 2026:
-
-- **Protocols for building equipment.** No Modbus, OpenTherm, BACnet or KNX implementation.
-- **Wired Ethernet.** No board has an Ethernet driver.
-- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
-- **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
-- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The current release has no component list (SBOM). The release workflow writes one for each board since 22 December 2026.
-- **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
+This page is for a team that evaluates Xila for its own device. The team needs a software developer: you write each screen in Rust or C, and Xila has no visual screen editor. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
 
 ## What Xila gives
 
@@ -30,6 +19,17 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 ### Closed source applications
 
 You can keep the source code of your application closed (proprietary), and you can sell the application. The repositories have the Apache License 2.0 or the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). See [the license of each repository](/about/#authors-and-license).
+
+## What does not exist
+
+The Core, Platforms and Applications repositories did not have these parts on 22 December 2026:
+
+- **Protocols for controllers and building equipment.** No Modbus, OPC UA, OpenTherm, BACnet or KNX implementation.
+- **Wired Ethernet.** No board has an Ethernet driver.
+- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
+- **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
+- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The current release has no component list (SBOM). The release workflow writes one for each board since 22 December 2026.
+- **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
 
 ## What your team builds
 
@@ -80,25 +80,22 @@ The <CodeReference repo="registry" path="README.md">registry documentation</Code
 
 The [hardware test record](/reference/supported-hardware/#hardware-test-record) has no Wi-Fi traffic, no package update and no run longer than 11 minutes. Test in this order, and stop at the first failure that your team cannot correct:
 
-1. Build one of your screens and run it in the [browser demonstration](/demonstration/).
-2. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus).
-3. Connect it to your Wi-Fi network and let your application run for some days.
-4. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`.
-5. Estimate the drivers for your buses and your panel.
+1. Estimate the drivers for your buses and your panel.
+2. Build one of your screens and run it in the [browser demonstration](/demonstration/).
+3. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus).
+4. Connect it to your Wi-Fi network and let your application run for some days.
+5. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`.
 
 ## Ask about your device
 
 Write to [contact@xila.dev](mailto:contact@xila.dev). Give these facts:
 
-- the chip, the flash memory, the PSRAM type, the panel controller and its bus, and the touch controller of your device;
+- what your device does, and what its screen must show;
 - the buses and protocols that it uses;
-- how you update your devices today;
-- the number of devices that you plan.
+- the number of devices that you plan, and how you update them today;
+- if you have chosen a board: its chip, flash memory, PSRAM type, panel controller and touch controller.
 
 ## Related
 
-- [Security](/explanation/security/)
 - [Network exposure](/reference/network-exposure/)
-- [Supported hardware](/reference/supported-hardware/)
-- [Package management](/explanation/package-management/)
 - [Integrate Xila into a host](/how-to/integrate-host/)

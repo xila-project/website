@@ -104,7 +104,7 @@ export const WT32_SC01: TestedBoard = {
       href: "https://github.com/xila-project/package_manager/issues/123",
     },
     after:
-      "). The published image cannot receive a package. The hardware test record does not hold this test.",
+      "). The development build cannot receive a package. The hardware test record does not hold this test.",
   },
 };
 

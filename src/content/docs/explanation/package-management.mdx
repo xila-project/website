@@ -83,7 +83,7 @@ The installer remembers the accepted root and index versions and refuses an olde
 
 The registry cannot withdraw a published version that has a security problem ([Package manager issue 169](https://github.com/xila-project/package_manager/issues/169)). A device does not report by itself that a newer version exists ([Platforms issue 613](https://github.com/xila-project/platforms/issues/613)).
 
-Installation by name needs verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. [Registry installation and updates still need a hardware test](/reference/supported-hardware/#registry-installation-on-boards).
+Installation by name needs [verified HTTPS](/reference/supported-hardware/#registry-installation-on-boards).
 
 The Wasm runtime verifies installed package executables against the installed manifest before compiling them. It does not verify a signature at launch, so protect installed files from unprivileged writes.
 

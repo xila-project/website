@@ -71,7 +71,6 @@ const chipGroups = [
   <div class="home-wrap spread">
     <div>
       <h2 id="keys">Update an application <strong>without reflashing.</strong></h2>
-      <p>The <a href="/reference/supported-hardware/#hardware-test-record">hardware test record</a> has no package installation and no package update yet.</p>
       <p>Two panels of the same model can share one firmware image. For example, plan one panel for Dashboard and one for Home Assistant. Both applications need network access. Set the account and application in <a href="https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md"><code>startup.json</code></a> to choose what each panel starts.</p>
       <p>Xila checks the signature and the hash of each file. Then it replaces the application and keeps user files. After a power loss, <code>sudo package recover</code> finishes or undoes the update.</p>
       <a class="home-line" href="/explanation/package-management/">See how the signing keys work <Arrow /></a>
@@ -82,7 +81,7 @@ const chipGroups = [
         <pre><code>sudo package <mark>upgrade</mark> /temporary/dashboard.xpk <span class="option">--public-key</span> /temporary/publisher.pub</code></pre>
       </div>
       <p>Use firmware with the package installer. Copy the <code>.xpk</code> file with <a href="/how-to/use-xila-device/"><code>xila device push</code></a> on a build with <code>development_transfer</code>, or use a microSD card on the WT32-SC01 Plus.</p>
-      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation.</p>
+      <p>Among board images, only the WT32-SC01 Plus development build includes verified HTTPS for registry installation. <a href="/reference/supported-hardware/#hardware-test-record">No installation or update on a board is recorded yet</a>.</p>
     </div>
   </div>
 </section>
@@ -139,7 +138,7 @@ const chipGroups = [
       <h2 id="processors">From a serial console to a touch panel.</h2>
       <p>A microcontroller with <strong>256 KiB of RAM</strong> runs the Xila shell over a serial connection, with user accounts and a LittleFS file system in flash.</p>
       <p>For a touch panel, add graphics and display drivers. The browser demonstration and the native Linux runtime use the same Xila Core and graphical shell as the panel.</p>
-      <p>A build with the optional <code>crash</code> feature keeps a report across a reset. No published board image includes it.</p>
+      <p>A build with the optional <code>crash</code> feature keeps a report across a reset. No development build includes it.</p>
       <p>Xila Core is written in Rust and open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>.</p>
       <a class="home-line" href="https://github.com/xila-project/core">View on GitHub <Arrow /></a>
     </div>

@@ -39,20 +39,11 @@ Guest crates depend on `xila-wasm` with `default-features = false` to omit the h
 Guest modules interact with Xila through two host import namespaces:
 
 - `wasi_snapshot_preview1`: Standard WASI Preview 1 system calls for I/O, file systems, clocks, and Xila's custom descriptor control function `fd_control`.
-- `host`: The graphics multiplexer import `xila_graphics_call_retry`, provided by both the Wasmi and WAMR hosts. It returns `-1` when the host must wait; the guest calls again with the same arguments and receives the stored result. A retry with different arguments returns `InvalidValue` (7). See [Graphics bindings](/reference/graphics-bindings/#retry-semantics).
+- `host`: The graphics multiplexer import `xila_graphics_call_retry`, provided by both the Wasmi and WAMR hosts. See [Graphics bindings](/reference/graphics-bindings/#retry-semantics).
 
 ## WASI Preview 1 imports
 
-The host runtime provides the following system calls in the `wasi_snapshot_preview1` namespace (<CodeReference repo="applications" path="executables/wasm/src/host/wasi/register.rs" />):
-
-| Domain                    | Imported functions                                                                                                                      | Description                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Arguments and environment | `args_get`, `args_sizes_get`, `environ_get`, `environ_sizes_get`                                                                        | Reads command-line arguments and environment variables                               |
-| Descriptor I/O            | `fd_read`, `fd_write`, `fd_close`, `fd_seek`, `fd_fdstat_get`, `fd_filestat_get`, `fd_readdir`, `fd_prestat_get`, `fd_prestat_dir_name` | Performs file, directory, pipe, and device I/O                                       |
-| Device control            | `fd_control`                                                                                                                            | Sends typed control commands to virtual file system (VFS) character devices          |
-| File system paths         | `path_open`, `path_create_directory`, `path_filestat_get`, `path_readlink`, `path_symlink`, `path_unlink_file`                          | Resolves and manipulates file paths relative to directory descriptors                |
-| Clocks and randomness     | `clock_res_get`, `clock_time_get`, `random_get`                                                                                         | Queries monotonic and realtime clocks or reads cryptographically secure random bytes |
-| Process and scheduling    | `proc_exit`, `sched_yield`, `poll_oneoff`                                                                                               | Terminates execution, yields to the scheduler, or waits for clock timers             |
+The [Wasm runtime](/reference/wasm-runtime/) lists the WASI Preview 1 functions.
 
 ## Device control
 
@@ -86,14 +77,10 @@ When compiled with the `graphics` feature, `xila-wasm` provides safe wrappers ar
 
 ## Limits
 
-| Resource                  | Limit                | Traced code location                                                     |
-| ------------------------- | -------------------- | ------------------------------------------------------------------------ |
-| Control command payload   | 256 bytes            | `MAX_CONTROL_PAYLOAD` in `executables/wasm/src/host/wasi/file.rs`        |
-| Control command alignment | 16 bytes             | `CONTROL_PAYLOAD_ALIGNMENT` in `executables/wasm/src/host/wasi/file.rs`  |
-| Instruction fuel quantum  | 100,000 instructions | `instruction_limit` default in `executables/wasm/src/host/main.rs`       |
-| Standard string length    | 1,024 bytes          | `MAX_STRING_BYTES` in `subsystems/graphics/src/call/marshal.rs` (Core)   |
-| Textarea string length    | 4,097 bytes          | `MAX_TEXTAREA_BYTES` in `subsystems/graphics/src/call/marshal.rs` (Core) |
-| Clock subscriptions       | 64                   | `MAX_SUBSCRIPTIONS` in `executables/wasm/src/host/wasi/poll_memory.rs`   |
+| Resource               | Limit       | Traced code location                                                     |
+| ---------------------- | ----------- | ------------------------------------------------------------------------ |
+| Standard string length | 1,024 bytes | `MAX_STRING_BYTES` in `subsystems/graphics/src/call/marshal.rs` (Core)   |
+| Textarea string length | 4,097 bytes | `MAX_TEXTAREA_BYTES` in `subsystems/graphics/src/call/marshal.rs` (Core) |
 
 ## Errors
 

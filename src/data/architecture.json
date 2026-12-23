@@ -414,7 +414,7 @@
       "label": "Processor and RAM",
       "layer": "hardware",
       "documentation": "/reference/supported-hardware/",
-      "description": "The microcontroller. Xila targets devices with as little as 256 KB of RAM."
+      "description": "The microcontroller. Xila targets devices with as little as 256 KiB of RAM."
     },
     {
       "id": "flash",
