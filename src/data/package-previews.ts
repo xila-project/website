@@ -13,7 +13,15 @@ interface Preview {
   installsInDemonstration?: true;
   version: string;
   needs: string;
+  // What the version of the row cannot do, and how to set it up. The package
+  // page shows both for that version only. Check them against the released
+  // source when the version changes.
+  limits?: string[];
+  setup?: string[];
 }
+
+const startAtBoot =
+  "To start the application at boot, make it the startup application. It then runs without a login and replaces the graphical shell.";
 
 export const previews: Record<string, Preview> = {
   "dev.xila.calculator": {
@@ -32,6 +40,15 @@ export const previews: Record<string, Preview> = {
     installsInDemonstration: true,
     version: "0.4.1",
     needs: "a screen, network access to Grafana and a token",
+    limits: [
+      "It reads data through a Grafana server and sends PromQL queries. The data source must be Prometheus or a compatible one.",
+    ],
+    setup: [
+      "In Grafana, create a service account with the Viewer role and add a token to it.",
+      "Install the package.",
+      "On the settings screen, enter the Grafana address, the data source uid and the token. Then import a dashboard or add panels. Use the IP address of the server, not a .local name.",
+      startAtBoot,
+    ],
   },
   "dev.xila.digits": {
     screen: "digits",
@@ -44,6 +61,18 @@ export const previews: Record<string, Preview> = {
     installsInDemonstration: true,
     version: "0.4.1",
     needs: "a screen, network access to Home Assistant and a token",
+    limits: [
+      "It controls lights, switches, input booleans, scenes, scripts and media players.",
+      "It has no control for a thermostat (climate) or a cover. Such an entity that you add by hand shows its state only.",
+      "It shows at most 24 entities.",
+      "A person at the screen can open the settings, read the saved token and change it.",
+    ],
+    setup: [
+      "In Home Assistant, create a long-lived access token on the security page of your profile. To select entities from a list in the application, use an administrator account.",
+      "Install the package.",
+      "On the settings screen, enter the server address, the token and the entities. Use the IP address of the server, not a .local name.",
+      startAtBoot,
+    ],
   },
   "dev.xila.pixel-painter": {
     screen: "pixel-painter",
