@@ -51,7 +51,9 @@ function setup(figure: HTMLElement) {
     const arrived = travel === 1;
     if (act > 0) booted = true;
 
-    const drawing = drawings.find((element) => element.clientWidth);
+    const drawing = drawings.find(
+      (element) => element.getBoundingClientRect().width,
+    );
     if (drawing) {
       const signal = drawing.querySelector<SVGGElement>(".signal")!;
       const trace = drawing.querySelector<SVGPathElement>(
@@ -143,6 +145,7 @@ function setup(figure: HTMLElement) {
 
   function running() {
     return (
+      figure.hasAttribute("data-player") &&
       playing &&
       visible &&
       !explained &&
@@ -202,6 +205,7 @@ function setup(figure: HTMLElement) {
     shown = "";
     draw();
     follow();
+    update();
   }
 
   choices.forEach((choice, index) =>
@@ -218,30 +222,46 @@ function setup(figure: HTMLElement) {
     playing = !playing;
     update();
   });
-  // A pointer on a block shows what the block does.
+  // A mouse that moves to a block and stays there shows what the block does.
+  // The scroll also moves blocks below a mouse that rests: that must not count.
+  let hover = 0;
+  function forget() {
+    clearTimeout(hover);
+    if (!explained) return;
+    explained = "";
+    const { act, step } = locate(ACTS, position);
+    say(caption(ACTS[act], step));
+    update();
+  }
   for (const block of figure.querySelectorAll<SVGGElement>("[data-about]")) {
-    block.addEventListener("pointerenter", ({ pointerType }) => {
-      if (pointerType !== "mouse" || !figure.hasAttribute("data-player"))
-        return;
-      explained = block.dataset.about!;
-      say(explained);
+    block.addEventListener("pointermove", (event) => {
+      const moved = event.movementX || event.movementY;
+      if (event.pointerType !== "mouse" || !moved || scrolling) return;
+      if (explained || !figure.hasAttribute("data-player")) return;
+      clearTimeout(hover);
+      hover = window.setTimeout(() => {
+        explained = block.dataset.about!;
+        say(explained);
+      }, 250);
     });
-    block.addEventListener("pointerleave", () => {
-      if (!explained) return;
-      explained = "";
-      const { act, step } = locate(ACTS, position);
-      say(caption(ACTS[act], step));
-      update();
-    });
+    block.addEventListener("pointerleave", forget);
   }
   new IntersectionObserver(
     ([entry]) => {
       visible = entry.isIntersecting;
       update();
     },
-    { threshold: 0.3 },
+    // The map can be higher than the screen, so a share of its height is not safe.
+    { rootMargin: "-25% 0px" },
   ).observe(figure);
-  addEventListener("scroll", follow, { passive: true });
+  addEventListener(
+    "scroll",
+    () => {
+      forget();
+      follow();
+    },
+    { passive: true },
+  );
   addEventListener("resize", () => {
     shown = "";
     if (figure.hasAttribute("data-player")) draw();
