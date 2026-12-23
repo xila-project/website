@@ -45,6 +45,33 @@ main:has(.home-hero) .sl-container > :not(.home-section) {
   padding-inline: var(--sl-content-pad-x);
 }
 
+/* On a phone, the footer of the home page has lower rows. */
+@media (max-width: 599px) {
+  main:has(.home-hero.home-ink) .xila-closing {
+    padding-top: 0;
+
+    .directory-heading {
+      margin-bottom: 12px;
+    }
+
+    .xila-directory a {
+      min-height: 34px;
+      font-size: 0.875rem;
+    }
+
+    .xila-footer {
+      flex-direction: row;
+      gap: 0 16px;
+      margin-top: 20px;
+      padding-top: 12px;
+    }
+
+    .xila-footer a {
+      min-height: 28px;
+    }
+  }
+}
+
 /*
  * The sections touch each other: Starlight puts a margin between the
  * children of the container. The page has no Markdown content and no edit link,

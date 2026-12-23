@@ -1,0 +1,65 @@
+---
+/*
+ * The short comparison of the home page (decision record 0057). Why Xila has
+ * the complete table, from the same data.
+ */
+import Arrow from "./Arrow.astro";
+import { UPDATE_METHODS } from "../../data/update-methods";
+---
+
+<section id="comparison" class="home-section not-content" aria-labelledby="comparison-heading">
+  <div class="home-wrap">
+    <h2 id="comparison-heading">What you ship when one screen changes</h2>
+    <table role="table">
+      <caption class="sr-only">One way to deliver or load code on each system</caption>
+      <thead role="rowgroup">
+        <tr role="row"><th role="columnheader" scope="col">System</th><th role="columnheader" scope="col">What you ship</th><th role="columnheader" scope="col">What the device checks</th></tr>
+      </thead>
+      <tbody role="rowgroup">
+        {UPDATE_METHODS.map(({ name, file, check, source, href }) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{name}</th>
+            <td role="cell">{file}</td>
+            <td role="cell">{check} <a href={href}>{source}</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="others">
+      <p>If your device has one fixed application, LVGL with ESP-IDF can be enough. <span class="home-pitch">Better to read that here than after six months.</span></p>
+      <p><a href="https://tockos.org/">Tock</a> also isolates applications, and <a href="https://toit.io/">Toit</a> also updates each one separately on an ESP32.</p>
+    </div>
+    <a class="home-line" href="/why-xila/#comparison">Read the complete comparison <Arrow /></a>
+  </div>
+</section>
+
+<style>
+  h2 { max-width: none; }
+  table { width: 100%; margin: clamp(28px, 3vw, 40px) 0 0; border-collapse: collapse; }
+  thead th { padding: 0 24px 12px 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); text-align: left; }
+  tbody tr { border-top: 1px solid var(--border); transition: background-color var(--xila-duration); }
+  tbody tr:hover { background: var(--muted); }
+  tbody :is(th, td) { padding: 14px 24px 14px 0; vertical-align: baseline; text-align: left; font-size: 1rem; line-height: 1.5; }
+  tbody th { width: 14%; color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+  tbody td { width: 22%; color: var(--foreground); }
+  tbody td:last-child { width: auto; padding-right: 0; color: var(--muted-foreground); }
+  tbody tr:first-child { border-top: 3px solid var(--xila-signal); background: var(--muted); }
+  tbody tr:first-child th { padding-left: 20px; }
+  tbody tr:first-child td:last-child { padding-right: 20px; }
+  .others { display: grid; gap: 12px clamp(32px, 4.6vw, 64px); padding-block: 24px 8px; border-top: 1px solid var(--border); }
+  .others p { font-size: .9375rem; line-height: 1.5; }
+  a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
+  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  @media (min-width: 64rem) { .others { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767px) {
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; clip-path: inset(50%); }
+    /* The complete table of Why Xila has the checks and their sources. */
+    tbody tr { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 12px; }
+    tbody th { font-size: 1.0625rem; }
+    tbody td { text-align: right; font-size: .9375rem; }
+    thead th:last-child, tbody td:last-child { display: none; }
+    tbody :is(th, td), tbody tr:first-child :is(th, td), tbody tr:first-child td:last-child { width: auto; padding: 0; }
+    tbody tr:first-child { padding-inline: 16px; }
+  }
+</style>

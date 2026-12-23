@@ -3,7 +3,6 @@ import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { toString } from "hast-util-to-string";
 import {
-  BOARD_FEATURES,
   BOARD_PROFILES,
   TESTED_BOARDS,
   boardFeatureNames,
@@ -175,10 +174,9 @@ test("the overview, home page and reference share the board targets", () => {
   const overview = fromHtml(read("hardware/index.html"));
   const home = fromHtml(read("index.html"));
   const reference = fromHtml(read("reference/supported-hardware/index.html"));
-  const [hardware, emulated, builds, guests] = selectAll(
-    "#platforms .targets dd",
-    home,
-  ).map((cell) => toString(cell).trim().split(", "));
+  // The home page shows the tested boards as cards, then counts the others.
+  const tested = selectAll("#platforms .tested h3 a", home).map(toString);
+  const others = toString(select("#platforms .others p", home));
   const rows = selectAll("tbody tr", select("table", reference)).map((row) =>
     selectAll("th, td", row).map((cell) => toString(cell).trim()),
   );
@@ -190,29 +188,23 @@ test("the overview, home page and reference share the board targets", () => {
     TESTED_BOARDS.map(() => "Tested on hardware"),
   );
   const boards = listBoards();
+  const emulated = boards.filter(
+    ({ identifier }) => BOARD_PROFILES[identifier].status === "Renode emulator",
+  );
+  assert.ok(
+    others.includes(
+      `${boards.length - tested.length} more boards, ${emulated.length} of them`,
+    ),
+    others,
+  );
   for (const board of boards) {
     const chip = findChip(board.chip).name;
     const profile = BOARD_PROFILES[board.identifier];
-    const statuses = boards
-      .filter((entry) => entry.chip === board.chip)
-      .map((entry) => BOARD_PROFILES[entry.identifier].status);
-    const expectedGroup = statuses.includes("Tested on hardware")
-      ? hardware
-      : statuses.includes("Renode emulator")
-        ? emulated
-        : builds;
-    // The first row names the tested boards, each with its chip.
-    const holds = (group) =>
-      group.some((entry) => entry === chip || entry.endsWith(` (${chip})`));
-    assert.ok(holds(expectedGroup), chip);
-    assert.equal([hardware, emulated, builds].filter(holds).length, 1, chip);
     assert.equal(
-      hardware.includes(`${board.name} (${chip})`),
+      tested.includes(board.name),
       profile.status === "Tested on hardware",
       board.name,
     );
-    if (BOARD_FEATURES[board.identifier].webAssembly)
-      assert.ok(guests.includes(chip), chip);
     const card = select(`#board-${board.identifier}`, overview);
     assert.ok(toString(card).includes(board.name), board.name);
     assert.equal(
@@ -221,8 +213,10 @@ test("the overview, home page and reference share the board targets", () => {
     );
     // Only a tested board shows a hardware result and marks the capabilities
     // without one.
-    const tested = profile.status === "Tested on hardware";
-    assert.equal(toString(card).includes("Last hardware result"), tested);
+    assert.equal(
+      toString(card).includes("Last hardware result"),
+      profile.status === "Tested on hardware",
+    );
 
     const row = rows.find(([name]) => name === board.name);
     assert.deepEqual(row, [

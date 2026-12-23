@@ -19,6 +19,7 @@ test("the home page shows applications directly after the first section", () => 
       "updates",
       "tools",
       "how-it-works",
+      "comparison",
       "platforms",
       "browser",
     ],
@@ -30,7 +31,7 @@ test("the trial states its requirement and the life of the account", () => {
   assert.ok(trial.properties.className.includes("home-button"));
   const note = select(`#${trial.properties.ariaDescribedBy}`, home);
   assert.match(toString(note), /needs no board/);
-  assert.match(toString(select("#browser", home)), /A reload deletes it/);
+  assert.match(toString(select("#browser", home)), /a reload deletes it/);
 });
 
 test("the home page and Why Xila state that no stable release exists", () => {
@@ -46,6 +47,7 @@ test("the home page and Why Xila state that no stable release exists", () => {
   // The end of the first screen says it too, and links to the statement.
   assert.match(toString(select(".bar", home)), /Before version 1\.0/);
   assert.ok(select('.bar a[href="#browser"]', home));
+  assert.ok(select('#comparison a[href^="/why-xila/"]', home));
 });
 
 // Decision record 0057: only the action of the reader loads the system.
