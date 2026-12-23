@@ -1,5 +1,5 @@
 ---
-title: "Native"
+title: "Desktop drivers"
 docType: explanation
 description: "Native window, input, audio and host file system integrations."
 ---
@@ -16,7 +16,7 @@ The native example combines these drivers with shared and standard-library drive
 
 The window screen supplies display, keyboard, and pointer integration to the graphics manager. The example can mount its debug transport at `/devices/graphics/debug/transport`. When audio initialization succeeds, it mounts playback at `/devices/audio/playback`.
 
-The crate also provides a host file system. The container runtime mounts host directories explicitly; see [Headless](/explanation/architecture/drivers/headless/).
+The crate also provides a host file system. The container runtime mounts host directories explicitly; see the [headless runtime](/reference/headless-runtime/).
 
 ## Design choices and trade-offs
 

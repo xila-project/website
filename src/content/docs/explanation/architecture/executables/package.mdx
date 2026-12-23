@@ -37,7 +37,7 @@ journal -> bundle
 
 </div>
 
-The installer reads the archive in 512-byte TAR blocks and writes them to a staging directory (mode 0700) inside `/applications/bundles/`. Verification checks the signature, the payload hashes, the target, and the Xila version, and rejects packages that request capabilities or whose entry point is not a bundled WASI binary. Every install matches the archive against its registry entry. With `--public-key` or `--allow-untrusted`, a local archive skips that match. A journaled activation then moves the bundle to `/applications/bundles/<identifier>/`. The commands `install`, `upgrade`, `remove`, `recover`, `list`, `info`, and `search` manage packages. The `repository` commands add, list, and remove configured repositories. See [Package management](/explanation/package-management/) for the trust chain.
+The installer reads the archive in 512-byte TAR blocks and writes them to a staging directory (mode 0700) inside `/applications/bundles/`. Verification checks the signature, the payload hashes, the target, and the Xila version, and rejects packages that request capabilities or whose entry point is not a bundled WASI binary. By default, an install matches the archive against its registry entry. With `--public-key` or `--allow-untrusted`, a local archive skips that match. A journaled activation then moves the bundle to `/applications/bundles/<identifier>/`. The commands `install`, `upgrade`, `remove`, `recover`, `list`, `info`, and `search` manage packages. The `repository` commands add, list, and remove configured repositories. See [Package management](/explanation/package-management/) for the trust chain.
 
 ## Design choices and trade-offs
 
