@@ -83,3 +83,16 @@ Rejected: a separate capability table on the page. The reference page has the ex
 The page has no map of the architectures and chips.
 The map repeated the chip and the architecture that each card names, and it made the page longer.
 The board list of the flasher, one link away, shows the Rust target of each chip.
+
+## Update on 23 December 2026, from the first panel to another board
+
+A device maker asks three questions: which board starts the evaluation, what is proven, and what its own board needs.
+The page now answers them in this order.
+This update replaces the range of configurations on the first screen, the part "From a board to a login prompt" and the rule that the page names no single board.
+
+- The first screen names the WT32-SC01 Plus and shows eight lines of its boot log (`SERIAL_EXCERPT`). The board is a drawing, because no photograph exists.
+- The card of a tested board shows a drawing, the chip, the memory, the screen, the date of the newest result and one action. Its disclosure "Build, features and test" holds the rest, because the proof table above already compares the boards. The other boards are closed rows that show the name, the chip and the status. A link to a board opens its row.
+- "Your board is one crate" shows the files of the WT32-SC01 crate with their number of lines at a fixed Platforms commit (`BOARD_CRATE`), and the parts of a panel that have a driver. It gives no time estimate.
+- The page says when to take another system. Zephyr lists more boards, and a port must live in the Platforms repository ([issue 659](https://github.com/xila-project/platforms/issues/659)).
+- The flasher has its own steps and warnings, so the page links the flasher and does not repeat them.
+- The page uses the styles of [record 0058](0058-argue-against-the-linked-image-on-why-xila.md).
