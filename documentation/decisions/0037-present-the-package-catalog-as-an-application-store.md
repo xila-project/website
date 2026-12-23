@@ -84,3 +84,13 @@ Without the registry, the page shows no figure.
 The figure is in the list view, so an open package hides it.
 On a narrow screen, the two bars and their explanation are above the search field. This changes the rule that only the search field, the count and the installation sentence come before the cards.
 The title says what the catalog is for. The menus keep the label "Packages".
+
+## Update on 23 December 2026, requirements that stay current
+
+Each card said "Check the application documentation for requirements", because the registry had newer versions than `src/data/package-previews.ts`.
+This update replaces the rule that a requirement shows only for the exact version that was read.
+
+- A requirement stays for the patch versions of the same minor version. For another minor version, the card shows no requirement. The limits and the setup still belong to one exact version.
+- The card has no README link. The package page has the README of the release and the link to the source.
+- A test compares each row with the registry snapshot of the build. A missing or older row gives a warning in a pull request and in a deployment. The weekly run of `check.yml` fails on it. A new package version thus never blocks the site, and the maintainer gets one failed run each week until someone reads the new README.
+- An application without a useful capture shows some of its default keys. The browser demonstration has no keyboard emulation, so all controls of Shortcuts are disabled there.

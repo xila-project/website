@@ -1,21 +1,26 @@
-// Browser captures come from public/screens/README.md. Requirements come from
-// executables/<application>/README.md in Applications at a72caea9352dffd59565b77ba165d87a6bdb7fdf.
-// A browser capture illustrates the application. Only show requirements for
-// the package version checked against that documentation.
-// `installsInDemonstration` marks a package that is not on the desktop of the
-// browser demonstration at the start, and whose install command was run there
-// in Chromium with the version of the row.
-// `sampleData` marks a capture that shows the test data of the application,
-// not a live service (public/screens/README.md).
+// What the package catalog shows about an application that the registry does
+// not supply. The facts come from the README, the shortcut and the source of
+// each application at the tag of the version of its row, for example
+// xila.dashboard-v0.4.2 in Applications. The captures come from
+// public/screens/README.md.
+// When the registry has a newer version, stalePreviews() reports the row.
 interface Preview {
+  /** The file of the capture in public/screens. */
   screen?: string;
+  /** The capture shows the test data of the application, not a live service. */
   sampleData?: true;
+  /** For an application without a capture: some of its default key combinations. */
+  keys?: [action: string, keys: string][];
+  /**
+   * The package is not on the desktop of the browser demonstration at the
+   * start, and its install command ran there with the version of the row.
+   */
   installsInDemonstration?: true;
   version: string;
-  needs: string;
+  /** What the application needs from the device or the network. */
+  needs?: string;
   // What the version of the row cannot do, and how to set it up. The package
-  // page shows both for that version only. Check them against the released
-  // source when the version changes.
+  // page shows both for that version only.
   limits?: string[];
   setup?: string[];
 }
@@ -26,20 +31,20 @@ const startAtBoot =
 export const previews: Record<string, Preview> = {
   "dev.xila.calculator": {
     screen: "calculator",
-    version: "0.6.0",
-    needs: "a screen for the on-screen keypad",
+    version: "0.6.1",
+    needs: "a touch screen",
   },
   "dev.xila.clock": {
     screen: "clock",
-    version: "0.5.1",
-    needs: "a screen",
+    version: "0.5.2",
+    needs: "a touch screen",
   },
   "dev.xila.dashboard": {
     screen: "dashboard",
     sampleData: true,
     installsInDemonstration: true,
-    version: "0.4.1",
-    needs: "a screen, network access to Grafana and a token",
+    version: "0.4.2",
+    needs: "a Grafana server, a token and a network",
     limits: [
       "It reads data through a Grafana server and sends PromQL queries. The data source must be Prometheus or a compatible one.",
     ],
@@ -52,20 +57,26 @@ export const previews: Record<string, Preview> = {
   },
   "dev.xila.digits": {
     screen: "digits",
-    version: "0.5.1",
-    needs: "a screen and a neural network device for recognition",
+    version: "0.5.2",
+    needs: "a touch screen and a neural network device",
+  },
+  "dev.xila.hardware-lab": {
+    screen: "hardware-lab",
+    installsInDemonstration: true,
+    version: "0.1.1",
+    needs: "a touch screen and GPIO pins",
   },
   "dev.xila.home-assistant": {
     screen: "home-assistant",
     sampleData: true,
     installsInDemonstration: true,
-    version: "0.4.1",
-    needs: "a screen, network access to Home Assistant and a token",
+    version: "0.4.2",
+    needs: "a Home Assistant server, a token and a network",
     limits: [
-      "It controls lights, switches, input booleans, scenes, scripts and media players.",
-      "It has no control for a thermostat (climate) or a cover. Such an entity that you add by hand shows its state only.",
+      "It controls lights, switches, input booleans, scenes, scripts, media players, thermostats (climate) and covers. Another entity shows its value only.",
+      "It has no control for the mode or the presets of a thermostat, or for the position or the tilt of a cover.",
       "It shows at most 24 entities.",
-      "A person at the screen can open the settings, read the saved token and change it.",
+      "The settings have no lock. A person at the screen can change the entities and delete the token. A saved token does not show.",
     ],
     setup: [
       "In Home Assistant, create a long-lived access token on the security page of your profile. To select entities from a list in the application, use an administrator account.",
@@ -76,56 +87,80 @@ export const previews: Record<string, Preview> = {
   },
   "dev.xila.pixel-painter": {
     screen: "pixel-painter",
-    version: "0.5.1",
-    needs: "a screen. Saving drawings requires writable storage.",
+    version: "0.5.2",
+    needs: "a touch screen",
   },
   "dev.xila.serpent": {
     screen: "serpent",
-    version: "0.1.0",
-    needs: "a screen",
+    version: "0.1.1",
+    needs: "a screen, with touch or a keyboard",
   },
   "dev.xila.shortcuts": {
-    version: "0.4.1",
-    needs: "a screen and USB or Bluetooth input emulation",
+    keys: [
+      ["Lock screen", "Win+L"],
+      ["Screenshot", "Win+Shift+S"],
+      ["Switch window", "Alt+Tab"],
+      ["Show desktop", "Win+D"],
+    ],
+    version: "0.4.2",
+    needs: "firmware that acts as a USB or Bluetooth keyboard",
   },
   "dev.xila.story-writer": {
     screen: "story-writer",
-    version: "0.1.0",
-    needs:
-      "a screen, PSRAM and a neural network device with language model support",
+    version: "0.1.1",
+    needs: "PSRAM and a neural network device for language models",
   },
   "dev.xila.synth": {
     screen: "synth",
-    version: "0.5.1",
-    needs: "a screen. Sound requires audio output.",
+    version: "0.5.2",
+    needs: "a touch screen, and an audio output for the sound",
   },
   "dev.xila.text-editor": {
     screen: "text-editor",
-    version: "0.5.1",
-    needs: "a screen and writable space for a working copy",
+    version: "0.5.2",
+    needs: "a touch screen and free space for a copy of the file",
   },
   "dev.xila.tile-merge": {
     screen: "tile-merge",
-    version: "0.1.1",
-    needs: "a screen and swipe or arrow key input",
+    version: "0.1.2",
+    needs: "a screen, with touch or a keyboard",
   },
   "dev.xila.weather": {
     screen: "weather",
     sampleData: true,
-    version: "0.6.0",
-    needs: "a screen and HTTPS access to Open-Meteo",
+    version: "0.6.1",
+    needs: "a network with HTTPS access to Open-Meteo",
   },
 };
 
+const parts = (version: string) => version.split(".").map(Number);
+
+/**
+ * The requirements of a version. A patch release keeps the requirements of its
+ * minor version. For another minor version, the page shows nothing until
+ * someone reads its README.
+ */
 export function requirements(name: string, version: string) {
   const preview = previews[name];
-  return preview?.version === version ? preview.needs : undefined;
+  if (!preview) return undefined;
+  const [major, minor] = parts(version);
+  const [checkedMajor, checkedMinor] = parts(preview.version);
+  return major === checkedMajor && minor === checkedMinor
+    ? preview.needs
+    : undefined;
 }
 
-// Each application has its README in executables/<directory>/README.md of
-// Applications, where the directory is the package name with underscores.
-export function applicationReadme(name: string) {
-  if (!previews[name]) return undefined;
-  const directory = name.replace(/^dev\.xila\./, "").replaceAll("-", "_");
-  return `https://github.com/xila-project/applications/blob/main/executables/${directory}/README.md`;
+/** The packages of the registry whose row is missing or older. */
+export function stalePreviews(
+  packages: { name: string; latestVersion: string }[],
+) {
+  return packages.flatMap(({ name, latestVersion }) => {
+    const checked = previews[name]?.version;
+    if (!checked) return [`${name} ${latestVersion} has no row`];
+    const latest = parts(latestVersion);
+    const change = parts(checked).map((part, index) => latest[index] - part);
+    return (change.find((difference) => difference !== 0) ?? 0) > 0
+      ? [`${name} ${latestVersion} is newer than the row (${checked})`]
+      : [];
+  });
 }

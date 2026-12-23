@@ -86,6 +86,9 @@ jobs:
       - name: "Validate | Documentation and references"
         env:
           XILA_STRICT_SOURCE_REFERENCES: "1"
+          # Only the weekly run fails when a package is newer than its
+          # requirements in the catalog. The other runs show a warning.
+          XILA_REQUIRE_CURRENT_PREVIEWS: ${{ github.event_name == 'schedule' && '1' || '0' }}
           XILA_CORE_PATH: ${{ github.workspace }}/.reference-checkouts/core
           XILA_APPLICATIONS_PATH: ${{ github.workspace }}/.reference-checkouts/applications
           XILA_PLATFORMS_PATH: ${{ github.workspace }}/.reference-checkouts/platforms

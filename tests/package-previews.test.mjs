@@ -3,9 +3,9 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 
 import {
-  applicationReadme,
   previews,
   requirements,
+  stalePreviews,
 } from "../src/data/package-previews.ts";
 
 test("each mapped browser capture exists and belongs to its package", () => {
@@ -19,18 +19,33 @@ test("each mapped browser capture exists and belongs to its package", () => {
   }
 });
 
-test("requirements apply only to the reviewed identifier and version", () => {
-  assert.match(requirements("dev.xila.story-writer", "0.1.0"), /PSRAM/);
-  assert.equal(requirements("dev.xila.story-writer", "0.2.0"), undefined);
-  assert.equal(requirements("org.other.story-writer", "0.1.0"), undefined);
-  assert.equal(previews["dev.xila.shortcuts"].screen, undefined);
-  assert.match(requirements("dev.xila.shortcuts", "0.4.1"), /USB/);
+test("requirements apply to the minor version that was read", () => {
+  const { version, needs } = previews["dev.xila.story-writer"];
+  const [major, minor, patch] = version.split(".").map(Number);
+  const read = (...parts) =>
+    requirements("dev.xila.story-writer", parts.join("."));
+  assert.match(needs, /PSRAM/);
+  assert.equal(read(major, minor, patch + 1), needs);
+  assert.equal(read(major, minor + 1, 0), undefined);
+  assert.equal(requirements("org.other.story-writer", version), undefined);
 });
 
-test("the README link follows the directory of the application", () => {
-  assert.match(
-    applicationReadme("dev.xila.tile-merge"),
-    /\/tile_merge\/README\.md$/,
+test("each application shows a capture or some of its keys", () => {
+  for (const [name, { screen, keys }] of Object.entries(previews))
+    assert.ok(Boolean(screen) !== Boolean(keys), name);
+});
+
+test("a row is stale when the registry has a newer version", () => {
+  const name = "dev.xila.clock";
+  const { version } = previews[name];
+  const [major, minor, patch] = version.split(".").map(Number);
+  const stale = (latestVersion) => stalePreviews([{ name, latestVersion }]);
+  assert.deepEqual(stale(version), []);
+  assert.deepEqual(stale(`${major}.${minor - 1}.${patch + 9}`), []);
+  assert.equal(stale(`${major}.${minor}.${patch + 1}`).length, 1);
+  assert.equal(stale(`${major + 1}.0.0`).length, 1);
+  assert.equal(
+    stalePreviews([{ name: "org.other.clock", latestVersion: "1.0.0" }]).length,
+    1,
   );
-  assert.equal(applicationReadme("org.other.clock"), undefined);
 });
