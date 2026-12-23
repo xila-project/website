@@ -15,7 +15,7 @@ const source = fs.readFileSync(
   "utf8",
 );
 const script = stripTypeScriptTypes(
-  source.match(/<script>([\s\S]*?)<\/script>/)[1],
+  source.split("<script>")[1].split("</script>")[0],
 );
 
 // The parts of the dialog that the script reads and writes, no more.
