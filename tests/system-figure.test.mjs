@@ -6,7 +6,9 @@ import {
   arrange,
   BLOCKS,
   LAYERS,
+  least,
   route,
+  textSize,
   textWidth,
 } from "../src/scripts/system-layout.ts";
 import { locate, stepCount } from "../src/scripts/system-state.ts";
@@ -20,6 +22,7 @@ for (const name of ["wide", "phone"]) {
   test(`the ${name} map contains each block one time, inside its layer`, () => {
     const drawing = arrange(name);
     const placed = LAYERS.flatMap((layer) => layer[name].flat())
+      .flatMap((part) => part.blocks ?? [part])
       .map((item) => (Array.isArray(item) ? item[0] : item))
       .filter((item) => typeof item === "string");
     assert.deepEqual([...placed].sort(), [...ids].sort());
@@ -35,13 +38,10 @@ for (const name of ["wide", "phone"]) {
         ),
         `${id} is outside its layer`,
       );
-      // The name of a pad is smaller. A plate has an icon beside the name, and
-      // the first application has an icon and a version.
-      const pad = shape === "pad";
-      const size = name === "wide" ? (pad ? 10.5 : 13) : pad ? 9.5 : 11.5;
-      const beside = shape === "plate" ? 23 : id === "guest" ? 52 : 0;
-      const needed = textWidth(BLOCKS[id].title, size) + beside;
-      assert.ok(needed <= width, `${id} is too small for its title`);
+      assert.ok(
+        width >= least(name, id, shape) + 3,
+        `${id} is too small for its title`,
+      );
     }
   });
 }
@@ -58,6 +58,147 @@ test("each block with facts refers to the architecture model", () => {
     );
   }
 });
+
+// The advance of each letter of Montserrat 500 in 1/100 em, measured in Chromium.
+const ADVANCES = {
+  a: 60,
+  b: 68,
+  c: 57,
+  d: 69,
+  e: 61,
+  f: 35,
+  g: 69,
+  h: 68,
+  i: 28,
+  k: 62,
+  l: 28,
+  m: 106,
+  n: 68,
+  o: 63,
+  p: 68,
+  r: 41,
+  s: 50,
+  t: 41,
+  u: 68,
+  v: 56,
+  w: 90,
+  x: 55,
+  y: 56,
+  z: 52,
+  A: 73,
+  B: 75,
+  C: 71,
+  D: 82,
+  E: 67,
+  F: 63,
+  G: 78,
+  H: 81,
+  I: 30,
+  L: 59,
+  M: 95,
+  N: 81,
+  O: 84,
+  P: 72,
+  R: 72,
+  S: 62,
+  T: 60,
+  U: 79,
+  V: 71,
+  W: 113,
+  Y: 64,
+  1: 37,
+  2: 57,
+  "-": 39,
+  " ": 27,
+};
+
+test("the names have their measured width and fit in their blocks", () => {
+  for (const [id, { title }] of Object.entries(BLOCKS)) {
+    const measured = [...title].reduce((sum, x) => sum + ADVANCES[x], 0) / 100;
+    const ratio = textWidth(title, 1) / measured;
+    assert.ok(ratio > 0.93 && ratio < 1.15, `${id}: ${ratio.toFixed(2)}`);
+    for (const name of ["wide", "phone"]) {
+      const { width, shape } = arrange(name).blocks[id];
+      assert.ok(measured * textSize(name, shape) < width, `${id} in ${name}`);
+    }
+  }
+});
+
+test("the name of a group is above its pads, and no route crosses it", async () => {
+  const component = await readFile(
+    new URL("../src/components/home/SystemFigure.astro", import.meta.url),
+    "utf8",
+  );
+  assert.match(component, /\.group-name \{[^}]*text-anchor: end;/);
+  assert.match(
+    component,
+    /end: \[x, y\] \}\) => <text class="group-name" x=\{x\} y=\{y\}>/,
+  );
+  for (const name of ["wide", "phone"]) {
+    const drawing = arrange(name);
+    const routes = ACTS.flatMap(({ steps }) => steps)
+      .filter(({ from }) => from)
+      .map(({ from, block }) => corners(route(drawing, from, block)));
+    for (const group of drawing.groups) {
+      const [right, base] = group.end;
+      const left = right - group.name.length * (name === "wide" ? 6.6 : 6);
+      assert.ok(
+        left > group.x && right < group.x + group.width,
+        `${group.name} is outside its group`,
+      );
+      const pads = Object.values(drawing.blocks).filter(
+        ({ x, y }) =>
+          x >= group.x &&
+          x < group.x + group.width &&
+          y >= group.y &&
+          y < group.y + group.height,
+      );
+      assert.ok(pads.length > 1, `${group.name} has no pads`);
+      for (const { x, y, width } of pads) {
+        assert.ok(y > base, `a pad covers ${group.name}`);
+        assert.ok(
+          x >= group.x + 3 && x + width <= group.x + group.width - 3,
+          `a pad touches the edge of ${group.name}`,
+        );
+      }
+      for (const points of routes)
+        points.slice(1).forEach(([x, y], index) => {
+          const [before, start] = points[index];
+          const crosses =
+            Math.max(x, before) > left &&
+            Math.min(x, before) < right &&
+            Math.max(y, start) > group.y + 4 &&
+            Math.min(y, start) < group.y + 14;
+          assert.ok(!crosses, `${name}: a route crosses ${group.name}`);
+        });
+    }
+  }
+});
+
+test("a route ends in the circle of a pad, not below its name", () => {
+  for (const name of ["wide", "phone"]) {
+    const drawing = arrange(name);
+    for (const { from, block } of ACTS.flatMap(({ steps }) => steps)) {
+      if (!from) continue;
+      const points = corners(route(drawing, from, block));
+      for (const [id, point] of [
+        [from, points[0]],
+        [block, points.at(-1)],
+      ]) {
+        const { shape, y } = drawing.blocks[id];
+        if (shape === "pad") assert.equal(point[1], y + 12, `${name}: ${id}`);
+      }
+    }
+  }
+});
+
+/** The corners of a route. */
+function corners(path) {
+  return path
+    .slice(1)
+    .split(/[LQ]/)
+    .map((part) => part.split(" ").map(Number).slice(-2));
+}
 
 test("a signal always leaves a block that the sequence reached before", () => {
   for (const act of ACTS) {
@@ -87,10 +228,7 @@ test("a route goes between the blocks of the rows on its way", () => {
     for (const { steps } of ACTS) {
       for (const { from, block } of steps) {
         if (!from) continue;
-        const points = route(drawing, from, block)
-          .slice(1)
-          .split(/[LQ]/)
-          .map((part) => part.split(" ").map(Number).slice(-2));
+        const points = corners(route(drawing, from, block));
         points.slice(1).forEach(([x, y], index) => {
           const [before, start] = points[index];
           if (Math.abs(x - before) > 0.2) {

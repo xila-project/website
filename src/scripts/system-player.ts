@@ -14,7 +14,7 @@ function setup(figure: HTMLElement) {
   const pause = figure.querySelector<HTMLButtonElement>("[data-pause]")!;
   const text = figure.querySelector<HTMLElement>("[data-caption]")!;
   const note = figure.querySelector<HTMLAnchorElement>("[data-note]")!;
-  const drawings = [...figure.querySelectorAll<SVGSVGElement>("svg")];
+  const drawings = [...figure.querySelectorAll<SVGSVGElement>(":scope > svg")];
   const boot = ACTS[0].steps;
   const total = stepCount(ACTS);
   /** The position in steps, from the first step of the first sequence. */
@@ -164,7 +164,7 @@ function setup(figure: HTMLElement) {
     frame = requestAnimationFrame(tick);
   }
   function update() {
-    pause.textContent = playing ? "Pause" : "Play";
+    pause.setAttribute("aria-label", playing ? "Pause" : "Play");
     if (running() && !frame) {
       previous = performance.now();
       frame = requestAnimationFrame(tick);

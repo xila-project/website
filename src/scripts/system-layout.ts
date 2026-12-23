@@ -11,6 +11,8 @@ interface Block {
   node?: string;
   /** An application that arrives as a package. The other blocks are firmware. */
   package?: true;
+  /** What the block does, if the model has no such block. */
+  about?: string;
   /** A part that no board has yet. */
   soon?: true;
 }
@@ -20,6 +22,11 @@ export const BLOCKS = define({
   guest: { title: "Your application", node: "guest", package: true },
   home: { title: "Home Assistant", node: "guest", package: true },
   dashboard: { title: "Dashboard", node: "guest", package: true },
+  program: {
+    title: "C program",
+    about:
+      "A program in C or Rust that runs without an engine. It is linked into the firmware, or loaded from a file in developer builds. Native code is trusted: it has no sandbox.",
+  },
   shells: { title: "Shells", node: "shells" },
   settings: { title: "Settings", node: "native-applications" },
   manager: { title: "Files", node: "native-applications" },
@@ -28,6 +35,16 @@ export const BLOCKS = define({
   engine: { title: "WebAssembly engine", node: "wasm-runtime" },
   wasi: { title: "WASI host", node: "wasi-host" },
   calls: { title: "Graphics calls", node: "graphics-host" },
+  interface: {
+    title: "Native interface",
+    about:
+      "A table of C functions for files, time, tasks, network and graphics. The software development kit adds a POSIX layer. A call that waits lets the other tasks run.",
+  },
+  loader: {
+    title: "Native loader",
+    about:
+      "It checks an ELF file, copies it to memory and starts it. Only developer builds include it.",
+  },
 
   tasks: { title: "Tasks", node: "task" },
   memory: { title: "Memory", node: "memory" },
@@ -38,13 +55,41 @@ export const BLOCKS = define({
   log: { title: "Log", node: "log" },
   lifecycle: { title: "Lifecycle", node: "lifecycle" },
   graphics: { title: "Graphics", node: "graphics" },
-  audio: { title: "Audio" },
+  audio: {
+    title: "Audio",
+    about: "A queue of sound samples behind a device file, with a volume.",
+  },
+  http: {
+    title: "HTTP",
+    about:
+      "The writer of requests and the reader of responses. They need no heap memory.",
+  },
+  zones: {
+    title: "Time zones",
+    about: "The rules that change the time of the clock to local time.",
+  },
+  firmware: {
+    title: "Firmware update",
+    soon: true,
+    about:
+      "Core can store a new firmware image and ask the platform to check and start it. No board uses it yet.",
+  },
   files: { title: "File system", node: "virtual-file-system" },
   little: { title: "LittleFS", node: "little-fs" },
   network: { title: "Network", node: "network" },
   signatures: { title: "Signatures", node: "package-verification" },
-  crash: { title: "Crash reports", node: "crash" },
-  neural: { title: "Neural network" },
+  services: {
+    title: "Services",
+    soon: true,
+    about:
+      "Core can start programs with the board and start them again after a failure. No board uses it yet.",
+  },
+  crash: { title: "Crash", node: "crash" },
+  neural: {
+    title: "Neural network",
+    about:
+      "Models run behind a device file. A program with access to the file can use them. A Cargo feature adds this library.",
+  },
   bluetooth: { title: "Bluetooth", node: "bluetooth", soon: true },
 
   touch: { title: "Touch" },
@@ -87,8 +132,13 @@ export type Shape =
   | "chip"
   | "antenna";
 
-/** A block with its share of the width of the line. */
-type Line = (BlockId | [BlockId, number])[];
+/** A block, with its share of the free width of the line if it is not 1. */
+type Item = BlockId | [BlockId, number];
+interface Group {
+  name: string;
+  blocks: Item[];
+}
+type Line = (Item | Group)[];
 interface LayerLines {
   label: string;
   /** The form of the blocks that have no form of their own in SHAPES. */
@@ -98,6 +148,22 @@ interface LayerLines {
   height: { wide: number; phone: number };
 }
 
+const SCREEN: Group = {
+  name: "Front panel",
+  blocks: ["touch", "display", "speaker"],
+};
+const PINS: Group = { name: "Pins", blocks: ["gpio", "pwm", "adc", "dac"] };
+const BUSES: Group = {
+  name: "Buses",
+  blocks: ["uart", "i2c", "spi", "can", "wire"],
+};
+const STORAGE: Group = { name: "Storage", blocks: ["storage", "card"] };
+const LINKS: Group = { name: "Links", blocks: ["wifi", "usb"] };
+const BOARD: Group = {
+  name: "Board",
+  blocks: ["clock", "watchdog", "power"],
+};
+
 export const LAYERS: LayerLines[] = [
   {
     label: "Applications",
@@ -105,119 +171,101 @@ export const LAYERS: LayerLines[] = [
     height: { wide: 66, phone: 30 },
     wide: [
       [
-        ["guest", 1.9],
-        ["home", 1.4],
-        ["dashboard", 1.2],
+        "guest",
+        "home",
+        "dashboard",
+        "program",
         "shells",
         "settings",
         "manager",
-        ["installer", 1.5],
+        "installer",
       ],
     ],
     phone: [
-      [["guest", 1.45], "home"],
-      ["dashboard", "shells"],
-      ["settings", "manager", ["installer", 1.6]],
+      ["guest", "home"],
+      ["dashboard", "program", "shells"],
+      ["settings", "manager", "installer"],
     ],
   },
   {
     label: "Runtime",
     shape: "gate",
-    height: { wide: 48, phone: 30 },
-    wide: [[["engine", 1.2], "wasi", "calls"]],
+    height: { wide: 46, phone: 30 },
+    wide: [["engine", "wasi", "calls", "interface", "loader"]],
     phone: [
-      [
-        ["engine", 1.75],
-        ["wasi", 1.05],
-        ["calls", 1.35],
-      ],
+      [["engine", 2], "wasi", "calls"],
+      ["interface", "loader"],
     ],
   },
   {
-    label: "Core",
+    label: "Subsystems",
     shape: "plate",
-    height: { wide: 42, phone: 27 },
+    height: { wide: 40, phone: 27 },
     wide: [
       [
         "tasks",
-        ["memory", 1.1],
-        ["executables", 1.3],
-        "users",
-        ["accounts", 1.15],
-        "time",
-        ["log", 0.9],
-        ["lifecycle", 1.1],
-      ],
-      [
+        "memory",
         "graphics",
-        ["audio", 0.8],
-        ["files", 1.05],
-        ["little", 0.85],
+        "files",
         "network",
-        ["signatures", 1.05],
-        ["crash", 1.3],
-        ["neural", 1.4],
-        ["bluetooth", 1.1],
+        "users",
+        "services",
+        "lifecycle",
+        "time",
+        "log",
+        "crash",
+        "bluetooth",
       ],
     ],
     phone: [
       ["tasks", "memory", "users"],
-      ["accounts", "time", "log"],
-      [["executables", 1.1], "lifecycle", ["audio", 0.9]],
-      ["graphics", ["files", 1.05], "network"],
-      ["little", "signatures", "bluetooth"],
-      ["crash", ["neural", 1.05]],
+      ["time", "log", "lifecycle"],
+      ["services", "crash", "bluetooth"],
+      ["graphics", "files", "network"],
+    ],
+  },
+  {
+    label: "Libraries",
+    shape: "plate",
+    height: { wide: 40, phone: 27 },
+    wide: [
+      [
+        "executables",
+        "accounts",
+        "signatures",
+        "little",
+        "http",
+        "zones",
+        "audio",
+        "neural",
+        "firmware",
+      ],
+    ],
+    phone: [
+      ["accounts", "zones", "audio"],
+      ["executables", "signatures", "little"],
+      ["http", "neural", "firmware"],
     ],
   },
   {
     label: "Drivers",
     shape: "pad",
     height: { wide: 55, phone: 42 },
-    wide: [
-      [
-        "touch",
-        "display",
-        "speaker",
-        "gpio",
-        "pwm",
-        "adc",
-        "dac",
-        "uart",
-        "i2c",
-        "spi",
-        "can",
-        "wire",
-        "storage",
-        "card",
-        "wifi",
-        "usb",
-        "clock",
-        "watchdog",
-        "power",
-      ],
-    ],
+    wide: [[SCREEN, PINS, BUSES, STORAGE, LINKS, BOARD]],
     phone: [
-      ["touch", "display", "gpio", "pwm", "wifi", "speaker"],
-      ["adc", "dac", "uart", "i2c", "spi", "can", "wire"],
-      ["usb", "card", "clock", "storage", "watchdog", "power"],
+      [SCREEN, PINS],
+      [BUSES, STORAGE],
+      [LINKS, BOARD],
     ],
   },
   {
     label: "Hardware",
     shape: "chip",
-    height: { wide: 92, phone: 72 },
-    wide: [
-      [
-        ["panel", 1.7],
-        ["pin", 0.8],
-        ["processor", 1.3],
-        "flash",
-        ["radio", 0.8],
-      ],
-    ],
+    height: { wide: 86, phone: 72 },
+    wide: [[["panel", 3], "pin", ["processor", 2], ["flash", 1.3], "radio"]],
     phone: [
       [["panel", 1.5], "pin"],
-      ["processor", ["flash", 1.2], ["radio", 0.8]],
+      ["processor", "flash", "radio"],
     ],
   },
 ];
@@ -252,70 +300,24 @@ export interface Drawing {
   height: number;
   rows: Row[];
   layers: { label: string; y: number; height: number }[];
+  groups: {
+    name: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    /** The right end of the name, and its base line. */
+    end: [x: number, y: number];
+  }[];
   blocks: Record<BlockId, Box & { row: number }>;
 }
 
 const SIZES = {
-  wide: { width: 1200, side: 128, top: 9, pad: 9, gap: 9, between: 14 },
+  wide: { width: 1200, side: 120, top: 9, pad: 9, gap: 8, between: 14 },
   phone: { width: 360, side: 6, top: 17, pad: 6, gap: 6, between: 7 },
 };
-
-export function arrange(name: "wide" | "phone"): Drawing {
-  const size = SIZES[name];
-  const blocks = {} as Drawing["blocks"];
-  const layers: Drawing["layers"] = [];
-  const rows: Row[] = [];
-  let y = 0;
-  for (const layer of LAYERS) {
-    const start = y;
-    y += size.top;
-    // The pads have a free space around them, so they need no gap.
-    const gap = layer.shape === "pad" ? 0 : size.gap;
-    const space = layer.shape === "pad" ? 4 : size.gap;
-    for (const [number, line] of layer[name].entries()) {
-      // The second hardware line of a phone has no pictures.
-      const height =
-        layer.shape === "chip" && number > 0 ? 32 : layer.height[name];
-      const items = line.map((item) =>
-        Array.isArray(item) ? item : ([item, 1] as const),
-      );
-      const share =
-        (size.width - size.side - size.pad - (items.length - 1) * gap) /
-        items.reduce((sum, [, weight]) => sum + weight, 0);
-      let x = size.side;
-      const lanes = [x - size.pad / 2];
-      for (const [id, weight] of items) {
-        const width = weight * share;
-        blocks[id] = {
-          x,
-          y,
-          width,
-          height,
-          shape: SHAPES[id] ?? layer.shape,
-          row: rows.length,
-        };
-        x += width + gap;
-        lanes.push(x - gap / 2);
-      }
-      lanes[lanes.length - 1] = size.width - size.pad / 2;
-      // Between two layers, the space inside the lower layer has its label.
-      const turn = number > 0 ? y - space / 2 : start - size.between / 2;
-      rows.push({ top: y, bottom: y + height, turn, lanes });
-      y += height + space;
-    }
-    y += size.pad - space;
-    layers.push({ label: layer.label, y: start, height: y - start });
-    y += size.between;
-  }
-  return {
-    name,
-    width: size.width,
-    height: y - size.between,
-    rows,
-    layers,
-    blocks,
-  };
-}
+/** The space in a group of drivers: above the pads for its name, and around them. */
+const GROUP = { head: 15, around: 4 };
 
 /** The approximate width of a name in Montserrat 500, from measured names. */
 export function textWidth(text: string, size: number) {
@@ -330,8 +332,120 @@ export function textWidth(text: string, size: number) {
             ? 1.08
             : /[A-Z]/.test(letter)
               ? 0.74
-              : 0.62;
+              : /[bdghnpqu]/.test(letter)
+                ? 0.69
+                : 0.6;
   return [...text].reduce((sum, letter) => sum + em(letter), 0) * size;
+}
+
+/** The size of the name of a block. */
+export const textSize = (name: Drawing["name"], shape: Shape) =>
+  name === "wide" ? (shape === "pad" ? 12 : 13) : shape === "pad" ? 9.5 : 11.5;
+
+/** The radius of the circle of a pad. */
+export const radius = (name: Drawing["name"]) => (name === "wide" ? 17 : 13);
+
+/** The width of the icon beside a name, with its space. */
+export const ICON = 20;
+
+/** The least width of a block: its name and the parts beside the name. */
+export function least(name: Drawing["name"], id: BlockId, shape: Shape) {
+  const text = textWidth(BLOCKS[id].title, textSize(name, shape));
+  if (shape === "pad") return Math.max(text, 2 * radius(name) + 4);
+  if (id === "guest") return text + 78;
+  if (shape === "plate" || (shape === "window" && name === "phone"))
+    return text + ICON;
+  return text + (shape === "gate" ? 20 : shape === "cylinder" ? 8 : 0);
+}
+
+export function arrange(name: Drawing["name"]): Drawing {
+  const size = SIZES[name];
+  const blocks = {} as Drawing["blocks"];
+  const layers: Drawing["layers"] = [];
+  const groups: Drawing["groups"] = [];
+  const rows: Row[] = [];
+  let y = 0;
+  for (const layer of LAYERS) {
+    const start = y;
+    y += size.top;
+    for (const [number, line] of layer[name].entries()) {
+      // The second hardware line of a phone has no pictures.
+      const height =
+        layer.shape === "chip" && number > 0 ? 32 : layer.height[name];
+      const parts = line.map((part) =>
+        typeof part === "object" && "name" in part
+          ? part
+          : { name: "", blocks: [part] },
+      );
+      const grouped = parts.some((part) => part.name);
+      const around = grouped ? GROUP.around : 0;
+      const head = grouped ? GROUP.head : 0;
+      const items = parts.map((part) =>
+        part.blocks.map((item) => {
+          const [id, share] = Array.isArray(item) ? item : [item, 1];
+          const shape = SHAPES[id] ?? layer.shape;
+          return { id, share, shape, least: least(name, id, shape) };
+        }),
+      );
+      const all = items.flat();
+      const free =
+        size.width -
+        size.side -
+        size.pad -
+        (parts.length - 1) * size.gap -
+        parts.length * 2 * around -
+        all.reduce((sum, item) => sum + item.least, 0);
+      const shares = all.reduce((sum, item) => sum + item.share, 0);
+      const bottom = y + head + height + around;
+      let x = size.side;
+      const lanes = [x - size.pad / 2];
+      for (const [index, part] of parts.entries()) {
+        const left = x;
+        x += around;
+        for (const { id, share, shape, least } of items[index]) {
+          const width = least + (free * share) / shares;
+          blocks[id] = {
+            x,
+            y: y + head,
+            width,
+            height,
+            shape,
+            row: rows.length,
+          };
+          x += width;
+        }
+        x += around;
+        if (part.name)
+          groups.push({
+            name: part.name,
+            x: left,
+            y,
+            width: x - left,
+            height: bottom - y,
+            end: [x - 10, y + 13],
+          });
+        x += size.gap;
+        lanes.push(x - size.gap / 2);
+      }
+      lanes[lanes.length - 1] = size.width - size.pad / 2;
+      // Between two layers, the space inside the lower layer has its label.
+      const turn = number > 0 ? y - size.gap / 2 : start - size.between / 2;
+      rows.push({ top: y, bottom, turn, lanes });
+      y = bottom + size.gap;
+    }
+    y += size.pad - size.gap;
+    layers.push({ label: layer.label, y: start, height: y - start });
+    y += size.between;
+  }
+  return {
+    name,
+    width: size.width,
+    height: y - size.between,
+    rows,
+    layers,
+    groups,
+    blocks,
+  };
 }
 
 type Point = [x: number, y: number];
@@ -363,7 +477,9 @@ export function route({ blocks, rows }: Drawing, from: BlockId, to: BlockId) {
   for (let row = a.row; row !== b.row; row += down ? 1 : -1) {
     const next = row + (down ? 1 : -1);
     const { turn } = rows[Math.max(row, next)];
-    const target = next === b.row ? bx : lane(rows[next].lanes, x, bx);
+    const near = lane(rows[next].lanes, x, bx);
+    // A lane is wide enough for a route that is not exactly in its middle.
+    const target = next === b.row ? bx : Math.abs(near - x) <= 2 ? x : near;
     points.push([x, turn], [target, turn]);
     x = target;
   }

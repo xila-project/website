@@ -6,7 +6,7 @@
 import model from "../../data/architecture.json";
 import { ACTS } from "../../scripts/system-acts";
 import { ICONS } from "../../scripts/system-icons";
-import { arrange, BLOCKS, LAYERS, route, textWidth, type BlockId, type Box } from "../../scripts/system-layout";
+import { arrange, BLOCKS, ICON, LAYERS, radius, route, textSize, textWidth, type BlockId, type Box } from "../../scripts/system-layout";
 
 const drawings = [arrange("wide"), arrange("phone")];
 const blocks = Object.entries(BLOCKS) as [BlockId, (typeof BLOCKS)[BlockId]][];
@@ -15,6 +15,8 @@ const DETAILS: Partial<Record<BlockId, string>> = {
   engine: "isolated memory",
   wasi: "files, clocks, random",
   calls: "windows, widgets",
+  interface: "C, Rust, POSIX",
+  loader: "developer builds",
 };
 /** The outline of a block. */
 function outline({ shape, width: w, height: h }: Box) {
@@ -31,7 +33,7 @@ function outline({ shape, width: w, height: h }: Box) {
     case "cylinder":
       return `M0 5a${w / 2} 5 0 0 1 ${w} 0V${h - 5}a${w / 2} 5 0 0 1-${w} 0Z`;
     case "pad": {
-      const r = h > 50 ? 17 : 13;
+      const r = radius(h > 50 ? "wide" : "phone");
       return `M${w / 2 - r} ${r + 1}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1-${2 * r} 0Z`;
     }
     case "chip":
@@ -73,11 +75,12 @@ function places(id: BlockId, { shape, width: w, height: h }: Box, size: number) 
   if (id === "guest") return { icon: [17, h / 2], text: [30, base], start: true };
   if (!ICONS[id] || shape === "antenna") return { text: [w / 2, DETAILS[id] && h > 40 ? base - 5 : base] };
   // The icon and the name are one group in the middle of the block.
-  const left = (w - length - 23) / 2;
-  return { icon: [left + 8, h / 2], text: [left + 23, base], start: true };
+  const left = (w - length - ICON) / 2;
+  return { icon: [left + 7, h / 2], text: [left + ICON, base], start: true };
 }
 /** The first two sentences of the block in the architecture model. */
-function about({ node: id, soon }: { node?: string; soon?: true }) {
+function about({ node: id, about, soon }: { node?: string; about?: string; soon?: true }) {
+  if (about) return soon ? `Coming soon. ${about}` : about;
   const description = model.nodes.find((node) => node.id === id)?.description;
   if (!description) return;
   const text = description.split(/(?<=\.) (?=[A-Z])/).slice(0, 2).join(" ");
@@ -87,6 +90,7 @@ function about({ node: id, soon }: { node?: string; soon?: true }) {
 function names({ wide }: (typeof LAYERS)[number]) {
   return wide
     .flat()
+    .flatMap((part) => (typeof part === "object" && "name" in part ? part.blocks : [part]))
     .map((item) => {
       const block: { title: string; package?: true; soon?: true } = BLOCKS[(Array.isArray(item) ? item[0] : item) as BlockId];
       return block.title + (block.package ? " (application package)" : block.soon ? " (coming soon)" : "");
@@ -98,20 +102,22 @@ function names({ wide }: (typeof LAYERS)[number]) {
 <figure data-system aria-label="Map of the system">
   <div class="acts" role="group" aria-label="Sequence">
     {ACTS.map((act) => <button type="button" data-act>{act.label}</button>)}
-    <button type="button" class="pause" data-pause>Pause</button>
+    <button type="button" class="pause" aria-label="Pause" data-pause><svg viewBox="-8 -8 16 16" aria-hidden="true"><path class="stop" d="M-3-5V5M3-5V5" /><path class="play" d="M-3-5L5 0L-3 5Z" /></svg></button>
   </div>
   {drawings.map((drawing) => (
     <svg class={drawing.name} viewBox={`0 0 ${drawing.width} ${drawing.height}`} aria-hidden="true">
       {drawing.layers.map(({ y, height }) => <rect class="layer" y={y} width={drawing.width} height={height} rx={drawing.name === "wide" ? 14 : 10} />)}
+      {drawing.groups.map(({ x, y, width, height }) => <rect class="group" x={x} y={y} width={width} height={height} rx="11" />)}
       {ACTS.map(({ steps }, act) => steps.map(({ from, block }, step) => from && (
         <path class="trace" data-trace={`${act}.${step}`} d={route(drawing, from, block)} pathLength="1" />
       )))}
       {drawing.layers.map(({ label, y, height }) => <text class="label" x={drawing.name === "wide" ? 16 : 8} y={drawing.name === "wide" ? y + height / 2 + 4 : y + 13}>{label}</text>)}
+      {drawing.groups.map(({ name, end: [x, y] }) => <text class="group-name" x={x} y={y}>{name}</text>)}
       {blocks.map(([id, block]) => {
         const box = drawing.blocks[id];
         const { x, y, width, height, shape } = box;
         const small = drawing.name === "phone";
-        const { icon, text, start } = places(id, box, small ? 11.5 : 13);
+        const { icon, text, start } = places(id, box, textSize(drawing.name, shape));
         const lines = details(box);
         return (
           <g class:list={["block", shape, { package: "package" in block, soon: "soon" in block }]} data-block={id} data-about={about(block)} transform={`translate(${Math.round(x * 10) / 10} ${y})`}>
@@ -133,7 +139,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
                 <path d="M-7 10c0-6-7-8-7-17a14 14 0 0 1 28 0c0 9-7 11-7 17ZM-6 15H6M-4 20H4" />
               </g>
             )}
-            {icon && <path class="icon" transform={`translate(${icon.map((value) => Math.round(value * 10) / 10).join(" ")})`} d={ICONS[id]} />}
+            {icon && <path class="icon" transform={`translate(${icon.map((value) => Math.round(value * 10) / 10).join(" ")})${shape === "plate" ? " scale(.88)" : ""}`} d={ICONS[id]} />}
             <text class:list={{ start }} x={text[0]} y={text[1]}>{block.title}</text>
             {DETAILS[id] && !small && <text class="detail" x={width / 2} y={height - 10}>{DETAILS[id]}</text>}
             {id === "guest" && (
@@ -177,11 +183,13 @@ function names({ wide }: (typeof LAYERS)[number]) {
 </script>
 
 <style>
-  figure { position: relative; --ground: color-mix(in oklab, var(--foreground) 3.5%, var(--background)); --line: color-mix(in oklab, var(--foreground) 26%, var(--background)); --accent: color-mix(in oklab, var(--xila-signal) 62%, var(--background)); --glow: color-mix(in oklab, var(--xila-signal) 55%, transparent); display: flex; flex-direction: column; min-width: 0; margin: 0; }
+  figure { position: relative; --ground: color-mix(in oklab, var(--foreground) 3.5%, var(--background)); --raised: color-mix(in oklab, var(--foreground) 6%, var(--background)); --line: color-mix(in oklab, var(--foreground) 26%, var(--background)); --accent: color-mix(in oklab, var(--xila-signal) 62%, var(--background)); --glow: color-mix(in oklab, var(--xila-signal) 55%, transparent); display: flex; flex-direction: column; min-width: 0; margin: 0; }
   svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; }
   .phone { display: none; }
-  svg text { fill: var(--foreground); font: 500 13px/1 var(--sl-font); text-anchor: middle; pointer-events: none; }
+  svg text { fill: var(--foreground); font: 500 13px/1 var(--sl-font); text-anchor: middle; text-rendering: geometricPrecision; pointer-events: none; }
   .layer { fill: var(--ground); }
+  .group { fill: var(--raised); stroke: color-mix(in oklab, var(--foreground) 10%, var(--background)); }
+  svg .group-name { fill: var(--muted-foreground); font: 400 11px/1 var(--sl-font-mono); text-anchor: end; }
   svg .label { fill: var(--muted-foreground); font: 400 13px/1 var(--sl-font-mono); text-anchor: start; }
   .body { fill: color-mix(in oklab, var(--foreground) 9%, var(--background)); stroke: var(--line); }
   .package .body { fill: color-mix(in oklab, var(--xila-signal) 13%, var(--background)); stroke: var(--accent); }
@@ -194,9 +202,11 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .dots { fill: none; stroke: var(--muted-foreground); stroke-width: 3; stroke-linecap: round; }
   .package .lines { stroke: var(--accent); }
   .package .icon { stroke: var(--xila-signal); }
-  .pad text { font-size: 10.5px; fill: var(--muted-foreground); }
+  .pad text { font-size: 12px; fill: var(--muted-foreground); }
   /* A route that goes behind a name stops at its edge. */
-  svg .label, .pad text { stroke: var(--ground); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+  svg :is(.label, .group-name), .pad text { stroke: var(--raised); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+  svg .label { stroke: var(--ground); }
+  .plate .icon { stroke-width: 1.7; }
   svg .detail { font: 400 11px/1 var(--sl-font-mono); fill: var(--muted-foreground); }
   .glass { fill: #050506; }
   .switch { fill: #3a3c3f; }
@@ -233,7 +243,9 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .acts button { position: relative; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--muted-foreground); font: 500 .9375rem/1 var(--sl-font); cursor: pointer; transition: color .25s; }
   .acts button::after { content: ""; position: absolute; inset: auto 16px 6px; height: 2px; background: var(--xila-signal); transform: scaleX(var(--progress, 0)); transform-origin: left; transition: transform .5s ease-out; }
   .acts :is(button:hover, [aria-pressed="true"]) { color: var(--foreground); }
-  .acts .pause { min-width: 78px; font-family: var(--sl-font-mono); font-size: .8125rem; }
+  .pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .pause .play, .pause[aria-label="Play"] .stop { display: none; }
+  .pause[aria-label="Play"] .play { display: revert; }
   .acts button:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: -2px; }
   [data-player] .caption { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; max-width: none; min-height: 3.6em; margin-top: clamp(10px, 2svh, 22px); color: var(--foreground); font-size: clamp(1rem, 1.3vw, 1.1875rem); line-height: 1.45; text-align: center; }
   .caption span { max-width: 104ch; text-wrap: balance; }
@@ -264,21 +276,27 @@ function names({ wide }: (typeof LAYERS)[number]) {
   [data-updated] .version .new { opacity: 1; }
   [data-updated] .version rect { fill: var(--accent); }
 
-  @media (max-width: 899px) {
+  @media (max-width: 1099px) {
     .wide { display: none; }
-    .phone { display: block; max-width: 430px; margin-inline: auto; }
+    .phone { display: block; max-width: clamp(430px, 45vw, 480px); margin-inline: auto; }
     svg text { font-size: 11.5px; }
     .pad text { font-size: 9.5px; }
+    svg .group-name { font-size: 10px; }
     svg .label { font-size: 11px; }
     .version text, .signal text { font-size: 11px; }
-    [data-player] .acts button { padding-inline: 6px; font-size: .8125rem; }
+    [data-player] .acts button { padding-inline: clamp(3px, 1.2vw, 8px); font-size: clamp(.71875rem, 3.2vw, .875rem); }
     [data-player] .acts { gap: 0; }
-    .acts button::after { inset-inline: 6px; }
-    [data-player] .acts .pause { min-width: 50px; font-size: .75rem; }
+    .acts button::after { inset-inline: 4px; }
+    [data-player] .acts .pause { min-width: 44px; }
     /* The map is taller than a phone, so the caption stays above it. */
     [data-player] figcaption { display: contents; }
     [data-player] .caption { order: 1; position: sticky; top: var(--sl-nav-height); z-index: 1; min-height: 4.6em; margin: 0 0 8px; padding-block: 8px; background: var(--background); }
     [data-player] .phone { order: 2; width: 100%; }
     [data-player] .legend { order: 3; }
+  }
+  /* The names need the width of the page margins on a phone. */
+  @media (max-width: 480px) {
+    [data-player] .acts { margin-inline: -16px; }
+    :is(figure, [data-player]) .phone { width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
   }
 </style>

@@ -209,12 +209,12 @@ const chipGroups = [
   /* The scroll plays the boot while the stage is pinned (record 0056). */
   #system h2 { max-width: none; text-align: center; }
   #system .home-wrap > p { max-width: none; margin: 12px auto clamp(8px, 1.6svh, 24px); text-align: center; text-wrap: balance; color: var(--muted-foreground); }
-  @media (min-width: 1024px) and (min-height: 780px) {
+  @media (min-width: 1100px) and (min-height: 860px) {
     #system[data-pinned] { height: 260svh; padding-block: 0; }
     #system[data-pinned] .stage { position: sticky; top: var(--sl-nav-height); display: grid; align-items: center; height: calc(100svh - var(--sl-nav-height)); }
     #system[data-pinned] h2 { font-size: 2.75rem; }
     /* The heading, the controls and the captions need about 23.5rem. The rest is for the map. */
-    #system[data-pinned] :global(svg.wide) { width: min(100%, (100svh - 23.5rem) * 2.38); margin-inline: auto; }
+    #system[data-pinned] :global(svg.wide) { width: min(100%, (100svh - 23.5rem) * 2.27); margin-inline: auto; }
   }
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
   pre, dl, dd { margin: 0; }
