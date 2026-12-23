@@ -139,7 +139,7 @@ const chipGroups = [
       <h2 id="processors">From a serial console to a touch panel.</h2>
       <p>A microcontroller with <strong>256 KiB of RAM</strong> runs the Xila shell over a serial connection, with user accounts and a LittleFS file system in flash.</p>
       <p>For a touch panel, add graphics and display drivers. The browser demonstration and the native Linux runtime use the same Xila Core and graphical shell as the panel.</p>
-      <p>On supported Espressif boards, the optional <code>crash</code> feature keeps a report across a reset. <a href="/reference/debugging/#retained-crash-information">Read the report with the <code>crash</code> command</a>.</p>
+      <p>A build with the optional <code>crash</code> feature keeps a report across a reset. No published board image includes it.</p>
       <p>Xila Core is written in Rust and open source under the <a href="https://github.com/xila-project/core/blob/main/license.md">Apache License 2.0</a>.</p>
       <a class="home-line" href="https://github.com/xila-project/core">View on GitHub <Arrow /></a>
     </div>
@@ -163,7 +163,7 @@ const chipGroups = [
   <div class="home-wrap spread">
     <div>
       <h2 id="try">Try Xila before you pick a board.</h2>
-      <p>Create an account with a made-up name and password. The account stays in your browser, and a reload removes it. Then open Calculator from the desktop. <span class="home-pitch">No board to flash, so the only thing you can brick is your afternoon.</span></p>
+      <p>Create an account with a made-up name and password. The account stays in your browser, and a reload removes it. Then open Calculator from the desktop.</p>
       <p>To keep your files between visits, <a href="/how-to/manage-browser-disks/">set up a saved disk</a> before you create the account.</p>
       <div class="actions">
         <a class="home-button" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>

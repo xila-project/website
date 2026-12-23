@@ -6,7 +6,7 @@ description: "What Xila gives to a device maker, what the team must build, and w
 
 import CodeReference from "@/components/CodeReference.astro";
 
-This page is for a team that evaluates Xila for its own device. It separates what Xila gives, what the team must build and what does not exist. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
+This page is for a team that evaluates Xila for its own device. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
 
 ## What does not exist
 
@@ -17,7 +17,7 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 - **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
 - **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
 - **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits).
-- **Support and certification.** Xila has one maintainer, no support contract and no security support period. The repositories hold no conformity assessment.
+- **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment.
 
 ## What Xila gives
 
@@ -27,7 +27,9 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 - **Signed packages.** The `xila-package` tool builds and signs application packages, and generates their registry entries. The device verifies them. See [Package management](/explanation/package-management/).
 - **Tools.** The `xila` command line builds file system images. The <CodeReference repo="platforms" path="tools/fs_image/README.md">image documentation</CodeReference> describes their contents.
 
-The source code has the Apache License 2.0. Some templates and the workspace have the MIT License. See [About Xila](/about/#authors-and-license).
+### Closed source applications
+
+You can keep the source code of your application closed (proprietary), and you can sell the application. A distributor of Xila must obey the Apache License 2.0. Some templates and the workspace have the MIT License. See [the license of each repository](/about/#authors-and-license).
 
 ## What your team builds
 
@@ -65,8 +67,6 @@ You can publish in the official registry, or operate your own. Your own registry
 The <CodeReference repo="registry" path="README.md">registry documentation</CodeReference> gives the commands. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that the development release holds.
 
 ### Your update service
-
-Xila gives the installer, not a service that controls many devices.
 
 - **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results.
 - **Settings.** Xila has no service that copies a configuration to many devices or restores it on a replacement device. With a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md), the graphical Settings screen is not available. To change the Wi-Fi password, a person must then work on the serial console of each device.

@@ -44,7 +44,7 @@ archive -> device: downloaded
 
 The desktop tool builds the bundle and signs its manifest with the package key. It then writes the manifest, detached signature and payload files to the archive. See the [package format](/reference/package-format/) for the manifest and signature formats.
 
-The desktop tool generates the format 5 registry entry from the signed package. The entry pins the archive URL, SHA-256 and size. It copies the catalog metadata from the signed manifest. It also pins the key that must sign the manifest and records the key generation. Registry publication signs each entry and the index with the repository key. The device downloads the package from its release URL.
+The desktop tool generates the format 5 registry entry from the signed package. The entry pins the archive URL, SHA-256 and size. It copies the catalog metadata from the signed manifest. It also pins the key that must sign the manifest and records the key generation. The device downloads the package from its release URL.
 
 The following diagram shows the trust chain for a repository install.
 
@@ -71,13 +71,13 @@ signature -> hashes: covers
 
 </div>
 
-The [registry procedure](https://github.com/xila-project/registry#root-key) calls for offline storage of the private root key. The official registry uses [interim root and repository keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. The root key signs only `root.json`, which lists the allowed repository keys. Devices pin the root public key (`root.pub`). The repository key signs `index.json` and every registry entry. It is a delegate of the root key, so a new `root.json` replaces it without a firmware update. The [`root.json` of the official registry](https://github.com/xila-project/registry/blob/main/root.json) sets the policy `hybrid-required` for the root, repository and package keys. Each of these signatures needs a valid Ed25519 part and a valid SLH-DSA part. The entry pins the archive URL, digest and size, and the one package key and generation that must sign the archive. The package key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records, in order: root key, repository key, registry entry, package key, package signature, then file hashes.
+The [registry procedure](https://github.com/xila-project/registry#root-key) calls for offline storage of the private root key. The official registry uses [interim root and repository keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. The root key signs only `root.json`, which lists the allowed repository keys. Devices pin the root public key (`root.pub`). The repository key signs `index.json` and every registry entry. It is a delegate of the root key, so a new `root.json` replaces it without a firmware update. The [`root.json` of the official registry](https://github.com/xila-project/registry/blob/main/root.json) sets the policy `hybrid-required` for the root, repository and package keys. Each of these signatures needs a valid Ed25519 part and a valid SLH-DSA part. The package key authenticates the manifest, which contains a SHA-256 digest for each file. The installer checks the downloaded package and its payload against these records, in order: root key, repository key, registry entry, package key, package signature, then file hashes.
 
 Key changes use signed rotation records. For example, generation 2 of `dev.xila.weather` uses `rotations/dev/xila/weather/2.json` and its detached signature. A rotation binds the package identifier, the next generation and both keys. The previous key signs the record. An update must be signed by the pinned package key, or by a key that a rotation record signed with the previous key authorizes. Namespace ownership is checked only when an identifier is published for the first time.
 
 ## Design choices and trade-offs
 
-A repository install verifies the signed root and index metadata, the entry and the pinned package key, and the archive and manifest. The installer remembers the accepted root and index versions and refuses an older one. It never checks the expiry of the index ([Applications issue 581](https://github.com/xila-project/applications/issues/581)). A new device has no accepted version, so a server can give it an old index. It also keeps key continuity: an upgrade must be signed by the installed package key or by a key that a signed rotation record authorizes. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
+The installer remembers the accepted root and index versions and refuses an older one. It never checks the expiry of the index ([Applications issue 581](https://github.com/xila-project/applications/issues/581)). A new device has no accepted version, so a server can give it an old index. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
 
 ## Limits
 
@@ -85,7 +85,11 @@ The registry cannot withdraw a published version that has a security problem ([P
 
 Installation by name needs verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. [Registry installation and updates still need a hardware test](/reference/supported-hardware/#registry-installation-on-boards).
 
-The installer stages files before moving the verified bundle into place, as a crash-consistent transaction with a journal. The Wasm runtime verifies installed package executables against the installed manifest before compiling them. It does not verify a signature at launch, so protect installed files from unprivileged writes.
+The Wasm runtime verifies installed package executables against the installed manifest before compiling them. It does not verify a signature at launch, so protect installed files from unprivileged writes.
+
+### Power loss during an update
+
+If the power fails during an application upgrade, the next command that changes packages (`install`, `upgrade`, `remove` or `recover`) finishes or undoes it. The device then has the old or the new version. To do this immediately, run `sudo package recover`. No board test of this case is recorded. A firmware update over USB has no such protection: if it stops, repeat it.
 
 ## API reference
 

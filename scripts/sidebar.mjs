@@ -37,6 +37,7 @@ const sidebar = [
         collapsed: true,
         items: [
           page("Install Xila on a board", "/how-to/install-on-a-board/"),
+          page("Look after a panel", "/how-to/look-after-a-panel/"),
           page(
             "Copy files and run programs with xila device",
             "/how-to/use-xila-device/",
@@ -69,7 +70,10 @@ const sidebar = [
             "/how-to/setup-development/",
           ),
           page("Integrate Xila into a host", "/how-to/integrate-host/"),
-          page("Write a device driver", "/how-to/write-device-driver/"),
+          page(
+            "Write a character device driver",
+            "/how-to/write-device-driver/",
+          ),
           page("Contribute a Core change", "/how-to/contribute-core/"),
           page("Write documentation", "/how-to/write-documentation/"),
         ],

@@ -17,7 +17,7 @@ For the native graphical runtime, start with [Debug Xila on a native host](/how-
 | Arduino Nano 33 BLE and Raspberry Pi Pico 2 W, default features | USB serial. The Pico 2 W can use UART0 with `uart-console`.                       | Yes                                                       |
 | STM32F746G-DISCO, default features                              | USART1 through the ST-LINK virtual serial port                                    | Yes                                                       |
 
-The `log` shell command reads recent lines from RAM through `/devices/log`. The root user and members of the `sudo` group can read the ring. See [Platforms pull request 560](https://github.com/xila-project/platforms/pull/560) for the ring sizes and the console filters.
+The `log` shell command reads recent lines from RAM through `/devices/log`. A restart or a power cut erases these lines. The root user and members of the `sudo` group can read the ring. See [Platforms pull request 560](https://github.com/xila-project/platforms/pull/560) for the ring sizes and the console filters.
 
 ## Retained crash information
 
@@ -27,7 +27,7 @@ The `log` shell command reads recent lines from RAM through `/devices/log`. The 
 
 For the other targets in the logs table, use the live output or the log ring while the runtime is up.
 
-The options are off by default. In a build that imports XCR1 reports, run `crash list` or `crash show latest` in the Xila shell as root or as a member of the `sudo` group. See the [native crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/native/README.md#crash-reports) and the [Espressif crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#crash-reports).
+The options are off by default. No published board image includes them, so `crash` is not a command there. In a build that imports XCR1 reports, run `crash list` or `crash show latest` in the Xila shell as root or as a member of the `sudo` group. See the [native crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/native/README.md#crash-reports) and the [Espressif crash report instructions](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/examples/boards/README.md#crash-reports).
 
 ## Recovery after a panic
 

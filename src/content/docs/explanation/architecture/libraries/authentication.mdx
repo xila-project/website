@@ -119,7 +119,7 @@ A client calls `authenticate_user` with a username and password. The library rea
 - User and group identifiers are 16-bit integers (`u16`).
 - Login accepts only the `pbkdf2-sha256` password format with 2,000 to 8,192 iterations. Accounts with older SHA-512 records cannot log in. See the [Core authentication README](https://github.com/xila-project/core/blob/main/libraries/authentication/README.md#password-records) for recovery options.
 
-Local login controls access to a Xila session. Xila leaves the storage unencrypted, so a person with physical access can read the stored files. Boards that enable the `recovery` Cargo feature can offer a boot-time console prompt that removes all account records or performs a factory reset without a password. No Platforms board enables this feature. See the [Core recovery documentation](https://github.com/xila-project/core/blob/main/libraries/authentication/README.md#recovery).
+Local login controls access to a Xila session. Xila leaves the storage unencrypted, so a person with physical access can read the stored files. See [Forgotten password](/how-to/install-on-a-board/#forgotten-password).
 
 ## API reference
 

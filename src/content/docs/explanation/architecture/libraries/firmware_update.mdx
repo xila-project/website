@@ -9,6 +9,8 @@ import Api from "@/components/Api.astro";
 
 The Core `firmware_update` library manages a firmware update transaction through a platform backend. Its device adapter exposes the transaction through the virtual file system (VFS).
 
+No board can update its firmware over the network yet ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
+
 ## Context
 
 <Api path="firmware_update::Update" /> owns a

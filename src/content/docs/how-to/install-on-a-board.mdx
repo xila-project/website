@@ -8,7 +8,7 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 import CodeReference from "@/components/CodeReference.astro";
 import TabDeepLink from "@/components/TabDeepLink.astro";
 
-This guide shows how to build and flash Xila on a supported board and log in to the command-line shell. Select your board in the tabs. Every tab group on this page stays in sync. Steps that apply to every board appear outside the tabs. For the features of each board, see [Supported hardware](/reference/supported-hardware/).
+This guide shows how to build and flash Xila on a supported board and log in to the command-line shell. Select your board in the tabs. For the features of each board, see [Supported hardware](/reference/supported-hardware/).
 
 ## Flash from the browser
 
@@ -57,7 +57,6 @@ The ESP32 image needs chip revision v1.0 or later. The ESP32-C3 image needs chip
 - A serial terminal, for example `picocom`.
 - Write access to the serial port of the board. On Linux, this usually means membership in the `dialout` group.
 - Free disk space for the Rust toolchain and the build. The first build for a WT32 board downloads the Espressif Rust toolchain.
-- A copy of every file that you want to keep from the board. The storage steps below replace the stored data.
 
 :::caution
 The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The firmware formats only blank storage. If a partition layout change prevents the firmware from mounting storage, erase the storage partition before you boot. The firmware then formats the blank storage. Where this guide describes a full board flash erase, you can erase the whole flash instead.
@@ -350,6 +349,7 @@ The firmware builds from the Platforms repository root.
 
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | The board does not start after **Update firmware** | Another partition layout, or a stopped update | Repeat a stopped update. If this does not help, choose **Install**, which deletes all files. |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. After a changed partition table the boot stops until you erase the storage, which deletes the stored data. See the next row.                   |
     | The console shows `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` | Storage is not blank, but the firmware cannot mount its LittleFS. A changed partition size can cause this. | Erase the storage partition, or erase the whole board flash, then boot again. The firmware formats blank storage. |
@@ -548,6 +548,7 @@ The firmware builds from the Platforms repository root.
 
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | The board does not start after **Update firmware** | Another partition layout, or a stopped update | Repeat a stopped update. If this does not help, [save the files of revision 1](#move-from-layout-revision-1-wt32-sc01-plus), then choose **Install**. |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The flash task reports a different partition table | The board uses another layout | Back up the storage. For revision 1, follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. |
     | The console shows `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` | Storage is not blank, but the firmware cannot mount its LittleFS. A changed partition size can cause this. | Erase the storage partition, or erase the whole board flash, then boot again. The firmware formats blank storage. |
@@ -617,25 +618,11 @@ The firmware builds from the Platforms repository root.
 
 The command-line shell starts and shows a prompt in the form `user@host:directory$`, for example `alice@<host>:/$`.
 
-On a board with a screen:
+A WT32 board also shows the bootsplash and the graphical login on its screen. On a fresh image there is no account yet: fill **User name**, **New password** and **Confirm the new password**, then choose **Create account**. On an image with an existing account, fill **User name** and **Password**, then choose **Login**. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
 
-<Tabs syncKey="board">
-  <TabItem label="Arduino Nano 33 BLE">
+### Forgotten password
 
-    The Arduino Nano 33 BLE has no screen. The serial console is the only login.
-
-  </TabItem>
-  <TabItem label="WT32-SC01">
-
-    The WT32-SC01 shows the bootsplash and the graphical login on its screen. On a fresh image there is no account yet: fill **User name**, **New password** and **Confirm the new password**, then choose **Create account**. On an image with an existing account, fill **User name** and **Password**, then choose **Login**. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
-
-  </TabItem>
-  <TabItem label="WT32-SC01 Plus">
-
-    The Plus shows the bootsplash and the graphical login on its screen. On a fresh image there is no account yet: fill **User name**, **New password** and **Confirm the new password**, then choose **Create account**. On an image with an existing account, fill **User name** and **Password**, then choose **Login**. If the storage holds a seeded image, the Terminal application on the screen opens a command-line shell.
-
-  </TabItem>
-</Tabs>
+The published images have one account and no password reset. If you forgot the password, choose **Install** in the [board flasher](/board-flasher/). Install deletes all accounts and files.
 
 ## Verify the result
 

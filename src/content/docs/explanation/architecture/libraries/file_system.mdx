@@ -72,7 +72,7 @@ The asynchronous methods of `virtual_file_system::File` poll the operation until
 
 The `read_sync`, `write_sync`, `flush_sync` and `control_sync` methods adapt this contract to synchronous code, such as C callbacks. Drivers do not implement them. Each method polls once, calls `cancel_operation` and returns. If the operation is pending, the method returns [`Kind::WouldBlock`](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/libraries/file_system/src/operations/base.rs#L21-L27).
 
-[Write a device driver](/how-to/write-device-driver/) applies this contract to a small driver.
+[Write a character device driver](/how-to/write-device-driver/) applies this contract to a small driver.
 
 ### Master Boot Record handling
 
@@ -163,7 +163,7 @@ assert_eq!(written, data.len());
 
 ## Related
 
-- [Write a device driver](/how-to/write-device-driver/)
+- [Write a character device driver](/how-to/write-device-driver/)
 - [LittleFS](/explanation/architecture/libraries/little_fs/)
 - [Peripherals](/explanation/architecture/libraries/peripherals/)
 - [Device](/explanation/architecture/libraries/device/)
