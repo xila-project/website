@@ -1,0 +1,20 @@
+/*
+ * The theme gives every element of the documentation text a size of 15px from
+ * a width of 40rem. A fixed size ignores the font size that the visitor sets
+ * in the browser. This rule gives the same 15px at the default font size, in
+ * rem.
+ *
+ * The rule must have the layer and the specificity of the theme rule, and must
+ * load after it: scripts/theme-text-size.mjs does that. `:where()` adds no
+ * specificity. It limits the rule to the pages with a sidebar, and leaves out
+ * the link buttons: their own size in the theme loads before this file.
+ */
+@layer black {
+  :where(html[data-has-sidebar])
+    .sl-markdown-content
+    *:where(:not(.sl-link-button)) {
+    @media (min-width: 40rem) {
+      font-size: 0.9375rem;
+    }
+  }
+}
