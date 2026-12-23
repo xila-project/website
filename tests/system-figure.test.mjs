@@ -130,7 +130,10 @@ test("the name of a group is above its pads, and no route crosses it", async () 
     "utf8",
   );
   assert.match(component, /\.group-name \{[^}]*text-anchor: end;/);
-  assert.match(component, /end: \[x, y\] \}\) => <text class="group-name" x=\{x\} y=\{y\}>/);
+  assert.match(
+    component,
+    /end: \[x, y\] \}\) => <text class="group-name" x=\{x\} y=\{y\}>/,
+  );
   for (const name of ["wide", "phone"]) {
     const drawing = arrange(name);
     const routes = ACTS.flatMap(({ steps }) => steps)
