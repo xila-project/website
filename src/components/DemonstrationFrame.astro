@@ -13,6 +13,11 @@
  * keyboard order, and the Tab key leaves the frame because the demonstration
  * does not consume it.
  *
+ * From 1024 pixels, the default view is a panel: the frame has 480 by 320 CSS
+ * pixels, the resolution of the WT32-SC01 boards. "Fill window" changes the
+ * size only. It must not move or reload the frame: a reload deletes the
+ * temporary account of the demonstration.
+ *
  * The `:global` rules at the end remove the title, footer and spacing of the
  * surrounding page: the frame must not cause a page scroll.
  */
@@ -27,7 +32,11 @@ const initial = DEMONSTRATION_LOCALES.find(
 )!;
 ---
 
-<section class="demonstration not-content" aria-label="Browser demonstration">
+<section
+  class="demonstration not-content"
+  aria-label="Browser demonstration"
+  data-view="panel"
+>
   <div class="toolbar">
     <label class="language">
       <span class="language-label">Language</span>
@@ -46,6 +55,17 @@ const initial = DEMONSTRATION_LOCALES.find(
         }
       </select>
     </label>
+    <fieldset class="view">
+      <legend class="sr-only">View</legend>
+      <label>
+        <input type="radio" name="view" value="panel" checked />
+        Panel, 480 × 320
+      </label>
+      <label>
+        <input type="radio" name="view" value="window" />
+        Fill window
+      </label>
+    </fieldset>
     <p
       class="leave-hint"
       role="status"
@@ -58,7 +78,16 @@ const initial = DEMONSTRATION_LOCALES.find(
       <Icon name="external" size="1rem" />
     </a>
   </div>
-  <iframe class="frame" title="Xila browser demonstration" data-frame></iframe>
+  <div class="stage">
+    <div class="bezel">
+      <iframe class="frame" title="Xila browser demonstration" data-frame
+      ></iframe>
+    </div>
+    <p class="panel-note">
+      480 × 320 pixels, the resolution of the WT32-SC01 boards. The size on your
+      monitor is different from the size of the panel.
+    </p>
+  </div>
   <noscript>
     <p class="notice">
       The demonstration needs JavaScript. <a href={initial.href}
@@ -99,6 +128,19 @@ const initial = DEMONSTRATION_LOCALES.find(
     url.searchParams.set("language", select.value);
     history.replaceState(null, "", url);
   });
+
+  // The view changes the style of the frame only.
+  const section = document.querySelector<HTMLElement>(".demonstration")!;
+  for (const radio of document.querySelectorAll<HTMLInputElement>(
+    'input[name="view"]',
+  )) {
+    const apply = () => {
+      if (radio.checked) section.dataset.view = radio.value;
+    };
+    radio.addEventListener("change", apply);
+    // A browser can restore the choice when the visitor returns to the page.
+    apply();
+  }
 
   // The page does not receive key events from the frame. Focus in the frame
   // blurs the window, so that is the moment to tell how to leave it. The
@@ -199,6 +241,14 @@ const initial = DEMONSTRATION_LOCALES.find(
     }
   }
 
+  .stage,
+  .bezel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
   .frame {
     flex: 1;
     min-height: 0;
@@ -206,6 +256,90 @@ const initial = DEMONSTRATION_LOCALES.find(
     border: 0;
     /* The demonstration draws its own background. */
     background-color: var(--background);
+  }
+
+  /* Narrower windows always fill the window, so they have no choice. */
+  .view,
+  .panel-note {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .toolbar {
+      padding-block: 0.125rem;
+    }
+
+    .view {
+      display: flex;
+      gap: 0.25rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .view label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding-inline: 0.375rem;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .view label:hover {
+      border-color: var(--muted-foreground);
+    }
+
+    .view label:has(:checked) {
+      border-color: var(--xila-signal);
+    }
+
+    /* Inside the label: the header covers an outline above the toolbar. */
+    .view label:has(:focus-visible) {
+      outline: 2px solid var(--foreground);
+      outline-offset: -2px;
+    }
+
+    .view input {
+      margin: 0;
+      accent-color: var(--xila-signal-text);
+    }
+
+    [data-view="panel"] .stage {
+      overflow: auto;
+      background: var(--muted);
+    }
+
+    /* The automatic margins centre the panel and keep its top reachable in a
+       low window. */
+    [data-view="panel"] .bezel {
+      flex: none;
+      margin: auto auto 0;
+      padding: 12px;
+      /* The bezel of Screen.astro (decision record 0023). */
+      border: 2px solid #2e3031;
+      border-radius: 16px;
+      outline: 1px solid #090a0a;
+      background: #0a0a0c;
+    }
+
+    [data-view="panel"] .frame {
+      flex: none;
+      width: 480px;
+      height: 320px;
+    }
+
+    [data-view="panel"] .panel-note {
+      display: block;
+      max-width: 508px;
+      margin: 16px auto auto;
+      color: var(--muted-foreground);
+      font-size: var(--xila-text-small);
+      line-height: 1.5;
+      text-align: center;
+    }
   }
 
   .notice {
