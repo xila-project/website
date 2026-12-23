@@ -16,6 +16,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The branch rule "Protect main" names both jobs. Change the rule when you
+  # change a job name. GitHub counts a skipped job as passed: do not add `if:`
+  # to these jobs.
   documentation:
     name: Documentation checks
     runs-on: ubuntu-latest
@@ -148,15 +151,3 @@ jobs:
         env:
           XILA_STRICT_API_LINKS: "1"
         run: mise exec -- npm run docs:validate
-
-  required:
-    if: always()
-    needs: [documentation, rustdoc]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: "Gate | Verify mandatory checks"
-        env:
-          DOCUMENTATION: ${{ needs.documentation.result }}
-          RUSTDOC: ${{ needs.rustdoc.result }}
-        run: test "$DOCUMENTATION" = success && test "$RUSTDOC" = success
