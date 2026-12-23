@@ -120,11 +120,6 @@
   :is(
     a.entry-link,
     a.group-link
-  )[href="/explanation/architecture/components/"]::before,
-.sidebar-content
-  :is(
-    a.entry-link,
-    a.group-link
   )[href="/explanation/architecture/schematic/"]::before,
 .sidebar-content
   :is(
@@ -1183,34 +1178,6 @@
     [href^="/reference/graphics-bindings#"]
   )::before {
   mask-image: var(--xila-icon-pen);
-}
-
-.sidebar-content
-  :is(
-    a.entry-link,
-    a.group-link
-  )[href="/explanation/architecture/components/"]::before,
-.sl-markdown-content
-  .sl-link-card:has(
-    > .stack
-      > a:is(
-        [href="/explanation/architecture/components/"],
-        [href="/explanation/architecture/components"],
-        [href^="/explanation/architecture/components/#"],
-        [href^="/explanation/architecture/components#"]
-      )
-  )::before,
-.sl-markdown-content
-  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
-  + ul
-  > li
-  > a:first-child:is(
-    [href="/explanation/architecture/components/"],
-    [href="/explanation/architecture/components"],
-    [href^="/explanation/architecture/components/#"],
-    [href^="/explanation/architecture/components#"]
-  )::before {
-  mask-image: var(--xila-icon-magnifier);
 }
 
 .sidebar-content

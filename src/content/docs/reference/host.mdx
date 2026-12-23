@@ -88,9 +88,29 @@ The `xila` crate in <CodeReference path="core/Cargo.toml" /> is a `#![no_std]` f
 
 This site does not publish Rust API documentation for host crates in the Applications and Platforms repositories. Link to their source code instead:
 
-- **Applications host crates**: <CodeReference repo="applications" path="executables/wasm"><code>wasm</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/shell/command_line"><code>command_line_shell</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/shell/graphical"><code>graphical_shell</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/terminal"><code>terminal</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/file_manager"><code>file_manager</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/settings"><code>settings</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/activity"><code>activity</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/calculator"><code>calculator</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/clock"><code>clock</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/weather"><code>weather</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/pixel_painter"><code>pixel_painter</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/text_editor"><code>text_editor</code> crate</CodeReference>, <CodeReference repo="applications" path="executables/synth"><code>synth</code> crate</CodeReference>, and <CodeReference repo="applications" path="executables/debug"><code>debug_application</code> crate</CodeReference>.
 - **Platforms driver crates**: <CodeReference repo="platforms" path="drivers/native"><code>drivers_native</code> crate</CodeReference>, <CodeReference repo="platforms" path="drivers/wasm"><code>drivers_wasm</code> crate</CodeReference>, <CodeReference repo="platforms" path="drivers/std"><code>drivers_std</code> crate</CodeReference>, <CodeReference repo="platforms" path="drivers/shared"><code>drivers_shared</code> crate</CodeReference>, <CodeReference repo="platforms" path="drivers/headless"><code>drivers_headless</code> crate</CodeReference>, and <CodeReference repo="platforms" path="drivers/espressif"><code>drivers_espressif</code> crate</CodeReference>.
 - **Board-specific drivers**: The Arduino Nano 33 BLE driver is located at <CodeReference repo="platforms" path="drivers/nordic" />.
+
+This table gives the source and the Cargo package of the Applications crates that this site documents:
+
+| Source                                                                      | Package                    |
+| --------------------------------------------------------------------------- | -------------------------- |
+| <CodeReference repo="applications" path="executables/activity" />           | `xila-activity`            |
+| <CodeReference repo="applications" path="executables/calculator" />         | `xila-calculator`          |
+| <CodeReference repo="applications" path="executables/clock" />              | `xila-clock`               |
+| <CodeReference repo="applications" path="executables/debug" />              | `xila-debug-application`   |
+| <CodeReference repo="applications" path="executables/digits" />             | `xila-digits`              |
+| <CodeReference repo="applications" path="executables/file_manager" />       | `xila-file-manager`        |
+| <CodeReference repo="applications" path="executables/package" />            | `xila-package-application` |
+| <CodeReference repo="applications" path="executables/pixel_painter" />      | `xila-pixel-painter`       |
+| <CodeReference repo="applications" path="executables/settings" />           | `xila-settings`            |
+| <CodeReference repo="applications" path="executables/shell/command_line" /> | `xila-command-line-shell`  |
+| <CodeReference repo="applications" path="executables/shell/graphical" />    | `xila-graphical-shell`     |
+| <CodeReference repo="applications" path="executables/synth" />              | `xila-synth`               |
+| <CodeReference repo="applications" path="executables/terminal" />           | `xila-terminal`            |
+| <CodeReference repo="applications" path="executables/text_editor" />        | `xila-text-editor`         |
+| <CodeReference repo="applications" path="executables/wasm" />               | `xila-wasm`                |
+| <CodeReference repo="applications" path="executables/weather" />            | `xila-weather`             |
 
 ## Generation
 

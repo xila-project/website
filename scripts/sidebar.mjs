@@ -128,7 +128,6 @@ const sidebar = [
         items: [
           page("Architecture overview", `${architecture}/`),
           page("Architecture schematic", `${architecture}/schematic/`),
-          page("Component map", `${architecture}/components/`),
           page("Guest applications", `${architecture}/guest-applications/`),
           page(
             "Development environments and targets",
@@ -181,20 +180,14 @@ const sidebar = [
       group("Executables", `${architecture}/executables`, [
         ["Activity", "activity"],
         ["Graphics bindings", "bindings"],
-        ["Calculator", "calculator"],
-        ["Clock", "clock"],
         ["Command-line shell", "command_line_shell"],
         ["Debug", "debug"],
         ["Digits", "digits"],
         ["File manager", "file_manager"],
         ["Graphical shell", "graphical_shell"],
         ["Package", "package"],
-        ["Pixel Painter", "pixel_painter"],
         ["Settings", "settings"],
-        ["Synth", "synth"],
         ["Terminal", "terminal"],
-        ["Text Editor", "text_editor"],
-        ["Weather", "weather"],
         ["Wasm executable", "wasm"],
       ]),
       {

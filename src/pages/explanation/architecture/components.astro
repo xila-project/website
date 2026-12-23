@@ -1,0 +1,19 @@
+---
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+
+const target = "/explanation/architecture/";
+// Fragments of the removed "Component map" page, mapped to the index page of
+// each section, which lists its crates.
+const fragments: Record<string, string> = {
+  context: target,
+  "how-it-works": `${target}#crate-layering`,
+  "core-subsystems": `${target}subsystems/`,
+  "core-libraries": `${target}libraries/`,
+  drivers: `${target}drivers/`,
+  "applications-executables": `${target}executables/`,
+  "platforms-examples":
+    "/explanation/development-environments/#execution-targets",
+};
+---
+
+<LegacyRedirect target={target} fragments={fragments} />
