@@ -15,6 +15,7 @@ test("the home page shows applications directly after the first section", () => 
     sections.slice(1).map((section) => section.properties.id),
     [
       "applications",
+      "system",
       "updates",
       "tools",
       "how-it-works",
