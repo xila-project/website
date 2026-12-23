@@ -78,7 +78,7 @@ A mounted GPIO character device supports both binary I/O and typed control comma
 
 ```sh title="Xila shell"
 # Read the current digital level:
-cat /devices/gpio/d13
+cat /devices/gpio/d2
 ```
 
 ```text title="Output"
@@ -86,8 +86,8 @@ cat /devices/gpio/d13
 ```
 
 ```sh title="Xila shell"
-# Set the pin level:
-echo 1 > /devices/gpio/d13
+# Turn on the red LED, which is active-low:
+echo 0 > /devices/gpio/led_red
 ```
 
 Typed control commands for pin reservation, direction, pull resistors, and electrical drive modes are defined by the `device` crate. For the complete command table and ABI specifications, see the [Device](/explanation/architecture/libraries/device/) documentation.
