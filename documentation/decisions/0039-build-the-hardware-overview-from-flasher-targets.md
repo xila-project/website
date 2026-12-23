@@ -77,3 +77,9 @@ This update replaces two choices of the second review: the status "Board test co
 - The part "Add your board" describes the work by chip family, from the board guide of Platforms: an Espressif board is one crate on the shared firmware, a build task and a continuous integration entry; a board of another chip family brings its own firmware over the driver crate of its vendor. It names no time estimate, because no measurement exists.
 
 Rejected: a separate capability table on the page. The reference page has the exact tables, and a second table would repeat them.
+
+## Update on 23 December 2026, no chip map
+
+The page has no map of the architectures and chips.
+The map repeated the chip and the architecture that each card names, and it made the page longer.
+The board list of the flasher, one link away, shows the Rust target of each chip.

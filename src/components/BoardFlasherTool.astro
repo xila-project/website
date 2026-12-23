@@ -57,7 +57,8 @@ const targets = tree
    * The tool in the "Signal paths" look (decision record 0023): one frame,
    * the target picker above the panel of the target.
    */
-  :global(main:has([data-flasher-tool]) .page-title) { padding-top: 1.5rem; }
+  :global(main:has([data-flasher-tool]) .page-title) { padding-top: clamp(1.5rem, 3.75vw, 3.5rem); }
+  :global(main:has([data-flasher-tool]) .page-description) { margin-top: 0.75rem; }
   :global(main:has([data-flasher-tool]) .page-title .page-title-header h1) {
     font-size: var(--xila-text-section);
     letter-spacing: var(--xila-tracking-display);
@@ -94,7 +95,7 @@ const targets = tree
   .flasher :global(a) {
     color: var(--foreground);
     text-decoration: underline;
-    text-decoration-color: var(--xila-signal);
+    text-decoration-color: currentColor;
     text-underline-offset: 0.2em;
   }
 
@@ -155,7 +156,7 @@ const targets = tree
   }
 
   .flasher :global(.flasher-button:focus-visible) {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
   }
 

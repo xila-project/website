@@ -242,6 +242,11 @@ import Default from "@astrojs/starlight/components/Search.astro";
     }
   }
 
+  /* Also on a phone, where the dialog fills the screen. */
+  site-search dialog {
+    background-color: var(--background);
+  }
+
   /* Dialog: compact, with the input separated from the results by a rule. */
   @media (min-width: 50rem) {
     site-search dialog {
@@ -249,7 +254,6 @@ import Default from "@astrojs/starlight/components/Search.astro";
       min-height: 0;
       border: 1px solid var(--border);
       border-radius: var(--xila-radius-large);
-      background-color: var(--background);
       overflow: hidden;
     }
     site-search dialog .dialog-frame {
@@ -332,7 +336,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
   }
 
   #starlight__search .pagefind-ui__result-link:focus-visible {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
     border-radius: var(--xila-radius-small);
   }

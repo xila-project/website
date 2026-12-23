@@ -14,7 +14,7 @@ Record 0023 makes concept B ("Signal paths") the visual base of the site. The ho
 
 - The breadcrumb (`src/components/Banner.astro`) uses Geist Mono at the small text size after an 8-pixel square of the signal colour, as the kickers of the home page. The square stays on the first line when the trail wraps.
 - Each sidebar link (`src/components/SidebarSublist.astro`) sits on a 2-pixel hairline rule. The rules of one list touch, so they read as one line. The current page is on paper (`--muted`), its rule has the signal colour, and its label is SemiBold. The other links use the muted text colour.
-- The table of contents heading, the language label of code blocks and the tab labels use Geist Mono at the label size, in sentence case. The uppercase `xila-label` style stays for the section labels of the sidebar and the feedback label.
+- The table of contents heading, the language label of code blocks and the tab labels use Geist Mono at the label size, in sentence case. Since 23 December 2026, the `xila-label` rule uses the same style, so the section labels of the sidebar and the feedback label have no capitals.
 - Code blocks of the page content have a 1-pixel hairline and the card radius. The language label has no box.
 - Asides have a 3-pixel rule on the start side and no frame. Notes and tips put the rule in the signal colour on paper. Cautions and dangers keep the tinted background, the title colour and the icon of the theme, and the rule takes their colour. A caution must never look like a note, because the reader can lose data or damage a board.
 - Unordered prose lists use square markers in the muted colour. Ordered lists show their numbers in Geist Mono in the muted colour. The lists of cards ("Related documentation", "Next steps") keep no marker.
