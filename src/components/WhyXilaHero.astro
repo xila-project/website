@@ -26,13 +26,13 @@ const applications = [
   <div class="home-wrap layout">
     <div>
       <h1 id="_top" data-page-title>
-        Turn one touch panel into <span>two products.</span>
+        One firmware image. <span>A different application on each panel.</span>
       </h1>
       <p class="introduction">
-        Xila is an open-source operating system for microcontrollers. Show
-        Grafana charts in a greenhouse or control lights at home. Both panels
-        use the same firmware. Install a signed package to update either
-        interface without reflashing.
+        Xila is an open-source operating system for microcontrollers. Panels of
+        the same model can share one firmware image. One panel can show Grafana
+        charts, and another can control lights. Each of these applications is a
+        signed package, separate from the firmware.
       </p>
       <div class="actions">
         <a class="home-button" href="/documentation/">
@@ -43,6 +43,17 @@ const applications = [
         </a>
       </div>
       <ReleaseStatus />
+      <p class="proof">
+        <strong>Tested on boards:</strong> on 13 December 2026, the WT32-SC01
+        and the WT32-SC01 Plus each passed a stress test of about 10 minutes,
+        with repeated logins, application starts and reboots.{" "}
+        <strong>Not in the test record:</strong> package installation, package
+        updates and Wi-Fi traffic.{" "}
+        <a href="/reference/supported-hardware/#hardware-test-record">
+          Read the hardware test record
+        </a>
+        .
+      </p>
     </div>
     <fieldset>
       <legend class="sr-only">
@@ -110,6 +121,7 @@ const applications = [
   }
 
   h1 span {
+    display: block;
     color: var(--xila-signal-text);
   }
 
@@ -119,6 +131,24 @@ const applications = [
     color: var(--muted-foreground);
     font-size: var(--xila-text-lead);
     line-height: 1.55;
+  }
+
+  .proof {
+    max-width: 52ch;
+    margin: 0.75rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .proof strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .proof a {
+    color: var(--foreground);
+    text-underline-offset: 0.25em;
   }
 
   .actions,

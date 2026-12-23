@@ -12,7 +12,7 @@ A device maker must decide which changes require a firmware release. Firmware ca
 
 ## Decision
 
-Give device makers a separate page at `/why-xila/`. Link it from both header menus and the home page directory. Show Dashboard and Home Assistant on the same display. Identify the sample data. Show the package installation sequence from record 0034. Use Pixel Painter and Synth for the classroom examples. The selector changes the capture and the startup shortcut shown beside it. A link leads to the first application tutorial.
+Give device makers a separate page at `/why-xila/`. Link it from both header menus and the home page directory. Show Dashboard and Home Assistant on the same display. Identify the sample data. Show the package installation sequence from record 0034. Use Pixel Painter and Synth for the two examples that a reader can try in the browser. The selector changes the capture and the startup shortcut shown beside it. A link leads to the first application tutorial.
 
 The extra link needs space in the header. Change the breakpoint of record 0028. Keep the Datasheet mode switch in the first screen below 1152 pixels. Reduce the horizontal padding at 352 pixels and below to keep the menu button visible with a scroll bar.
 
