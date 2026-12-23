@@ -42,3 +42,24 @@ test("Markdown keeps warnings as quotations and refuses a diagram without a titl
     /Missing diagram title/,
   );
 });
+
+test("Markdown starts with the sections that are before the article", () => {
+  const markdown = articleMarkdown(
+    `<main><section class="home-section"><h2>First</h2></section>
+ <section class="landing-section"><h2>Second</h2></section>
+ <div class="sl-markdown-content"><section class="landing-section"><h2>Third</h2></section></div></main>
+ <footer class="home-section">Footer</footer>`,
+    page,
+  );
+  assert.match(markdown, /## First\n\n## Second\n\n## Third/);
+  assert.equal(markdown.match(/Third/g).length, 1);
+  assert.doesNotMatch(markdown, /Footer/);
+});
+
+test("Markdown keeps the hidden text that names an interactive choice", () => {
+  const markdown = articleMarkdown(
+    `<main><div class="sl-markdown-content"><p><span class="sr-only" data-markdown>For a chart: </span>You ship one package<span class="sr-only"> (new tab)</span></p></div></main>`,
+    page,
+  );
+  assert.match(markdown, /For a chart: You ship one package$/m);
+});

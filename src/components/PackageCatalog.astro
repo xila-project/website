@@ -2,6 +2,7 @@
 import { Icon } from "@astrojs/starlight/components";
 import { DEFAULT_REGISTRY_URL } from "../../scripts/package-registry.mjs";
 import { registryCardFacts } from "../data/registry-summary";
+import PackageSizes from "./PackageSizes.astro";
 
 // The list reads the catalog summary in the browser (decision record 0014).
 // The build adds the latest entry facts missing from the catalog summary.
@@ -16,6 +17,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   data-build-date={buildDate}
 >
   <section class="catalog-list-view" data-list-view>
+    <PackageSizes />
     <div class="catalog-controls">
       <label class="control-field control-search">
         <span class="sr-only">Search packages</span>
@@ -67,14 +69,14 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </div>
 
     <p class="catalog-guide">
+      The copied command needs a Xila shell with verified HTTPS. Among board
+      images, only the WT32-SC01 Plus development build has it, and{" "}
+      <a href="/reference/supported-hardware/#registry-installation-on-boards"
+        >registry installation still needs a hardware test</a
+      >. You can also{" "}
       <a href="/tutorials/first-application/#install-and-run-the-application"
-        >Install offline</a
-      >{" "}from a local archive with the publisher key file. To install by name
-      from the registry, run the copied command in a Xila shell with{" "}
-      verified HTTPS. Among board images, only the WT32-SC01 Plus development build
-      includes it. <a href="/reference/supported-hardware/#registry-installation-on-boards"
-        >Registry installation still needs a hardware test</a
-      >.<span data-serial-clause hidden
+        >install offline</a
+      >{" "}from an archive with the publisher key file.<span data-serial-clause hidden
         >{" "}Install on a connected board{" "}<span class="package-badge"
           >Coming soon</span
         ></span
@@ -207,11 +209,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     readCatalogUrlState,
   } from "../../scripts/package-registry.mjs";
   import { createReadmeLoader } from "../../scripts/package-presentation.mjs";
-  import {
-    applicationReadme,
-    previews,
-    requirements,
-  } from "../data/package-previews";
+  import { previews, requirements } from "../data/package-previews";
   import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
   import { createBoardPanel } from "../../scripts/board-package-panel.mjs";
   import {
@@ -437,10 +435,22 @@ const buildDate = new Date().toISOString().slice(0, 10);
       return link;
     };
 
-    // A package without a capture has no preview frame. A capture that
-    // fails to load removes its frame.
+    // A package without a capture shows some of its keys, or has no preview
+    // frame. A capture that fails to load removes its frame.
     const createPreview = (pkg: CatalogPackage) => {
       const preview = previews[pkg.name];
+      if (preview?.keys) {
+        const list = createElement("dl", "application-preview keys");
+        for (const [action, keys] of preview.keys) {
+          const row = createElement("div");
+          const combination = createElement("dd");
+          for (const key of keys.split("+"))
+            combination.append(createElement("kbd", undefined, key));
+          row.append(createElement("dt", undefined, action), combination);
+          list.append(row);
+        }
+        return list;
+      }
       if (!preview?.screen) return undefined;
       const frame = createElement("div", "application-preview");
       const screen = preview.screen;
@@ -460,20 +470,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
     const needs = (name: string, version: string) => {
       const text = requirements(name, version);
+      if (!text) return [];
       const note = createElement("p", "package-needs");
-      if (text) note.append(createElement("strong", undefined, "Needs "), text);
-      else
-        note.textContent =
-          "Check the application documentation for requirements.";
-      // The README of the application gives the setup.
-      const readme = applicationReadme(name);
-      if (readme) {
-        const link = createElement("a", undefined, "README");
-        link.href = readme;
-        link.setAttribute("aria-label", `README of ${packageTitle(name)}`);
-        note.append(" ", link);
-      }
-      return note;
+      note.append(createElement("strong", undefined, "Needs "), text);
+      return [note];
     };
 
     // Before 1.0 a package runs only on the Xila minor version that it
@@ -614,7 +614,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       card.append(
         heading,
         summary,
-        needs(pkg.name, pkg.latestVersion),
+        ...needs(pkg.name, pkg.latestVersion),
         meta(pkg.latestVersion, pkg.xilaVersion, latestFacts(pkg)?.size),
       );
 
@@ -973,9 +973,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
           createElement(
             "span",
             "xila-label",
-            previews[pkg.name]?.sampleData
-              ? "Browser demonstration, sample data"
-              : "Browser demonstration",
+            previews[pkg.name]?.keys
+              ? "Default keys for Windows"
+              : previews[pkg.name]?.sampleData
+                ? "Browser demonstration, sample data"
+                : "Browser demonstration",
           ),
           preview,
         );
@@ -1005,7 +1007,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       }
 
       titleWrap.append(
-        needs(pkg.name, selectedEntry.version),
+        ...needs(pkg.name, selectedEntry.version),
         meta(
           selectedEntry.version,
           selectedEntry.xilaVersion,
@@ -1512,6 +1514,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font-size: var(--xila-text-small);
     line-height: 1.6;
   }
+  .catalog-guide [data-serial-clause] {
+    font-size: inherit;
+  }
   .catalog-guide a,
   .package-catalog :global(.detail-note a) {
     color: var(--foreground);
@@ -1577,11 +1582,35 @@ const buildDate = new Date().toISOString().slice(0, 10);
     margin: 0;
   }
 
-  /* The card title covers the whole card with its link. The links of this
-     line stay above it, for a mouse and a finger. */
-  .package-catalog :global(.package-needs a) {
-    position: relative;
-    z-index: 1;
+  /* An application without a capture shows some of its keys. */
+  .package-catalog :global(.application-preview.keys) {
+    place-items: stretch;
+    margin: 0;
+    padding: 6% 7%;
+    font-family: var(--sl-font);
+    font-size: var(--xila-text-small);
+  }
+  .package-catalog :global(.keys div) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .package-catalog :global(.keys div + div) {
+    border-top: 1px solid var(--border);
+  }
+  .package-catalog :global(.keys dd) {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  .package-catalog :global(.keys kbd) {
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-small);
+    background: var(--background);
+    color: var(--foreground);
+    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
 
   .catalog-list-view {

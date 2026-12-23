@@ -73,3 +73,24 @@ The website adds no device code. A new package needs no website change to appear
 ## Update on 22 December 2026
 
 The WT32-SC01 Plus image in development release `development-2026-12-22-55a8ca2d63` includes verified HTTPS and signed trust anchors. The catalog links to the [board registry installation status](../../src/content/docs/reference/supported-hardware.mdx#registry-installation-on-boards). The connected board panel still shows **Coming soon** while registry installation and updates wait for a hardware test ([Platforms issue 186](https://github.com/xila-project/platforms/issues/186)).
+
+## Update on 23 December 2026, the size of an update
+
+A visitor sees the cost of one update before the list: the default firmware of the WT32-SC01 Plus next to the archives of all packages, to the same scale.
+The archive sizes come from the registry when the site builds.
+The firmware size comes from `src/data/firmware-measurements.json`, as on the home page and on Firmware size.
+It excludes verified HTTPS and the storage image. The image of the development release has 3,819,680 bytes, because it includes verified HTTPS. The smaller value is the more careful one for this comparison.
+Without the registry, the page shows no figure.
+The figure is in the list view, so an open package hides it.
+On a narrow screen, the two bars and their explanation are above the search field. This changes the rule that only the search field, the count and the installation sentence come before the cards.
+The title says what the catalog is for. The menus keep the label "Packages".
+
+## Update on 23 December 2026, requirements that stay current
+
+Each card said "Check the application documentation for requirements", because the registry had newer versions than `src/data/package-previews.ts`.
+This update replaces the rule that a requirement shows only for the exact version that was read.
+
+- A requirement stays for the patch versions of the same minor version. For another minor version, the card shows no requirement. The limits and the setup still belong to one exact version.
+- The card has no README link. The package page has the README of the release and the link to the source.
+- A test compares each row with the registry snapshot of the build. A missing or older row gives a warning in a pull request and in a deployment. The weekly run of `check.yml` fails on it. A new package version thus never blocks the site, and the maintainer gets one failed run each week until someone reads the new README.
+- An application without a useful capture shows some of its default keys. The browser demonstration has no keyboard emulation, so all controls of Shortcuts are disabled there.

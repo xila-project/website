@@ -33,11 +33,13 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `text-editor.webp`    | Text Editor with four typed lines in an unsaved document                        |
 | `synth.webp`          | Synth with the keyboard after the browser audio was enabled                     |
 | `weather.webp`        | Weather with sample data for Paris                                              |
+| `hardware-lab.webp`   | Hardware Lab with the virtual line `pin0` set as a low output                   |
 
 - `desk-720x480.webp` and `desk-600x400.webp` have another source:
   - Build: the [public demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms 7340a4b](https://github.com/xila-project/platforms/commit/7340a4ba35563f53d5634b376c6d12839c6df2f3). Its lock file selects [Core 8a19f85](https://github.com/xila-project/core/commit/8a19f8570bc37640c490409794ae1a9a77f41438) and [Applications 8f63995](https://github.com/xila-project/applications/commit/8f6399569645e81ad93fffd53dfb36a8da085185).
   - Time: 22:02 UTC on 23 December 2026.
   - Viewport: the size in the file name, with the side bar of the demonstration page hidden. The home page shows the system at these sizes, so the picture and the system have the same pixels.
+- `hardware-lab.webp` has another source. The capture shows version 0.1.1, installed from the registry with `package install` in the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 23 December 2026 at 22:39 UTC. The page draws a button for its help panel over the screen. The capture hides this button, because it is not a part of Xila.
 - The values on these screens (time, token rate, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
 - `story-writer.webp`: the model chooses each token at random. The capture was selected from 200 generations, because it is a complete and grammatical story. Most stories stop in the middle of a sentence, when the context of the model is full.
 - `clock.webp`: the status bar updates every 30 seconds. The capture was taken in the second half of a minute, so that the status bar and the application show the same minute.

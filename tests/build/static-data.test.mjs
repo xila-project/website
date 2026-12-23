@@ -7,6 +7,8 @@ import {
   TESTED_BOARDS,
   boardFeatureNames,
 } from "../../src/data/hardware.ts";
+import { formatBinarySize } from "../../scripts/package-registry.mjs";
+import { stalePreviews } from "../../src/data/package-previews.ts";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { readStagedRelease } from "../../scripts/board-release.mjs";
@@ -168,6 +170,37 @@ test("catalog entries link to their detail pages and report snapshot availabilit
   );
   for (const name of Object.keys(JSON.parse(catalog.properties.dataCardFacts)))
     assert.ok(names.has(name), name);
+});
+
+// A new package version must not stop a deployment or a pull request, so this
+// test only warns there. The weekly run of check.yml sets the variable and fails.
+test("the package requirements follow the registry", (t) => {
+  const stale = stalePreviews(index.packages);
+  for (const line of stale) {
+    const text = `Read the README and update src/data/package-previews.ts: ${line}`;
+    if (process.env.GITHUB_ACTIONS)
+      console.log(`::warning title=Package requirements::${text}`);
+    else t.diagnostic(`warning: ${text}`);
+  }
+  if (process.env.XILA_REQUIRE_CURRENT_PREVIEWS === "1")
+    assert.deepEqual(stale, []);
+});
+
+test("the catalog and the home page give one size for the firmware", () => {
+  const figure = select(".sizes", fromHtml(read("packages/index.html")));
+  // Without the registry, the build shows no figure.
+  if (index.catalogVersion === null) return assert.equal(figure, undefined);
+  assert.equal(selectAll("i", figure).length, index.packages.length);
+  const { measurements } = JSON.parse(
+    readFileSync("src/data/firmware-measurements.json", "utf8"),
+  );
+  const { image } = measurements.find(
+    ({ board }) => board === "wt32-sc01-plus",
+  );
+  const size = formatBinarySize(image);
+  assert.ok(toString(figure).includes(size), size);
+  const updates = select("#updates", fromHtml(read("index.html")));
+  assert.ok(toString(updates).includes(size), size);
 });
 
 test("the overview, home page and reference share the board targets", () => {

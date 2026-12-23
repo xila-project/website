@@ -85,11 +85,16 @@ const initial = DEMONSTRATION_LOCALES.find(
       ></iframe>
     </div>
     <p class="panel-note">
+      To start, make up a user name and a password. Then open an application, or{" "}
+      <a href="/why-xila/#crash" target="_blank"
+        >try the crash test<span class="sr-only"> (new tab)</span></a
+      >. The account never leaves this browser. A reload removes it unless you use a
+      saved disk.
+    </p>
+    <p class="panel-note">
       480 × 320 pixels, the resolution of the WT32-SC01 boards. The size on your
-      monitor is different from the size of the panel. To start, make up a user
-      name and a password. The account stays in this browser, and a reload removes
-      it unless you use a saved disk. With a keyboard, Page Down and Page Up move
-      between fields. Tab leaves the demonstration.
+      monitor is different from the size of the panel. With a keyboard, Page Down
+      and Page Up move between fields. Tab leaves the demonstration.
     </p>
   </div>
   <noscript>
@@ -362,6 +367,15 @@ const initial = DEMONSTRATION_LOCALES.find(
       font-size: var(--xila-text-small);
       line-height: 1.5;
       text-align: center;
+    }
+
+    /* The two notes are one block. */
+    [data-view="panel"] .panel-note:has(+ .panel-note) {
+      margin-bottom: 0;
+    }
+
+    [data-view="panel"] .panel-note + .panel-note {
+      margin-top: 8px;
     }
   }
 
