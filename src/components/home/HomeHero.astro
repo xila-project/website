@@ -133,7 +133,8 @@ const facts = [
       if (frame !== current || !panel.dataset.power) return;
       panel.dataset.power = "on";
       // The reader can be in another part of the page when the frame loads.
-      if ([start, document.body].includes(document.activeElement as HTMLElement))
+      const { top, bottom } = panel.getBoundingClientRect();
+      if (top < innerHeight && bottom > 0 && [start, document.body].includes(document.activeElement as HTMLElement))
         current.focus({ preventScroll: true });
     });
     glass.append(current);

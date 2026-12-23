@@ -17,10 +17,14 @@ A review also found that the first phone screen did not name the licence or the 
 The home page has one argument in each section, and each argument has a figure.
 
 1. **First screen.** The heading names the category. The first action starts the browser version in the drawn panel, and a line joins the action to the panel. The second action opens the integration page.
+2. **Applications.** Six captures with the archive size of each package. Two captures have their real size. One sentence under the grid says that the pictures come from the browser version and links to the applications that ran on a board.
+3. **System map.** The map of record 0056.
 
 These rules apply:
 
 - **Start on demand.** The page loads no part of the demonstration before the click. The note gives the size of the download and says that it includes the disk image. The build measures this size on the server, because it changes with each deployment.
+- **Captures.** The four small captures of the applications use the width that they have. This is an exception to the whole-number scale of record 0025, for this page only.
+- **System map.** The stage is pinned only from 1100 pixels of width and between 890 and 1100 pixels of height. The map uses the full width of the page, and a taller window shows an empty area below a pinned stage. From 700 to 1099 pixels, the controls and the caption are next to the narrow map.
 - **Size of the panel.** The browser version draws one pixel for each CSS pixel, so each scale makes it blurred. The panel has 720 by 480, 600 by 400 or 480 by 320 pixels, and nothing scales it. There is one capture for each size, so the picture and the running system have the same pixels. When the panel is narrower than 480 pixels, in Datasheet mode and without the script, the action opens the demonstration page.
 - **State.** The page cannot see what the system in the frame does. The text below the panel is true before, during and after the start. The system does not continue to run when Datasheet mode hides the panel.
 - **Keyboard.** The system takes the focus after it starts, but only when the reader did not go to another part of the page. A link after the frame leads out of it, because Xila uses the Escape key.

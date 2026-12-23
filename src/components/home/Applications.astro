@@ -1,0 +1,91 @@
+---
+/*
+ * Applications of the package registry with their real sizes, read at build
+ * time (decision record 0057). Without the registry, the page shows no number.
+ */
+import Arrow from "./Arrow.astro";
+import { formatBinarySize } from "../../../scripts/package-registry.mjs";
+import { FEATURED_APPLICATIONS } from "../../data/featured-applications";
+import { registryCardFacts, registrySummary } from "../../data/registry-summary";
+
+const registry = await registrySummary();
+const facts = await registryCardFacts();
+/** The capacity of a 3.5-inch high density disk, in bytes. */
+const FLOPPY_DISK = 1_474_560;
+/** The first two captures have their real size, the others are smaller. */
+const groups = { large: FEATURED_APPLICATIONS.slice(0, 2), small: FEATURED_APPLICATIONS.slice(2) };
+---
+
+<section id="applications" class="home-section not-content" aria-labelledby="applications-heading">
+  <div class="home-wrap layout">
+    <h2 id="applications-heading">
+      {registry
+        ? `${registry.packageCount} applications${registry.totalSize ? ` in ${formatBinarySize(registry.totalSize)}` : ""}`
+        : "Applications that run on Xila"}
+    </h2>
+    <p class="lead">
+      Each one is a signed WebAssembly package.
+      {registry?.totalSize && <span class="home-pitch">{" "}All of them fit on {Math.ceil(registry.totalSize / FLOPPY_DISK)} floppy disks.</span>}
+    </p>
+    {Object.entries(groups).map(([name, applications]) => (
+      <ul role="list" class={name}>
+        {applications.map(({ id, title, description, remark, sampleData }) => {
+          const size = facts[`dev.xila.${id}`]?.size;
+          return (
+            <li>
+              <div class="device home-pitch">
+                <img src={`/screens/${id}.webp`} alt={`${title} in the browser version`} width="480" height="320" loading="lazy" decoding="async" />
+              </div>
+              <h3><a href={`/packages/?package=dev.xila.${id}`}>{title}</a>{size && <span>{formatBinarySize(size)}</span>}</h3>
+              <p>{description}{sampleData && " Sample data."}{remark && <span class="home-pitch">{" "}{remark}</span>}</p>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+    <div class="more">
+      <a class="home-line" href="/packages/">Browse the catalog <Arrow /></a>
+      <p><span class="home-pitch">The pictures come from the browser version.{" "}</span><a href="/reference/supported-hardware/#hardware-test-record">See what ran on a board</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lead { margin-top: 18px; font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.55; }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; margin: 32px 0 0; padding: 0; list-style: none; }
+  li { position: relative; min-width: 0; container-type: inline-size; }
+  .device { padding: 2.4cqi; border-radius: clamp(10px, 3.4cqi, 18px); background: linear-gradient(160deg, #2b2d30, #0c0d0e 30%, #0a0a0c 70%, #1d1f21); box-shadow: inset 0 0 0 1px #ffffff24, 0 18px 36px -20px #0009; transition: transform .35s var(--xila-ease); }
+  li:hover .device { transform: translateY(-4px); }
+  img { display: block; width: 100%; height: auto; border-radius: clamp(4px, 1.6cqi, 8px); }
+  h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 14px 0 0; color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a::after { content: ""; position: absolute; inset: 0; }
+  li:hover h3 a { text-decoration: underline; text-underline-offset: .25em; }
+  h3 a:focus-visible { outline: 0; }
+  li:has(:focus-visible) { border-radius: 12px; outline: 3px solid var(--xila-signal-text); outline-offset: 6px; }
+  h3 span { flex: none; color: var(--xila-signal-text); font: 400 .8125rem/1.5 var(--sl-font-mono); letter-spacing: 0; }
+  li p { max-width: none; margin-top: 2px; font-size: .9375rem; line-height: 1.5; }
+  .more { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; margin-top: 16px; }
+  .more p { font-size: .875rem; line-height: 1.5; }
+  .more p a { color: var(--foreground); text-underline-offset: .25em; }
+  .more p a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  @media (min-width: 64rem) { .small { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* The two large captures have 480 by 320 pixels, so each pixel is sharp. */
+  @media (min-width: 1200px) {
+    :global(:root:not([data-datasheet="on"])) .layout { display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr) 504px; gap: 0 48px; }
+    .large { grid-area: 1 / 2 / -1; grid-template-columns: minmax(0, 1fr); align-content: space-between; margin: 0; }
+    .large .device { padding: 12px; }
+    .small { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: end; }
+    @media (min-resolution: 2dppx) { .large img { image-rendering: pixelated; } }
+  }
+  /* On a phone, each list is one row that scrolls to the side. */
+  @media (max-width: 599px) {
+    :global(:root:not([data-datasheet="on"])) ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 16px; margin: 15px calc(-1 * var(--home-gutter)) 0; padding: 9px var(--home-gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--home-gutter); scrollbar-width: none; }
+    :global(:root:not([data-datasheet="on"])) .small { grid-auto-columns: max(58%, 200px); margin-top: 8px; }
+    li { scroll-snap-align: start; }
+    li p { font-size: .875rem; }
+    .more { margin-top: 0; }
+  }
+  :global(:root[data-datasheet="on"]) ul { gap: 16px 24px; margin-top: 24px; }
+  @media (max-width: 599px) { :global(:root[data-datasheet="on"]) ul { grid-template-columns: minmax(0, 1fr); margin-top: 16px; } }
+</style>

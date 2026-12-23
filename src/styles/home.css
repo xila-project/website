@@ -328,8 +328,3 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 :root[data-datasheet="on"] .home-pitch {
   display: none;
 }
-
-/* A control that needs the page script stays hidden without it. */
-:root:not([data-xila-script]) .home-script {
-  display: none;
-}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { examples } from "../src/data/application-gallery.ts";
+import { FEATURED_APPLICATIONS } from "../src/data/featured-applications.ts";
 import {
   SERIAL_EXCERPT,
   STRESS_TESTS,
@@ -44,7 +44,7 @@ test("the serial log excerpt holds no personal data", () => {
 // The screen frame assumes lossless 480 by 320 captures (decision 0025).
 test("each application has a distinct lossless capture at display size", () => {
   const seen = new Set();
-  for (const [file] of examples) {
+  for (const { id: file } of FEATURED_APPLICATIONS) {
     const capture = fs.readFileSync(
       new URL(`../public/screens/${file}.webp`, import.meta.url),
     );

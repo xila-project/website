@@ -22,12 +22,10 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `calculator.webp`     | Calculator showing 262144                                                       |
 | `story-writer.webp`   | Story Writer after a story from the prompt "Once upon a time"                   |
 | `terminal.webp`       | Terminal listing the entries of the root directory                              |
-| `activity.webp`       | Activity at a 250 ms interval while Story Writer is open                        |
 | `clock.webp`          | Clock with the time and the date in UTC                                         |
 | `serpent.webp`        | Serpent, a game in progress at score 9                                          |
 | `digits.webp`         | Digits after a handwritten 3                                                    |
 | `file-manager.webp`   | File manager in the root directory                                              |
-| `hardware-lab.webp`   | Hardware Lab with the virtual pin, not configured                               |
 | `dashboard.webp`      | Dashboard with sample data                                                      |
 | `home-assistant.webp` | Home Assistant with sample data                                                 |
 | `pixel-painter.webp`  | Pixel Painter with a colour drawing of mountains and a sun, made with the brush |
@@ -40,8 +38,7 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
   - Build: the [public demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms 7340a4b](https://github.com/xila-project/platforms/commit/7340a4ba35563f53d5634b376c6d12839c6df2f3). Its lock file selects [Core 8a19f85](https://github.com/xila-project/core/commit/8a19f8570bc37640c490409794ae1a9a77f41438) and [Applications 8f63995](https://github.com/xila-project/applications/commit/8f6399569645e81ad93fffd53dfb36a8da085185).
   - Time: 22:02 UTC on 23 December 2026.
   - Viewport: the size in the file name, with the side bar of the demonstration page hidden. The home page shows the system at these sizes, so the picture and the system have the same pixels.
-- The values on these screens (memory, time, token rate, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
-- `activity.webp`: the browser heap grows when an allocation needs more memory and does not shrink. The memory share is the share of the heap that the page has taken from the browser, not of a fixed heap as on a board. The processor load showed 0 % in all captures of Activity, also with Story Writer or Serpent open. The chart shows this value as a flat line.
+- The values on these screens (time, token rate, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
 - `story-writer.webp`: the model chooses each token at random. The capture was selected from 200 generations, because it is a complete and grammatical story. Most stories stop in the middle of a sentence, when the context of the model is full.
 - `clock.webp`: the status bar updates every 30 seconds. The capture was taken in the second half of a minute, so that the status bar and the application show the same minute.
 - `weather.webp`: the page is scrolled by 6 pixels. The first card and the humidity bar are then complete. The visible area is too low for the bottom border of the second row.
@@ -52,8 +49,6 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
   - Weather: a fixed geocoding response for Paris and a fixed forecast.
 
   The released packages do not contain these values.
-
-- `hardware-lab.webp`: the guest was loaded from a file in developer mode. It queried the virtual pin without changing it.
 
 ## Update
 
