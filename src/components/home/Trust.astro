@@ -1,0 +1,126 @@
+---
+/*
+ * The chain of trust of a package and the reach of a guest, in one figure
+ * (decision record 0057). The security page holds the evidence and all limits.
+ */
+import ArchitectureSchematic from "../ArchitectureSchematic.astro";
+import Arrow from "./Arrow.astro";
+
+const chain = [
+  ["Root key", "Pinned in the device. Signs the repository keys."],
+  ["Repository key", "Signs the index and each entry."],
+  ["Registry entry", "Names the archive, its hash and its key."],
+  ["Package key", "Signs the hash of each file."],
+  ["Start", "Xila compares the hash again."],
+];
+/** What a guest can reach, from the farthest part to the nearest one. */
+const reach = [
+  { path: "/system/accounts", name: "The account records", answer: "EACCES", note: "The guest gets no file descriptor.", refused: true },
+  { path: "/devices", name: "Pins, sound and network", answer: "Open", note: "With the rights of its user." },
+  { path: "/users", name: "The files of its user", answer: "Open", note: "Also those of the other applications of this user." },
+];
+/** Cells of the drawing of the linear memory. */
+const cells = Array.from({ length: 48 }, (_, index) => index);
+---
+
+<section id="how-it-works" class="home-section home-ink not-content" aria-labelledby="trust-heading">
+  <div class="home-wrap">
+    <div class="figure">
+      <div class="signed">
+        <h2 id="trust-heading">Who signs a package, and what it can reach</h2>
+        <p>Each signature in the official registry is a pair: Ed25519 and <span class="whole">SLH-DSA</span>, which resists quantum computers. <span class="home-pitch">The quantum computers are late. Your light switch is not.</span></p>
+        <ol role="list">
+          {chain.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+        </ol>
+      </div>
+      <div class="device">
+        <ul role="list" aria-label="What the application can reach">
+          {reach.map(({ path, name, answer, note, refused }) => (
+            <li class:list={{ refused }}>
+              <div><h3>{name}</h3><code>{path}</code></div>
+              <p><strong>{answer}</strong>{note}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="guest">
+          <h3>The application</h3>
+          <p>WebAssembly gives it its own linear memory. It cannot address the memory of the system or of another guest.</p>
+          <div class="cells home-pitch" aria-hidden="true">{cells.map(() => <i />)}</div>
+        </div>
+      </div>
+    </div>
+    <p class="limit">The current keys are interim until version 1.0. No board verifies its firmware at boot, and no external party has audited Xila. <a href="/explanation/security/#limits">Read all the limits</a></p>
+    <details data-schematic>
+      <summary>Follow one operation in the interactive schematic</summary>
+      <ArchitectureSchematic />
+      <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
+    </details>
+  </div>
+</section>
+
+<script>
+  // The architecture guide links to #how-it-works for the schematic.
+  const schematic = document.querySelector<HTMLDetailsElement>("[data-schematic]");
+  const reveal = () => {
+    if (schematic && location.hash === "#how-it-works") schematic.open = true;
+  };
+  addEventListener("hashchange", reveal);
+  reveal();
+</script>
+
+<style>
+  .figure { --gap: clamp(32px, 4.6vw, 64px); --node: 13px; display: grid; gap: var(--gap); }
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+  h3 { margin: 0; color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
+  p { font-size: .9375rem; line-height: 1.5; }
+  .signed > p { margin-top: 18px; font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.55; }
+
+  .whole { white-space: nowrap; }
+
+  /* The line joins the links, then it goes into the application that starts. */
+  ol { margin-top: clamp(24px, 2.6vw, 36px); }
+  ol li { position: relative; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0 16px; align-items: baseline; padding: 0 0 20px 32px; }
+  ol li::before { content: ""; position: absolute; top: 12px; bottom: -12px; left: calc(var(--node) / 2 - 1px); border-left: 2px solid var(--xila-signal); }
+  ol li::after { content: ""; position: absolute; top: 6px; left: 0; width: var(--node); height: var(--node); border: 2px solid var(--xila-signal); border-radius: 50%; background: var(--background); }
+  ol li:last-child::before { bottom: calc(-1 * var(--gap)); }
+  ol li:last-child::after { background: var(--xila-signal); }
+
+  .device { display: flex; flex-direction: column; padding: clamp(16px, 2vw, 28px); border: 1px solid var(--border); border-radius: var(--xila-radius-large); }
+  ul { --trunk: clamp(16px, 2.4vw, 32px); display: grid; flex: 1; }
+  ul li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 24px; align-items: center; padding: 14px 0 14px calc(var(--trunk) * 2 + 20px); }
+  ul li::before { content: ""; position: absolute; top: calc(50% - 1px); bottom: 0; left: var(--trunk); width: calc(var(--trunk) + 2px); border: solid var(--xila-signal); border-width: 2px 0 0 2px; border-top-left-radius: 8px; }
+  ul li + li { border-top: 1px solid var(--border); }
+  /* The trunk crosses each row below the farthest one. */
+  ul li + li { background: linear-gradient(var(--xila-signal) 0 0) var(--trunk) 0 / 2px 100% no-repeat; }
+  ul li + li::before { bottom: auto; border-width: 2px 0 0; border-radius: 0; }
+  ul li::after { content: ""; position: absolute; top: calc(50% - 5px); left: calc(var(--trunk) * 2 - 2px); width: 10px; height: 10px; border-radius: 50%; background: var(--xila-signal); }
+  .refused::after { top: calc(50% - 14px); width: 4px; height: 28px; border-radius: 0; background: var(--foreground); }
+  code { color: var(--muted-foreground); font: 400 .875rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
+  strong { display: block; color: var(--foreground); font-weight: 600; }
+  .refused strong { color: var(--xila-signal-text); font: 400 clamp(1.5rem, 2.5vw, 2.25rem)/1.2 var(--sl-font-mono); letter-spacing: -.04em; }
+  .guest { padding: clamp(16px, 1.8vw, 24px); border: 2px solid var(--xila-signal); border-radius: var(--xila-radius-control); }
+  .guest p { margin-top: 4px; }
+  .cells { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; margin-top: 16px; }
+  .cells i { aspect-ratio: 1; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 22%, var(--background)); }
+  .cells i:nth-child(-n + 19) { background: var(--xila-signal); }
+
+  .limit { max-width: none; margin-top: 28px; }
+  a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  details { margin-top: 16px; border-top: 1px solid var(--border); }
+  summary { min-height: 52px; padding-block: 14px; font-weight: 600; cursor: pointer; }
+  @media (min-width: 64rem) {
+    .figure { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .signed { display: flex; flex-direction: column; }
+    ol { margin-top: auto; padding-top: 24px; }
+    ol li:last-child { padding-bottom: 104px; }
+    ol li:last-child::before { bottom: 72px; width: calc(100% + var(--gap) + 2vw - var(--node) / 2); max-width: calc(100% + var(--gap) + 28px - var(--node) / 2); border-bottom: 2px solid var(--xila-signal); border-bottom-left-radius: 8px; }
+  }
+  @media (max-width: 599px) {
+    ol li, ul li { grid-template-columns: minmax(0, 1fr); }
+    ol li { padding-bottom: 14px; }
+    ul li { gap: 0; padding-block: 12px; }
+    ul li:not(.refused) strong { display: inline; }
+    ul li:not(.refused) strong::after { content: ". "; }
+  }
+</style>

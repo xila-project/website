@@ -21,6 +21,8 @@ The home page has one argument in each section, and each argument has a figure.
 3. **System map.** The map of record 0056.
 4. **Update.** The firmware image and one package as squares of 4 KiB, at true proportion. The text says which firmware image it is and what the image does not contain.
 5. **One file.** The code of the template and the three hosts of the same `.wasm` file. The board has the mark "Board test pending", because no run of a user file on a board is recorded.
+6. **Trust.** One figure: the chain of keys ends in the application, and the application reaches what a guest can open. The schematic stays under `#how-it-works`.
+7. **Comparison.** Three columns of the table of record 0044. One sentence says when LVGL with ESP-IDF is enough, and one names Tock and Toit. Both pages read `src/data/update-methods.ts`.
 
 These rules apply:
 
@@ -45,4 +47,6 @@ These rules apply:
 
 - Start the system when the page opens: rejected. It downloads more than 2 MiB before the reader asks for it.
 - Type the download size in the text: rejected. The first estimate did not include the disk image and was too small.
+- Show the full comparison on the home page: rejected. The Why Xila page owns it.
 - Put the home page in the Markdown content: rejected. The documentation styles change the text sizes there.
+- Say that no other system does this: rejected. Tock isolates applications, and Toit updates them separately. The page names both.

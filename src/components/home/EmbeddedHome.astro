@@ -1,12 +1,13 @@
 ---
 import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
-import ArchitectureSchematic from "../ArchitectureSchematic.astro";
 import Applications from "./Applications.astro";
 import Arrow from "./Arrow.astro";
+import Comparison from "./Comparison.astro";
 import HomeHero from "./HomeHero.astro";
 import OneFile from "./OneFile.astro";
 import Screen from "../Screen.astro";
 import SystemFigure from "./SystemFigure.astro";
+import Trust from "./Trust.astro";
 import UpdateSize from "./UpdateSize.astro";
 import ReleaseStatus from "../ReleaseStatus.astro";
 import { CONTACT } from "../../data/contact";
@@ -60,31 +61,9 @@ const chipGroups = [
 
 <OneFile />
 
-<section id="how-it-works" class="home-section home-paper not-content" aria-labelledby="sandbox-heading">
-  <div class="home-wrap">
-    <div class="spread">
-      <div>
-        <h2 id="sandbox-heading">Inside the <strong>WebAssembly sandbox.</strong></h2>
-        <p>Each guest has its own linear memory and the permissions of its user. It reaches files and GPIO pins through one file interface. A guest of a normal user cannot read an account record. It can read the files of the other applications of the same user.</p>
-        <p>With the <code>watchdog</code> feature, the hardware restarts a board that stops responding.</p>
-        <div class="links">
-          <a class="home-line" href="/explanation/architecture/guest-applications/">See how Xila isolates applications <Arrow /></a>
-          <a class="home-line" href="/explanation/architecture/">See how Xila runs tasks <Arrow /></a>
-        </div>
-      </div>
-      <dl class="paths" aria-label="Paths on an Espressif touch panel">
-        <div><dt>/</dt><dd>LittleFS stores files in internal flash memory.</dd></div>
-        <div><dt>/media/sd_card</dt><dd>Xila mounts a LittleFS microSD card here when it detects one at startup.</dd></div>
-        <div><dt>/devices</dt><dd>Drivers expose hardware here. A program can open a device by name.</dd></div>
-      </dl>
-    </div>
-    <details data-schematic>
-      <summary>Open the interactive schematic</summary>
-      <ArchitectureSchematic />
-      <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
-    </details>
-  </div>
-</section>
+<Trust />
+
+<Comparison />
 
 <section id="platforms" class="home-section not-content" aria-labelledby="processors">
   <div class="home-wrap spread">
@@ -132,23 +111,12 @@ const chipGroups = [
 
 <script>
   import "../../scripts/header-ground";
-
-  // The architecture guide links to #how-it-works for the schematic.
-  const schematic = document.querySelector<HTMLDetailsElement>("[data-schematic]");
-  const reveal = () => {
-    if (schematic && location.hash === "#how-it-works") schematic.open = true;
-  };
-  addEventListener("hashchange", reveal);
-  reveal();
 </script>
 
 <style>
   section { padding-block: clamp(48px, 6vw, 92px); scroll-margin-top: 5rem; }
   .spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: 8%; }
-  #how-it-works .spread, #browser .spread { align-items: center; }
-  details { margin-top: 32px; border-block: 1px solid var(--border); }
-  summary { min-height: 52px; padding-block: 14px; font-weight: 600; cursor: pointer; }
-  summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  #browser .spread { align-items: center; }
   /* The scroll plays the boot while the stage is pinned (record 0056). */
   #system h2 { margin-bottom: clamp(8px, 1.6svh, 20px); }
   @media (min-width: 64rem) { #system h2 { max-width: none; } }
@@ -169,8 +137,7 @@ const chipGroups = [
   p:not(.home-kicker) { font-size: clamp(1rem, 1.25vw, 1.1875rem); line-height: 1.6; margin-top: 20px; color: var(--foreground); }
   p + .home-line { margin-top: 14px; }
   .actions .note { flex-basis: 100%; margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--muted-foreground); }
-  dt, code { font: 400 0.875rem/1.6 var(--sl-font-mono); }
-  p code { overflow-wrap: anywhere; }
+  dt { font: 400 0.875rem/1.6 var(--sl-font-mono); }
   dl div { display: grid; grid-template-columns: minmax(92px, 23%) 1fr; border-bottom: 1px solid var(--border); padding-block: 18px; }
   dt { color: var(--xila-signal-text); }
   a:not(.home-line,.home-button) { color: inherit; text-underline-offset: .25em; }
@@ -187,10 +154,6 @@ const chipGroups = [
   .home-tag { display: inline-block; }
   .links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; }
   .targets dd { font: 400 clamp(0.8125rem, 1.2vw, 1.0625rem)/1.5 var(--sl-font-mono); color: var(--muted-foreground); }
-  .paths { border-top: 1px solid var(--border); }
-  .paths div { grid-template-columns: 1fr; gap: 8px; padding-block: 22px; }
-  .paths dt { font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -.04em; }
-  .paths dd { color: var(--muted-foreground); }
   .option { display: inline-block; max-width: 100%; }
   :global(:root[data-datasheet="on"]) section { padding-block: 38px; border-bottom: 1px solid var(--border); }
   :global(:root[data-datasheet="on"]) #browser .spread { display: block; }
