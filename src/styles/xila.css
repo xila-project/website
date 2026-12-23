@@ -702,6 +702,14 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   color: var(--foreground);
 }
 
+/* Forced colors removes the line and the colour of the selected tab. */
+@media (forced-colors: active) {
+  starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+}
+
 @media (width < 48rem) {
   starlight-tabs [role="tablist"] {
     flex-wrap: wrap;
