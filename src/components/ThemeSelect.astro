@@ -79,18 +79,23 @@ const label = "Dark theme";
 
   /** Load the user’s preference from `localStorage`. */
   function loadTheme(): Theme {
-    return parseTheme(
-      typeof localStorage !== "undefined" && localStorage.getItem(storageKey),
-    );
+    // Reading `localStorage` throws when the browser blocks storage.
+    try {
+      return parseTheme(localStorage.getItem(storageKey));
+    } catch {
+      return "auto";
+    }
   }
 
   /** Store the user’s preference in `localStorage`. */
   function storeTheme(theme: Theme): void {
-    if (typeof localStorage !== "undefined") {
+    try {
       localStorage.setItem(
         storageKey,
         theme === "light" || theme === "dark" ? theme : "",
       );
+    } catch {
+      // The theme applies to this page only.
     }
   }
 
