@@ -72,7 +72,7 @@ export const BLOCKS = define({
     title: "Firmware update",
     soon: true,
     about:
-      "Core can write a new firmware image, check it and start it. No board uses it yet.",
+      "Core can store a new firmware image and ask the platform to check and start it. No board uses it yet.",
   },
   files: { title: "File system", node: "virtual-file-system" },
   little: { title: "LittleFS", node: "little-fs" },
@@ -306,6 +306,8 @@ export interface Drawing {
     y: number;
     width: number;
     height: number;
+    /** The right end of the name, and its base line. */
+    end: [x: number, y: number];
   }[];
   blocks: Record<BlockId, Box & { row: number }>;
 }
@@ -338,7 +340,7 @@ export function textWidth(text: string, size: number) {
 
 /** The size of the name of a block. */
 export const textSize = (name: Drawing["name"], shape: Shape) =>
-  name === "wide" ? (shape === "pad" ? 11 : 13) : shape === "pad" ? 9.5 : 11.5;
+  name === "wide" ? (shape === "pad" ? 12 : 13) : shape === "pad" ? 9.5 : 11.5;
 
 /** The radius of the circle of a pad. */
 export const radius = (name: Drawing["name"]) => (name === "wide" ? 17 : 13);
@@ -420,6 +422,7 @@ export function arrange(name: Drawing["name"]): Drawing {
             y,
             width: x - left,
             height: bottom - y,
+            end: [x - 10, y + 13],
           });
         x += size.gap;
         lanes.push(x - size.gap / 2);

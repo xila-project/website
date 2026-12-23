@@ -124,19 +124,39 @@ test("the names have their measured width and fit in their blocks", () => {
   }
 });
 
-test("the name of a group is above its pads, and no route crosses it", () => {
+test("the name of a group is above its pads, and no route crosses it", async () => {
+  const component = await readFile(
+    new URL("../src/components/home/SystemFigure.astro", import.meta.url),
+    "utf8",
+  );
+  assert.match(component, /\.group-name \{[^}]*text-anchor: end;/);
   for (const name of ["wide", "phone"]) {
     const drawing = arrange(name);
     const routes = ACTS.flatMap(({ steps }) => steps)
       .filter(({ from }) => from)
       .map(({ from, block }) => corners(route(drawing, from, block)));
     for (const group of drawing.groups) {
-      const right = group.x + group.width - 10;
-      const left = right - group.name.length * 6;
-      assert.ok(left > group.x, `${group.name} is too long`);
-      for (const box of Object.values(drawing.blocks))
-        if (box.shape === "pad" && box.x >= group.x && box.y > group.y)
-          assert.ok(box.y >= group.y + 14, `a pad covers ${group.name}`);
+      const [right, base] = group.end;
+      const left = right - group.name.length * (name === "wide" ? 6.6 : 6);
+      assert.ok(
+        left > group.x && right < group.x + group.width,
+        `${group.name} is outside its group`,
+      );
+      const pads = Object.values(drawing.blocks).filter(
+        ({ x, y }) =>
+          x >= group.x &&
+          x < group.x + group.width &&
+          y >= group.y &&
+          y < group.y + group.height,
+      );
+      assert.ok(pads.length > 1, `${group.name} has no pads`);
+      for (const { x, y, width } of pads) {
+        assert.ok(y > base, `a pad covers ${group.name}`);
+        assert.ok(
+          x >= group.x + 3 && x + width <= group.x + group.width - 3,
+          `a pad touches the edge of ${group.name}`,
+        );
+      }
       for (const points of routes)
         points.slice(1).forEach(([x, y], index) => {
           const [before, start] = points[index];
