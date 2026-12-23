@@ -19,11 +19,11 @@ Native applications are trusted code. They run in the same address space as Xila
 
 The <Api path="abi_application::XilaSystemTable" /> is a `#[repr(C)]` function table. Its packed version and byte size precede the function pointers. The C header <CodeReference path="libraries/abi/application/include/xila/application.h">`xila/application.h`</CodeReference> and the <CodeReference path="libraries/abi/application/sdk">SDK</CodeReference> stubs and slot list are committed files. The Core build regenerates them from the table. cbindgen generates the header, and a separate generator writes the SDK files. A test checks that the committed copies match.
 
-The host passes an `XilaStartup` pointer to the application entry point. It contains the system table pointer, the arguments, and the capabilities the host grants: standard streams, a process heap, and an optional home directory. Built-in applications can call the table directly through `startup->system_table`. For separately linked applications, the SDK's `_xila_start` checks the startup and table sizes and the version, makes the table available to the stubs, and calls the application's `xila_main`.
+The host passes an `XilaStartup` pointer to the application entry point. It contains the system table pointer, the arguments, and the capabilities the host grants: standard streams, a process heap, a process, an optional home directory, and optional network rights. Built-in applications can call the table directly through `startup->system_table`. A separately linked application starts at `_xila_start`, which checks the startup and table sizes and the version, and makes the table available to the stubs. In a C application, the SDK provides `_xila_start`, which then calls `xila_main`. The POSIX layer defines `xila_main`, which calls `main`. A C application without the POSIX layer defines `xila_main` itself. In a Rust application, the macro `xila_sys::entry!` defines `_xila_start`, which calls the function that the macro names.
 
 ### Services
 
-The table covers files and directories through opaque handles, monotonic and real-time clocks, sleep, randomness, the process heap, and optional networking. Builds without the `network` feature keep the network slots. Those slots return `UNSUPPORTED`. Every call returns an explicit `XilaStatus`. Zero means success. Applications borrow their startup capabilities until the entry point returns, and they close the handles they open themselves.
+The table covers files and directories through opaque handles, monotonic and real-time clocks, sleep, randomness, the process heap, processes and their environment, threads and their synchronization, pipes, polling, and optional networking and graphics. Builds without the `network` or `graphics` feature keep the slots of that feature. Those slots return `UNSUPPORTED`. Every call returns an explicit `XilaStatus`. Zero means success. Applications borrow their startup capabilities until the entry point returns. When the program ends, the host closes the handles that the program opened and did not close.
 
 When the application runs in a coroutine, on Linux x86_64 and AArch64 and on supported single-core bare-metal targets, a call that has to wait suspends the coroutine and lets other tasks run on the same executor. These calls are blocking file I/O, directory and network operations, sleep, and randomness. Files opened as nonblocking return `WouldBlock` instead, even inside a coroutine.
 
@@ -34,6 +34,12 @@ memory supplied by the platform. It validates the ELF image and its `XILA` ABI
 note, copies the loadable segments, applies relative relocations, and calls the
 image's `_xila_start` entry point. The image must be self-contained. The loader
 rejects dynamic library dependencies.
+
+The entry points of the SDK run the constructors of the image before `main` and the destructors after a normal end. The destructors do not run after `_exit`, a direct call to `xila_process_exit`, an abort or a cancellation, or while worker threads are live. In each of these cases, the host still closes the open handles and frees the stack, the arguments and the image. The optional `gdb-jit` feature registers each loaded image with GDB.
+
+### Software development kit
+
+The SDK contains a C library (picolibc), a POSIX layer, the C stubs of the function table and the raw Rust bindings `xila-sys`. The POSIX layer adds file, process, thread and socket functions. The SDK has a CMake toolchain file for each target: Linux on x86-64 and AArch64, Cortex-M4F, RISC-V (`riscv32imac` and `riscv32imafc`) and the ESP32-S3.
 
 The following diagram shows the load path of a native executable.
 
@@ -47,7 +53,7 @@ compatible: "Version compatible?" { class: decision }
 refused: "Refused" { class: io }
 load: "Copy segments, apply relocations" { class: component }
 start: "_xila_start (checks sizes and version)" { class: component }
-main: "xila_main" { class: component }
+main: "Entry function of the application" { class: component }
 image -> validate
 validate -> compatible
 compatible -> refused: no
@@ -58,14 +64,14 @@ start -> main
 
 </div>
 
-The loader parses the ELF image and checks its `XILA` note against the running Xila version. It refuses an image with a missing note (`MissingAbiNote`), a malformed note (`InvalidAbiNote`), an incompatible version (`IncompatibleXilaVersion`), or a size above the maximum image size (`ImageTooLarge`). It then copies the loadable segments into executable memory and applies the relative relocations. The image's `_xila_start` entry point checks the startup size, the table size, and the table version before it calls the application's `xila_main`.
+The loader parses the ELF image and checks its `XILA` note against the running Xila version. It refuses an image with a missing note (`MissingAbiNote`), a malformed note (`InvalidAbiNote`), an incompatible version (`IncompatibleXilaVersion`), or a size above the maximum image size (`ImageTooLarge`). On RISC-V, it also checks the instruction set extensions of the image. On Xtensa, it checks the call convention and the literal mode. It then copies the loadable segments into executable memory and applies the relative relocations. The image's `_xila_start` entry point checks the startup size, the table size, and the table version before it calls the entry function of the application.
 
 Core rejects raw ELF files by default. A platform can opt into running them from a trusted filesystem. To opt in, the platform enables the `xila` `native-dev` feature and registers the native format in `ExecutableContext.formats`.
 
 ## Design choices and trade-offs
 
-- **Footprint first.** Files wrap an owned file handle. Directories keep only a reference, a task identity, a canonical path, and one byte of rights. There is no global handle table or ambient context. Reads and writes use the caller's buffers without temporary allocations.
-- **Capabilities, not global paths.** Paths are relative to a directory capability. The ABI rejects absolute paths and parent components. A child capability never has more rights than its parent.
+- **Footprint first.** Files wrap an owned file handle. Directories keep only a file system reference, a task identity, a shared reference to the open directory, and one byte of rights. There is no global handle table or ambient context. Reads and writes use the caller's buffers without temporary allocations.
+- **Capabilities, not global paths.** Paths are relative to a directory capability. The ABI rejects absolute paths. A parent component or a symbolic link cannot leave the directory. A child capability never has more rights than its parent.
 - **Trusted code.** The ABI checks arguments for mistakes, not for malice. Pointers must be valid, and callers must serialize calls on each object.
 - **One table, one version.** A single `#[repr(C)]` struct is the source of the header, the SDK stubs, and the slot order. A test keeps the committed copies in sync.
 
@@ -77,13 +83,13 @@ An executable records the Xila `major.minor` that it was built for in its ELF AB
 
 ## Limits
 
-- No threads or synchronization primitives yet ([Core #718](https://github.com/xila-project/core/issues/718)).
-- No dynamic linking, POSIX compatibility layer, or published SDK archives yet ([Core #334](https://github.com/xila-project/core/issues/334), [Core #686](https://github.com/xila-project/core/issues/686)).
-- The loader runs no constructors. It rejects images that have them.
+- Only builds with the `native-dev` feature load a separate executable. The [supported hardware page](/reference/supported-hardware/#software) lists these builds.
+- No dynamic linking: the loader rejects shared libraries ([Core #690](https://github.com/xila-project/core/issues/690)).
+- No Rust standard library for native applications ([Core #688](https://github.com/xila-project/core/issues/688)). Rust applications use the `no_std` bindings of the SDK and the pinned nightly toolchain. The SDK does not build Rust applications for Xtensa.
+- The threads of one program are cooperative. They share one coroutine scheduler and do not run in parallel.
+- No Xila release contains the SDK archives yet. Core continuous integration builds them as workflow artifacts, and a developer can build them from the Core sources.
 - Coroutine suspension is only available on the targets listed above. Elsewhere, and outside a coroutine, file reads, writes, and flushes poll once and return `WouldBlock`. Other waiting calls block the whole executor thread.
-- Xtensa images are recognized but cannot run yet ([Core #648](https://github.com/xila-project/core/issues/648)).
-- Cancelling a native task leaks its stack, arguments, and startup streams ([Core #731](https://github.com/xila-project/core/issues/731)).
-- Loaded images are not registered with debuggers automatically ([Core #722](https://github.com/xila-project/core/issues/722)).
+- On Xtensa, the loader cannot check which processor an image was built for. An image for a different Xtensa processor can pass the checks and fail at run time.
 
 ## Internal C library support
 
