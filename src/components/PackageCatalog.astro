@@ -990,6 +990,32 @@ const buildDate = new Date().toISOString().slice(0, 10);
         ),
       );
 
+      // Limits and setup of the checked version (src/data/package-previews.ts).
+      const checked = previews[pkg.name];
+      if (checked?.limits && checked.version === selectedEntry.version) {
+        const list = (tag: "ul" | "ol", items: string[]) => {
+          const element = createElement(tag);
+          element.append(
+            ...items.map((item) => createElement("li", undefined, item)),
+          );
+          return element;
+        };
+        const section = createElement("section", "detail-panel");
+        section.append(
+          createElement("h3", undefined, `Limits of version ${checked.version}`),
+          list("ul", checked.limits),
+        );
+        if (checked.setup) {
+          const steps = list("ol", checked.setup);
+          const guide = createElement("a", undefined, "Startup application");
+          guide.href =
+            "https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md";
+          steps.lastElementChild?.append(" ", guide, ".");
+          section.append(createElement("h3", undefined, "Set up"), steps);
+        }
+        detailView.append(section);
+      }
+
       // Only the latest version has a presentation path (record 0035).
       if (pkg.presentationPath && selectedEntry.version === pkg.latestVersion) {
         detailView.append(createReadmePanel(pkg));
