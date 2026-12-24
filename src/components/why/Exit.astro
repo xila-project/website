@@ -1,0 +1,85 @@
+---
+/*
+ * The cost of an exit (decision record 0062): for each part, what a company
+ * keeps and what it must replace. Each row has a source in the documentation.
+ */
+const rows = [
+  {
+    part: "Your screens",
+    keep: "Your LVGL knowledge and the structure of your screens.",
+    calls: ["button_create", "lv_button_create"],
+    replace: "The names of the calls, and the calls that only Xila has, such as",
+    only: "window_create",
+    source: "Supported calls",
+    href: "/reference/graphics-bindings/",
+  },
+  {
+    part: "Your application",
+    keep: "Its source, in Rust or C. The licenses of Xila let it stay closed.",
+    replace: "The package manifest and the code that calls Xila.",
+    source: "Closed source applications",
+    href: "/explanation/integration-work/#closed-source-applications",
+  },
+  {
+    part: "Your registry",
+    keep: "Your own keys, and a directory of signed files on your own HTTPS server.",
+    replace: "The installer on the device, which reads them.",
+    source: "Keys and registry",
+    href: "/explanation/integration-work/#your-keys-and-your-registry",
+  },
+  {
+    part: "The system",
+    keep: "The source, if you have a copy of each repository: the build fetches them from GitHub. With these copies, you can change the system and build it without us.",
+    replace: "The maintenance. Your team does it if the project stops.",
+    source: "Authors and license",
+    href: "/about/#authors-and-license",
+  },
+];
+---
+
+<section id="exit" class="landing-section not-content" aria-labelledby="exit-heading">
+  <div class="landing-wrap">
+    <div class="landing-head">
+      <h2 id="exit-heading">If you stop using Xila</h2>
+      <p>Look at the exit before you enter. With your own registry and your own firmware build, your product needs no account, server or key of the project.</p>
+    </div>
+    <table role="table">
+      <caption class="sr-only">What you keep and what you replace when you stop using Xila</caption>
+      <thead role="rowgroup">
+        <tr role="row"><th role="columnheader" scope="col">Part</th><th role="columnheader" scope="col">You keep</th><th role="columnheader" scope="col">You replace</th></tr>
+      </thead>
+      <tbody role="rowgroup">
+        {rows.map(({ part, keep, calls, replace, only, source, href }) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{part}</th>
+            <td role="cell" class="keep" data-label="You keep">{keep}{calls && <>{" "}<code>{calls[0]}</code> is <code>{calls[1]}</code>.</>}</td>
+            <td role="cell" data-label="You replace">{replace}{only && <>{" "}<code>{only}</code>.</>} <a href={href}>{source}</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="source">The system has the Apache License 2.0. The application templates have the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). The licenses give no right to the name or the logo of Xila. No team has recorded such an exit yet.</p>
+  </div>
+</section>
+
+<style>
+  table { display: table; width: 100%; margin: clamp(24px, 3vw, 40px) 0 0; border-collapse: collapse; table-layout: fixed; text-align: left; }
+  tr { border-top: 1px solid var(--border); }
+  thead tr { border: 0; }
+  thead th { padding: 0 24px 12px 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  th:first-child { width: 22%; }
+  tbody :is(th, td) { padding: 16px 32px 16px 0; vertical-align: baseline; font-size: 1rem; line-height: 1.5; }
+  tbody th { color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; }
+  tbody td { color: var(--muted-foreground); }
+  .keep { color: var(--foreground); }
+  code { font: 400 .875em/1.5 var(--sl-font-mono); }
+  .source { max-width: 100ch; padding-top: 14px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
+  @media (max-width: 767px) {
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; clip-path: inset(50%); }
+    tbody tr { padding-block: 16px; }
+    tbody :is(th, td), th:first-child { width: auto; padding: 0; }
+    tbody td { margin-top: 10px; font-size: .9375rem; }
+    tbody td::before { content: attr(data-label); display: block; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  }
+</style>

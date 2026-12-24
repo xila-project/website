@@ -2,7 +2,7 @@
 /* The last section of Why Xila: the evaluation, its first action and the status. */
 import ReleaseStatus from "../ReleaseStatus.astro";
 import Arrow from "../home/Arrow.astro";
-import { CONTACT } from "../../data/contact";
+import { CONTACT, EVALUATION_MAIL } from "../../data/contact";
 
 const steps = ["List the drivers for your buses and your panel.", "Run one of your screens in the browser.", "Flash a WT32-SC01 Plus.", "Let it run on your Wi-Fi for some days.", "Cut the power during an offline package update."];
 ---
@@ -13,7 +13,7 @@ const steps = ["List the drivers for your buses and your panel.", "Run one of yo
     <ol role="list">{steps.map((step, index) => <li><b aria-hidden="true">{index + 1}</b>{step}</li>)}</ol>
     <p class="actions">
       <a class="xila-button" href="/explanation/integration-work/#your-tests">Read the evaluation steps <Arrow /></a>
-      <a class="landing-line" href={`mailto:${CONTACT}`}>Write to {CONTACT} <Arrow /></a>
+      <a class="landing-line" href={EVALUATION_MAIL}>Write to {CONTACT} <Arrow /></a>
     </p>
     <div class="open">
       <ReleaseStatus />

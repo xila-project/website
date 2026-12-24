@@ -64,3 +64,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0059   | Order the site for a company that builds devices                            | Proposed                                                  | 2026-12-24 |
 | 0060   | Use one style for the actions and the first screens of the site             | Proposed                                                  | 2026-12-24 |
 | 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed                                                  | 2026-12-24 |
+| 0062   | State the cost of an exit on Why Xila                                       | Proposed                                                  | 2026-12-24 |
