@@ -3,6 +3,7 @@
  * The comparison of record 0044, with the checks, the device action and the
  * source of each method. The home page links to it (decision record 0066).
  */
+import { INSTALLATION_RESULT } from "../../data/hardware";
 import { UPDATE_METHODS } from "../../data/update-methods";
 ---
 
@@ -29,7 +30,7 @@ import { UPDATE_METHODS } from "../../data/update-methods";
       <p><strong>A signature is not the difference:</strong> ESP-IDF and FreeRTOS can verify one too. One file is not the difference: Zephyr and NuttX also load one, in the Executable and Linkable Format (ELF). Xila adds the signed package, the installer that keeps user data, and the registry.</p>
       <div>
         <p>Each row is one documented method, and a system can have others. <a href="https://tockos.org/">Tock</a> isolates applications. <a href="https://toit.io/">Toit</a> runs them in containers and updates them separately.</p>
-        <p>The Xila method has no recorded test on a board yet. An administrator can <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">allow an unsigned archive</a>.</p>
+        <p>{INSTALLATION_RESULT} No upgrade on a board is recorded yet. An administrator can <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">allow an unsigned archive</a>.</p>
       </div>
     </div>
   </div>
