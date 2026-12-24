@@ -148,7 +148,7 @@ const guides = [
           <strong>Open an application.</strong> Select Calculator or Serpent. To go back, swipe up from the bottom edge.
         </li>
         <li>
-          <strong>Install a package.</strong> Open Terminal, run this command and enter your password.
+          <strong>Install a package.</strong> Run this in Terminal. It asks for your password.
           <span class="command"><code>{INSTALL[0]} <span>{INSTALL[1]}</span></code> <button type="button" data-copy={INSTALL.join(" ")}>Copy</button></span>
         </li>
         <li>
@@ -160,7 +160,7 @@ const guides = [
           PRODUCT_START
             ? "Dashboard on the desktop shows a simulated machine."
             : "Dashboard installs in the same way. It opens empty until you enter a Grafana server."
-        }</span> A reload deletes the account and the packages, unless you use a saved disk.
+        }</span> A reload deletes the account and the packages<span class="more">, unless you use a saved disk</span>.
       </p>
     </div>
     <div id="crash-test" role="tabpanel" aria-labelledby="crash-test-tab" data-guide-panel data-markdown hidden>
@@ -189,8 +189,8 @@ const guides = [
           <h2>Start as a product</h2>
           <p>Dashboard opens at boot as the only screen, without a login. The packaging line and its values are simulated.</p>
           <p class="starts">
+            <button class="xila-button" type="button" data-desktop-start hidden>Back to the desktop</button>
             <button class="xila-button" type="button" data-product-start>Start Dashboard</button>
-            <button class="xila-button secondary" type="button" data-desktop-start hidden>Back to the desktop</button>
           </p>
           <p class="guide-note">This starts Xila again and deletes the temporary account.</p>
         </div>
@@ -272,6 +272,12 @@ const guides = [
     section.toggleAttribute("data-product", query !== "");
     for (const button of section.querySelectorAll<HTMLElement>("[data-desktop-start]"))
       button.hidden = query === "";
+    // While Dashboard runs, the first action is the way back.
+    const start = section.querySelector<HTMLElement>("[data-product-start]");
+    if (start) {
+      start.textContent = query === "" ? "Start Dashboard" : "Restart Dashboard";
+      start.classList.toggle("secondary", query !== "");
+    }
     fullScreen.href = address;
     // A new `src` adds a history entry. Back would then change the frame only,
     // and not the menu or the address of this page. Replace the address of a
@@ -398,10 +404,13 @@ const guides = [
       next.focus();
     });
   });
-  guideButton.addEventListener("click", () => {
+  guideButton.addEventListener("click", ({ detail }) => {
     openGuide(!section.hasAttribute("data-guide-open"));
+    // A tap or a click has a detail of 1 or more: it needs no focus ring.
     if (section.hasAttribute("data-guide-open"))
-      tabs.find(({ tabIndex }) => tabIndex === 0)!.focus();
+      tabs
+        .find(({ tabIndex }) => tabIndex === 0)!
+        .focus({ focusVisible: detail === 0 } as FocusOptions);
   });
   guide
     .querySelector("[data-guide-close]")!
@@ -604,6 +613,11 @@ const guides = [
     display: none;
   }
 
+  /* The tab already gives the name of these steps. */
+  .guide h2:has(+ ol) {
+    display: none;
+  }
+
   .guide h2 {
     margin: 0;
     padding: 0;
@@ -710,8 +724,6 @@ const guides = [
     .guide {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 0 0.75rem;
       padding: 0 1rem;
       border-bottom: 1px solid var(--border);
     }
@@ -722,7 +734,7 @@ const guides = [
       padding-inline: 0.125rem;
     }
 
-    .guide-tabs .close {
+    .demonstration .guide-tabs .close {
       display: grid;
       place-items: center;
       width: 44px;
@@ -731,7 +743,6 @@ const guides = [
       border: 0;
     }
 
-    .guide h2:has(+ ol),
     .guide-note .more,
     .next span {
       display: none;
@@ -742,12 +753,21 @@ const guides = [
     }
 
     .guide-note {
-      padding-block: 0.375rem 0.625rem;
+      padding-block: 0.25rem 0.5rem;
       font-size: 0.8125rem;
     }
 
     #product .starts {
-      padding-top: 0.625rem;
+      padding-block: 0.5rem 0.25rem;
+    }
+
+    #product h2 {
+      display: none;
+    }
+
+    .starts button {
+      padding-inline: 0.75rem;
+      font-size: var(--sl-text-sm);
     }
 
     /* The note takes the place of the steps. */
@@ -764,7 +784,13 @@ const guides = [
     }
 
     [role="tabpanel"] {
-      padding-top: 0.625rem;
+      grid-area: 2 / 1 / 3 / -1;
+      padding-top: 0;
+    }
+
+    /* This part has no line with buttons above its text. */
+    #product {
+      padding-top: 0.5rem;
     }
 
     .guide ol {
@@ -784,29 +810,41 @@ const guides = [
       content: none;
     }
 
+    /* The buttons of the steps are on this line. */
     .guide li strong {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding-right: 5.5rem;
     }
 
     .guide li strong::before {
-      content: counter(step) "/4 ";
+      content: counter(step) "/4";
       color: var(--xila-signal-text);
       font-family: var(--sl-font-mono);
       font-weight: 400;
     }
 
     .moves {
+      grid-area: 2 / 2;
+      align-self: start;
       display: flex;
       gap: 0.25rem;
-      padding-top: 0.625rem;
+      margin-right: -0.5rem;
+    }
+
+    .command {
+      margin-top: 0.25rem;
     }
 
     .demonstration .moves button {
       display: grid;
       place-items: center;
-      width: 2.25rem;
+      width: 2.75rem;
       min-height: 2.75rem;
       padding: 0;
+      border-color: transparent;
     }
 
     .moves [hidden] {
@@ -879,7 +917,7 @@ const guides = [
       flex: 1;
       min-height: 0;
       margin-inline: -1.5rem;
-      padding: 1.25rem 1.5rem;
+      padding: 0.5rem 1.5rem 1rem;
       overflow-y: auto;
     }
 
@@ -905,14 +943,18 @@ const guides = [
       margin-left: -2rem;
     }
 
-    .guide ol {
-      margin-top: 1rem;
+    .guide li:first-child {
+      border-top: 0;
     }
 
     .guide-note {
       padding-top: 0.875rem;
       border-top: 1px solid var(--border);
       font-size: 0.875rem;
+    }
+
+    #product {
+      padding-top: 1.25rem;
     }
 
     #product > p {

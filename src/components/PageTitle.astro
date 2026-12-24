@@ -17,16 +17,9 @@ const issueUrl =
     title: `Documentation: ${entry.data.title}`,
     body: `Page: ${pageUrl}\n\n`,
   });
-// A reader who arrives from a search can start on any documentation page. A
-// phone has no links in its header, so it shows this line beside the page
-// actions, where it adds no height. The footer says it on each screen width.
-const lead =
-  entry.data.template === "splash"
-    ? ""
-    : `<a class="about-xila" href="/why-xila/" data-pagefind-ignore>Xila: an operating system for microcontrollers</a>`;
 ---
 
-<PagefindIgnoreMarkdownActions lead={lead}>
+<PagefindIgnoreMarkdownActions>
   <ThemePageTitle />
 </PagefindIgnoreMarkdownActions>
 {(lastUpdated || editUrl) && (
@@ -88,17 +81,5 @@ const lead =
   }
   a:hover {
     color: var(--foreground);
-  }
-  :global(.about-xila) {
-    display: none;
-  }
-  @media (max-width: 640px) {
-    :global(.about-xila) {
-      display: block;
-      font-size: var(--sl-text-xs);
-      line-height: 1rem;
-      text-wrap: balance;
-      color: var(--muted-foreground);
-    }
   }
 </style>

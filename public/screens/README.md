@@ -13,36 +13,34 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 - Browser: headless Chromium, viewport 480 x 320 pixels, device scale factor 1. 480 x 320 pixels is the display size of the WT32-SC01 boards. Chromium starts with `--autoplay-policy=no-user-gesture-required`, so that Synth can start the browser audio.
 - Format: lossless WebP made from the PNG captures with Pillow (`lossless=True, method=6, exact=True`). The pixels are identical to the PNG captures.
 
-| File                          | Content                                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| `desk.webp`                   | First page of the desk, twelve application shortcuts                               |
-| `login.webp`                  | Login card when no account exists yet                                              |
-| `calculator.webp`             | Calculator showing 262144                                                          |
-| `story-writer.webp`           | Story Writer after a story from the prompt "Once upon a time"                      |
-| `terminal.webp`               | Terminal listing the entries of the root directory                                 |
-| `clock.webp`                  | Clock with the time and the date in UTC                                            |
-| `serpent.webp`                | Serpent, a game in progress at score 9                                             |
-| `digits.webp`                 | Digits after a handwritten 3                                                       |
-| `file-manager.webp`           | File manager in the root directory                                                 |
-| `home-assistant.webp`         | Home Assistant with sample data                                                    |
-| `dashboard.webp`              | Dashboard with the simulated packaging line, for the catalog                       |
-| `dashboard-greenhouse.webp`   | Dashboard with sample data of a greenhouse, for Why Xila                           |
-| `dashboard-line-720x496.webp` | Dashboard with the simulated packaging line, for the first screen of the home page |
-| `dashboard-line-600x496.webp` | The same dashboard at 600 x 496 pixels                                             |
-| `dashboard-line-480x496.webp` | The same dashboard at 480 x 496 pixels                                             |
-| `pixel-painter.webp`          | Pixel Painter with a colour drawing of mountains and a sun, made with the brush    |
-| `tile-merge.webp`             | Tile Merge, a game in progress at score 20                                         |
-| `text-editor.webp`            | Text Editor with four typed lines in an unsaved document                           |
-| `synth.webp`                  | Synth with the keyboard after the browser audio was enabled                        |
-| `weather.webp`                | Weather with sample data for Paris                                                 |
-| `hardware-lab.webp`           | Hardware Lab with the virtual line `pin0` set as a low output                      |
+| File                          | Content                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `desk.webp`                   | First page of the desk, twelve application shortcuts                            |
+| `login.webp`                  | Login card when no account exists yet                                           |
+| `calculator.webp`             | Calculator showing 262144                                                       |
+| `story-writer.webp`           | Story Writer after a story from the prompt "Once upon a time"                   |
+| `terminal.webp`               | Terminal listing the entries of the root directory                              |
+| `clock.webp`                  | Clock with the time and the date in UTC                                         |
+| `serpent.webp`                | Serpent, a game in progress at score 9                                          |
+| `digits.webp`                 | Digits after a handwritten 3                                                    |
+| `file-manager.webp`           | File manager in the root directory                                              |
+| `home-assistant.webp`         | Home Assistant with sample data                                                 |
+| `dashboard-greenhouse.webp`   | Dashboard with sample data of a greenhouse, for Why Xila                        |
+| `dashboard-line-720x496.webp` | Dashboard with the simulated packaging line, for the home page and the catalog  |
+| `dashboard-line-600x496.webp` | The same dashboard at 600 x 496 pixels                                          |
+| `dashboard-line-480x496.webp` | The same dashboard at 480 x 496 pixels                                          |
+| `pixel-painter.webp`          | Pixel Painter with a colour drawing of mountains and a sun, made with the brush |
+| `tile-merge.webp`             | Tile Merge, a game in progress at score 20                                      |
+| `text-editor.webp`            | Text Editor with four typed lines in an unsaved document                        |
+| `synth.webp`                  | Synth with the keyboard after the browser audio was enabled                     |
+| `weather.webp`                | Weather with sample data for Paris                                              |
+| `hardware-lab.webp`           | Hardware Lab with the virtual line `pin0` set as a low output                   |
 
-- `dashboard.webp` and the captures `dashboard-line-*.webp` have another source:
+- The captures `dashboard-line-*.webp` have another source:
   - Build: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms f8f44aa](https://github.com/xila-project/platforms/commit/f8f44aad). The page of this version answers the requests of Dashboard with simulated data.
   - Application: Dashboard 0.4.2, which this version contains.
   - Time: 12:17 UTC on 24 December 2026.
   - `dashboard-line-*.webp`: the start with `?start=dashboard`, in a viewport of the size in the file name. The two rows of the board end at 496 pixels, so the page has no scroll.
-  - `dashboard.webp`: Dashboard, opened from the desktop, in a viewport of 480 x 320 pixels. The first row is complete, and the second row starts below it.
   - The captures hide the button of the page for its help panel, because it is not a part of Xila.
 - `hardware-lab.webp` has another source. The capture shows version 0.1.1, installed from the registry with `package install` in the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 23 December 2026 at 22:39 UTC. The page draws a button for its help panel over the screen. The capture hides this button, because it is not a part of Xila.
 - The values on these screens (time, token rate, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
@@ -50,7 +48,7 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 - `clock.webp`: the status bar updates every 30 seconds. The capture was taken in the second half of a minute, so that the status bar and the application show the same minute.
 - `weather.webp`: the page is scrolled by 6 pixels. The first card and the humidity bar are then complete. The visible area is too low for the bottom border of the second row.
 - `digits.webp`: the displayed score applies to that drawing only.
-- `dashboard.webp`, `home-assistant.webp` and `weather.webp`: the local build has no network access to a Grafana, Home Assistant or Open-Meteo server. A test build of each guest replaced the configuration and the first responses with fixed sample values:
+- `dashboard-greenhouse.webp`, `home-assistant.webp` and `weather.webp`: the local build has no network access to a Grafana, Home Assistant or Open-Meteo server. A test build of each guest replaced the configuration and the first responses with fixed sample values:
   - Dashboard: a "Greenhouse" dashboard with three tank levels and three temperature series.
   - Home Assistant: a light, a temperature sensor, a pump and a media player.
   - Weather: a fixed geocoding response for Paris and a fixed forecast.

@@ -6,8 +6,8 @@
  * The theme's hero reads the current route, so it is given a copy of the
  * route entry without actions; the shared content entry is not modified.
  *
- * The home page and Why Xila have no hero here: their .mdx files import their
- * sections, so that no other page loads their styles.
+ * The landing pages have no hero here: their .mdx files import their sections,
+ * so that no other page loads their styles. Their first section has the title.
  */
 import { LinkButton } from "starlight-theme-black/components";
 import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
@@ -16,7 +16,8 @@ const route = Astro.locals.starlightRoute;
 const hero = route.entry.data.hero;
 const actions = hero?.actions ?? [];
 const isLandingPage =
-  Astro.url.pathname === "/" || route.entry.id === "why-xila";
+  Astro.url.pathname === "/" ||
+  ["why-xila", "hardware", "packages"].includes(route.entry.id);
 
 if (hero && actions.length > 0) {
   route.entry = {

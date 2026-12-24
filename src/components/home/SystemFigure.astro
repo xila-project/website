@@ -1,7 +1,7 @@
 ---
 /*
- * The map of the system on the home page (decision records 0056 and 0061). Without the
- * script, and with reduced motion, every block is lit and the sequences are lists.
+ * The map of the system on the home page (decision records 0056, 0061 and 0067).
+ * Without the script, every block is lit and the sequences are lists.
  */
 import model from "../../data/architecture.json";
 import { ACTS } from "../../scripts/system-acts";
@@ -104,7 +104,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   <slot />
   <div class="acts" role="group" aria-label="Sequence">
     {ACTS.map((act) => <button type="button" data-act>{act.label}</button>)}
-    <button type="button" class="pause" aria-label="Pause" data-pause><svg viewBox="-8 -8 16 16" aria-hidden="true"><path class="stop" d="M-3-5V5M3-5V5" /><path class="play" d="M-3-5L5 0L-3 5Z" /></svg></button>
+    <button type="button" class="pause" aria-label="Pause" data-pause><span>Next</span><svg viewBox="-8 -8 16 16" aria-hidden="true"><path class="stop" d="M-3-5V5M3-5V5" /><path class="play" d="M-3-5L5 0L-3 5Z" /><path class="next" d="M-2-5L3 0L-2 5" /></svg></button>
   </div>
   </div>
   {drawings.map((drawing) => (
@@ -260,8 +260,9 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .acts button::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--xila-signal); transform: scaleX(var(--progress, 0)); transform-origin: left; transition: transform .5s ease-out; }
   .acts :is(button:hover, [aria-pressed="true"]) { color: var(--foreground); }
   .pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-  .pause .play, .pause[aria-label="Play"] .stop { display: none; }
-  .pause[aria-label="Play"] .play { display: revert; }
+  .pause { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .pause :is(path, span) { display: none; }
+  .pause[aria-label="Pause"] .stop, .pause[aria-label="Play"] .play, .pause[aria-label="Next step"] :is(.next, span) { display: revert; }
   .acts button:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: -2px; }
   [data-player] .caption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; max-width: none; color: var(--foreground); font-size: 1rem; line-height: 1.4; }
   .caption span { max-width: 84ch; }
@@ -285,15 +286,21 @@ function names({ wide }: (typeof LAYERS)[number]) {
   [data-player] :is(.switch, .knob, .lamp, .light, .version text) { transition: all .4s cubic-bezier(.2, .8, .2, 1); }
   [data-press] .finger { animation: press .9s ease-out; }
   @keyframes press { 0% { opacity: 0; transform: scale(1.7); } 45% { opacity: 1; transform: scale(.75); } 100% { opacity: 0; transform: scale(1.25); } }
-  figure:is([data-shown], :not([data-player])) .switch { fill: var(--xila-signal); }
-  figure:is([data-shown], :not([data-player])) .knob { transform: translateX(22px); }
-  figure:is([data-high], :not([data-player])) .lamp { stroke: #ffcfba; }
-  figure:is([data-high], :not([data-player])) .lamp path { fill: var(--accent); }
-  figure:is([data-high], :not([data-player])) .light { opacity: .6; }
+  [data-shown] .switch { fill: var(--xila-signal); }
+  [data-shown] .knob { transform: translateX(22px); }
+  [data-high] .lamp { stroke: #ffcfba; }
+  [data-high] .lamp path { fill: var(--accent); }
+  [data-high] .light { opacity: .6; }
   [data-updated] .version .old { opacity: 0; }
   [data-updated] .version .new { opacity: 1; }
   [data-updated] .version rect { fill: var(--accent); }
 
+  /* The step has the width beside the legend. The note about the drivers is below both. */
+  @media (min-width: 1200px) {
+    [data-player] figcaption { flex-wrap: wrap; align-content: center; gap: 2px 40px; }
+    [data-player] .caption { flex: 1 1 0; }
+    [data-player] .all { flex-basis: 100%; margin: 0; }
+  }
   @media (max-width: 1199px) {
     .wide { display: none; }
     .phone { display: block; max-width: clamp(430px, 45vw, 480px); margin-inline: auto; }
@@ -306,9 +313,9 @@ function names({ wide }: (typeof LAYERS)[number]) {
   /* The map is taller than a phone. The step is above it and moves with the page. */
   @media (max-width: 699px) {
     [data-player] .head { display: block; }
-    [data-player] .acts { justify-content: space-between; }
-    [data-player] .acts button { padding-inline: clamp(3px, 1.2vw, 8px); font-size: clamp(.71875rem, 3.2vw, .875rem); }
-    [data-player] .acts .pause { min-width: 44px; }
+    [data-player] .acts { display: grid; grid-template-columns: repeat(4, auto); }
+    [data-player] .acts button { padding-inline: 8px; }
+    [data-player] .acts .pause { grid-column: span 2; }
     [data-player] figcaption { display: contents; }
     [data-player] .caption { order: 1; align-content: center; min-height: 5.4em; margin: 16px 0; padding: 10px 14px; border-left: 2px solid var(--xila-signal); background: var(--muted); font-size: .9375rem; }
     [data-player] .phone { width: 100%; }
@@ -322,15 +329,13 @@ function names({ wide }: (typeof LAYERS)[number]) {
     .head > :global(h2) { padding-bottom: 20px; }
     [data-player] .acts { flex-direction: column; align-items: stretch; }
     [data-player] .acts button { padding-inline: 0; border-bottom: 1px solid var(--border); font-size: 1rem; text-align: left; }
-    [data-player] .acts .pause { border: 0; }
-    [data-player] .acts .pause svg { margin-left: -4px; }
+    [data-player] .acts .pause { justify-content: start; border: 0; }
+    [data-player] .acts .pause:not([aria-label="Next step"]) svg { margin-left: -4px; }
     [data-player] figcaption { display: contents; }
     [data-player] .caption { min-height: 5.6em; align-content: start; }
     [data-player] .phone { grid-area: 1 / 2 / -1; align-self: start; width: 100%; max-width: none; }
     [data-player] .legend { flex-direction: column; }
   }
-  /* The names need the width of the page margins on a phone. */
-  @media (max-width: 359px) { [data-player] .acts button { padding-inline: 2px; } [data-player] .acts .pause { padding: 0; } }
   @media (max-width: 480px) {
     [data-player] .acts { margin-inline: -8px; }
     :is(figure, [data-player]) .phone { width: calc(100% + 24px); max-width: none; margin-inline: -12px; }

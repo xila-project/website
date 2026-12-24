@@ -475,7 +475,7 @@ export function parseInline(text, depth = 0) {
   return nodes;
 }
 
-/** Place README headings below the panel heading at level three. */
+/** Place README headings below the panel heading at level two. */
 export function renderMarkdown(blocks, readmeUrl, document) {
   const fragment = document.createDocumentFragment();
   const element = (name, text) => {
@@ -536,7 +536,7 @@ export function renderMarkdown(blocks, readmeUrl, document) {
   const blocksInto = (parent, list) => {
     for (const block of list) {
       if (block.type === "heading") {
-        const level = Math.min(6, block.level + 3);
+        const level = Math.min(6, block.level + 2);
         const heading = element(`h${level}`);
         inline(heading, block.children);
         parent.append(heading);

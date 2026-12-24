@@ -41,8 +41,6 @@ import {
   receivesPackages,
 } from "../data/hardware";
 
-// The page title is the heading of the page for assistive technology. The
-// headline repeats it in display size.
 const headline = Astro.locals.starlightRoute.entry.data.title;
 const release = readStagedRelease();
 const tree = targetTree(release?.boards ?? []);
@@ -65,7 +63,6 @@ const boards = listBoards()
     record: TESTED_BOARDS.find((tested) => tested.name === board.name),
   }));
 
-const TEST_RECORD = "/reference/supported-hardware/#hardware-test-record";
 const longDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -118,9 +115,9 @@ const sourceOf = (path: string) =>
 ---
 
 <div class="not-content">
-  <section class="landing-hero landing-section landing-ink not-content" aria-label="The panel to start with">
+  <section class="landing-hero landing-section landing-ink not-content" aria-labelledby="_top">
     <div class="landing-wrap first">
-      <p class="landing-headline" aria-hidden="true">{headline.split(/(?<=\.) /).map((line) => <span>{line} </span>)}</p>
+      <h1 id="_top" class="landing-headline" data-page-title>{headline.split(/(?<=\.) /).map((line) => <span>{line} </span>)}</h1>
       <div class="words">
         <p class="landing-introduction">Evaluate Xila on the WT32-SC01 Plus: an ESP32-S3, a 3.5-inch touch screen and Wi-Fi. Then port your own board: the firmware drives one panel controller and one touch controller today.</p>
         <p class="landing-actions landing-hero-actions">
@@ -134,7 +131,7 @@ const sourceOf = (path: string) =>
         <div><dt>Board support code</dt><dd><a href="#add-your-board">{crateLines} to {BOARD_CRATE.linesOfPlus} lines of Rust</a></dd></div>
       </dl>
       <figure class="landing-figure">
-        <div class="stage" aria-hidden="true"><BoardIllustration board="wt32-sc01-plus" /></div>
+        <div class="stage" aria-hidden="true"><BoardIllustration board="wt32-sc01-plus" place="hero" /></div>
         <div class="console">
           <p>USB console, {SERIAL_EXCERPT.board.name}</p>
           <pre tabindex="0" role="group" aria-label="Boot log">{SERIAL_EXCERPT.lines.map(({ text }) => <span>{`${text}\n`}</span>)}</pre>
@@ -178,7 +175,7 @@ const sourceOf = (path: string) =>
   <section class="landing-section not-content" id="boards" aria-labelledby="hardware-boards-title">
     <div class="landing-wrap">
       <h2 id="hardware-boards-title">{boards.length} boards, {tested.length} tested</h2>
-      <p class="lead">Open a card for its build and its features. A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>, a ring has no result. The drawings show captures of the browser version.</p>
+      <p class="lead">Open a card for its build and its features. The drawings show captures of the browser version.</p>
       <ul class="hardware-cards" role="list">
         {tested.map((board) => (
           <li class="hardware-card" id={`board-${board.identifier}`} aria-labelledby={`hardware-name-${board.identifier}`}>
@@ -210,7 +207,7 @@ const sourceOf = (path: string) =>
 
   <Parts />
 
-  <section class="landing-section landing-ink not-content" id="add-your-board" aria-labelledby="hardware-port-title">
+  <section class="landing-section not-content" id="add-your-board" aria-labelledby="hardware-port-title">
     <div class="landing-wrap">
       <h2 id="hardware-port-title">Your board is one crate</h2>
       <p class="lead">A crate sets up the pins and the drivers, then starts the Espressif firmware that both WT32 panels share. It is Rust, on <code>esp-hal</code>. An ESP-IDF component does not work there without a port. <span class="landing-pitch">The first hour is a copy of a folder. The hours after it belong to the schematic.</span></p>
@@ -256,7 +253,7 @@ const sourceOf = (path: string) =>
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 28px; }
   figure { min-width: 0; margin: 0; }
   .stage { display: grid; place-items: center; }
-  .stage :global(svg) { max-width: 420px; }
+  .stage :global(svg) { max-width: 504px; }
   .console { margin-top: 20px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: #0a0a0c; }
   :global(:root[data-datasheet="on"]) .console { background: var(--muted); }
   .console p { max-width: none; padding: 8px 14px; border-bottom: 1px solid var(--border); color: var(--foreground); font: 400 .75rem/1.5 var(--sl-font-mono); }
@@ -279,7 +276,7 @@ const sourceOf = (path: string) =>
   .hardware-cards .hardware-card > :global(:is(dl, p.next, details)) { grid-column: 1 / -1; }
   .hardware-card:target { outline: 2px solid var(--xila-signal); outline-offset: 10px; border-radius: var(--xila-radius-small); }
   .plate { grid-row: span 2; display: grid; place-items: center; padding: 10px; border-radius: var(--xila-radius-large); background: var(--muted); }
-  .plate :global(svg) { max-width: 260px; }
+  .plate :global(svg) { max-width: 312px; }
   h3 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
   .hardware-status { color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
   .hardware-cards h3 { align-self: end; }
@@ -304,7 +301,7 @@ const sourceOf = (path: string) =>
   .crate b { grid-row: span 2; align-self: center; font: 400 1.25rem/1 var(--sl-font-mono); }
   .crate li span { color: var(--muted-foreground); font-size: .8125rem; }
   .crate p { margin-top: 20px; font-size: .9375rem; line-height: 1.5; }
-  :is(dd, .before) code { padding: 0; background: none; font-size: inherit; }
+  :is(dd, .before, .lead) code { padding: 0; background: none; font-size: inherit; }
   strong { color: var(--foreground); font-weight: 600; }
   table { display: table; width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; line-height: 1.5; }
   th, td { padding: 14px 16px 14px 0; border: 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
@@ -313,6 +310,8 @@ const sourceOf = (path: string) =>
   td:last-child { color: var(--muted-foreground); }
   .limit { max-width: none; margin-top: 40px; padding-right: max(0px, 100% - 90ch); padding-top: 20px; border-top: 1px solid var(--border); }
 
+  /* The name of the connector is too small to read in a small drawing. */
+  @media (max-width: 63.99rem) { .hardware-cards .plate { justify-items: start; overflow: hidden; } .hardware-cards .plate :global(svg) { width: 120%; } .hardware-cards .plate :global(.connector text) { display: none; } }
   @media (max-width: 30rem) { table { font-size: .8125rem; } th, td { padding-right: 8px; } thead th { font-size: .75rem; } }
   @media (min-width: 40rem) {
     .rows div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; }
@@ -320,14 +319,15 @@ const sourceOf = (path: string) =>
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 64rem) and (max-width: 80rem), (min-width: 64rem) and (max-height: 840px) {
-    .stage :global(svg) { max-width: 260px; }
+    .stage :global(svg) { max-width: 312px; }
   }
   @media (min-width: 64rem) {
     .port { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
-    .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .hardware-cards .hardware-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .hardware-cards .plate { grid-row: auto; padding: 20px; }
+    /* The cards share the rows, so equal parts start at the same height. */
+    .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
+    .hardware-cards .hardware-card { grid-row: span 6; grid-template: subgrid / minmax(0, 1fr); align-items: start; }
+    .hardware-cards .plate { grid-row: auto; padding: 16px 6px 16px 16px; }
     .hardware-cards .hardware-status { margin-top: -12px; }
     .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }

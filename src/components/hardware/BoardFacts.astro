@@ -54,6 +54,7 @@ const Disclosure = record ? "details" : Fragment;
     <div><dt>Build task</dt><dd><code>mise run build:<wbr /><span class="identifier">{identifier}</span></code></dd></div>
   )}
 </dl>
+{record && <p class="key">A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>. A ring has no result.{profile.comingSoon.length > 0 && " A dashed ring is not in the default build."}</p>}
 <ul class="features" role="list" aria-label="Default build">
   {boardFeatureNames(identifier).map((feature) =>
     record && !record.recordedFeatures[feature] ? (
@@ -100,7 +101,8 @@ const Disclosure = record ? "details" : Fragment;
   summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   details .hardware-evidence { margin-top: 4px; }
-  details .features { margin-block: 16px 8px; }
+  details .features { margin-block: 8px; }
+  .key { margin-top: 16px; font-size: .8125rem; line-height: 1.5; }
   .next { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 0 20px; }
   .next span { color: var(--muted-foreground); font-size: .875rem; }
 </style>

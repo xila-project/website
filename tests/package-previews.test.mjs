@@ -12,7 +12,8 @@ import {
 test("each mapped browser capture exists and belongs to its package", () => {
   for (const [name, { screen }] of Object.entries(previews)) {
     if (!screen) continue;
-    assert.equal(name, `dev.xila.${screen}`);
+    // A capture of another size has its size, and a word about its content, in its name.
+    assert.equal(name, `dev.xila.${screen.replace(/-line-\d+x\d+$/, "")}`);
     assert.ok(
       existsSync(new URL(`../public/screens/${screen}.webp`, import.meta.url)),
       name,

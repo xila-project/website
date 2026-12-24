@@ -12,7 +12,8 @@ const cardFacts = await registryCardFacts();
 const buildDate = new Date().toISOString().slice(0, 10);
 ---
 
-<div class="not-content">
+{/* The first screen is hidden while a package is open, so the address of the top is here. */}
+<div class="not-content" id="_top">
 <PackagesHero />
 {/* The first screen of an open package. The script below fills it. */}
 <div class="landing-section landing-ink detail-band">
@@ -500,8 +501,9 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
       image.alt = `${packageTitle(pkg.name)} in the browser demonstration${
         preview.sampleData ? ", with sample data" : ""
       }`;
-      image.width = 480;
-      image.height = 320;
+      const [, width, height] = screen.match(/-(\d+)x(\d+)$/) ?? ["", "480", "320"];
+      image.width = Number(width);
+      image.height = Number(height);
       image.loading = "lazy";
       image.addEventListener("error", fallback, { once: true });
       image.src = `/screens/${screen}.webp`;
@@ -785,7 +787,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
       const focused = detailHasFocus();
       clearDetail();
       appendBackButton();
-      band.append(createElement("h2", "detail-title", packageTitle(pkg.name)));
+      band.append(createElement("h1", "detail-title", packageTitle(pkg.name)));
       const { alert, button } = failureAlert(packageTitle(pkg.name), error, () => {
         renderDetail(pkg.name, selectedState.version);
         detailHeading()?.focus();
@@ -882,7 +884,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
 
     const createReadmePanel = (pkg: CatalogPackage) => {
       const section = createElement("section", "detail-panel detail-readme");
-      section.append(createElement("h3", undefined, "README"));
+      section.append(createElement("h2", undefined, "README"));
       // After Retry the focus stays on the status line while the README
       // loads, then goes to Retry or to the README.
       const status = createElement("div", "detail-note");
@@ -961,7 +963,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
       appendBackButton();
 
       if (packageEntries?.name !== packageName) {
-        band.append(createElement("h2", "detail-title", packageTitle(pkg.name)));
+        band.append(createElement("h1", "detail-title", packageTitle(pkg.name)));
         const loading = createElement(
           "p",
           "detail-note",
@@ -997,7 +999,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
 
       const header = createElement("div", "detail-header");
       const titleWrap = createElement("div", "detail-title-wrap");
-      const title = createElement("h2", "detail-title", packageTitle(pkg.name));
+      const title = createElement("h1", "detail-title", packageTitle(pkg.name));
       title.append(createElement("span", "package-identifier", pkg.name));
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
@@ -1066,7 +1068,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
       };
       const way = (heading: string, ...content: Node[]) => {
         const part = createElement("div", "install-way");
-        part.append(createElement("h4", undefined, heading), ...content);
+        part.append(createElement("h3", undefined, heading), ...content);
         return part;
       };
       const note = (...content: (Node | string)[]) => {
@@ -1157,7 +1159,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
         const ways = createElement("div", "install-ways");
         ways.append(...parts);
         section.append(
-          createElement("h3", undefined, "Try it in your browser"),
+          createElement("h2", undefined, "Try it in your browser"),
           ways,
         );
         return section;
@@ -1177,7 +1179,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
         };
         const section = createElement("section", "detail-panel");
         section.append(
-          createElement("h3", undefined, `Limits of version ${checked.version}`),
+          createElement("h2", undefined, `Limits of version ${checked.version}`),
           list("ul", checked.limits),
         );
         if (checked.setup) {
@@ -1186,7 +1188,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
           guide.href =
             "https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md";
           steps.lastElementChild?.append(" ", guide, ".");
-          section.append(createElement("h3", undefined, "Set up"), steps);
+          section.append(createElement("h2", undefined, "Set up"), steps);
         }
         detailView.append(section);
       }
@@ -1199,7 +1201,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
       // Install command box
       const installSection = createElement("section", "detail-panel");
       installSection.append(
-        createElement("h3", undefined, "Install in the Xila shell"),
+        createElement("h2", undefined, "Install in the Xila shell"),
       );
 
       // The registry route needs verified HTTPS. The Linux runtime of the
@@ -1256,7 +1258,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
 
       // Metadata grid
       const detailsSection = createElement("section", "detail-panel");
-      detailsSection.append(createElement("h3", undefined, "Package details"));
+      detailsSection.append(createElement("h2", undefined, "Package details"));
 
       const specGrid = createElement("dl", "detail-spec-grid");
       const addSpec = (label: string, content: Node | string) => {
@@ -1367,7 +1369,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
 
       // Versions section (latest first)
       const versionsSection = createElement("section", "detail-panel");
-      versionsSection.append(createElement("h3", undefined, "Versions"));
+      versionsSection.append(createElement("h2", undefined, "Versions"));
 
       const versionList = createElement("div", "version-list");
       for (const entry of versions) {
@@ -1622,6 +1624,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
   }
   .package-catalog :global(.application-preview) {
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     aspect-ratio: 3 / 2;
     width: 100%;
@@ -1643,7 +1646,9 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
   .package-catalog :global(.application-preview img) {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    /* A capture of another shape stays complete. */
+    object-fit: contain;
   }
   .package-catalog :global(.package-needs) {
     margin: 0;
@@ -2318,7 +2323,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
     gap: 0.75rem;
     min-width: 0;
   }
-  .package-catalog :global(.install-way h4) {
+  .package-catalog :global(.install-way h3) {
     margin: 0;
     color: var(--foreground);
     font: 600 var(--xila-text-small) / 1.5 var(--sl-font);
@@ -2407,7 +2412,8 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
     background-color: var(--background);
   }
 
-  .package-catalog :global(.detail-panel h3) {
+  .package-catalog :global(.detail-panel h2) {
+    letter-spacing: normal;
     margin: 0;
     font: 600 1rem / 1.5 var(--sl-font);
     color: var(--foreground);
@@ -2415,7 +2421,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
   }
 
   /* README of the latest version (decision record 0035). README headings
-       start at h4, under the h3 of the panel. */
+       start at h3, under the h2 of the panel. */
   .package-catalog :global(.readme-body) {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -2426,7 +2432,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
     margin-top: 0;
   }
 
-  .package-catalog :global(.readme-body :is(h4, h5, h6)) {
+  .package-catalog :global(.readme-body :is(h3, h4, h5, h6)) {
     margin: 1.5rem 0 0.5rem;
     color: var(--foreground);
   }

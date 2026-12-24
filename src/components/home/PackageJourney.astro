@@ -1,7 +1,8 @@
 ---
 /*
- * The drawing and the numbered steps of an installation. The section that uses
- * the figure puts both in its own grid, and a slot takes its link.
+ * The drawing and the numbered steps of an installation. The drawing is a dark
+ * card in both themes. The section that uses the figure puts both in its own
+ * grid, and a slot takes its link.
  */
 const stages = [
   "Find Dashboard in the signed registry.",
@@ -14,7 +15,7 @@ const sides = [0, 90, 180, 270];
 ---
 
 <figure data-journey data-stage="0">
-  <div class="drawing landing-pitch">
+  <div class="drawing landing-ink landing-pitch">
     <p class="package">Dashboard<br /><b>Signed package</b></p>
     <svg viewBox="0 0 600 456" aria-hidden="true">
       <defs>
@@ -149,13 +150,13 @@ const sides = [0, 90, 180, 270];
 <style>
   /* The drawing and the caption are items of the grid around the figure. */
   figure { display: contents; }
-  .drawing { position: relative; min-width: 0; font: 400 .875rem/1.5 var(--sl-font-mono); }
+  .drawing { position: relative; min-width: 0; padding: clamp(14px, 1.8vw, 24px); border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); color: var(--foreground); font: 400 .875rem/1.5 var(--sl-font-mono); }
   svg { display: block; width: 100%; }
   .drawing p { position: absolute; margin: 0; }
-  .package { top: 4%; left: 0; }
-  .firmware { right: 0; top: 84%; text-align: right; }
+  .package { top: 5%; left: clamp(14px, 1.8vw, 24px); }
+  .firmware { right: clamp(14px, 1.8vw, 24px); bottom: clamp(14px, 1.8vw, 24px); text-align: right; }
   .drawing b { color: var(--xila-signal-text); font-weight: 400; }
-  .control { position: absolute; bottom: 0; left: 0; min-height: 44px; padding-inline: 14px; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: none; color: var(--foreground); font: 500 .875rem/1.5 var(--sl-font); cursor: pointer; }
+  .control { position: absolute; bottom: clamp(14px, 1.8vw, 24px); left: clamp(14px, 1.8vw, 24px); min-height: 44px; padding-inline: 14px; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: none; color: var(--foreground); font: 500 .875rem/1.5 var(--sl-font); cursor: pointer; }
   .control[hidden] { display: none; }
   .control:hover { background: var(--muted); }
   .control:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
@@ -170,7 +171,8 @@ const sides = [0, 90, 180, 270];
   @media (min-width: 48rem) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   @media (max-width: 767px) {
     li { display: grid; grid-template-columns: 1.5rem 1fr; align-items: baseline; border-width: 1px; padding-block: 10px; }
-    .drawing { font-size: .8125rem; }
+    /* The label and the control are below the drawing. */
+    .drawing { padding-bottom: 64px; font-size: .8125rem; }
   }
   [data-stage="1"] .archive { transform: translateY(28px); }
   [data-stage="2"] .archive { transform: translateY(64px); }

@@ -21,6 +21,7 @@ function setup(figure: HTMLElement) {
   let position = 0;
   let shown = "";
   let booted = false;
+  let switched = false;
   let playing = true;
   let visible = false;
   let explained = "";
@@ -32,6 +33,7 @@ function setup(figure: HTMLElement) {
   function say(value: string) {
     if (text.textContent === value) return;
     text.textContent = value;
+    if (reduced.matches) return;
     text.getAnimations().forEach((animation) => animation.cancel());
     text.animate(
       [
@@ -46,7 +48,8 @@ function setup(figure: HTMLElement) {
     const { act, step, progress } = locate(ACTS, position);
     const { steps } = ACTS[act];
     const current = steps[step];
-    const travel = current.from ? Math.min(1, progress / TRAVEL) : 1;
+    const travel =
+      current.from && !reduced.matches ? Math.min(1, progress / TRAVEL) : 1;
     const arrived = travel === 1;
     if (act > 0) booted = true;
 
@@ -122,8 +125,10 @@ function setup(figure: HTMLElement) {
     }
 
     const sets = new Set(done.map((item) => item.sets));
-    // The pin and the switch keep their state until the board starts again.
-    if (act > 1) sets.add("high").add("shown");
+    // After their sequence, the pin and the switch keep their state until the
+    // board starts again.
+    if (act < 2) switched = sets.has("high");
+    else if (switched) sets.add("high").add("shown");
     for (const state of ["high", "shown", "updated", "denied"] as const)
       figure.toggleAttribute(`data-${state}`, sets.has(state));
     figure.toggleAttribute("data-press", act === 1 && step === 0);
@@ -166,26 +171,32 @@ function setup(figure: HTMLElement) {
     update();
   }
   function update() {
-    pause.setAttribute("aria-label", playing ? "Pause" : "Play");
+    pause.setAttribute(
+      "aria-label",
+      reduced.matches ? "Next step" : playing ? "Pause" : "Play",
+    );
     if (running() && !frame) {
       previous = performance.now();
       frame = requestAnimationFrame(tick);
     }
   }
   function start() {
-    const active = !reduced.matches && root.dataset.datasheet !== "on";
+    const active = root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
     // The lists are long, so the reader opens them. The player hides them from
     // sight only, so they stay open for it.
     lists.open = active;
     if (!active) return;
+    // With reduced motion, nothing plays: the map starts after the boot.
+    if (reduced.matches) position = boot.length - 1;
     shown = "";
     draw();
     update();
   }
 
   // The map plays by itself until the reader uses it. Then it plays only what
-  // the reader asks for (decision record 0061).
+  // the reader asks for (decision record 0061). With reduced motion, a sequence
+  // shows its first step and the button shows the next one (record 0067).
   choices.forEach((choice, index) =>
     choice.addEventListener("click", () => {
       forget();
@@ -198,6 +209,14 @@ function setup(figure: HTMLElement) {
   );
   pause.addEventListener("click", () => {
     forget();
+    if (reduced.matches) {
+      // The next step of the same sequence, then its first step again.
+      const { act, step } = locate(ACTS, position);
+      const { length } = ACTS[act].steps;
+      position = stepCount(ACTS.slice(0, act)) + ((step + 1) % length);
+      draw();
+      return;
+    }
     playing = !playing;
     end = Infinity;
     update();
