@@ -26,6 +26,7 @@ import {
   DEFAULT_LOCALE,
   DEMONSTRATION_LOCALES,
 } from "../data/demonstration-locales";
+import { CRASH_DOWNLOAD, CRASH_FILE } from "../data/crash-module";
 
 const initial = DEMONSTRATION_LOCALES.find(
   ({ code }) => code === DEFAULT_LOCALE,
@@ -73,10 +74,59 @@ const initial = DEMONSTRATION_LOCALES.find(
       data-message="Page Up/Down: fields. Tab: exit."
     >
     </p>
+    <button
+      class="crash-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="crash-test"
+      data-crash-button>Crash test</button
+    >
     <a class="full-screen" href={initial.href} data-full-screen>
-      Open in full screen
+      <span class="wide">Open in full screen</span><span class="narrow"
+        >Full screen</span
+      >
       <Icon name="external" size="1rem" />
     </a>
+  </div>
+  <div
+    id="crash-test"
+    class="crash-test"
+    role="region"
+    aria-labelledby="crash-test-heading"
+    data-crash-test
+    hidden
+  >
+    <div class="crash-steps" data-markdown>
+      <h2 id="crash-test-heading">Crash an application</h2>
+      <ol>
+        <li data-current>
+          <a href={CRASH_DOWNLOAD} download={CRASH_FILE}
+            >Download {CRASH_FILE}</a
+          >.
+        </li>
+        <li>Create an account in Xila, then skip the setup.</li>
+        <li>Open the Help panel with the &gt; button and choose the file.</li>
+        <li>
+          Select Run in developer mode. The desktop continues. <a
+            href="/why-xila/#crash"
+            target="_blank"
+            >Read why<span class="sr-only"> (new tab)</span></a
+          >.
+        </li>
+      </ol>
+    </div>
+    <p class="sr-only" role="status" data-crash-status></p>
+    <div class="crash-controls">
+      <button class="move" type="button" data-move="-1" aria-disabled="true" aria-label="Previous step"
+        ><Icon name="left-caret" size="1.25rem" /></button
+      >
+      <button class="move" type="button" data-move="1" aria-label="Next step"
+        ><Icon name="right-caret" size="1.25rem" /></button
+      >
+      <button type="button" data-crash-close aria-label="Close the crash test"
+        ><Icon name="close" size="1.25rem" /></button
+      >
+    </div>
   </div>
   <p class="notice" role="status" data-unreachable></p>
   <div class="stage">
@@ -85,10 +135,8 @@ const initial = DEMONSTRATION_LOCALES.find(
       ></iframe>
     </div>
     <p class="panel-note">
-      To start, make up a user name and a password. Then open an application, or{" "}
-      <a href="/why-xila/#crash" target="_blank"
-        >try the crash test<span class="sr-only"> (new tab)</span></a
-      >. The account never leaves this browser. A reload removes it unless you use a
+      To start, make up a user name and a password. Then open an application.
+      The account never leaves this browser. A reload removes it unless you use a
       saved disk.
     </p>
     <p class="panel-note">
@@ -184,6 +232,54 @@ const initial = DEMONSTRATION_LOCALES.find(
     showHint(false);
   });
 
+  // The steps of the crash test. The address /demonstration/#crash-test opens
+  // them. A closed panel keeps its step.
+  const crash = document.querySelector<HTMLElement>("[data-crash-test]")!;
+  const crashButton =
+    document.querySelector<HTMLButtonElement>("[data-crash-button]")!;
+  const crashStatus = crash.querySelector<HTMLElement>("[data-crash-status]")!;
+  const steps = [...crash.querySelectorAll("li")];
+
+  function showCrashTest(visible: boolean) {
+    crash.hidden = !visible;
+    crashButton.setAttribute("aria-expanded", String(visible));
+  }
+  function closeCrashTest() {
+    showCrashTest(false);
+    crashButton.focus();
+  }
+  crashButton.addEventListener("click", () => showCrashTest(crash.hidden));
+  crash
+    .querySelector("[data-crash-close]")!
+    .addEventListener("click", closeCrashTest);
+  // Xila receives the keys while the frame has the focus.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || crash.hidden) return;
+    if (!document.querySelector("dialog[open]")) closeCrashTest();
+  });
+
+  for (const button of crash.querySelectorAll<HTMLElement>("[data-move]"))
+    button.addEventListener("click", () => {
+      const current = steps.findIndex((step) => "current" in step.dataset);
+      const next = steps[current + Number(button.dataset.move)];
+      if (!next) return;
+      delete steps[current].dataset.current;
+      next.dataset.current = "";
+      const position = steps.indexOf(next);
+      crashStatus.textContent = `Step ${position + 1} of ${steps.length}: ${next.textContent}`;
+      for (const move of crash.querySelectorAll<HTMLElement>("[data-move]"))
+        move.setAttribute(
+          "aria-disabled",
+          String(!steps[position + Number(move.dataset.move)]),
+        );
+    });
+
+  const openFromAddress = () => {
+    if (location.hash === "#crash-test") showCrashTest(true);
+  };
+  window.addEventListener("hashchange", openFromAddress);
+  openFromAddress();
+
   leave.addEventListener("click", (event) => {
     event.preventDefault();
     document.querySelector<HTMLElement>(".site-title")?.focus();
@@ -252,6 +348,179 @@ const initial = DEMONSTRATION_LOCALES.find(
   .full-screen:hover {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+
+  .crash-button,
+  .crash-controls button {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .crash-button:hover,
+  .crash-controls button:hover {
+    background: var(--muted);
+  }
+
+  .crash-button:focus-visible,
+  .crash-test :is(a, button):focus-visible {
+    outline: 2px solid var(--xila-signal-text);
+    outline-offset: 2px;
+  }
+
+  /* The steps are above the frame, so they never cover the system or its
+     on-screen keyboard. A narrow window shows one step at a time. The steps
+     share one grid cell: the longest one sets the height, so a new step does
+     not change the size of the frame. */
+  .crash-test {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--sl-text-sm);
+    line-height: 1.4;
+  }
+
+  .crash-test[hidden] {
+    display: none;
+  }
+
+  .crash-steps {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .crash-steps h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .crash-steps ol {
+    display: grid;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .crash-steps li {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+    counter-increment: step;
+  }
+
+  .crash-steps li[data-current] {
+    visibility: visible;
+  }
+
+  .crash-steps li::before {
+    content: counter(step) "/4 ";
+    color: var(--xila-signal-text);
+    font-family: var(--sl-font-mono);
+  }
+
+  .crash-steps a {
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+
+  .crash-controls {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .crash-controls button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+
+  .crash-controls [aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  @media (min-width: 64rem) {
+    .crash-steps {
+      display: flex;
+      align-items: baseline;
+      gap: 2rem;
+    }
+
+    .crash-steps ol {
+      flex: 1;
+      grid-template-columns: 3fr 4fr 5fr 7fr;
+      align-items: baseline;
+      gap: 1.5rem;
+    }
+
+    .crash-steps li {
+      grid-area: auto;
+      visibility: visible;
+    }
+
+    .crash-steps li::before {
+      content: counter(step) " ";
+    }
+
+    .crash-controls .move {
+      display: none;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .crash-steps h2 {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      clip-path: none;
+      font-size: inherit;
+      font-weight: 600;
+      line-height: inherit;
+    }
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  @media (max-width: 29.99rem) {
+    .toolbar {
+      column-gap: 0.5rem;
+    }
+
+    .toolbar select {
+      max-width: 5.75rem;
+    }
+
+    .full-screen :global(svg) {
+      display: none;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: inline;
+    }
   }
 
   /* No room for the language name, the hint and the link on one line. The

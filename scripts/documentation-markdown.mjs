@@ -152,8 +152,11 @@ export function articleMarkdown(html, page) {
     row.children = row.children.filter(
       (cell) => cell.properties?.ariaHidden !== "true",
     );
+  // The controls of the demonstration need a browser. Keep its written steps.
+  for (const demonstration of selectAll(".demonstration", article))
+    demonstration.children = selectAll("[data-markdown]", demonstration);
   for (const node of selectAll(
-    "script, style, svg, button, .copy, .sl-anchor-link, .sr-only:not([data-markdown]), .tablist-wrapper, [data-flasher-tool], .demonstration, [data-package-catalog]",
+    "script, style, svg, button, .copy, .sl-anchor-link, .sr-only:not([data-markdown]), .tablist-wrapper, [data-flasher-tool], [data-package-catalog]",
     article,
   )) {
     node.tagName = "span";

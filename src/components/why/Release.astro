@@ -1,8 +1,8 @@
 ---
 /*
  * The answer to "I can add a WebAssembly engine myself": the parts that Xila
- * already has. Each part exists in the released sources. A wide screen also
- * shows the steps of an installation, and the figure plays one time.
+ * already has. Each part exists in the released sources. The figure shows the
+ * steps of an installation and plays one time.
  */
 import PackageJourney from "../home/PackageJourney.astro";
 import Arrow from "../home/Arrow.astro";
@@ -12,7 +12,7 @@ const parts = [
   ["Accounts and permissions", "Each file has an owner. A person logs in."],
   ["Signed packages", "Each supplier has its own key, can replace it, and never sees your firmware source."],
   ["An installer", "It checks each file and keeps user data. After a power cut, one command finishes or undoes the update."],
-  ["A signed registry", "It pins the key and the hash of each version. On boards, only the WT32-SC01 Plus development build reads it, without a recorded test."],
+  ["A signed registry", "It pins the key and the hash of each version."],
   ["Tools", "They build, sign, check and publish a package."],
 ];
 ---
@@ -24,27 +24,18 @@ const parts = [
       <p>Yes. Espressif publishes <a href="https://components.espressif.com/components/espressif/wasm-micro-runtime">an engine as a component</a>, and you get this isolation. Then your team writes and maintains the six parts below. Xila has them now. <span class="landing-pitch">The engine is the fun part. The rest is called a product.</span></p>
     </div>
     <div class="split">
-      <div>
-        <dl>{parts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
-        <a class="landing-line" href="/explanation/architecture/schematic/">Trace an installation <Arrow /></a>
-      </div>
-      <PackageJourney />
+      <dl>{parts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+      <PackageJourney><a class="landing-line" href="/explanation/architecture/schematic/">Trace an installation <Arrow /></a></PackageJourney>
     </div>
   </div>
 </section>
 
 <style>
-  .split { display: grid; gap: 32px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 3vw, 40px); align-items: start; }
+  .split { display: grid; gap: 32px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 3vw, 40px); align-items: center; }
   dl { margin: 0; border-top: 1px solid var(--border); }
   dl div { display: grid; gap: 2px 24px; padding-block: 11px; border-bottom: 1px solid var(--border); }
   dt { color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
   dd { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
-  .landing-line { margin-top: 12px; }
-  /* The Pause and Replay button of the figure. */
-  .split :global(.home-control) { min-height: 44px; padding-inline: 14px; border: 1px solid var(--muted-foreground); border-radius: var(--xila-radius-control); background: none; color: var(--foreground); font: 500 .875rem/1.5 var(--sl-font); cursor: pointer; }
-  .split :global(.home-control:hover) { background: var(--muted); }
-  :global(:root[data-datasheet="on"]) .split :global(.home-pitch) { display: none; }
-  @media (max-width: 1023px) { .split :global(figure) { display: none; } }
   @media (min-width: 40rem) { dl div { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: baseline; } }
   @media (min-width: 64rem) { .split { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); } }
 </style>

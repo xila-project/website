@@ -60,5 +60,5 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0055   | Shorten the home page and state what stops an evaluation                    | Proposed, with the home page items superseded by 0057     | 2026-12-23 |
 | 0056   | Show the complete system as an animated map on the home page                | Proposed                                                  | 2026-12-23 |
 | 0057   | Start the real system in the first screen and give each argument a figure   | Proposed, with parts superseded by 0059                   | 2026-12-23 |
-| 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed                                                  | 2026-12-23 |
+| 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed, with parts superseded by 0059                   | 2026-12-23 |
 | 0059   | Order the site for a company that builds devices                            | Proposed                                                  | 2026-12-24 |

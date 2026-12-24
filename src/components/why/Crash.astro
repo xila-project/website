@@ -4,11 +4,9 @@
  * browser version on 23 December 2026. The output is a copy of its status line.
  */
 import Arrow from "../home/Arrow.astro";
+import { CRASH_BYTES, CRASH_DOWNLOAD, CRASH_FILE } from "../../data/crash-module";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 
-/** The text of the figure, translated with `wasm-tools parse`. */
-const MODULE = "AGFzbQEAAAABBAFgAAADAgEABQMBAAEHEwIGbWVtb3J5AgAGX3N0YXJ0AAAKDQELAEGAgARBAToAAAs=";
-const bytes = Buffer.from(MODULE, "base64").length;
 const errors = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/fatal-errors.html";
 const heap = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/heap_debug.html#finding-heap-corruption";
 const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360f2059e88e2d2542eac74b53c87";
@@ -34,10 +32,10 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
       </div>
     </div>
     <div class="again">
-      <p>Crash it yourself: download this application. Make an account in the demonstration and choose Skip. Open the Help panel with the &gt; button, choose the file, then select Run in developer mode. <span class="landing-pitch">It has {bytes} bytes. Most outages need a bigger team.</span></p>
-      <p class="actions"><a class="landing-line" href={`data:application/wasm;base64,${MODULE}`} download="supplier.wasm">Download the crash <Arrow /></a> <a class="landing-line" href={DEMONSTRATION_PAGE}>Open the demonstration <Arrow /></a></p>
+      <p><strong>Crash it yourself.</strong> Download this application, then follow the four steps in the demonstration. <span class="landing-pitch">It has {CRASH_BYTES} bytes. Most outages need a bigger team.</span></p>
+      <p class="actions"><a class="landing-line" href={CRASH_DOWNLOAD} download={CRASH_FILE}>Download the crash <Arrow /></a> <a class="landing-line" href={`${DEMONSTRATION_PAGE}#crash-test`}>Open the crash test <Arrow /></a></p>
     </div>
-    <p class="limit"><strong>The limit:</strong> an application can still read the files of its user, use much memory or delay the others. A native application has no sandbox. The browser version uses another WebAssembly engine than the WT32 boards, and no crash test on a board is recorded. <a href="/explanation/security/#limits">Read all the limits</a></p>
+    <p class="limit"><strong>The limit:</strong> an application can still read the files of its user, use much memory or delay the others. A native application has no sandbox. The WT32 boards use another WebAssembly engine than the browser version, without a recorded crash test. <a href="/explanation/security/#limits">Read all the limits</a></p>
   </div>
 </section>
 
