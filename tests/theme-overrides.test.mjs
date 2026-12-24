@@ -40,6 +40,12 @@ test("the theme still renders the markup that gets the accessible name", () => {
     "The theme changed the markup of the page actions dropdown. Update " +
       "src/components/PagefindIgnoreMarkdownActions.astro.",
   );
+  // The same component removes this attribute, and the script of the theme
+  // then does nothing. src/scripts/copy-page.ts copies the page.
+  assert.ok(
+    markup.includes('<button class="copy-page-action" data-content={content}>'),
+  );
+  assert.match(markup, /if \(!content\) \{\s*return/);
 });
 
 // Keep the keyboard focus indicator from website#249.

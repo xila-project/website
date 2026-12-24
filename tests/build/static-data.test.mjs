@@ -76,6 +76,19 @@ test("each Starlight article has one indexed Markdown alternate", () => {
   assert.deepEqual([...pages.keys()], []);
 });
 
+// The Markdown file has the values of the tables. The source has templates.
+test("the copy button of a page does not hold the source of the page", () => {
+  const html = read("reference/firmware-size/index.html");
+  const button = select(".copy-page-action", fromHtml(html));
+  assert.ok(button);
+  assert.equal(button.properties.dataContent, undefined);
+  assert.doesNotMatch(html, /\{measurements\./);
+  assert.doesNotMatch(
+    read("reference/firmware-size/index.md"),
+    /\{measurements\./,
+  );
+});
+
 // Decision record 0067: only the footer says it, on each screen width.
 test("the footer of a documentation page says what Xila is", () => {
   const document = fromHtml(read("reference/firmware-size/index.html"));
