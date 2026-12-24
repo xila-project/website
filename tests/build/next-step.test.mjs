@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { fromHtml } from "hast-util-from-html";
+import { select, selectAll } from "hast-util-select";
+import { toString } from "hast-util-to-string";
+
+const read = (name) =>
+  fromHtml(readFileSync(`dist/${name}/index.html`, "utf8"));
+const EVALUATION = 'a[href^="/explanation/integration-work/"]';
+
+const tests = (section) => selectAll("ol li", section).map(toString);
+
+// Decision record 0064.
+test("Packages and Hardware end with the evaluation", () => {
+  for (const name of ["packages", "hardware"]) {
+    const last = selectAll("section.landing-section", read(name)).at(-1);
+    assert.equal(last.properties.id, "evaluate", name);
+    assert.ok(select(EVALUATION, last), name);
+    assert.ok(select('a[href^="mailto:"]', last), name);
+    assert.deepEqual(tests(last), tests(select("#evaluate", read("why-xila"))));
+  }
+});
+
+test("the documentation start page names the evaluation before the paths", () => {
+  const [first] = selectAll("#first-experience a", read("documentation"));
+  assert.equal(first.properties.href, "/explanation/integration-work/");
+});
+
+test("each part of a board is on or off, and each cost has a source", () => {
+  const parts = select("#parts", read("hardware"));
+  for (const cell of selectAll("tbody tr:not(.image) td", parts))
+    assert.match(toString(cell), /^(On|Off)$/);
+  const costs = selectAll(".costs dl > div", parts);
+  assert.ok(costs.length);
+  for (const cost of costs) assert.ok(select("dd a", cost), toString(cost));
+});
+
+test("the mark of a passed test always has its word", () => {
+  const cells = selectAll('#proof td[data-state="passed"]', read("hardware"));
+  assert.ok(cells.length);
+  for (const cell of cells) assert.equal(toString(cell), "Passed");
+});

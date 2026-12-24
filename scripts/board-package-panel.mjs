@@ -114,7 +114,7 @@ export const CONNECTED_INSTALL_READY = false;
 /**
  * Make the panel for one version of one package, or return undefined when
  * the browser has no Web Serial: the page then offers the install command
- * only.
+ * only. The page calls it only when CONNECTED_INSTALL_READY is true.
  */
 export function createBoardPanel(entry, serial = navigator.serial) {
   if (!serial) return undefined;
@@ -126,17 +126,6 @@ export function createBoardPanel(entry, serial = navigator.serial) {
   );
   section.setAttribute("aria-labelledby", heading.id);
   section.append(heading);
-  if (!CONNECTED_INSTALL_READY) {
-    heading.append(" ", element("span", "package-badge", "Coming soon"));
-    section.append(
-      element(
-        "p",
-        "detail-note",
-        "We plan to let you install, update and remove this package over USB from this page.",
-      ),
-    );
-    return section;
-  }
   section.append(
     element(
       "p",

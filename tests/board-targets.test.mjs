@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import {
   BOARD_FEATURES,
+  PART_COSTS,
   BOARD_PROFILES,
   PROOF_BOARDS,
   TESTED_BOARDS,
@@ -407,6 +408,20 @@ test("shows the features of each default board build", (t) => {
       identifier,
     );
   }
+});
+
+test("gives the cost of a part as the board guide of Platforms states it", (t) => {
+  const platforms = platformsCheckout(t);
+  if (!platforms) return;
+  const guide = fs
+    .readFileSync(path.join(platforms, BOARD_DIRECTORY, "README.md"), "utf8")
+    .replace(/\s+/g, " ");
+  for (const { name, flash, ram } of PART_COSTS)
+    for (const value of [flash, ram].filter(Boolean))
+      assert.ok(
+        guide.includes(`${value.toLocaleString("en-US")} bytes`),
+        `${name}: ${value} bytes`,
+      );
 });
 
 test("shows the memory and clock of the Pico 2 W and the STM32F746G-DISCO as their READMEs state them", (t) => {

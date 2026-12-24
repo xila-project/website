@@ -50,6 +50,13 @@
    */
   --xila-signal-text: #ac3010;
 
+  /*
+   * The mark of a passed hardware test (decision record 0064). It is never
+   * alone: the word is next to it. 5.02:1 on the light page and 9.47:1 on the
+   * dark page.
+   */
+  --xila-passed: #15803d;
+
   /* Radii: square corners with a small round. */
   --radius: 6px; /* menus and frames (theme variable) */
   --xila-radius-small: 4px; /* chips, keys, badges */
@@ -113,6 +120,7 @@
 :root[data-theme="dark"] {
   --xila-signal: #ff7044;
   --xila-signal-text: #ff8059;
+  --xila-passed: #3ecf8e;
   --background: #101112;
   --foreground: #f7f7f5;
   --gray-1: var(--foreground);

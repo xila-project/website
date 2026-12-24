@@ -39,24 +39,24 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
       tabindex="0"
       aria-labelledby="proof-title"
     >
-      <table aria-labelledby="proof-title">
+      <table role="table" aria-labelledby="proof-title">
         <colgroup>
           <col class="capability" />
           {PROOF_BOARDS.map(() => <col />)}
         </colgroup>
-        <thead>
-          <tr>
-            <th scope="col">Capability</th>
-            {PROOF_BOARDS.map((board) => <th scope="col">{board.name}</th>)}
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Capability</th>
+            {PROOF_BOARDS.map((board) => <th role="columnheader" scope="col">{board.name}</th>)}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {
             proofRows().map(({ capability, cells }) => (
-              <tr>
-                <th scope="row">{capability}</th>
+              <tr role="row">
+                <th role="rowheader" scope="row">{capability}</th>
                 {cells.map(({ state, text }) => (
-                  <td data-state={state}>{text}</td>
+                  <td role="cell" data-state={state}>{text}</td>
                 ))}
               </tr>
             ))
@@ -156,8 +156,8 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     border-radius: 50%;
   }
   [data-state="passed"]::before {
-    border-color: var(--xila-signal);
-    background: var(--xila-signal);
+    border-color: var(--xila-passed);
+    background: var(--xila-passed);
   }
   .landing-wrap > .proof-note {
     margin-block: 16px 0;
@@ -171,33 +171,47 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
   .landing-line {
     margin-top: 8px;
   }
+  /* On a phone, the capability is above its three cells, so the text of each
+     cell has a third of the width. The roles keep the table for assistive
+     technology when its display changes. */
   @media (max-width: 599px) {
-    th,
-    td {
-      vertical-align: top;
-      padding: 10px 10px 10px 0;
-      font-size: 0.8125rem;
-    }
-    thead th {
-      font-size: 0.8125rem;
-      letter-spacing: 0;
-    }
-    /* The mark is above its text, so two columns do not touch. */
-    td:not([data-state="unavailable"])::before {
+    table,
+    thead,
+    tbody {
       display: block;
-      margin: 0 0 4px;
     }
-  }
-  /* The narrowest phones: "available" stays on one line. */
-  @media (max-width: 370px) {
-    .capability {
-      width: 31%;
+    tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 8px;
+      padding-block: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    thead tr {
+      padding-top: 0;
+      border-bottom: 2px solid var(--foreground);
     }
     th,
     td,
     thead th {
-      padding-inline-end: 4px;
-      font-size: 0.75rem;
+      padding: 0;
+      border: 0;
+      font-size: 0.8125rem;
+      letter-spacing: 0;
+    }
+    thead th:first-child {
+      display: none;
+    }
+    tbody th {
+      grid-column: 1 / -1;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+    td[data-state="passed"] {
+      font-weight: 500;
+    }
+    td:not([data-state="unavailable"])::before {
+      margin-inline-end: 6px;
     }
   }
 </style>

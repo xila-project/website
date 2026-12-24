@@ -261,6 +261,51 @@ export interface BoardFeatures {
   audio: boolean;
 }
 
+const BOARD_GUIDE_OF_PLATFORMS =
+  "https://github.com/xila-project/platforms/blob/main/examples/boards/README.md";
+
+/**
+ * The measured cost of some optional parts, in bytes: the image with the part
+ * less the same image without it. The values come from the board guide of
+ * Platforms. tests/board-targets.test.mjs compares them with it.
+ */
+export const PART_COSTS: {
+  name: string;
+  flash: number;
+  ram?: number;
+  board: string;
+  source: string;
+}[] = [
+  {
+    name: "Crash reports",
+    flash: 43_952,
+    ram: 352,
+    board: "WT32-SC01 Plus",
+    source: `${BOARD_GUIDE_OF_PLATFORMS}#crash-reports`,
+  },
+  {
+    name: "Answer to its .local name",
+    flash: 22_016,
+    ram: 24,
+    board: "WT32-SC01 Plus",
+    source:
+      "https://github.com/xila-project/platforms/blob/main/documentation/decisions/0071-answer-multicast-dns-on-network-boards.md",
+  },
+  {
+    name: "Recent log lines",
+    flash: 14_520,
+    ram: 2_088,
+    board: "WT32-SC01",
+    source: `${BOARD_GUIDE_OF_PLATFORMS}#log-ring`,
+  },
+  {
+    name: "Names of all time zones",
+    flash: 13_144,
+    board: "WT32-SC01 Plus",
+    source: `${BOARD_GUIDE_OF_PLATFORMS}#time-zone`,
+  },
+];
+
 const NO_FEATURES: BoardFeatures = {
   graphicalShell: false,
   webAssembly: false,

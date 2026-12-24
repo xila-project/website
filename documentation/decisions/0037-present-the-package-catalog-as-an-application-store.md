@@ -1,6 +1,6 @@
 # 0037. Present the package catalog as an application store
 
-- Status: Proposed. 0059 supersedes the first screen, the order and the actions of a card.
+- Status: Proposed. 0059 supersedes the first screen, the order and the actions of a card. 0064 changes the card action, the package page and the last tile.
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/310)
 - Crates: none (the key fingerprint reproduces `trust::fingerprint` of `xila-package-manager`)

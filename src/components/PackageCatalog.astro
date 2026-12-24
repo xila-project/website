@@ -2,6 +2,8 @@
 import { Icon } from "@astrojs/starlight/components";
 import { DEFAULT_REGISTRY_URL } from "../../scripts/package-registry.mjs";
 import { registryCardFacts } from "../data/registry-summary";
+import Arrow from "./home/Arrow.astro";
+import NextStep from "./NextStep.astro";
 import PackagesHero from "./PackagesHero.astro";
 
 // The list reads the catalog summary in the browser (decision record 0014).
@@ -12,6 +14,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
 <div class="not-content">
 <PackagesHero />
+{/* The first screen of an open package. The script below fills it. */}
+<div class="landing-section landing-ink detail-band">
+  <div class="landing-wrap package-catalog" data-detail-band></div>
+</div>
 <div class="landing-section catalog-section">
 <div
   class="landing-wrap package-catalog"
@@ -158,26 +164,26 @@ const buildDate = new Date().toISOString().slice(0, 10);
   <section class="catalog-detail-view" data-detail-view hidden></section>
 
   <p class="sr-only" aria-live="polite" data-copy-status></p>
+  {/* The command and its answer come from the published browser version, on
+      23 December 2026. The two lines about the password are left out. */}
   <template data-own-package>
     <article class="own-package">
       <figure>
-        <img
-          src="/screens/package-install-600x400.webp"
-          alt="Terminal after the command sudo package install dev.xila.home-assistant. The answer: installed from xila, verified from its root key: entry, publisher, signature and hashes."
-          width="600"
-          height="400"
-          loading="lazy"
-        />
+        <pre>{`$ sudo package install dev.xila.home-assistant
+Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: entry, publisher, signature and hashes).`}</pre>
         <figcaption>An installation in the browser version</figcaption>
       </figure>
-      <h3>Your application</h3>
-      <p>Build it in Rust or C and sign it with your own key.</p>
-      <p>
-        <a href="/tutorials/first-application/">Build your first package</a>
-        <a href="/how-to/submit-package/">Submit a package</a>
-      </p>
+      <div>
+        <h3>Your application</h3>
+        <p>Build it in Rust or C and sign it with your own key.</p>
+        <p class="own-links">
+          <a class="landing-line" href="/tutorials/first-application/">Build your first package <Arrow /></a>
+          <a class="landing-line" href="/how-to/submit-package/">Submit a package <Arrow /></a>
+        </p>
+      </div>
     </article>
   </template>
+  <template data-arrow><Arrow /></template>
   <template data-copy-icons>
     <svg
       class="copy-icon"
@@ -207,6 +213,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   </template>
 </div>
 </div>
+<NextStep>A new version of your application needs no new firmware, while the system calls that it uses do not change.</NextStep>
 </div>
 
 <script>
@@ -227,7 +234,10 @@ const buildDate = new Date().toISOString().slice(0, 10);
   import { createReadmeLoader } from "../../scripts/package-presentation.mjs";
   import { byUse, previews, requirements } from "../data/package-previews";
   import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
-  import { createBoardPanel } from "../../scripts/board-package-panel.mjs";
+  import {
+    CONNECTED_INSTALL_READY,
+    createBoardPanel,
+  } from "../../scripts/board-package-panel.mjs";
   import {
     parseMarkdown,
     renderMarkdown,
@@ -244,6 +254,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   )) {
     const listView = root.querySelector<HTMLElement>("[data-list-view]");
     const detailView = root.querySelector<HTMLElement>("[data-detail-view]");
+    const band = document.querySelector<HTMLElement>("[data-detail-band]");
     const queryInput = root.querySelector<HTMLInputElement>(
       "[data-filter-query]",
     );
@@ -274,6 +285,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     );
     const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
     const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
+    const arrow = root.querySelector<HTMLTemplateElement>("[data-arrow]")!;
     const ownPackage = root.querySelector<HTMLTemplateElement>(
       "[data-own-package]",
     )!;
@@ -297,6 +309,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     if (
       !listView ||
       !detailView ||
+      !band ||
       !queryInput ||
       !targetSelect ||
       !namespaceSelect ||
@@ -389,6 +402,17 @@ const buildDate = new Date().toISOString().slice(0, 10);
     const latestFacts = (pkg: CatalogPackage) => {
       const known = cardFacts[pkg.name];
       return known?.version === pkg.latestVersion ? known : undefined;
+    };
+
+    // An open package has two parts: its name on the dark band, and the rest.
+    const detailHeading = () =>
+      band.querySelector<HTMLElement>("[data-detail-heading]");
+    const detailHasFocus = () =>
+      band.contains(document.activeElement) ||
+      detailView.contains(document.activeElement);
+    const clearDetail = () => {
+      band.replaceChildren();
+      detailView.replaceChildren();
     };
 
     const requestSignal = (controller: AbortController) =>
@@ -575,9 +599,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     // that keyboard and screen reader users continue from there.
     const focusView = (previousPackage: string) => {
       if (selectedState.packageName) {
-        detailView
-          .querySelector<HTMLElement>("[data-detail-heading]")
-          ?.focus({ preventScroll: true });
+        detailHeading()?.focus({ preventScroll: true });
       } else {
         const card = [
           ...grid.querySelectorAll<HTMLElement>("[data-package-name]"),
@@ -626,8 +648,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
       if (previews[pkg.name]?.keys)
         preview!.prepend(createElement("p", "keys-label", "Drawing"));
 
-      const inspect = createElement("a", "package-inspect", "Inspect the package");
-      inspect.append(createElement("span", "sr-only", ` ${title}`));
+      const inspect = createElement(
+        "a",
+        "package-inspect landing-line",
+        "Inspect the package",
+      );
+      inspect.append(
+        createElement("span", "sr-only", ` ${title}`),
+        arrow.content.cloneNode(true),
+      );
       inspect.dataset.packageName = pkg.name;
       followLink(inspect, pkg);
 
@@ -747,18 +776,19 @@ const buildDate = new Date().toISOString().slice(0, 10);
         event.preventDefault();
         navigateTo("", "", true);
       });
-      detailView.append(backButton);
+      band.append(backButton);
     };
 
     // The Retry button takes the focus when the focus was in the detail
     // view, for example on the loading note after a retry.
     const renderDetailError = (pkg: CatalogPackage, error: unknown) => {
-      const focused = detailView.contains(document.activeElement);
-      detailView.replaceChildren();
+      const focused = detailHasFocus();
+      clearDetail();
       appendBackButton();
+      band.append(createElement("h2", "detail-title", packageTitle(pkg.name)));
       const { alert, button } = failureAlert(packageTitle(pkg.name), error, () => {
         renderDetail(pkg.name, selectedState.version);
-        detailView.querySelector<HTMLElement>("[data-detail-heading]")?.focus();
+        detailHeading()?.focus();
       });
       detailView.append(alert);
       if (focused) button.focus();
@@ -813,12 +843,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
         }
       }
       if (selectedState.packageName === pkg.name) {
-        const moveFocus = detailView.contains(document.activeElement);
+        const moveFocus = detailHasFocus();
         renderDetail(pkg.name, selectedState.version);
-        if (moveFocus)
-          detailView
-            .querySelector<HTMLElement>("[data-detail-heading]")
-            ?.focus({ preventScroll: true });
+        if (moveFocus) detailHeading()?.focus({ preventScroll: true });
       }
     };
 
@@ -908,7 +935,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
     const renderDetail = (packageName: string, requestedVersion: string) => {
       if (!catalog) return;
-      detailView.replaceChildren();
+      clearDetail();
       const pkg = catalog.packages.find((item) => item.name === packageName);
       if (!pkg) {
         const missing = createElement("div", "catalog-empty");
@@ -928,12 +955,13 @@ const buildDate = new Date().toISOString().slice(0, 10);
           ),
           all,
         );
-        detailView.append(missing);
+        band.append(missing);
         return;
       }
       appendBackButton();
 
       if (packageEntries?.name !== packageName) {
+        band.append(createElement("h2", "detail-title", packageTitle(pkg.name)));
         const loading = createElement(
           "p",
           "detail-note",
@@ -942,7 +970,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         loading.setAttribute("role", "status");
         loading.tabIndex = -1;
         loading.dataset.detailHeading = "";
-        detailView.append(loading);
+        band.append(loading);
         void loadPackageEntries(pkg);
         return;
       }
@@ -999,7 +1027,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         );
         header.append(illustration);
       }
-      detailView.append(header);
+      band.append(header);
 
       if (selectedEntry.metadata) {
         titleWrap.append(
@@ -1030,6 +1058,112 @@ const buildDate = new Date().toISOString().slice(0, 10);
           selectedEntry.archive.size,
         ),
       );
+
+      const link = (href: string, text: string) => {
+        const anchor = createElement("a", undefined, text);
+        anchor.href = href;
+        return anchor;
+      };
+      const way = (heading: string, ...content: Node[]) => {
+        const part = createElement("div", "install-way");
+        part.append(createElement("h4", undefined, heading), ...content);
+        return part;
+      };
+      const note = (...content: (Node | string)[]) => {
+        const paragraph = createElement("p", "detail-note");
+        paragraph.append(...content);
+        return paragraph;
+      };
+      const code = (text: string) => createElement("code", undefined, text);
+      const command = (text: string, label: string) => {
+        const row = createElement("div", "command-box");
+        const pre = createElement("pre");
+        pre.append(code(text));
+        const button = createElement(
+          "button",
+          "xila-button secondary",
+          "Copy",
+        );
+        button.type = "button";
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", () => copyText(text, button));
+        row.append(pre, button);
+        return row;
+      };
+      const installCommand = buildInstallCommand(
+        pkg.name,
+        selectedEntry.version,
+        selectedEntry.version === pkg.latestVersion,
+      );
+
+      // The only way that needs no board and no tool comes first (record 0064).
+      const createTrial = () => {
+        const captured = previews[pkg.name];
+        if (!captured?.screen || selectedEntry.version !== pkg.latestVersion)
+          return undefined;
+        const name = packageTitle(pkg.name);
+        const start = link(
+          DEMONSTRATION_PAGE + (captured.startsInDemonstration ?? ""),
+          captured.startsInDemonstration
+            ? `Start ${name}`
+            : "Open the browser demonstration",
+        );
+        start.className = "xila-button";
+        const reload =
+          "A reload deletes the account and the packages, unless you use a saved disk.";
+        const parts = captured.startsInDemonstration
+          ? [
+              way(
+                "As a product",
+                note(
+                  `${name} opens as the only screen, without a login. The packaging line and its values are simulated.`,
+                ),
+                start,
+              ),
+              way(
+                "Or on the desktop",
+                note(
+                  "Open the ",
+                  link(DEMONSTRATION_PAGE, "browser demonstration"),
+                  ` and create an account. Then select ${name}. It shows the same simulated machine.`,
+                ),
+                note(reload),
+              ),
+            ]
+          : [
+              way(
+                "Start Xila",
+                note("It needs no board and no installation on your computer."),
+                start,
+              ),
+              captured.installsInDemonstration
+                ? way(
+                    "Install the package there",
+                    note(
+                      "Create an account and open Terminal. Run this command and enter your password. The icon is then on the desktop.",
+                    ),
+                    command(installCommand, "Copy command for the browser demonstration"),
+                    note(reload),
+                  )
+                : way(
+                    "Open the application",
+                    note(
+                      `Create an account, then select ${name} on the desktop. The demonstration can contain an older version.`,
+                    ),
+                    note(reload),
+                  ),
+            ];
+        const section = createElement("section", "detail-panel");
+        const ways = createElement("div", "install-ways");
+        ways.append(...parts);
+        section.append(
+          createElement("h3", undefined, "Try it in your browser"),
+          ways,
+        );
+        return section;
+      };
+      const trial = createTrial();
+      if (trial) detailView.append(trial);
 
       // Limits and setup of the checked version (src/data/package-previews.ts).
       const checked = previews[pkg.name];
@@ -1068,101 +1202,57 @@ const buildDate = new Date().toISOString().slice(0, 10);
         createElement("h3", undefined, "Install in the Xila shell"),
       );
 
-      const commandString = buildInstallCommand(
-        pkg.name,
-        selectedEntry.version,
-        selectedEntry.version === pkg.latestVersion,
-      );
-      const commandRow = createElement("div", "command-box");
-      const commandPre = createElement("pre");
-      commandPre.append(createElement("code", undefined, commandString));
-      const copyCommandButton = createElement(
-        "button",
-        "xila-button secondary",
-        "Copy",
-      );
-      copyCommandButton.type = "button";
-      copyCommandButton.setAttribute("aria-label", "Copy install command");
-      copyCommandButton.addEventListener("click", () =>
-        copyText(commandString, copyCommandButton),
-      );
-      commandRow.append(commandPre, copyCommandButton);
-
-      const link = (href: string, text: string) => {
-        const anchor = createElement("a", undefined, text);
-        anchor.href = href;
-        return anchor;
-      };
       // The registry route needs verified HTTPS. The Linux runtime of the
       // tutorials starts with --no-network, so the offline route comes first.
-      const offlineNote = createElement(
-        "p",
-        "detail-note",
-        "To install offline, copy the archive and the public key file of the publisher to the device. Then run ",
-      );
-      offlineNote.append(
-        createElement(
-          "code",
-          undefined,
-          "sudo package install <archive> --public-key <key file>",
+      const ways = createElement("div", "install-ways");
+      ways.append(
+        way(
+          "From a file, without a network",
+          note(
+            "Copy the archive and the public key file of the publisher to the device. Then run ",
+            code("sudo package install <archive> --public-key <key file>"),
+            ".",
+          ),
+          note(
+            "The publisher creates the key file with ",
+            code("xila-package key generate"),
+            ". Compare it with the Package key below. ",
+            link(
+              "/tutorials/first-application/#install-and-run-the-application",
+              "The first application tutorial",
+            ),
+            " shows the steps. Its Linux version of Xila starts without network access.",
+          ),
         ),
-        document.createTextNode(". The publisher creates the key file with "),
-        createElement("code", undefined, "xila-package key generate"),
-        document.createTextNode(
-          ". Compare it with the Package key below. ",
-        ),
-        link(
-          "/tutorials/first-application/#install-and-run-the-application",
-          "The first application tutorial",
-        ),
-        document.createTextNode(" shows the steps."),
-      );
-      const registryNote = createElement(
-        "p",
-        "detail-note",
-        "To install by name from the registry, run the copied command in a Xila shell with verified HTTPS. Among board images, only the WT32-SC01 Plus development build includes it. ",
-      );
-      registryNote.append(
-        link("/reference/supported-hardware/#registry-installation-on-boards", "Registry installation and updates still need a hardware test."),
-        document.createTextNode(
-          " The Linux tutorial starts without network access. Use the offline steps there.",
+        way(
+          "By name, from the registry",
+          command(installCommand, "Copy install command"),
+          note(
+            "Run it in a Xila shell with verified HTTPS, as a member of the sudo group. As root, omit sudo. Among board images, only the WT32-SC01 Plus development build has verified HTTPS. ",
+            link(
+              "/reference/supported-hardware/#registry-installation-on-boards",
+              "Registry installation and updates still need a hardware test.",
+            ),
+          ),
+          note(
+            "Seeded images include the xila repository. To add it on other images, run ",
+            code("sudo package repository add xila https://registry.xila.dev"),
+            " first.",
+          ),
         ),
       );
-      const installNote = createElement(
-        "p",
-        "detail-note",
-        "Run the command as a member of the sudo group. As root, omit sudo. Seeded images include the xila repository. To add it on other images, run ",
-      );
-      installNote.append(
-        createElement(
-          "code",
-          undefined,
-          "sudo package repository add xila https://registry.xila.dev",
-        ),
-        document.createTextNode(" first."),
-      );
-      installSection.append(offlineNote, registryNote, commandRow, installNote);
-      const captured = previews[pkg.name];
-      if (
-        captured?.installsInDemonstration &&
-        captured.version === selectedEntry.version
-      ) {
-        const demonstrationNote = createElement("p", "detail-note");
-        demonstrationNote.append(
-          createElement("strong", undefined, "Try it in your browser: "),
-          document.createTextNode("open the "),
-          link(DEMONSTRATION_PAGE, "browser demonstration"),
-          document.createTextNode(
-            ", create the account and open Terminal. Run this command and enter your password. The icon is then on the desktop. A reload removes the account and the package.",
+      installSection.append(ways);
+      const boardPanel = CONNECTED_INSTALL_READY
+        ? createBoardPanel(selectedEntry)
+        : undefined;
+      if (!CONNECTED_INSTALL_READY)
+        installSection.append(
+          note(
+            "Installation over USB from this page is coming soon.",
           ),
         );
-        installSection.append(demonstrationNote);
-      }
-      const installation = createElement("div", "installation");
-      installation.append(installSection);
-      const boardPanel = createBoardPanel(selectedEntry);
-      if (boardPanel) installation.append(boardPanel);
-      detailView.append(installation);
+      detailView.append(installSection);
+      if (boardPanel) detailView.append(boardPanel);
 
       // Metadata grid
       const detailsSection = createElement("section", "detail-panel");
@@ -1218,15 +1308,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
         );
       }
 
-      if (selectedEntry.capabilities.length > 0) {
-        const capList = createElement("ul", "capability-list");
-        for (const cap of selectedEntry.capabilities) {
-          capList.append(createElement("li", "capability-chip", cap));
-        }
-        addSpec("Capabilities", capList);
-      } else {
-        addSpec("Capabilities", "None requested");
-      }
+      // The installer requires an empty capability list (package format).
+      addSpec(
+        "Permissions",
+        "None of its own. The application has the rights of the user who runs it.",
+      );
 
       addSpec(
         "Archive",
@@ -1421,7 +1507,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       render();
       if (retried)
         (selectedState.packageName
-          ? detailView.querySelector<HTMLElement>("[data-detail-heading]")
+          ? detailHeading()
           : queryInput
         )?.focus();
     };
@@ -1577,8 +1663,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font-size: var(--xila-text-small);
   }
   .package-catalog :global(.keys-label) {
-    margin: 0;
-    color: #a5a8ab;
+    justify-self: end;
+    margin: 0 0 0.25rem;
+    padding: 0 0.5rem;
+    border: 1px solid #ffffff3d;
+    border-radius: var(--xila-radius-small);
+    color: #c7c9cb;
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
   .package-catalog :global(.keys dl) {
@@ -1814,11 +1904,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
     .own-package:nth-child(4n + 3) {
       grid-column: span 2;
     }
-    :global(:root:not([data-datasheet="on"]))
-      .own-package:nth-child(4n + 3)
-      figure {
-      display: grid;
-    }
   }
 
   /* On a phone, a card is one row: the capture, then the text. */
@@ -2048,9 +2133,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .package-catalog :global(.package-card:hover .package-inspect) {
     text-decoration: underline;
-    text-decoration-color: var(--xila-signal);
-    text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
   }
 
@@ -2073,59 +2160,48 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   /* The place of an application that does not exist yet. It fills the row. */
   .own-package {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 0.5rem;
+    container-type: inline-size;
+    display: grid;
+    align-content: center;
+    gap: 1.25rem;
     padding: 1.25rem;
     border: 1px dashed
       color-mix(in oklab, var(--foreground) 40%, var(--background));
     border-radius: var(--xila-radius-large);
   }
-  /* The lower part of the capture has the command and its answer. A tile of
-     one column has no room for it. */
   .own-package figure {
-    display: none;
-    flex: 1;
-    grid-template-rows: minmax(0, 1fr) auto;
+    display: grid;
     gap: 0.5rem;
-    min-height: 0;
-    margin: 0 0 0.5rem;
+    margin: 0;
   }
-  .own-package img {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    max-height: 16rem;
+  /* The answer of the command, on the dark ground of the captures. */
+  .own-package pre {
+    margin: 0;
+    padding: 1rem;
+    border: 0;
     border-radius: var(--xila-radius-control);
     background: #0a0a0c;
-    object-fit: cover;
-    object-position: left bottom;
+    box-shadow: inset 0 0 0 1px #ffffff1f;
+    color: #e4e5e6;
+    font: 400 0.8125rem / 1.6 var(--sl-font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .own-package figcaption {
     color: var(--muted-foreground);
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
-  :global(:root[data-datasheet="on"]) .own-package figure {
-    display: none;
-  }
   .own-package h3 {
-    margin: 0;
+    margin: 0 0 0.5rem;
     font-size: clamp(1.5rem, 2.4vw, 2.25rem);
     font-weight: 600;
     letter-spacing: -0.045em;
     line-height: 1.1;
   }
-  .own-package p:last-child {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-  }
-  .own-package a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-weight: 600;
+  .own-links {
+    display: grid;
+    justify-items: start;
+    margin-top: 0.5rem;
   }
 
   .package-catalog :global(.package-summary) {
@@ -2139,16 +2215,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font-style: italic;
   }
 
-  .package-catalog :global(.capability-list) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin-block-end: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .package-catalog :global(.capability-chip),
   .package-catalog :global(.package-badge) {
     max-width: 100%;
     padding: 0.125rem 0.5rem;
@@ -2212,19 +2278,50 @@ const buildDate = new Date().toISOString().slice(0, 10);
     min-width: 0;
   }
 
-  .package-catalog :global(.installation) {
+  /* An open package starts on the dark ground of the other first screens. */
+  .detail-band {
+    display: none;
+    padding-block: 1rem clamp(28px, 3.4vw, 48px);
+  }
+  :global(:root[data-package-detail]) .detail-band {
+    display: block;
+  }
+  .detail-band .package-catalog {
+    gap: 0.75rem;
+    min-height: 12rem;
+  }
+  @media (min-width: 48rem) {
+    .detail-band .package-catalog {
+      min-height: 25rem;
+    }
+  }
+
+  .package-catalog :global(.install-ways) {
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
   }
-
-  .package-catalog :global(.installation .detail-panel:first-child) {
-    align-self: start;
-    background: var(--muted);
+  @media (min-width: 60rem) {
+    .package-catalog :global(.install-ways) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-
-  .package-catalog :global(.installation .command-box) {
-    background: var(--background);
+  .package-catalog :global(.install-ways:last-child) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .package-catalog :global(.install-way) {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .package-catalog :global(.install-way h4) {
+    margin: 0;
+    color: var(--foreground);
+    font: 600 var(--xila-text-small) / 1.5 var(--sl-font);
   }
 
   .package-catalog :global(.detail-back-link) {
@@ -2416,6 +2513,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   }
 
   .package-catalog :global(.command-box) {
+    justify-self: stretch;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

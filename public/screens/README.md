@@ -25,7 +25,6 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `digits.webp`                       | Digits after a handwritten 3                                                       |
 | `file-manager.webp`                 | File manager in the root directory                                                 |
 | `home-assistant.webp`               | Home Assistant with sample data                                                    |
-| `package-install-600x400.webp`      | Terminal after the installation of Home Assistant 0.4.2 from the registry          |
 | `dashboard.webp`                    | Dashboard with the simulated packaging line, for the catalog                       |
 | `dashboard-greenhouse.webp`         | Dashboard with sample data of a greenhouse, for Why Xila                           |
 | `dashboard-line-720x496.webp`       | Dashboard with the simulated packaging line, for the first screen of the home page |
@@ -46,9 +45,9 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
   - `dashboard-line-*.webp`: the start with `?start=dashboard`, in a viewport of the size in the file name. The two rows of the board end at 496 pixels, so the page has no scroll.
   - `dashboard.webp`: Dashboard, opened from the desktop, in a viewport of 480 x 320 pixels. The first row is complete, and the second row starts below it.
   - The captures hide the button of the page for its help panel, because it is not a part of Xila.
-- `dashboard-greenhouse-720x480.webp` and `package-install-600x400.webp` have another source:
+- `dashboard-greenhouse-720x480.webp` has another source:
   - Build: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms addbff5](https://github.com/xila-project/platforms/commit/addbff53b5f5d40be65d0a2d69513bb6ba1cff6d).
-  - Applications: Dashboard 0.4.2 and Home Assistant 0.4.2, installed from the registry with `package install`.
+  - Applications: Dashboard 0.4.2, installed from the registry with `package install`.
   - Time: from 23:32 to 23:38 UTC on 23 December 2026.
   - Viewport: the size in the file name. The capture hides the button of the page for its help panel, because it is not a part of Xila.
   - Sample data: the test browser answered the requests of Dashboard to `https://grafana.example` with fixed sample values. The application has no change. The released packages do not contain these values.

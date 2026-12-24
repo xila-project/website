@@ -1,0 +1,37 @@
+---
+/*
+ * The last section of the hardware page and the package catalog (decision
+ * record 0064): the evaluation, its five tests and the address, as on Why Xila.
+ */
+import Arrow from "./home/Arrow.astro";
+import { CONTACT, EVALUATION_MAIL } from "../data/contact";
+import { EVALUATION_TESTS } from "../data/evaluation";
+---
+
+<section id="evaluate" class="landing-section landing-ink landing-end not-content" aria-labelledby="evaluate-title">
+  <div class="landing-wrap layout">
+    <h2 id="evaluate-title">Evaluate Xila for your device</h2>
+    <div class="words">
+      <p><slot /> The five tests need no board until the third one, and end with a power cut. Stop at the first failure.</p>
+      <p class="actions">
+        <a class="xila-button" href="/explanation/integration-work/#your-tests">Read the evaluation steps <Arrow /></a>
+        <a class="landing-line" href={EVALUATION_MAIL}>Write to {CONTACT} <Arrow /></a>
+      </p>
+    </div>
+    <ol role="list">{EVALUATION_TESTS.map((test, index) => <li><b aria-hidden="true">{index + 1}</b>{test}</li>)}</ol>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; gap: 20px clamp(32px, 7vw, 96px); }
+  .words p { max-width: 46ch; }
+  .words .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; max-width: none; margin-top: 24px; }
+  ol { margin: 8px 0 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; margin: 0; padding-block: 12px; border-top: 1px solid var(--border); color: var(--foreground); font-size: 1rem; line-height: 1.45; }
+  b { color: var(--xila-signal-text); font: 400 .875rem/1.5 var(--sl-font-mono); }
+  @media (min-width: 64rem) {
+    .layout { grid-template: auto 1fr / repeat(2, minmax(0, 1fr)); }
+    ol { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+    li:last-child { border-bottom: 1px solid var(--border); }
+  }
+</style>

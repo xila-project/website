@@ -1,6 +1,6 @@
 # 0048. Offer three get started paths on the documentation start page
 
-- Status: Proposed. Changes the entry paths of 0038.
+- Status: Proposed. Changes the entry paths of 0038. 0064 shortens the cards and adds the evaluation above them.
 - Date: 2026-12-21
 - Source: [Website issue 308](https://github.com/xila-project/website/issues/308) and [pull request 352](https://github.com/xila-project/website/pull/352)
 - Crates: none
