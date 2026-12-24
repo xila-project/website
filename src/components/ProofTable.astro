@@ -4,9 +4,13 @@
  * the stress tests come from src/data/hardware.ts.
  */
 import Arrow from "./home/Arrow.astro";
-import { PROOF_BOARDS, STRESS_TESTS, proofRows } from "../data/hardware";
-
-const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
+import {
+  INSTALLATION_RESULT,
+  MEASURED_INSTALLATION,
+  PROOF_BOARDS,
+  STRESS_TESTS,
+  proofRows,
+} from "../data/hardware";
 ---
 
 <section
@@ -64,18 +68,15 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
         </tbody>
       </table>
     </div>
-    {
-      notes.map(({ before, source, after }) => (
-        <p class="proof-note">
-          {before}
-          <a class="external-reference-link" href={source.href}>
-            {source.name}
-            <span class="sr-only">(external site)</span>
-          </a>
-          {after}
-        </p>
-      ))
-    }
+    <p class="proof-note">
+      {INSTALLATION_RESULT} The check of its signatures took{" "}
+      {(MEASURED_INSTALLATION.signatureMilliseconds / 1000).toFixed(2)} seconds of
+      it. Its development build cannot receive a package yet. The source is{" "}
+      <a class="external-reference-link" href={MEASURED_INSTALLATION.source}>
+        package_manager issue 123
+        <span class="sr-only">(external site)</span>
+      </a>.
+    </p>
     <a
       class="landing-line"
       href="/reference/supported-hardware/#hardware-test-record"

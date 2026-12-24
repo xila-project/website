@@ -40,16 +40,12 @@ export interface TestedBoard {
   /**
    * Results for the proof table that are not a capability of the card. Each
    * value of `displayAndTouch` and `radioStart` is the Feature column of a row
-   * of the test record. `testFirmwarePackages` states a package test that the
-   * record does not hold, for an image that cannot receive a package.
+   * of the test record. `testFirmwarePackages` is for a board that installed a
+   * package with a test firmware only (MEASURED_INSTALLATION).
    */
   displayAndTouch?: string;
   radioStart?: string;
-  testFirmwarePackages?: {
-    before: string;
-    source: { name: string; href: string };
-    after: string;
-  };
+  testFirmwarePackages?: true;
   /** Short result of the newest row, for a board without a stress test. */
   result?: string;
 }
@@ -96,16 +92,7 @@ export const WT32_SC01: TestedBoard = {
     "WebAssembly applications": "Wasm applications",
   },
   displayAndTouch: "Display and touch",
-  testFirmwarePackages: {
-    before:
-      "With a special test firmware, a WT32-SC01 installed and removed local packages on 9 December 2026 (",
-    source: {
-      name: "package_manager issue 123",
-      href: "https://github.com/xila-project/package_manager/issues/123",
-    },
-    after:
-      "). The WT32-SC01 development build cannot receive a package, and the test record does not hold this test.",
-  },
+  testFirmwarePackages: true,
 };
 
 export const WT32_SC01_PLUS: TestedBoard = {
@@ -129,6 +116,31 @@ export const WT32_SC01_PLUS: TestedBoard = {
 };
 
 export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
+
+/**
+ * The only installation of a package on a board with measurements: Dashboard
+ * 0.4.0, signed with test keys, from a local file, with a test firmware. The
+ * times are the mean of two runs. The upgrade of a package has no result.
+ * tests/board-targets.test.mjs compares the values with the test record.
+ */
+export const MEASURED_INSTALLATION = {
+  board: WT32_SC01,
+  date: "2026-12-09",
+  archiveBytes: 239_104,
+  signatureMilliseconds: 183.7,
+  seconds: 7.86,
+  source: "https://github.com/xila-project/package_manager/issues/123",
+};
+
+/** The measured installation in one sentence, for the pages that claim it. */
+export const INSTALLATION_RESULT = `On ${new Date(
+  MEASURED_INSTALLATION.date,
+).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+})}, a ${MEASURED_INSTALLATION.board.name} verified and installed Dashboard in ${MEASURED_INSTALLATION.seconds.toFixed(1)} seconds, with a test firmware and test keys.`;
 
 /**
  * A logged-in stress test with repeated reboots. Each cycle logs in, starts

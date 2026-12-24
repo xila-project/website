@@ -8,6 +8,8 @@ import {
   BOARD_FEATURES,
   PART_COSTS,
   BOARD_PROFILES,
+  INSTALLATION_RESULT,
+  MEASURED_INSTALLATION,
   PROOF_BOARDS,
   TESTED_BOARDS,
   proofRows,
@@ -555,6 +557,23 @@ test("marks only the capabilities with a passed result in the test record", () =
       assert.match(row.result, /Passed/, `${board.name}: ${feature}`);
     }
   }
+});
+
+test("the measured installation agrees with the test record", () => {
+  const { board, date, archiveBytes, signatureMilliseconds, seconds, source } =
+    MEASURED_INSTALLATION;
+  const row = recordRows(board).find(
+    ({ feature }) => feature === "Package installation",
+  );
+  for (const value of [
+    `${date}: Passed with a test firmware`,
+    `${archiveBytes.toLocaleString("en-US")} bytes`,
+    `${seconds} seconds`,
+    `${signatureMilliseconds} ms`,
+  ])
+    assert.ok(row.result.includes(value), value);
+  assert.ok(row.evidence.includes(source));
+  assert.match(INSTALLATION_RESULT, /9 December 2026.*7\.9 seconds.*test/);
 });
 
 test("the proof table says only what the test record and the images support", () => {
