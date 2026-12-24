@@ -971,6 +971,36 @@ const guides = [
     }
   }
 
+  /* The four steps fit in a window of 1024 by 768 pixels without a scroll. The
+     size is on each element, because the theme sets one on each element. */
+  @media (min-width: 64rem) and (max-height: 56rem) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+    }
+
+    .guide [role="tabpanel"] {
+      padding-block: 0.25rem 0.5rem;
+    }
+
+    .guide li {
+      padding-block: 0.5rem;
+    }
+
+    .guide li,
+    .guide li :is(strong, a) {
+      font-size: 0.875rem;
+    }
+
+    .guide-note {
+      padding-top: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .guide-note .more {
+      display: none;
+    }
+  }
+
   .narrow {
     display: none;
   }
