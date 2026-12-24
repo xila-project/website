@@ -1,6 +1,6 @@
 # 0059. Order the site for a company that builds devices
 
-- Status: Proposed. Changes the header entries of 0040 and parts of the home page of 0057.
+- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057 and the cards of the catalog of 0037.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
@@ -19,6 +19,9 @@ The reader to convince is a technical lead or a founder of a company that builds
 5. **Applications.** Dashboard and Home Assistant come first at their full size. Hardware Lab replaces Story Writer. A phone shows each card. A row that scrolls to the side hid four of the six.
 6. **One file, two teams.** The section says who does the work: the firmware team keeps the board image, and an application team or a customer builds and signs a screen without the firmware source.
 7. **One walkthrough.** The map shows the sequences of the system. The interactive schematic was a second walkthrough on the same page. It moves to its guide, which already explained it.
+8. **Package catalog.** The page opens with the same dark first screen as the other landing pages. It shows the size of one package next to the firmware image and to all the packages. The first action starts the browser version. A line below it says which applications are on its desktop, and which ones install from its Terminal.
+9. **Order of the catalog.** The screens of a product come first, then the tools, then the games. The alphabet put Calculator first. `src/data/package-previews.ts` holds the order.
+10. **Card of a package.** The main action opens the package. The copy of the install command is a small second action, because only one board build can run this command, without a recorded test. Shortcuts has no real capture without a USB or Bluetooth host, so its card keeps a drawing of its keys on the dark ground of the captures. The card says that it is a drawing.
 
 ## Impact on the design priorities
 

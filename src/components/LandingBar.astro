@@ -1,0 +1,22 @@
+---
+/*
+ * The last line of the first screen of a landing page: the switch of the
+ * Datasheet mode, and the state of Xila with a link in the slot.
+ */
+import DatasheetSwitch from "./DatasheetSwitch.astro";
+---
+
+<div class="landing-section landing-ink not-content bar">
+  <div class="landing-wrap">
+    <DatasheetSwitch />
+    <p>Before version 1.0. <slot /></p>
+  </div>
+</div>
+
+<style>
+  .bar { padding-block: 0 8px; }
+  :global(:root[data-datasheet="on"]) .bar { padding-block: 0; border-block: 0; }
+  .landing-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 3.25rem; border-top: 1px solid var(--border); }
+  p { font-size: .875rem; }
+  p :global(a) { display: inline-block; padding-block: 10px; }
+</style>

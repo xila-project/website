@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 
 import {
+  byUse,
   previews,
   requirements,
   stalePreviews,
@@ -48,4 +49,19 @@ test("a row is stale when the registry has a newer version", () => {
     stalePreviews([{ name: "org.other.clock", latestVersion: "1.0.0" }]).length,
     1,
   );
+});
+
+test("the catalog starts with the screens of a product", () => {
+  const names = Object.keys(previews);
+  const sorted = [...names, "org.other.b", "org.other.a"]
+    .map((name) => ({ name }))
+    .sort(byUse)
+    .map(({ name }) => name);
+  assert.deepEqual(sorted.slice(0, 3), [
+    "dev.xila.dashboard",
+    "dev.xila.home-assistant",
+    "dev.xila.hardware-lab",
+  ]);
+  // Each application has a place, so an unknown package comes after them.
+  assert.deepEqual(sorted.slice(-2), ["org.other.a", "org.other.b"]);
 });

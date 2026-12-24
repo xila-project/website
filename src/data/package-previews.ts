@@ -133,6 +133,35 @@ export const previews: Record<string, Preview> = {
   },
 };
 
+/**
+ * The order of the catalog: the screens of a product first, then the tools,
+ * then the games. A package without a place comes after them, by its name.
+ */
+const ORDER = [
+  "dashboard",
+  "home-assistant",
+  "hardware-lab",
+  "weather",
+  "text-editor",
+  "digits",
+  "clock",
+  "calculator",
+  "shortcuts",
+  "story-writer",
+  "synth",
+  "pixel-painter",
+  "serpent",
+  "tile-merge",
+].map((name) => `dev.xila.${name}`);
+
+export function byUse(first: { name: string }, second: { name: string }) {
+  const place = ({ name }: { name: string }) =>
+    ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length;
+  return (
+    place(first) - place(second) || first.name.localeCompare(second.name, "en")
+  );
+}
+
 const parts = (version: string) => version.split(".").map(Number);
 
 /**

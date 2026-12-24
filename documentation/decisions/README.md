@@ -40,7 +40,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0034   | Show application updates on the home page                                   | Superseded by 0049                                        | 2026-12-20 |
 | 0035   | Show the package README from the presentation document                      | Accepted                                                  | 2026-12-20 |
 | 0036   | Draw the interactive architecture schematic from one data file              | Accepted                                                  | 2026-12-20 |
-| 0037   | Present the package catalog as an application store                         | Proposed                                                  | 2026-12-20 |
+| 0037   | Present the package catalog as an application store                         | Proposed, with parts superseded by 0059                   | 2026-12-20 |
 | 0038   | Start the documentation with a browser exercise                             | Proposed, with the entry paths changed by 0048            | 2026-12-20 |
 | 0039   | Build the hardware overview from flasher targets                            | Accepted                                                  | 2026-12-20 |
 | 0040   | Share navigation and page previews                                          | Proposed, with the header entries superseded by 0059      | 2026-12-20 |

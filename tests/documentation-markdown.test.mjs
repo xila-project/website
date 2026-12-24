@@ -63,3 +63,11 @@ test("Markdown keeps the hidden text that names an interactive choice", () => {
   );
   assert.match(markdown, /For a chart: You ship one package$/m);
 });
+
+test("Markdown has no empty entry for the bar of a chart", () => {
+  const markdown = articleMarkdown(
+    `<main><div class="sl-markdown-content"><dl><div><dt>Image</dt><dd>2 MiB</dd><dd aria-hidden="true"></dd></div><div><dt>Package</dt><dd>50 KiB</dd><dd aria-hidden="true"><i></i></dd></div></dl></div></main>`,
+    page,
+  );
+  assert.match(markdown, /- Image\n\n +2 MiB\n\n- Package\n\n +50 KiB$/m);
+});

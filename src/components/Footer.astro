@@ -10,7 +10,7 @@ import { CONTACT } from "../data/contact";
 
 const isLandingPage =
   Astro.url.pathname === "/" ||
-  ["why-xila", "hardware"].includes(Astro.locals.starlightRoute.entry.id);
+  ["why-xila", "hardware", "packages"].includes(Astro.locals.starlightRoute.entry.id);
 
 const directory = [
   {

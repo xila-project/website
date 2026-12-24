@@ -13,29 +13,30 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 - Browser: headless Chromium, viewport 480 x 320 pixels, device scale factor 1. 480 x 320 pixels is the display size of the WT32-SC01 boards. Chromium starts with `--autoplay-policy=no-user-gesture-required`, so that Synth can start the browser audio.
 - Format: lossless WebP made from the PNG captures with Pillow (`lossless=True, method=6, exact=True`). The pixels are identical to the PNG captures.
 
-| File                          | Content                                                                           |
-| ----------------------------- | --------------------------------------------------------------------------------- |
-| `desk.webp`                   | First page of the desk, twelve application shortcuts                              |
-| `login.webp`                  | Login card when no account exists yet                                             |
-| `calculator.webp`             | Calculator showing 262144                                                         |
-| `story-writer.webp`           | Story Writer after a story from the prompt "Once upon a time"                     |
-| `terminal.webp`               | Terminal listing the entries of the root directory                                |
-| `clock.webp`                  | Clock with the time and the date in UTC                                           |
-| `serpent.webp`                | Serpent, a game in progress at score 9                                            |
-| `digits.webp`                 | Digits after a handwritten 3                                                      |
-| `file-manager.webp`           | File manager in the root directory                                                |
-| `dashboard.webp`              | Dashboard with sample data                                                        |
-| `home-assistant.webp`         | Home Assistant with sample data                                                   |
-| `dashboard-720x480.webp`      | Dashboard with sample data of a greenhouse, for the first screen of the home page |
-| `dashboard-600x400.webp`      | The same dashboard at 600 x 400 pixels, for the first screen of the home page     |
-| `dashboard-line-600x400.webp` | Dashboard with sample data of a packaging line                                    |
-| `home-assistant-600x400.webp` | Home Assistant with sample data of a home                                         |
-| `pixel-painter.webp`          | Pixel Painter with a colour drawing of mountains and a sun, made with the brush   |
-| `tile-merge.webp`             | Tile Merge, a game in progress at score 20                                        |
-| `text-editor.webp`            | Text Editor with four typed lines in an unsaved document                          |
-| `synth.webp`                  | Synth with the keyboard after the browser audio was enabled                       |
-| `weather.webp`                | Weather with sample data for Paris                                                |
-| `hardware-lab.webp`           | Hardware Lab with the virtual line `pin0` set as a low output                     |
+| File                           | Content                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `desk.webp`                    | First page of the desk, twelve application shortcuts                              |
+| `login.webp`                   | Login card when no account exists yet                                             |
+| `calculator.webp`              | Calculator showing 262144                                                         |
+| `story-writer.webp`            | Story Writer after a story from the prompt "Once upon a time"                     |
+| `terminal.webp`                | Terminal listing the entries of the root directory                                |
+| `clock.webp`                   | Clock with the time and the date in UTC                                           |
+| `serpent.webp`                 | Serpent, a game in progress at score 9                                            |
+| `digits.webp`                  | Digits after a handwritten 3                                                      |
+| `file-manager.webp`            | File manager in the root directory                                                |
+| `dashboard.webp`               | Dashboard with sample data                                                        |
+| `home-assistant.webp`          | Home Assistant with sample data                                                   |
+| `dashboard-720x480.webp`       | Dashboard with sample data of a greenhouse, for the first screen of the home page |
+| `dashboard-600x400.webp`       | The same dashboard at 600 x 400 pixels, for the first screen of the home page     |
+| `dashboard-line-600x400.webp`  | Dashboard with sample data of a packaging line                                    |
+| `home-assistant-600x400.webp`  | Home Assistant with sample data of a home                                         |
+| `package-install-600x400.webp` | Terminal after the installation of Home Assistant 0.4.2 from the registry         |
+| `pixel-painter.webp`           | Pixel Painter with a colour drawing of mountains and a sun, made with the brush   |
+| `tile-merge.webp`              | Tile Merge, a game in progress at score 20                                        |
+| `text-editor.webp`             | Text Editor with four typed lines in an unsaved document                          |
+| `synth.webp`                   | Synth with the keyboard after the browser audio was enabled                       |
+| `weather.webp`                 | Weather with sample data for Paris                                                |
+| `hardware-lab.webp`            | Hardware Lab with the virtual line `pin0` set as a low output                     |
 
 - The captures with a size in their name have another source:
   - Build: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms addbff5](https://github.com/xila-project/platforms/commit/addbff53b5f5d40be65d0a2d69513bb6ba1cff6d).
