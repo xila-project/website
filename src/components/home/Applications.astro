@@ -1,21 +1,22 @@
 ---
 /*
  * Applications of the package registry with their real sizes, read at build
- * time (decision records 0057 and 0061). Without the registry, the page shows no number.
+ * time (decision records 0057 and 0066). Without the registry, the page shows no number.
  */
 import ApplicationCard from "./ApplicationCard.astro";
 import Arrow from "./Arrow.astro";
-import { formatBinarySize } from "../../../scripts/package-registry.mjs";
+import { formatBinarySize, packageTitle } from "../../../scripts/package-registry.mjs";
 import { FEATURED_APPLICATIONS } from "../../data/featured-applications";
-import { registrySummary } from "../../data/registry-summary";
+import { registryCardFacts, registrySummary } from "../../data/registry-summary";
 
 const registry = await registrySummary();
+/** The applications without a card, by name. The first screen shows Dashboard. */
+const others = Object.keys(await registryCardFacts())
+  .filter((name) => !FEATURED_APPLICATIONS.some(({ id }) => name === `dev.xila.${id}`))
+  .map((name) => ({ name, title: packageTitle(name) }))
+  .sort((first, second) => first.title.localeCompare(second.title, "en"));
 /** The capacity of a 3.5-inch high density disk, in bytes. */
 const FLOPPY_DISK = 1_474_560;
-const groups = {
-  large: FEATURED_APPLICATIONS.filter(({ large }) => large),
-  small: FEATURED_APPLICATIONS.filter(({ large }) => !large),
-};
 ---
 
 <section id="applications" class="home-section not-content" aria-labelledby="applications-heading">
@@ -31,41 +32,43 @@ const groups = {
       {registry?.totalSize && <span class="home-pitch">{" "}All of them fit on {Math.ceil(registry.totalSize / FLOPPY_DISK)} floppy disks.</span>}
     </p>
     </div>
-    <div class="products">
-      <ul role="list" class="large">
-        {groups.large.map((application) => <ApplicationCard {...application} />)}
-      </ul>
-      <div class="more">
-        <a class="home-line" href="/packages/">Browse the catalog <Arrow /></a>
-        <p><span class="home-pitch">The pictures come from the browser version.{" "}</span><a href="/reference/supported-hardware/#hardware-test-record">See what ran on a board</a></p>
-      </div>
-    </div>
-    <ul role="list" class="small">
-      {groups.small.map((application) => <ApplicationCard {...application} />)}
+    <ul role="list">
+      {FEATURED_APPLICATIONS.map((application) => <ApplicationCard {...application} />)}
+      {others.length > 0 && (
+        <li class="others">
+          <h3>Also in the registry</h3>
+          <p>{others.map(({ name, title }) => <a href={`/packages/?package=${name}`}>{title}</a>)}</p>
+        </li>
+      )}
     </ul>
+    <div class="more">
+      <a class="home-line" href="/packages/">Browse the catalog <Arrow /></a>
+      <p><span class="home-pitch">The pictures come from the browser version.{" "}</span><a href="/reference/supported-hardware/#hardware-test-record">See what ran on a board</a></p>
+    </div>
   </div>
 </section>
 
 <style>
-  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; margin: 0; padding: 0; list-style: none; }
-  .products { display: grid; gap: 28px 24px; margin-top: clamp(28px, 3vw, 40px); }
-  .small { margin-top: 40px; }
-  .more { padding-top: 8px; border-top: 1px solid var(--border); }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin: clamp(24px, 2.6vw, 36px) 0 0; padding: 0; list-style: none; }
+  ul > :global(.large), .others { grid-column: 1 / -1; }
+  .others { align-self: end; }
+  h3 { margin: 0; color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
+  .others p { display: flex; flex-wrap: wrap; gap: 0 20px; max-width: none; font-size: .9375rem; line-height: 1.5; }
+  .others a { padding-block: 4px; color: var(--muted-foreground); text-underline-offset: .25em; }
+  .others a:hover { color: var(--foreground); }
+  .others a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--border); }
   .more p { max-width: none; font-size: .875rem; line-height: 1.5; }
   .more p a { color: var(--foreground); text-underline-offset: .25em; }
   .more p a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  @media (max-width: 599px) {
-    ul { gap: 20px 16px; }
-    .large { grid-template-columns: minmax(0, 1fr); }
-    .small { margin-top: 28px; }
-  }
-  /* The widths are 720 and 480 pixels with their bezels, so both captures keep their pixels. */
+  /* A thumb needs a larger target than a mouse. */
+  @media (max-width: 63.99rem) { .others a { padding-block: 11px; } }
+  @media (min-width: 40rem) { ul { gap: 24px; } }
+  /* The large card is 480 pixels with its bezel, beside two cards and the other names. */
   @media (min-width: 64rem) {
-    .small { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .products { grid-template: auto 1fr / minmax(0, 748fr) minmax(0, 508fr); }
-    .large { display: contents; }
-    .large > :global(:first-child) { grid-row: span 2; }
-    .more { align-self: end; }
+    ul { grid-template-columns: minmax(0, 508fr) repeat(2, minmax(0, 354fr)); }
+    ul > :global(.large) { grid-column: 1; grid-row: span 2; }
+    .others { grid-column: 2 / -1; }
   }
   :global(:root[data-datasheet="on"]) ul { gap: 16px 24px; margin-top: 24px; }
 </style>

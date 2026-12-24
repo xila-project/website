@@ -5,24 +5,23 @@ import type { FeaturedApplication } from "../../data/featured-applications";
 import { registryCardFacts } from "../../data/registry-summary";
 
 type Props = FeaturedApplication;
-const { id, large, title, description, remark, sampleData } = Astro.props;
+const { id, large, title, description, sampleData } = Astro.props;
 const size = (await registryCardFacts())[`dev.xila.${id}`]?.size;
-const [, width, height] = large?.match(/-(\d+)x(\d+)$/) ?? [, "480", "320"];
 ---
 
-<li class:list={{ large }} style={`--pixels: ${width}`}>
+<li class:list={{ large }}>
   <div class="device home-pitch">
-    <img src={`/screens/${large ?? id}.webp`} alt={`${title} in the browser version`} width={width} height={height} loading="lazy" decoding="async" />
+    <img src={`/screens/${id}.webp`} alt={`${title} in the browser version`} width="480" height="320" loading="lazy" decoding="async" />
   </div>
-  <h3><a href={`/packages/?package=dev.xila.${id}`}>{title}</a>{size && <span>{formatBinarySize(size)}</span>}</h3>
-  <p>{description}{sampleData && " Sample data."}{remark && <span class="home-pitch">{" "}{remark}</span>}</p>
+  <h3><a href={`/packages/?package=dev.xila.${id}`}>{title}</a>{" "}{size && <span>{formatBinarySize(size)}</span>}</h3>
+  <p>{description}{sampleData && " Sample data."}</p>
 </li>
 
 <style>
   li { position: relative; min-width: 0; container-type: inline-size; }
   .device { padding: 2.4cqi; border-radius: clamp(10px, 3.4cqi, 18px); background: linear-gradient(160deg, #2b2d30, #0c0d0e 30%, #0a0a0c 70%, #1d1f21); box-shadow: inset 0 0 0 1px #ffffff24, 0 18px 36px -20px #0009; transition: transform .35s var(--xila-ease); }
-  /* In a wide window, a large capture has its own pixels. */
-  .large .device { padding: clamp(9px, (100cqi - var(--pixels) * 1px) / 2, 14px); }
+  /* In a wide window, the large capture has its own pixels. */
+  .large .device { padding: clamp(9px, (100cqi - 480px) / 2, 14px); }
   li:hover .device { transform: translateY(-4px); }
   img { display: block; width: 100%; height: auto; border-radius: clamp(4px, 1.6cqi, 8px); }
   h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 14px 0 0; color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }

@@ -1,6 +1,6 @@
 /*
  * One documented way to deliver or load code on each system (decision record
- * 0044). Why Xila shows each column. The home page shows a short table.
+ * 0044). Why Xila shows them in one table.
  */
 export interface UpdateMethod {
   name: string;

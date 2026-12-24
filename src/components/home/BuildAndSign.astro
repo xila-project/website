@@ -1,0 +1,133 @@
+---
+/*
+ * One WebAssembly file on three hosts, who signs it, and what it can reach
+ * (decision records 0057 and 0066). The code is an excerpt of the application
+ * template. The security page holds the evidence and all limits.
+ */
+import Arrow from "./Arrow.astro";
+import { listBoards } from "../../../scripts/board-targets.mjs";
+import { BOARD_PROFILES, receivesPackages } from "../../data/hardware";
+
+const template = "https://github.com/xila-project/wasm_application_template";
+const receivers = listBoards().filter(({ identifier }) => BOARD_PROFILES[identifier].status === "Tested on hardware" && receivesPackages(identifier));
+const hosts = [
+  { name: "In the browser", engine: "Wasmi", text: "Nothing to install.", href: "/tutorials/first-application/#run-your-application-in-the-browser", link: "Run your file" },
+  { name: "On a computer", engine: "Wasmi", text: "Test in a window on Linux.", href: "/tutorials/native/", link: "Run Xila on Linux" },
+  { name: "On a board", engine: "WAMR", text: `Today only the ${receivers.map(({ name }) => name).join(" and the ")} receives packages.`, tag: "Board test pending", href: "/hardware/", link: "Compare boards" },
+];
+const chain = [
+  ["Root key", "Pinned in the device. Signs the list of repository keys."],
+  ["Repository key", "Signs the index and each entry."],
+  ["Registry entry", "Names the archive, its hash and its key."],
+  ["Package key", "Signs the hash of each file."],
+  ["Start", "Xila compares the hash again."],
+];
+/** What a guest can reach, from the farthest part to the nearest one. */
+const reach = [
+  { name: "The account records", path: "/system/accounts", answer: "EACCES", note: "It gets no file descriptor.", refused: true },
+  { name: "Pins, sound and network", path: "/devices", answer: "Open", note: "With the rights of its user." },
+  { name: "The files of its user", path: "/users", answer: "Open", note: "Also those of the other applications of this user." },
+];
+---
+
+<section id="tools" class="home-section not-content" aria-labelledby="tools-heading">
+  <div class="home-wrap">
+    <div class="home-head">
+      <h2 id="tools-heading">Build and sign your own application</h2>
+      <p>Your firmware team maintains the board image. An application team, or a customer, builds a screen in Rust or C, tests it on a computer first and signs it with its own key. It never sees your firmware source.</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3>One file for three hosts</h3>
+        <div class="source home-ink">
+          <p class="caption"><span>src/main.rs, excerpt</span> <a href={template + "/blob/main/src/main.rs"}>Read the complete file</a></p>
+          <pre><code><b>let</b> button = <u>button_create</u>(window)?;{"\n"}<b>let</b> button_label = <u>label_create</u>(button)?;{"\n"}<u>label_set_text</u>(button_label, c<i>"Press me"</i>.as_ptr())?;</code></pre>
+          <p class="caption build"><code><span aria-hidden="true">$ </span>cargo build --release</code></p>
+        </div>
+        <ul role="list" class="hosts">
+          {hosts.map(({ name, engine, text, tag, href, link }) => (
+            <li>
+              <h4>{name}</h4>
+              <a class="home-line" href={href}>{link} <Arrow /></a>
+              <p><code>{engine}.</code> {text}{tag && <>{" "}<a href="/reference/supported-hardware/#hardware-test-record">{tag}.</a></>}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="lvgl"><strong>Your screens are LVGL.</strong> <code>button_create</code> is <code>lv_button_create</code>, so your team keeps what it knows. The limit: only <a href="/reference/graphics-bindings/">the supported calls</a> exist, with no image widget, no font of your own and no style objects.</p>
+      </div>
+      <div class="signed" id="how-it-works">
+        <h3>Who signs it</h3>
+        <p>Each signature in the official registry is a pair: Ed25519 and <span class="whole">SLH-DSA</span>, which resists quantum computers.</p>
+        <ol role="list">
+          {chain.map(([name, text]) => <li><h4>{name}</h4><p>{text}</p></li>)}
+        </ol>
+        <p class="keys"><strong>You can replace a repository key or a package key without a firmware update.</strong> A new <code>root.json</code> from the root key replaces the repository key. A <a href="/explanation/package-management/#how-it-works">record that the old package key signs</a> names the next one. The limits: a device of the current release keeps its root key, and if you lose a package key, the installer cannot upgrade the installed copies of that package. <a href="/reference/supported-hardware/#hardware-test-record">No key change on a board is recorded yet.</a></p>
+      </div>
+      <div class="reached">
+        <h3>What it can reach</h3>
+        <p>WebAssembly gives it its own memory. It cannot address the memory of the system or of another guest.</p>
+        <ul role="list" class="reach">
+          {reach.map(({ path, name, answer, note, refused }) => (
+            <li class:list={{ refused }}><div><h4>{name}</h4><code>{path}</code></div><p><strong>{answer}.</strong> {note}</p></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="end">
+      <p>The current keys are interim until version 1.0. No board verifies its firmware at boot, and no external party has audited Xila. <a href="/explanation/security/#limits">Read all the limits</a></p>
+      <a class="home-line" href="/explanation/architecture/schematic/">Follow one operation in the interactive schematic <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split { display: grid; gap: 40px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 2.6vw, 36px); }
+  /* The file and its signatures are side by side. The reach is a row below both. */
+  @media (min-width: 64rem) {
+    .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reached { grid-column: 1 / -1; }
+  }
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+  h3 { margin: 0; color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.4; }
+  h4 { margin: 0; color: var(--foreground); font-size: 1rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
+  p { font-size: .9375rem; line-height: 1.5; }
+  h3 + p { margin-top: 6px; }
+  code { font: 400 .92em/1.5 var(--sl-font-mono); }
+  strong { color: var(--foreground); font-weight: 600; }
+  p a { color: var(--foreground); text-underline-offset: .25em; }
+  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  .whole { white-space: nowrap; }
+
+  .source { margin-top: 14px; padding: clamp(16px, 1.7vw, 24px); border-radius: var(--xila-radius-large); background: var(--background); color: var(--foreground); }
+  :global(:root[data-theme="dark"]) .source { box-shadow: inset 0 0 0 1px var(--border); }
+  .caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; max-width: none; font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  pre { margin: 14px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { color: var(--muted-foreground); font: 400 clamp(.75rem, 1.05vw, .9375rem)/1.75 var(--sl-font-mono); }
+  pre :is(b, u, i) { font-weight: 400; font-style: normal; text-decoration: none; }
+  pre b, .build span { color: var(--xila-signal-text); }
+  pre i { white-space: nowrap; color: color-mix(in oklab, var(--xila-signal-text) 60%, var(--foreground)); }
+  pre u, .build code { color: var(--foreground); }
+  .build { padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .hosts { margin-top: 8px; }
+  .hosts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: center; padding-block: 2px 8px; border-bottom: 1px solid var(--border); }
+  .hosts p { grid-column: 1 / -1; }
+  .lvgl { margin-top: 14px; }
+
+  /* The line joins the links of the chain. The last one is the application that starts. */
+  ol { --node: 13px; margin-top: 16px; }
+  ol li { position: relative; padding: 0 0 10px 32px; }
+  ol li::before { content: ""; position: absolute; top: 12px; bottom: -12px; left: calc(var(--node) / 2 - 1px); border-left: 2px solid var(--xila-signal); }
+  ol li::after { content: ""; position: absolute; top: 6px; left: 0; width: var(--node); height: var(--node); border: 2px solid var(--xila-signal); border-radius: 50%; background: var(--background); }
+  ol li:last-child::before { display: none; }
+  ol li:last-child::after { background: var(--xila-signal); }
+  .keys { margin-top: 6px; }
+
+  .reach { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 clamp(24px, 3vw, 48px); margin-top: 10px; }
+  .reach li { padding-block: 9px; border-top: 1px solid var(--border); }
+  .reach code { color: var(--muted-foreground); font-size: .8125rem; overflow-wrap: anywhere; }
+  .refused strong { color: var(--xila-signal-text); font: 400 1.25rem/1.4 var(--sl-font-mono); letter-spacing: -.04em; }
+
+  .end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .end p { max-width: none; }
+</style>

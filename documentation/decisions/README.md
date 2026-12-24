@@ -68,3 +68,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0063   | Put a guide beside the demonstration panel                                  | Proposed                                                  | 2026-12-24 |
 | 0064   | Lead Packages, Hardware and the documentation to the evaluation             | Proposed                                                  | 2026-12-24 |
 | 0065   | State the limits that an engineer finds on the first day                    | Proposed                                                  | 2026-12-24 |
+| 0066   | Shorten the home page and say how a key changes                             | Proposed                                                  | 2026-12-24 |

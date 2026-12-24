@@ -57,7 +57,10 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
       <p>The installer verifies the signature and the hash of each file before it replaces the application. <a href="/reference/supported-hardware/#hardware-test-record">No update on a board is recorded yet.</a></p>
       <p>A user with <code>sudo</code> rights starts each upgrade on each device. A device that shows only one application needs a cable for it: the upgrade runs on the serial console. Xila has no service that updates many devices.</p>
     </div>
-    <a class="home-line" href="/explanation/package-management/">See how packages work <Arrow /></a>
+    <p class="go">
+      <a class="home-line" href="/explanation/package-management/">See how packages work <Arrow /></a>
+      <a class="home-line" href="/why-xila/#comparison">Compare with ESP-IDF, Zephyr, NuttX and FreeRTOS <Arrow /></a>
+    </p>
   </div>
 </section>
 
@@ -79,8 +82,9 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
   strong { color: var(--foreground); font-weight: 600; }
   a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  .go { display: flex; flex-wrap: wrap; gap: 0 32px; max-width: none; }
   code { font: 400 .92em/1.5 var(--sl-font-mono); }
-  .rules { display: grid; gap: 12px clamp(32px, 6vw, 96px); margin: 28px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .rules { display: grid; gap: 12px clamp(32px, 6vw, 96px); margin: 24px 0 6px; padding-top: 18px; border-top: 1px solid var(--border); }
   @media (min-width: 64rem) { .rules { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
   /* A narrow screen has no room for the squares: two bars have the same proportion. */
   @media (max-width: 767px) {
