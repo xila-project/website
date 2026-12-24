@@ -24,6 +24,39 @@ async function session(options, userName = "tester", password = "secret") {
   return { board, host };
 }
 
+// Released firmware speaks version 2. Version 3 adds the mode to `writeBegin`,
+// and the page leaves the selection to the board.
+for (const [version, tail] of [
+  [2, []],
+  [3, [0xff, 0xff]],
+]) {
+  test(`installs on a board with protocol version ${version}`, async () => {
+    const { board, host } = await session({ version });
+    await host.startTransfer("secret");
+    assert.equal(
+      await installPackage(host, ENTRY, { bytes, digest }),
+      "Installed dev.xila.clock 0.2.0.",
+    );
+    assert.deepEqual(board.writeBeginTails, [tail]);
+    await host.endTransfer();
+  });
+}
+
+test("names the older side of another protocol version", async () => {
+  for (const [version, advice] of [
+    [1, "The system of the board is older. Update the system of the board."],
+    [4, "This page is older. Reload the page."],
+  ]) {
+    const { host } = await session({ loggedInAs: "tester", version });
+    await assert.rejects(
+      host.startTransfer("secret"),
+      new Error(
+        `The board uses version ${version} of the console protocol and this page uses versions 2 and 3. ${advice}`,
+      ),
+    );
+  }
+});
+
 test("logs in, sends the archive, installs it and logs out", async () => {
   const { board, host } = await session();
   await host.startTransfer("secret");

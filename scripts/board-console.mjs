@@ -6,7 +6,7 @@
 import {
   CHUNK_SIZE,
   FRAME_PREFIX,
-  VERSION,
+  VERSIONS,
   decodeFrame,
   encodeFrame,
 } from "./console-protocol.mjs";
@@ -59,6 +59,8 @@ export class BoardConsole {
     this.pending = null;
     this.userName = "";
     this.loggedIn = false;
+    // Protocol version of the board, from the greeting of `transfer`.
+    this.version = null;
   }
 
   async write(text) {
@@ -233,9 +235,18 @@ export class BoardConsole {
       );
     }
     const welcome = decodeFrame(found.match[1]);
+    if (welcome?.type === "welcome" && !VERSIONS.includes(welcome.version)) {
+      // Name the older side, so that the visitor knows what to update.
+      const advice =
+        welcome.version < VERSIONS[0]
+          ? "The system of the board is older. Update the system of the board."
+          : "This page is older. Reload the page.";
+      throw new BoardError(
+        `The board uses version ${welcome.version} of the console protocol and this page uses versions ${VERSIONS.join(" and ")}. ${advice}`,
+      );
+    }
     if (
       welcome?.type !== "welcome" ||
-      welcome.version !== VERSION ||
       !welcome.privileged ||
       !welcome.fileTransfer
     ) {
@@ -246,10 +257,11 @@ export class BoardConsole {
         `This board accepts at most ${welcome.maximumData} bytes per data frame, but this page sends ${CHUNK_SIZE}. Update the system of the board to a newer version.`,
       );
     }
+    this.version = welcome.version;
   }
 
   async request(message) {
-    await this.write(encodeFrame(message));
+    await this.write(encodeFrame(message, this.version));
     const reply = await this.message();
     if (reply.type === "failure") throw new BoardError(reply.text);
     return reply;
