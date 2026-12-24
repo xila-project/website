@@ -198,7 +198,7 @@ const sidebar = [
           page("Package management", "/explanation/package-management/"),
           page("Security", "/explanation/security/"),
           page(
-            "Integration work for a product",
+            "Evaluate Xila for your device",
             "/explanation/integration-work/",
           ),
         ],
