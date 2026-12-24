@@ -54,11 +54,10 @@ import { UPDATE_METHODS } from "../../data/update-methods";
   @media (max-width: 767px) {
     table, tbody, tr, th, td { display: block; }
     thead { position: absolute; clip-path: inset(50%); }
-    /* The complete table of Why Xila has the checks and their sources. */
-    tbody tr { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 12px; }
+    tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 16px; padding-block: 12px; }
     tbody th { font-size: 1.0625rem; }
     tbody td { text-align: right; font-size: .9375rem; }
-    thead th:last-child, tbody td:last-child { display: none; }
+    tbody td:last-child { grid-column: 1 / -1; font-size: .875rem; text-align: left; }
     tbody :is(th, td), tbody tr:first-child :is(th, td), tbody tr:first-child td:last-child { width: auto; padding: 0; }
     tbody tr:first-child { padding-inline: 16px; }
   }

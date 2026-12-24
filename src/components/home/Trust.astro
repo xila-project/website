@@ -3,7 +3,6 @@
  * The chain of trust of a package and the reach of a guest, in one figure
  * (decision record 0057). The security page holds the evidence and all limits.
  */
-import ArchitectureSchematic from "../ArchitectureSchematic.astro";
 import Arrow from "./Arrow.astro";
 
 const chain = [
@@ -46,27 +45,14 @@ const cells = Array.from({ length: 48 }, (_, index) => index);
           <h3>The application</h3>
           <p>WebAssembly gives it its own linear memory. It cannot address the memory of the system or of another guest.</p>
           <div class="cells home-pitch" aria-hidden="true">{cells.map(() => <i />)}</div>
+          <p class="key home-pitch" aria-hidden="true">Example of its memory: <span>in use</span><span>free</span></p>
         </div>
       </div>
     </div>
     <p class="limit">The current keys are interim until version 1.0. No board verifies its firmware at boot, and no external party has audited Xila. <a href="/explanation/security/#limits">Read all the limits</a></p>
-    <details data-schematic>
-      <summary>Follow one operation in the interactive schematic</summary>
-      <ArchitectureSchematic />
-      <a class="home-line" href="/explanation/architecture/schematic/">Read the schematic guide <Arrow /></a>
-    </details>
+    <a class="home-line" href="/explanation/architecture/schematic/">Follow one operation in the interactive schematic <Arrow /></a>
   </div>
 </section>
-
-<script>
-  // The architecture guide links to #how-it-works for the schematic.
-  const schematic = document.querySelector<HTMLDetailsElement>("[data-schematic]");
-  const reveal = () => {
-    if (schematic && location.hash === "#how-it-works") schematic.open = true;
-  };
-  addEventListener("hashchange", reveal);
-  reveal();
-</script>
 
 <style>
   .figure { --gap: clamp(32px, 4.6vw, 64px); --node: 13px; display: grid; gap: var(--gap); }
@@ -94,7 +80,7 @@ const cells = Array.from({ length: 48 }, (_, index) => index);
   ul li + li { background: linear-gradient(var(--xila-signal) 0 0) var(--trunk) 0 / 2px 100% no-repeat; }
   ul li + li::before { bottom: auto; border-width: 2px 0 0; border-radius: 0; }
   ul li::after { content: ""; position: absolute; top: calc(50% - 5px); left: calc(var(--trunk) * 2 - 2px); width: 10px; height: 10px; border-radius: 50%; background: var(--xila-signal); }
-  .refused::after { top: calc(50% - 14px); width: 4px; height: 28px; border-radius: 0; background: var(--foreground); }
+  ul .refused::after { top: calc(50% - 14px); width: 4px; height: 28px; border-radius: 0; background: var(--foreground); }
   code { color: var(--muted-foreground); font: 400 .875rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
   strong { display: block; color: var(--foreground); font-weight: 600; }
   .refused strong { color: var(--xila-signal-text); font: 400 clamp(1.5rem, 2.5vw, 2.25rem)/1.2 var(--sl-font-mono); letter-spacing: -.04em; }
@@ -104,11 +90,15 @@ const cells = Array.from({ length: 48 }, (_, index) => index);
   .cells i { aspect-ratio: 1; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 22%, var(--background)); }
   .cells i:nth-child(-n + 19) { background: var(--xila-signal); }
 
+  .key { display: flex; flex-wrap: wrap; gap: 0 14px; font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  .guest .key { margin-top: 10px; }
+  .key span { display: inline-flex; align-items: center; gap: 8px; }
+  .key span::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--xila-signal); }
+  .key span + span::before { background: color-mix(in oklab, var(--foreground) 22%, var(--background)); }
+
   .limit { max-width: none; margin-top: 28px; }
   a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
-  a:focus-visible, summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  details { margin-top: 16px; border-top: 1px solid var(--border); }
-  summary { min-height: 52px; padding-block: 14px; font-weight: 600; cursor: pointer; }
+  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   @media (min-width: 64rem) {
     .figure { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .signed { display: flex; flex-direction: column; }

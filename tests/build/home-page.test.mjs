@@ -7,16 +7,16 @@ import { toString } from "hast-util-to-string";
 
 const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 
-// Decision records 0050 and 0057: an application in use comes before the internals.
-test("the home page shows applications directly after the first section", () => {
+// Decision record 0059: the update comes first, then applications, before the internals.
+test("the home page starts with the update and the applications", () => {
   const sections = selectAll("section.home-section", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
     sections.slice(1).map((section) => section.properties.id),
     [
+      "updates",
       "applications",
       "system",
-      "updates",
       "tools",
       "how-it-works",
       "comparison",
@@ -69,7 +69,18 @@ test("each capture of the home page is hidden in Datasheet mode", () => {
   );
 });
 
-// The architecture guide and the schematic guide link to this anchor.
-test("the schematic stays under #how-it-works", () => {
-  assert.ok(select("#how-it-works details [data-flow-stage]", home));
+// Decision record 0059: the page has one walkthrough of the system, and the
+// guide of the schematic holds the other one.
+test("the home page links to the schematic", () => {
+  const guide = "/explanation/architecture/schematic/";
+  assert.ok(select(`#how-it-works a[href="${guide}"]`, home));
+  assert.equal(select("[data-flow-stage]", home), undefined);
+  const page = fromHtml(readFileSync(`dist${guide}index.html`, "utf8"));
+  assert.ok(select("main [data-flow-stage]", page));
+});
+
+// Decision record 0059: an evaluation starts with the size of a port.
+test("the first screen gives the size of the board code", () => {
+  const link = select('.home-hero a[href="/hardware/#add-your-board"]', home);
+  assert.match(toString(link), /^\d+ to \d+ lines of Rust$/);
 });

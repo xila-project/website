@@ -4,9 +4,13 @@ docType: explanation
 description: "Follow a refused file access, a guest system call, a package install and the boot step by step, and find the layers and blocks of Xila."
 ---
 
-Follow a refused file access, a guest system call, a package install or a boot. The [interactive schematic](/#how-it-works) shows one operation at a time.
+import ArchitectureSchematic from "../../../../components/ArchitectureSchematic.astro";
 
-## Schematic
+Follow a refused file access, a guest system call, a package install or a boot. The schematic shows one operation at a time.
+
+<ArchitectureSchematic />
+
+## Operations
 
 - **Refused file access** follows a WebAssembly guest that asks for an account record. The file system refuses, because only the root user can read account records.
 - **Guest system call** follows a WebAssembly write to a configured GPIO output pin. Dashed arrows carry the byte count and status back to the guest.

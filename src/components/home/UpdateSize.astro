@@ -51,8 +51,10 @@ const archive = dashboard && field(dashboard.size, 9, 10);
 
 <style>
   h2 { max-width: none; }
-  figure { container-type: inline-size; display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: clamp(28px, 3vw, 40px) 0 0; }
-  .field { --columns: var(--wide); --rows: var(--wide-rows); --rest: var(--wide-rest); --cell: round(down, (100cqi + 2px) / 60, 1px); --square: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
+  /* The two fields share a base line, and the two sizes under them too. */
+  figure { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 12px; margin: clamp(28px, 3vw, 40px) 0 0; }
+  .part { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  .field { align-self: end; --columns: var(--wide); --rows: var(--wide-rows); --rest: var(--wide-rest); --cell: round(down, (100cqi + 2px) / 60, 1px); --square: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
   .field i { display: block; width: calc(var(--columns) * var(--cell)); height: calc(var(--rows) * var(--cell)); background: conic-gradient(from 90deg at 2px 2px, var(--square) 25%, transparent 0) -2px 0 / var(--cell) var(--cell); }
   .field i + i { width: calc(var(--rest) * var(--cell)); height: calc(min(var(--rest), 1) * var(--cell)); }
   .package .field { --square: var(--xila-signal); }
@@ -64,9 +66,10 @@ const archive = dashboard && field(dashboard.size, 9, 10);
   a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   .rule { max-width: 84ch; margin: 28px 0 6px; }
-  :global(:root[data-datasheet="on"]) figure { align-items: start; }
+  :global(:root[data-datasheet="on"]) .part { display: block; }
   @media (max-width: 999px) {
-    figure { flex-direction: column; align-items: start; gap: 28px; }
+    figure { grid-template: none / minmax(0, 1fr); gap: 28px; }
+    .part { display: block; }
     .field { --cell: round(down, (100cqi + 2px) / 50, 1px); }
     .package { width: auto; }
   }

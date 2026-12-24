@@ -1,6 +1,6 @@
 # 0057. Start the real system in the first screen and give each argument a figure
 
-- Status: Proposed. Changes the home page parts of 0025, 0028, 0049, 0050 and 0055.
+- Status: Proposed. Changes the home page parts of 0025, 0028, 0049, 0050 and 0055. 0059 supersedes the first picture, the order of the page and the place of the schematic.
 - Date: 2026-12-23
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

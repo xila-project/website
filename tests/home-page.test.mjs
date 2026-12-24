@@ -41,18 +41,28 @@ test("the serial log excerpt holds no personal data", () => {
   );
 });
 
-// The screen frame assumes lossless 480 by 320 captures (decision 0025).
-test("each application has a distinct lossless capture at display size", () => {
+// The cards draw the pixels of each capture (decision records 0025 and 0059).
+test("each application has a distinct lossless capture at its display size", () => {
   const seen = new Set();
-  for (const { id: file } of FEATURED_APPLICATIONS) {
+  for (const { id, large } of FEATURED_APPLICATIONS) {
+    const file = large ?? id;
     const capture = fs.readFileSync(
       new URL(`../public/screens/${file}.webp`, import.meta.url),
     );
     assert.equal(capture.toString("ascii", 8, 16), "WEBPVP8L", file);
     const dimensions = capture.readUInt32LE(21);
-    assert.equal((dimensions & 0x3fff) + 1, 480, file);
-    assert.equal(((dimensions >>> 14) & 0x3fff) + 1, 320, file);
+    const [width, height] = large ? [600, 400] : [480, 320];
+    assert.equal((dimensions & 0x3fff) + 1, width, file);
+    assert.equal(((dimensions >>> 14) & 0x3fff) + 1, height, file);
     assert.ok(!seen.has(file), file);
     seen.add(file);
   }
+});
+
+// Decision record 0059: the two product screens come first.
+test("the large captures come before the small ones", () => {
+  assert.deepEqual(
+    FEATURED_APPLICATIONS.map(({ large }) => Boolean(large)),
+    [true, true, false, false, false, false],
+  );
 });

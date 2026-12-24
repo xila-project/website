@@ -7,8 +7,9 @@
  * screen. The four generic development boards share one drawing: a module
  * with a USB connector, two buttons and two rows of pin holes. The shapes use
  * fixed colors, because a board is a dark object in both colour themes. The
- * two touch panels show the real desktop, a capture at 480 by 320 pixels. The
- * drawing is decorative: the card names the board.
+ * two touch panels show captures at 480 by 320 pixels: the desktop and the login
+ * screen, which both boards draw. The drawing is decorative: the card names the
+ * board.
  */
 interface Props {
   board: string;
@@ -106,7 +107,7 @@ const holes = (x: number, y: number, count: number, step = 8) =>
         </defs>
         <rect class="metal" x="225" y="60" width="9" height="30" rx="2" />
         <rect class="case" x="6" y="9" width="221" height="132" rx="8" fill={`url(#case-${board})`} />
-        <image href="/screens/desk.webp" x="27" y="16" width="177" height="118" />
+        <image href={board === "wt32-sc01" ? "/screens/login.webp" : "/screens/desk.webp"} x="27" y="16" width="177" height="118" />
         <rect class="edge" x="27" y="16" width="177" height="118" rx="1" />
       </>
     )

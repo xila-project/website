@@ -204,9 +204,9 @@ function setup(figure: HTMLElement) {
     const active = !reduced.matches && root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
     track?.toggleAttribute("data-pinned", active);
-    // On a narrow screen, the lists are three screens of text. The reader opens
-    // them. The player hides them from sight only, so they stay open for it.
-    lists.open = active || !narrow.matches;
+    // The lists are long, so the reader opens them. The player hides them from
+    // sight only, so they stay open for it.
+    lists.open = active;
     if (!active) return;
     shown = "";
     draw();
