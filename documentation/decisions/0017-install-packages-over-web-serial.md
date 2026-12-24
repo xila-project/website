@@ -1,6 +1,6 @@
 # 0017. Install packages on a board from the catalog over Web Serial
 
-- Status: Accepted
+- Status: Accepted, with the version rule superseded by 0068
 - Date: 2026-12-14
 - Source: Recorded (https://github.com/xila-project/website/issues/218)
 - Crates: none
