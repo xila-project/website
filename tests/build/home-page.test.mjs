@@ -111,3 +111,16 @@ test("the first screen says what Dashboard shows after the start", () => {
     assert.doesNotMatch(text, /empty|Grafana/);
   else assert.match(text, /opens empty until you enter a Grafana server/);
 });
+
+// Decision record 0062: a buyer reads the exit before the cases against Xila.
+test("Why Xila gives the cost of an exit and says who starts an update", () => {
+  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
+  const sections = selectAll("section.landing-section", why).map(
+    ({ properties }) => properties.id,
+  );
+  assert.equal(sections.indexOf("exit") + 1, sections.indexOf("not"));
+  for (const row of selectAll("#exit tbody tr", why))
+    assert.ok(select("a", row), `${toString(row)} has no source`);
+  assert.match(toString(select("#exit", why)), /BSD-3-Clause/);
+  assert.match(toString(select(".landing-hero", why)), /sudo rights starts/);
+});

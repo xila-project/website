@@ -60,6 +60,7 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
           </div>
         </div>
       </div>
+      <p class="who">A user with <code>sudo</code> rights starts each upgrade on each device. Xila has no service that updates many devices.</p>
     </fieldset>
   </div>
 </section>
@@ -89,6 +90,8 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
   fieldset:has([value="chart"]:checked) .image li.chart-part, fieldset:has([value="driver"]:checked) .image li.driver-part { background: var(--xila-signal); color: #151617; }
   .stack p { margin-top: 12px; font-size: .9375rem; line-height: 1.5; }
   .stack .name { margin: 0 0 8px; }
+  .who { max-width: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
+  .who code { font: 400 .92em/1.5 var(--sl-font-mono); }
   strong { color: var(--foreground); font-weight: 600; }
   fieldset:has([value="chart"]:checked) .driver, fieldset:has([value="driver"]:checked) .chart { display: none; }
 
