@@ -13,16 +13,7 @@ test("the home page starts with the update and the applications", () => {
   assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
     sections.slice(1).map((section) => section.properties.id),
-    [
-      "updates",
-      "applications",
-      "system",
-      "tools",
-      "how-it-works",
-      "comparison",
-      "platforms",
-      "browser",
-    ],
+    ["updates", "applications", "system", "tools", "platforms", "browser"],
   );
 });
 
@@ -50,7 +41,52 @@ test("the home page and Why Xila state that no stable release exists", () => {
   // The end of the first screen says it too, and links to the statement.
   assert.match(toString(select(".bar", home)), /Before version 1\.0/);
   assert.ok(select('.bar a[href="#browser"]', home));
-  assert.ok(select('#comparison a[href^="/why-xila/"]', home));
+});
+
+// Decision record 0066: the comparison is on Why Xila only, and the update links to it.
+test("the update section links to the comparison of Why Xila", () => {
+  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
+  assert.ok(select('#updates a[href="/why-xila/#comparison"]', home));
+  assert.ok(select("#comparison table", why));
+  assert.equal(select("table", home), undefined);
+});
+
+// Decision record 0066: the first screen shows Dashboard, so no card repeats it.
+test("each capture of the home page shows another application", () => {
+  const cards = selectAll('#applications img[src^="/screens/"]', home).map(
+    ({ properties }) => properties.src,
+  );
+  assert.equal(new Set(cards).size, cards.length);
+  assert.ok(cards.every((source) => !source.includes("dashboard")));
+});
+
+// Decision record 0066: a key change has its limit next to it.
+test("the home page says how a key changes and what a lost key costs", () => {
+  const trust = toString(select("#how-it-works", home));
+  assert.match(
+    trust,
+    /replace a repository key or a package key without a firmware update/,
+  );
+  assert.match(trust, /a device of the current release keeps its root key/);
+  assert.match(trust, /if you lose a package key, the installer cannot/);
+  assert.match(trust, /No key change on a board is recorded yet/);
+});
+
+// Decision record 0066: the switch works without a script.
+test("Why Xila shows the three products in one switch", () => {
+  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
+  const choices = selectAll('#variants input[type="radio"]', why);
+  assert.equal(choices.length, 3);
+  assert.equal(
+    choices.filter(({ properties }) => properties.checked).length,
+    1,
+  );
+  assert.deepEqual(
+    selectAll("#variants [data-product]", why).map(
+      ({ properties }) => properties.dataProduct,
+    ),
+    choices.map(({ properties }) => properties.value),
+  );
 });
 
 // Decision record 0057: only the action of the reader loads the system.
@@ -73,7 +109,7 @@ test("each capture of the home page is hidden in Datasheet mode", () => {
 // guide of the schematic holds the other one.
 test("the home page links to the schematic", () => {
   const guide = "/explanation/architecture/schematic/";
-  assert.ok(select(`#how-it-works a[href="${guide}"]`, home));
+  assert.ok(select(`#tools a[href="${guide}"]`, home));
   assert.equal(select("[data-flow-stage]", home), undefined);
   const page = fromHtml(readFileSync(`dist${guide}index.html`, "utf8"));
   assert.ok(select("main [data-flow-stage]", page));
@@ -107,8 +143,9 @@ test("the home page says who starts an update and which LVGL calls exist", () =>
 test("the first screen says what Dashboard shows after the start", () => {
   const panel = select(".home-hero [data-panel]", home);
   const text = toString(select("[data-state]", panel));
+  assert.match(text, /^Dashboard for Grafana, with simulated data/);
   if (panel.properties.dataAddress.endsWith("?start=dashboard"))
-    assert.doesNotMatch(text, /empty|Grafana/);
+    assert.doesNotMatch(text, /empty|Grafana server/);
   else assert.match(text, /opens empty until you enter a Grafana server/);
 });
 

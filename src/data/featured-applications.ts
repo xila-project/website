@@ -7,30 +7,24 @@
 export interface FeaturedApplication {
   /** The last part of the package name, and the name of the capture. */
   id: string;
-  /** The capture of a large card. A size other than 480 by 320 is in its name. */
-  large?: string;
+  /** The product screen, in a card that shows each pixel of its capture. */
+  large?: true;
   title: string;
   description: string;
-  /** The joke after the description. Datasheet mode hides it (record 0028). */
-  remark?: string;
   sampleData?: true;
 }
 
-/** The product screens come first and are large. The others are small. */
+/**
+ * One product screen comes first and is large. Dashboard is not here, because
+ * the first screen of the page shows it (decision record 0066).
+ */
 export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
   {
-    id: "dashboard",
-    large: "dashboard-greenhouse-720x480",
-    title: "Dashboard",
-    description:
-      "Values and charts from a Grafana server. The greenhouse is the same package as the packaging line above, with another configuration.",
-    sampleData: true,
-  },
-  {
     id: "home-assistant",
-    large: "home-assistant",
+    large: true,
     title: "Home Assistant",
-    description: "Heating, lights, blinds and media players.",
+    description:
+      "Controls the heating, lights, blinds and media players of a Home Assistant server.",
     sampleData: true,
   },
   {
@@ -39,19 +33,8 @@ export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
     description: "Sets and reads the GPIO pins.",
   },
   {
-    id: "text-editor",
-    title: "Text Editor",
-    description: "Edits a file one 4 KiB page at a time.",
-    remark: "Electron could not be reached for comment.",
-  },
-  {
     id: "digits",
     title: "Digits",
-    description: "Reads a handwritten digit.",
-  },
-  {
-    id: "synth",
-    title: "Synth",
-    description: "Plays eight voices.",
+    description: "Reads a digit with a neural network.",
   },
 ];

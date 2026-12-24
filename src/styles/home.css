@@ -104,7 +104,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 
 /* Why Xila has its own spaces. */
 :where(main:has(.home-hero.home-ink)) .home-section {
-  padding-block: clamp(38px, 5.6vw, 88px);
+  padding-block: clamp(36px, 4.2vw, 64px);
 }
 
 .home-section h2 {

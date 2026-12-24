@@ -12,7 +12,7 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 <section id="browser" class="home-section home-ink not-content" aria-labelledby="try">
   <div class="home-wrap">
     <h2 id="try"><span>Do not believe a web page.</span> <span>Boot it.</span></h2>
-    <p class="how">Create an account with a made-up name. By default, a reload deletes it. <span class="home-pitch">Most services need a court order for that.</span></p>
+    <p class="how">Create an account with a made-up name. By default, a reload deletes it.</p>
     <div class="actions">
       <a class="xila-button start" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
       <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
@@ -27,7 +27,7 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 </section>
 
 <style>
-  :global(:root:not([data-datasheet="on"])) .home-section { padding-block: clamp(64px, 7vw, 104px) clamp(16px, 4vw, 56px); }
+  :global(:root:not([data-datasheet="on"])) .home-section { padding-block: clamp(48px, 5.6vw, 88px) clamp(16px, 3vw, 40px); }
   :global(:root:not([data-datasheet="on"])) h2 { max-width: none; font-size: min(var(--xila-text-display), 11.4vw); line-height: 1.02; letter-spacing: -.055em; }
   h2 span { display: block; }
   :global(:root[data-datasheet="on"]) h2 span { display: inline; }

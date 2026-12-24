@@ -76,7 +76,7 @@ const start = (title: string) =>
           </dl>
           <p class="label" style={`--start:${start(dashboard.title)}`}><strong>{dashboard.title}, {formatBinarySize(dashboard.size)}.</strong> A change of its screens ships this.</p>
           <figcaption>
-            {packages[0].title === "Story Writer" && <span class="landing-pitch">The largest one, Story Writer, carries a language model for bedtime stories. We make no apology. </span>}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. No installation from the registry on a board is recorded yet.
+            {packages[0].title === "Story Writer" && <span class="landing-pitch">The largest one, Story Writer, carries a language model for bedtime stories. </span>}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. No installation from the registry on a board is recorded yet.
           </figcaption>
         </figure>
       )}

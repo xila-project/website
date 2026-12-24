@@ -87,7 +87,7 @@ main:has(.landing-end) {
 }
 
 .landing-section {
-  padding-block: clamp(48px, 5.6vw, 88px);
+  padding-block: clamp(44px, 4.6vw, 72px);
   background: var(--background);
   color: var(--foreground);
   scroll-margin-top: 4rem;

@@ -15,10 +15,10 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
 
 <section id="crash" class="landing-section landing-paper not-content" aria-labelledby="crash-heading">
   <div class="landing-wrap">
-    <h2 id="crash-heading">The application crashes. The desktop continues.</h2>
+    <h2 id="crash-heading">An application crash does not stop the desktop</h2>
     <div class="split">
       <div class="linked">
-        <h3>One program, one memory</h3>
+        <h3>With a linked image, all parts share the memory</h3>
         <p>A supplier library with a wild pointer can damage your network stack. Espressif describes the result:</p>
         <blockquote cite={heap}>“the source of the corruption could be completely unrelated to the symptoms of the corruption”</blockquote>
         <p>After a fatal error, ESP-IDF <a href={errors}>restarts the chip</a> by default. <a href="https://docs.zephyrproject.org/latest/kernel/usermode/overview.html">Zephyr user mode</a> isolates threads, but <a href={`${zephyr}/arch/Kconfig#L199`}>on Xtensa it needs</a> a memory unit that Zephyr does not define for the <a href={`${zephyr}/soc/espressif/esp32s3/Kconfig#L4-L17`}>ESP32-S3</a>.</p>
@@ -33,7 +33,7 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
       </div>
     </div>
     <div class="again">
-      <p><strong>Crash it yourself.</strong> Download this application, then follow the four steps in the demonstration. <span class="landing-pitch">It has {CRASH_BYTES} bytes. Most outages need a bigger team.</span></p>
+      <p><strong>Crash it yourself.</strong> Download this application, then follow the four steps in the demonstration. <span class="landing-pitch">It has {CRASH_BYTES} bytes.</span></p>
       <p class="actions"><a class="landing-line" href={CRASH_DOWNLOAD} download={CRASH_FILE}>Download the crash <Arrow /></a> <a class="landing-line" href={`${DEMONSTRATION_PAGE}#crash-test`}>Open the crash test <Arrow /></a></p>
     </div>
     <p class="restart"><strong>On a product, it starts again.</strong> When the startup application of a device ends, Xila <CodeReference repo="platforms" path="firmware/startup_application/README.md">starts it again</CodeReference>. After a run of 10 seconds or more, this is immediate. After a shorter run, it waits up to one minute. No board test records it yet.</p>

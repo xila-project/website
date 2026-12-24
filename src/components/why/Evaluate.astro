@@ -8,7 +8,8 @@ import { EVALUATION_TESTS } from "../../data/evaluation";
 
 <section id="evaluate" class="landing-section landing-ink landing-end not-content" aria-labelledby="evaluate-heading">
   <div class="landing-wrap">
-    <h2 id="evaluate-heading"><span>Five tests.</span> <span>Stop at the first failure.</span></h2>
+    <h2 id="evaluate-heading"><span>Evaluate Xila</span> <span>with five tests</span></h2>
+    <p class="stop">Stop at the first failure.</p>
     <ol role="list">{EVALUATION_TESTS.map((step, index) => <li><b aria-hidden="true">{index + 1}</b>{step}</li>)}</ol>
     <p class="actions">
       <a class="xila-button" href="/explanation/integration-work/#your-tests">Read the evaluation steps <Arrow /></a>
@@ -26,6 +27,7 @@ import { EVALUATION_TESTS } from "../../data/evaluation";
   :global(:root:not([data-datasheet="on"])) h2 { font-size: min(var(--xila-text-display), 11.4vw); line-height: 1.02; letter-spacing: -.055em; }
   h2 span { display: block; }
   :global(:root[data-datasheet="on"]) h2 span { display: inline; }
+  .stop { margin-top: 16px; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); }
   ol { display: grid; gap: 0 24px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
   li { padding-block: 14px; border-top: 2px solid var(--xila-signal); color: var(--foreground); font-size: 1rem; line-height: 1.45; }
   b { display: block; color: var(--xila-signal-text); font: 400 .875rem/1.5 var(--sl-font-mono); }

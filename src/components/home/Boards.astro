@@ -30,7 +30,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
   <div class="home-wrap">
     <div class="home-head">
       <h2 id="processors">Tested on {tested.length} boards</h2>
-      <p>Two have a touch screen, the third has a serial shell. <span class="home-pitch">At 256&nbsp;KiB of RAM, a desktop loses to arithmetic.</span></p>
+      <p>Two have a touch screen. The third has 256&nbsp;KiB of RAM, no screen and a serial shell.</p>
     </div>
     <ul role="list" class="tested">
       {tested.map(({ identifier, name, chip: processor, record }) => (
@@ -55,7 +55,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
   .tested { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
   .tested li { position: relative; }
   .plate { padding: 3% 7%; border-radius: var(--xila-radius-large); background: var(--background); }
-  .plate :global(svg) { transition: transform .35s var(--xila-ease); }
+  .plate :global(svg) { max-height: 210px; transition: transform .35s var(--xila-ease); }
   li:hover .plate :global(svg) { transform: translateY(-4px); }
   h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 14px 0 0; color: var(--foreground); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
   h3 a { color: inherit; text-decoration: none; }
