@@ -29,6 +29,10 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
         >: a coffee break, not a field test</span
       >.
     </p>
+    <p class="key">
+      <span data-state="passed">A passed test on the board</span>{" "}
+      <span data-state="open">No complete hardware result</span>
+    </p>
     <div
       class="proof-scroll"
       role="group"
@@ -87,6 +91,15 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     font-size: clamp(1rem, 1.25vw, 1.125rem);
     line-height: 1.6;
   }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    max-width: none;
+    margin-top: 28px;
+    font-size: var(--xila-text-small);
+    line-height: 1.5;
+  }
   /* At a large browser font size, the table scrolls sideways. It does not
      split words. */
   .proof-scroll {
@@ -97,7 +110,7 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     width: 100%;
     /* 264 pixels at the default font size fit the narrowest phones. */
     min-width: 16.5rem;
-    margin: 32px 0 0;
+    margin: 16px 0 0;
     border-collapse: collapse;
     table-layout: fixed;
     text-align: left;
@@ -131,7 +144,8 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     color: var(--foreground);
     font-weight: 600;
   }
-  td:not([data-state="unavailable"])::before {
+  td:not([data-state="unavailable"])::before,
+  .key span::before {
     content: "";
     display: inline-block;
     box-sizing: border-box;
@@ -141,7 +155,7 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
     border: 1.5px solid var(--muted-foreground);
     border-radius: 50%;
   }
-  td[data-state="passed"]::before {
+  [data-state="passed"]::before {
     border-color: var(--xila-signal);
     background: var(--xila-signal);
   }
@@ -160,15 +174,18 @@ const notes = PROOF_BOARDS.flatMap((board) => board.testFirmwarePackages ?? []);
   @media (max-width: 599px) {
     th,
     td {
-      padding: 10px 6px 10px 0;
+      vertical-align: top;
+      padding: 10px 10px 10px 0;
       font-size: 0.8125rem;
     }
     thead th {
       font-size: 0.8125rem;
       letter-spacing: 0;
     }
+    /* The mark is above its text, so two columns do not touch. */
     td:not([data-state="unavailable"])::before {
-      margin-inline-end: 5px;
+      display: block;
+      margin: 0 0 4px;
     }
   }
   /* The narrowest phones: "available" stays on one line. */

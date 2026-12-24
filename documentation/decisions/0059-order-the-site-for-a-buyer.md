@@ -1,6 +1,6 @@
 # 0059. Order the site for a company that builds devices
 
-- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057, the regulation and comparison sections of Why Xila of 0058 and the cards of the catalog of 0037.
+- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057, the regulation and comparison sections of Why Xila of 0058, the first screen and the board rows of 0039 and the cards of the catalog of 0037.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
@@ -26,6 +26,8 @@ The reader to convince is a technical lead or a founder of a company that builds
 12. **Open comparison.** The table on Why Xila shows the checks, the device action and the source of each method. The home page links to it as the complete comparison, so no part is behind a disclosure.
 13. **One statement of a limit.** The last section of Why Xila lists the tests that are not recorded. The other sections keep a short note next to a claim that needs it.
 14. **Crash test.** The steps of the crash test are on the demonstration page, where the reader does them. They are in a strip above the running system, so they never cover it or its on-screen keyboard. A phone shows one step at a time. The address `/demonstration/#crash-test` opens the strip.
+15. **Hardware page.** The first screen has the status line of the other landing pages, and the boot log has a frame. The legend of the marks is above the test table, because the reader sees the marks there first. A row of a board without a test shows its flash and memory, because its name already gives the chip. With this status line, the Datasheet switch is at the end of the first screen of each landing page.
+16. **Footer.** Packages is under Run Xila. The labels "Hardware reference", "Debugging reference" and "Debug on a computer" separate links that looked the same.
 
 ## Impact on the design priorities
 
