@@ -156,7 +156,7 @@ export default defineConfig({
         {
           tag: "script",
           attrs: {
-            defer: true,
+            async: true,
             src: "https://s.anneraud.fr/script.js",
             "data-website-id": "6fc0fbb0-ef68-4fd0-bf13-6a48ef2b68e6",
           },
