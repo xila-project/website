@@ -56,7 +56,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0051   | Publish network exposure from one data file                                 | Proposed                                                  | 2026-12-22 |
 | 0052   | Put Connect a board before the port and the chip in the flasher             | Accepted                                                  | 2026-12-22 |
 | 0053   | Select the WT32-SC01 Plus first and state the limits of each image          | Proposed                                                  | 2026-12-22 |
-| 0054   | Show the demonstration as a 480 by 320 panel                                | Proposed                                                  | 2026-12-23 |
+| 0054   | Show the demonstration as a 480 by 320 panel                                | Proposed, with the panel size superseded by 0063          | 2026-12-23 |
 | 0055   | Shorten the home page and state what stops an evaluation                    | Proposed, with the home page items superseded by 0057     | 2026-12-23 |
 | 0056   | Show the complete system as an animated map on the home page                | Proposed                                                  | 2026-12-23 |
 | 0057   | Start the real system in the first screen and give each argument a figure   | Proposed, with parts superseded by 0059                   | 2026-12-23 |
@@ -65,3 +65,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0060   | Use one style for the actions and the first screens of the site             | Proposed                                                  | 2026-12-24 |
 | 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed                                                  | 2026-12-24 |
 | 0062   | State the cost of an exit on Why Xila                                       | Proposed                                                  | 2026-12-24 |
+| 0063   | Put a guide beside the demonstration panel                                  | Proposed                                                  | 2026-12-24 |
