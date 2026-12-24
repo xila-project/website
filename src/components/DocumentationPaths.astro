@@ -92,7 +92,7 @@ const shortcuts = [
 <nav id="first-experience" class="start not-content" aria-label="Get started">
   <ul class="paths" role="list">
     {
-      paths.map(({ symbol, title, reader, needs, action, links }) => (
+      paths.map(({ symbol, title, reader, needs, action, links }, index) => (
         <li class="path">
           <span class="drawing">
             <svg
@@ -179,7 +179,7 @@ const shortcuts = [
             <span>To start</span> {needs}
           </p>
           <a
-            class="action"
+            class:list={["xila-button action", { secondary: index > 0 }]}
             href={action.href}
             target={action.newTab ? "_blank" : undefined}
           >
@@ -283,29 +283,9 @@ const shortcuts = [
   .action {
     grid-area: action;
     align-self: stretch;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
     margin-top: 0.25rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--foreground);
-    border-radius: var(--xila-radius-control);
-    background: var(--foreground);
-    color: var(--background);
-    font-size: var(--xila-text-small);
-    font-weight: 600;
-    line-height: 1.3;
+    padding-inline: 1rem;
     text-align: center;
-    text-decoration: none;
-  }
-  .action:hover {
-    background: color-mix(in oklab, var(--foreground) 86%, var(--background));
-  }
-  .action:focus-visible {
-    outline: 3px solid var(--xila-signal-text);
-    outline-offset: 2px;
   }
   .links {
     grid-area: links;
@@ -417,11 +397,8 @@ const shortcuts = [
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .path,
-    .action {
-      transition:
-        border-color var(--xila-duration),
-        background-color var(--xila-duration);
+    .path {
+      transition: border-color var(--xila-duration);
     }
   }
 </style>

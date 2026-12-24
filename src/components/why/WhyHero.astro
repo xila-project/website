@@ -6,8 +6,9 @@
 import LandingBar from "../LandingBar.astro";
 import Arrow from "../home/Arrow.astro";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
-import { registryCardFacts } from "../../data/registry-summary";
+import { registryCardFacts, registrySummary } from "../../data/registry-summary";
 
+const registry = await registrySummary();
 const size = (await registryCardFacts())["dev.xila.dashboard"]?.size;
 const changes = [
   { id: "chart", name: "A new chart" },
@@ -20,13 +21,20 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
 
 <section class="landing-hero landing-section landing-ink not-content" aria-labelledby="_top">
   <div class="landing-wrap layout">
-    <h1 id="_top" data-page-title><span>Change a screen.</span> <span>Keep the firmware.</span></h1>
+    <h1 id="_top" class="landing-headline" data-page-title><span>Change a screen.</span> <span>Keep the firmware.</span></h1>
     <div class="words">
-      <p class="introduction">Xila is an operating system for microcontroller touch panels. A usual <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/build-system.html">ESP-IDF</a> or <a href="https://docs.zephyrproject.org/latest/develop/application/index.html">Zephyr</a> project builds your screens and the system into one program. Xila installs each application as a signed package.</p>
-      <p class="actions"><a class="landing-button signal" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a></p>
-      <p><a class="landing-line" href="#comparison">Compare the update methods <Arrow /></a></p>
+      <p class="landing-introduction">Xila is an operating system for microcontroller touch panels. A usual <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/build-system.html">ESP-IDF</a> or <a href="https://docs.zephyrproject.org/latest/develop/application/index.html">Zephyr</a> project builds your screens and the system into one program. Xila installs each application as a signed package.</p>
+      <p class="landing-actions landing-hero-actions">
+        <a class="xila-button" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
+        <a class="landing-line" href="#comparison">Compare the update methods <Arrow /></a>
+      </p>
     </div>
-    <fieldset>
+    <dl class="landing-sheet">
+      <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
+      <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
+      <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
+    </dl>
+    <fieldset class="landing-figure">
       <legend>What changes?</legend>
       <div class="choices">
         {changes.map(({ id, name }, index) => (
@@ -59,14 +67,8 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
 <LandingBar><a href="#not">When not to choose Xila</a></LandingBar>
 
 <style>
-  .landing-hero { display: grid; align-items: center; padding-block: clamp(28px, 5svh, 56px); }
-  .layout { container-type: inline-size; display: grid; gap: 24px clamp(32px, 6vw, 96px); }
-  h1 { margin: 0; font-size: min(var(--xila-text-display), 10.6cqi); font-weight: 600; line-height: 1.04; letter-spacing: -.055em; }
-  h1 span { display: block; }
-  .introduction { max-width: 40ch; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
-  .actions { margin-top: 24px; }
 
-  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  fieldset { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
   legend, .stack .name { padding: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
   .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); font-size: .9375rem; font-weight: 500; cursor: pointer; }
@@ -75,7 +77,7 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
   label:has(:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   input { margin: 0; accent-color: var(--foreground); }
 
-  .stacks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin-top: 20px; }
+  .stacks { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); max-height: 44rem; margin-top: 20px; }
   .stack { display: grid; grid-template-rows: auto 1fr auto; }
   .xila { grid-template-rows: auto 1fr 4fr auto; }
   .image { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; overflow: hidden; border: 2px solid var(--border); border-radius: var(--xila-radius-control); background: var(--border); transition: border-color .25s, background-color .25s; }
@@ -90,19 +92,12 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
   strong { color: var(--foreground); font-weight: 600; }
   fieldset:has([value="chart"]:checked) .driver, fieldset:has([value="driver"]:checked) .chart { display: none; }
 
-  @media (min-width: 64rem) {
-    :global(:root:not([data-datasheet="on"])) .landing-hero { min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px); }
-    .layout { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
-    h1 { font-size: min(var(--xila-text-display), 4.85cqi); }
-    fieldset { grid-area: 1 / 2 / 3 / 3; }
-  }
   @media (max-width: 520px) {
     .layout { gap: 20px; }
     label { gap: 6px; padding-inline: 10px; font-size: .875rem; }
     .image li { min-height: 42px; }
     .stack .name { display: grid; align-items: end; min-height: 3em; }
   }
-  :global(:root[data-datasheet="on"]) h1 { font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); letter-spacing: -.035em; }
   @media (prefers-reduced-motion: no-preference) {
     /* The package leaves the firmware one time. */
     .package { animation: lift .7s .2s var(--xila-ease) backwards; }

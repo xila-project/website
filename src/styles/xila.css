@@ -32,6 +32,9 @@
   /* One hover and current-item background for every control. */
   --xila-hover: color-mix(in oklab, var(--accent) 80%, transparent);
 
+  /* The border of an outlined button, from the text colour of the button. */
+  --xila-button-border: color-mix(in oklab, currentColor 38%, transparent);
+
   /*
    * The signal colour marks a state or a quantity: a selected tab, the
    * current item, a trace, a size bar. In the light theme its contrast is
@@ -189,6 +192,73 @@ site-search > button > kbd > kbd,
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
+}
+
+/* The titles of the documentation. A tool page sets its own size. */
+:root .page-title .page-title-header h1 {
+  font-size: clamp(1.875rem, 1.7vw + 1.2rem, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/*
+ * Buttons (decision record 0060): one solid button in the signal colour for
+ * the first action of a page, and an outlined one for each other action. The
+ * text reaches 4.66:1 on the light signal colour and 6.82:1 on the dark one.
+ * The link buttons of Starlight take the same look.
+ */
+.xila-button,
+:root:root .sl-link-button:not(.minimal) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--xila-signal);
+  border-radius: var(--xila-radius-control);
+  background: var(--xila-signal);
+  color: #151617;
+  font: 600 0.9375rem / 1.32 var(--sl-font);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--xila-duration) var(--xila-ease),
+    border-color var(--xila-duration) var(--xila-ease);
+}
+
+.xila-button:hover,
+:root:root .sl-link-button:not(.minimal):hover {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--xila-signal) 84%, #fff);
+}
+
+.xila-button.secondary,
+:root:root .sl-link-button.secondary {
+  border-color: var(--xila-button-border);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.xila-button.secondary:hover,
+:root:root .sl-link-button.secondary:hover {
+  border-color: var(--foreground);
+  background: var(--xila-hover);
+}
+
+.xila-button:focus-visible {
+  outline: 3px solid var(--xila-signal-text);
+  outline-offset: 3px;
+}
+
+.xila-button svg {
+  flex: none;
+  transition: transform var(--xila-duration) var(--xila-ease);
+}
+
+.xila-button:hover svg {
+  transform: translateX(3px);
 }
 
 /* Lists that contain wide blocks need the full column for those blocks. */
@@ -935,13 +1005,6 @@ site-search > button[data-open-modal]:focus-visible,
 main:has(.missing-page) {
   .hero-actions {
     margin-top: 1.5rem;
-  }
-
-  .hero-actions a {
-    min-height: 52px;
-    padding-inline: 1.25rem;
-    border-radius: var(--xila-radius-control);
-    font-weight: 600;
   }
 
   .sl-markdown-content p {

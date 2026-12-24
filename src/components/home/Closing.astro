@@ -14,7 +14,7 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
     <h2 id="try"><span>Do not believe a web page.</span> <span>Boot it.</span></h2>
     <p class="how">Create an account with a made-up name. By default, a reload deletes it. <span class="home-pitch">Most services need a court order for that.</span></p>
     <div class="actions">
-      <a class="home-button start" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
+      <a class="xila-button start" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
       <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
       <a class="home-line" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
       <a class="home-line" href={`mailto:${CONTACT}`}>Write to {CONTACT} <Arrow /></a>
@@ -33,8 +33,6 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
   :global(:root[data-datasheet="on"]) h2 span { display: inline; }
   .how { max-width: none; margin-top: 24px; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin-top: 28px; }
-  .start { border-color: var(--xila-signal); background: var(--xila-signal); color: #151617; }
-  .start:hover { background: color-mix(in oklab, var(--xila-signal) 84%, #fff); }
   @media (max-width: 599px) { .actions { row-gap: 0; } }
   .open { display: grid; gap: 16px clamp(32px, 4.6vw, 64px); margin-top: clamp(36px, 3.6vw, 52px); padding-top: 24px; border-top: 1px solid var(--border); }
   .open > p, .open :global(.release-status) { max-width: 60ch; margin: 0; font-size: .9375rem; line-height: 1.5; }

@@ -132,11 +132,12 @@ const targets = tree
     min-width: 0;
   }
 
-  /* The buttons of the connected board and of the actions. */
+  /* The buttons of the connected board and of the actions, in the look of the
+     buttons in xila.css. */
   .flasher :global(.flasher-button) {
     min-height: 2.75rem;
     padding: 0.5rem 1.125rem;
-    border: 1px solid var(--foreground);
+    border: 1px solid var(--xila-button-border);
     border-radius: var(--xila-radius-control);
     background: var(--background);
     color: var(--foreground);
@@ -148,7 +149,15 @@ const targets = tree
   }
 
   .flasher :global(.flasher-button:hover:not(:disabled)) {
+    border-color: var(--foreground);
     background: var(--muted);
+  }
+
+  /* The first step of the tool. The two actions of a board come after it. */
+  .flasher:has(:global([data-state="idle"])) :global(.flasher-button.first) {
+    border-color: var(--xila-signal);
+    background: var(--xila-signal);
+    color: #151617;
   }
 
   .flasher :global(.flasher-button:active:not(:disabled)) {

@@ -28,7 +28,7 @@ test("the home page starts with the update and the applications", () => {
 
 test("the trial states its requirement and the life of the account", () => {
   const trial = select('.home-hero a[href="/demonstration/"]', home);
-  assert.ok(trial.properties.className.includes("home-button"));
+  assert.ok(trial.properties.className.includes("xila-button"));
   const note = select(`#${trial.properties.ariaDescribedBy}`, home);
   assert.match(toString(note), /needs no board/);
   assert.match(toString(select("#browser", home)), /a reload deletes it/);

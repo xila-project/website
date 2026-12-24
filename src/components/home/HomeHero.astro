@@ -52,7 +52,7 @@ const facts = [
       <p class="introduction">Xila boots a touch panel into one product screen, or into a desktop with user accounts. Each application is a signed package that you update without the firmware. It is open source and written in Rust.</p>
       <div class="actions">
         <div class="run">
-          <a class="home-button start" href={DEMONSTRATION_PAGE} aria-describedby="start-note" data-start>
+          <a class="xila-button start" href={DEMONSTRATION_PAGE} aria-describedby="start-note" data-start>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v8M6.6 6.8a7.6 7.6 0 1 0 10.8 0" /></svg>
             Start Xila in the browser
           </a>
@@ -168,8 +168,6 @@ const facts = [
   p { font-size: 1rem; line-height: 1.55; }
   .introduction { max-width: 40ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); color: var(--foreground); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 24px; }
-  .start { border-color: var(--xila-signal); background: var(--xila-signal); color: #151617; }
-  .start:hover { background: color-mix(in oklab, var(--xila-signal) 84%, #fff); }
   .start svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .start:hover svg { transform: none; }
   .note { margin-top: 12px; font-size: .875rem; }
@@ -239,7 +237,7 @@ const facts = [
     .state { min-height: 2.75rem; }
     /* From the right edge of the button to the left edge of the panel. */
     .run { flex: 1 0 100%; margin-right: calc(26px + var(--glass) + var(--words) - 100cqi); }
-    .run .home-button { flex: none; }
+    .run .start { flex: none; }
     .wire { position: relative; display: block; flex: 1; height: 2px; background: var(--xila-signal); transform-origin: left; }
     .wire::after { content: ""; position: absolute; top: -10px; right: 0; width: 7px; height: 22px; border-radius: 3px 0 0 3px; background: var(--xila-signal); }
     .sheet { align-self: end; padding-block: 24px 4.25rem; }
@@ -258,7 +256,7 @@ const facts = [
   @media (max-width: 520px) {
     dt, dd { font-size: .75rem; }
     .bar { padding-bottom: 4px; }
-    .actions .home-button { width: 100%; }
+    .actions .start { width: 100%; }
   }
   @media (prefers-reduced-motion: no-preference) {
     /* The panel turns on one time, after the line reaches it. */

@@ -238,13 +238,6 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   display: block;
 }
 
-/* The first screen has the main action, so the menu of the header is quiet. */
-:root:has(.home-hero.home-ink) header.header .try summary {
-  background: transparent;
-  color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-
 /* A section on the paper colour. Datasheet mode keeps the page colour. */
 :root:not([data-datasheet="on"]) .home-paper {
   background: var(--muted);
@@ -271,45 +264,17 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
 }
 
-/* Actions: a solid ink button, an outlined button and a text link. */
-.home-button,
+/* A text link with an arrow. The buttons are in xila.css. */
 .home-line {
   display: inline-flex;
   align-items: center;
   gap: 0.875rem;
   min-height: 44px;
+  color: var(--foreground);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.32;
   text-decoration: none;
-}
-
-.home-button {
-  justify-content: center;
-  min-height: 52px;
-  padding: 0.625rem 1.25rem;
-  border: 1px solid var(--foreground);
-  border-radius: var(--xila-radius-control);
-  background: var(--foreground);
-  color: var(--background);
-}
-
-.home-button.secondary {
-  border-color: var(--muted-foreground);
-  background: var(--background);
-  color: var(--foreground);
-}
-
-.home-button:hover {
-  background: color-mix(in oklab, var(--foreground) 86%, var(--background));
-}
-
-.home-button.secondary:hover {
-  background: var(--xila-hover);
-}
-
-.home-line {
-  color: var(--foreground);
 }
 
 .home-line:hover {
@@ -321,17 +286,16 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   color: var(--xila-signal-text);
 }
 
-.home-button svg,
 .home-line svg {
   flex: none;
   transition: transform var(--xila-duration) var(--xila-ease);
 }
 
-:is(.home-button, .home-line):hover svg {
+.home-line:hover svg {
   transform: translateX(3px);
 }
 
-:is(.home-button, .home-line):focus-visible {
+.home-line:focus-visible {
   outline: 3px solid var(--xila-signal-text);
   outline-offset: 3px;
 }

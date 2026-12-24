@@ -157,11 +157,21 @@ const inside = entries.some(({ state }) => state);
     transform: rotate(180deg);
   }
 
+  /* One quiet button on each page (decision record 0060). The orange action
+     of the page is the first one. Inside a section of the menu, the border and
+     the text take the signal colour. */
   .try summary {
-    background: var(--foreground);
-    color: var(--background);
     border-radius: var(--xila-radius-control);
-    min-height: 2.75rem;
+    box-shadow: inset 0 0 0 1px var(--xila-button-border);
+  }
+
+  .try summary:hover {
+    box-shadow: inset 0 0 0 1px var(--foreground);
+  }
+
+  .try summary[aria-current] {
+    color: var(--xila-signal-text);
+    box-shadow: inset 0 0 0 1px var(--xila-signal);
   }
 
   .try .caret {
@@ -175,8 +185,7 @@ const inside = entries.some(({ state }) => state);
     right: 0;
   }
   .try summary::after {
-    bottom: 4px;
-    background: var(--xila-signal);
+    content: none;
   }
 
   /* The panel starts at the hairline under the header. */
