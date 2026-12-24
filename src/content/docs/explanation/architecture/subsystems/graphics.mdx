@@ -8,11 +8,11 @@ import CodeReference from "@/components/CodeReference.astro";
 import DocsRsReference from "@/components/DocsRsReference.astro";
 import Api from "@/components/Api.astro";
 
-The Xila graphics subsystem coordinates display rendering, input handling, and window management. It hosts LVGL 9.6.0. It exposes thread-safe abstractions that bridge platform-specific character devices to graphical interface windows.
+The Xila graphics subsystem coordinates display rendering, input handling, and window management. It hosts LVGL 9.6.1. It exposes thread-safe abstractions that bridge platform-specific character devices to graphical interface windows.
 
 ## Context
 
-Embedded graphical user interfaces need efficient drawing primitives without coupling applications to concrete display hardware. The <Api path="graphics" /> encapsulates <DocsRsReference crate="lvgl" /> version 9.6.0. It coordinates platform display drivers that implement direct character device traits, physical and synthetic input devices, and user-space application windows.
+Embedded graphical user interfaces need efficient drawing primitives without coupling applications to concrete display hardware. The <Api path="graphics" /> encapsulates <DocsRsReference crate="lvgl" /> version 9.6.1. It coordinates platform display drivers that implement direct character device traits, physical and synthetic input devices, and user-space application windows.
 
 ## How it works
 
@@ -29,7 +29,7 @@ devices: "Screen and input drivers\n(DirectCharacterDevice)" { class: hardware }
 manager: "graphics::Manager" { class: component }
 guard: "GraphicsGuard\n(process-wide graphics lock)" { class: focus }
 session: "Scoped LVGL session\n(with_lvgl closure)" { class: component }
-lvgl: "LVGL 9.6.0 runtime" { class: component }
+lvgl: "LVGL 9.6.1 runtime" { class: component }
 loop: "graphics_manager.r#loop" { class: component }
 executables: "Executables" { class: component }
 window: "OwnedWindow / Window" { class: component }
@@ -78,7 +78,22 @@ Executables create visual interfaces by calling `Manager::create_window(&mut lv)
 
 ### Typography and glyph selection
 
-The build compiles six fonts into the `font_assets` archive: Montserrat in sizes 10, 14, 18, and 28 points (`get_font_small()`, `get_font_medium()`, `get_font_large()`, and `get_font_extra_large()`), and Unscii in sizes 8 and 16 points (`get_font_monospace_small()` and `get_font_monospace_medium()`). Each build generates only its own six fonts under fixed symbol names (`font_montserrat_10`, `font_montserrat_14`, `font_montserrat_18`, `font_montserrat_28`, `font_unscii_8`, `font_unscii_16`; see <CodeReference path="subsystems/graphics/src/fonts.rs" />). The LVGL configuration names `font_montserrat_14` as the default font, so LVGL does not link its built-in Montserrat 14. A missing glyph draws the LVGL placeholder rectangle.
+The build compiles six fonts into the `font_assets` archive: Montserrat in four sizes and Unscii in two sizes. Each build generates only its own six fonts. Their symbol names state the role of the font and not its size, because the build selects the size (<CodeReference path="subsystems/graphics/src/fonts.rs" />).
+
+| Role             | Function                      | Symbol                       | Font       | Default size in pixels |
+| ---------------- | ----------------------------- | ---------------------------- | ---------- | ---------------------- |
+| Small            | `get_font_small()`            | `xila_font_small`            | Montserrat | 10                     |
+| Medium           | `get_font_medium()`           | `xila_font_medium`           | Montserrat | 14                     |
+| Large            | `get_font_large()`            | `xila_font_large`            | Montserrat | 18                     |
+| Extra large      | `get_font_extra_large()`      | `xila_font_extra_large`      | Montserrat | 28                     |
+| Small monospace  | `get_font_monospace_small()`  | `xila_font_monospace_small`  | Unscii     | 8                      |
+| Medium monospace | `get_font_monospace_medium()` | `xila_font_monospace_medium` | Unscii     | 16                     |
+
+The build variable `XILA_FONT_SIZES` sets the sizes of the four Montserrat fonts. The default is `10,14,18,28`. Give four increasing numbers from 8 to 64. The Unscii sizes do not change, because Unscii is a bitmap design. A larger size needs more flash memory. With a Chinese or Japanese locale, a large size can exceed the font format of LVGL. The build then stops and asks for `LV_FONT_FMT_TXT_LARGE`.
+
+The LVGL configuration names `xila_font_medium` as the default font, so LVGL does not link its built-in font. A missing glyph draws the LVGL placeholder rectangle.
+
+A screen driver can report the pixel density of its panel. LVGL then scales density-independent sizes with it. The font sizes do not follow the density at run time: select them at build time for the panel of the board.
 
 The build script (<CodeReference path="subsystems/graphics/build.rs" />) selects the glyph set of the build from:
 
