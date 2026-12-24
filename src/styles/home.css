@@ -330,22 +330,9 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   transform: translateX(3px);
 }
 
-:is(.home-button, .home-line, .home-control):focus-visible {
+:is(.home-button, .home-line):focus-visible {
   outline: 3px solid var(--xila-signal-text);
   outline-offset: 3px;
-}
-
-/* A text button in Geist Mono, for example "Replay boot animation". */
-.home-control {
-  min-height: 44px;
-  padding: 0.125rem 0.375rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
 }
 
 /*

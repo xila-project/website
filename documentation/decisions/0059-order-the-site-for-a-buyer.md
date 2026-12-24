@@ -1,6 +1,6 @@
 # 0059. Order the site for a company that builds devices
 
-- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057 and the cards of the catalog of 0037.
+- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057, the regulation and comparison sections of Why Xila of 0058 and the cards of the catalog of 0037.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
@@ -22,6 +22,10 @@ The reader to convince is a technical lead or a founder of a company that builds
 8. **Package catalog.** The page opens with the same dark first screen as the other landing pages. It shows the size of one package next to the firmware image and to all the packages. The first action starts the browser version. A line below it says which applications are on its desktop, and which ones install from its Terminal.
 9. **Order of the catalog.** The screens of a product come first, then the tools, then the games. The alphabet put Calculator first. `src/data/package-previews.ts` holds the order.
 10. **Card of a package.** The main action opens the package. The copy of the install command is a small second action, because only one board build can run this command, without a recorded test. Shortcuts has no real capture without a USB or Bluetooth host, so its card keeps a drawing of its keys on the dark ground of the captures. The card says that it is a drawing.
+11. **Regulation.** Why Xila shows the Cyber Resilience Act in two columns: the one duty that the design helps with, and what stays with the maker of the product. The second column states each present limit of Xila. A table with a row for each duty gave a full screen to the parts that Xila does not have.
+12. **Open comparison.** The table on Why Xila shows the checks, the device action and the source of each method. The home page links to it as the complete comparison, so no part is behind a disclosure.
+13. **One statement of a limit.** The last section of Why Xila lists the tests that are not recorded. The other sections keep a short note next to a claim that needs it.
+14. **Crash test.** The steps of the crash test are on the demonstration page, where the reader does them. They are in a strip above the running system, so they never cover it or its on-screen keyboard. A phone shows one step at a time. The address `/demonstration/#crash-test` opens the strip.
 
 ## Impact on the design priorities
 

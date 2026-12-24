@@ -1,6 +1,7 @@
 ---
 /* Three products from one firmware image: the startup file selects the application. */
 import CodeReference from "../CodeReference.astro";
+import { DEMONSTRATION_LOCALES } from "../../data/demonstration-locales";
 
 const products = [
   { id: "dashboard", name: "A greenhouse", alt: "Dashboard shows tank levels and temperatures.", startup: "dev.xila.dashboard/main" },
@@ -24,8 +25,12 @@ const products = [
         </li>
       ))}
     </ul>
-    <p class="image"><strong>Same firmware image.</strong> Another panel model needs its own image, with its own display driver.</p>
-    <p class="source"><span class="landing-pitch">Captures of the browser version, with sample data. </span>Install Dashboard and Home Assistant first: they are not in the board image. They need a network, so they need the WT32-SC01 Plus, and no board test of them is recorded. The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>.</p>
+    <div class="shared">
+      <p><strong>One firmware image.</strong> Another panel model needs its own image, with its own display driver.</p>
+      <p><strong>A separate owner for each screen.</strong> A customer or a partner can maintain and sign its own startup screen. It does not need your firmware source.</p>
+      <p><strong>{DEMONSTRATION_LOCALES.length} interface languages.</strong> The <a href="/explanation/architecture/libraries/internationalization/">language is a build setting</a>, so each language needs its own image and packages.</p>
+    </div>
+    <p class="source"><span class="landing-pitch">Captures of the browser version, with sample data. </span>Dashboard and Home Assistant are not in the board image, so install them first. They need the network of the WT32-SC01 Plus, without a recorded test there. The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>.</p>
   </div>
 </section>
 
@@ -39,14 +44,13 @@ const products = [
   .key { font: 400 .8125rem/1.5 var(--sl-font-mono); }
   code { color: var(--xila-signal-text); font: 400 .8125rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
   /* The bar below the three products is the part that they share. */
-  .image { max-width: none; margin-top: 24px; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--muted); font-size: .9375rem; line-height: 1.5; }
-  strong { color: var(--foreground); font-weight: 600; }
+  .shared { display: grid; gap: 12px clamp(24px, 4vw, 56px); margin-top: 24px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--muted); }
+  .shared p { font-size: .9375rem; line-height: 1.5; }
+  strong { display: block; color: var(--foreground); font-weight: 600; }
   .source { max-width: 100ch; margin-top: 12px; font-size: .875rem; }
   @media (max-width: 767px) {
-    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
-    li:first-child { grid-column: 1 / -1; }
-    h3 { margin-top: 10px; font-size: 1rem; }
-    .key { display: none; }
-    .image { padding: 12px 16px; }
+    ul { grid-template-columns: minmax(0, 1fr); }
+    .shared { padding: 14px 16px; }
   }
+  @media (min-width: 48rem) { .shared { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
