@@ -1,5 +1,5 @@
 /**
- * The five tests of "Integration work for a product", one line each. Why Xila,
+ * The five tests of "Evaluate Xila for your device", one line each. Why Xila,
  * Hardware and Packages end with them (decision record 0064).
  */
 export const EVALUATION_TESTS = [

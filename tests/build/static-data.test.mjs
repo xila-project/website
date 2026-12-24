@@ -104,6 +104,16 @@ test("each landing page has one visible title", () => {
 // Decision record 0060: the page that the first action opens leads to a mail.
 test("the integration guide opens with the tests and a mail with questions", () => {
   const document = fromHtml(read("explanation/integration-work/index.html"));
+  // The title repeats the action that opens the page.
+  assert.equal(
+    toString(select("h1", document)).trim(),
+    toString(
+      select(
+        '.home-hero a[href="/explanation/integration-work/"]',
+        fromHtml(read("index.html")),
+      ),
+    ).trim(),
+  );
   const headings = selectAll(".sl-markdown-content h2", document);
   assert.deepEqual(
     headings.slice(0, 2).map((heading) => heading.properties.id),
