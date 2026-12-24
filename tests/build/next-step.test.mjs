@@ -31,7 +31,7 @@ test("each part of a board is on or off, and each cost has a source", () => {
   const parts = select("#parts", read("hardware"));
   for (const cell of selectAll("tbody tr:not(.image) td", parts))
     assert.match(toString(cell), /^(On|Off)$/);
-  const costs = selectAll(".costs dl > div", parts);
+  const costs = selectAll(".costs:last-of-type dl > div", parts);
   assert.ok(costs.length);
   for (const cost of costs) assert.ok(select("dd a", cost), toString(cost));
 });
@@ -40,4 +40,20 @@ test("the mark of a passed test always has its word", () => {
   const cells = selectAll('#proof td[data-state="passed"]', read("hardware"));
   assert.ok(cells.length);
   for (const cell of cells) assert.equal(toString(cell), "Passed");
+});
+
+// Decision record 0065: each limit is next to the claim that it limits.
+test("the pages state the limits of an upgrade, the firmware and the screens", () => {
+  const why = read("why-xila");
+  const not = toString(select("#not", why));
+  assert.match(not, /ESP-IDF component does not work there without a port/);
+  assert.match(not, /no image widget/);
+  assert.match(toString(select("#crash", why)), /No board test records it/);
+  assert.match(
+    toString(
+      select("#updates", fromHtml(readFileSync("dist/index.html", "utf8"))),
+    ),
+    /the upgrade runs on the serial console/,
+  );
+  assert.match(toString(select("#parts", read("hardware"))), /Not measured/);
 });

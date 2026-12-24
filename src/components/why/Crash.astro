@@ -3,6 +3,7 @@
  * A real crash (decision record 0058). The module below ran in the published
  * browser version on 23 December 2026. The output is a copy of its status line.
  */
+import CodeReference from "../CodeReference.astro";
 import Arrow from "../home/Arrow.astro";
 import { CRASH_BYTES, CRASH_DOWNLOAD, CRASH_FILE } from "../../data/crash-module";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
@@ -35,6 +36,7 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
       <p><strong>Crash it yourself.</strong> Download this application, then follow the four steps in the demonstration. <span class="landing-pitch">It has {CRASH_BYTES} bytes. Most outages need a bigger team.</span></p>
       <p class="actions"><a class="landing-line" href={CRASH_DOWNLOAD} download={CRASH_FILE}>Download the crash <Arrow /></a> <a class="landing-line" href={`${DEMONSTRATION_PAGE}#crash-test`}>Open the crash test <Arrow /></a></p>
     </div>
+    <p class="restart"><strong>On a product, it starts again.</strong> When the startup application of a device ends, Xila <CodeReference repo="platforms" path="firmware/startup_application/README.md">starts it again</CodeReference>. After a run of 10 seconds or more, this is immediate. After a shorter run, it waits up to one minute. No board test records it yet.</p>
     <p class="limit"><strong>The limit:</strong> an application can still read the files of its user, use much memory or delay the others. A native application has no sandbox. The WT32 boards use another WebAssembly engine than the browser version, without a recorded crash test. <a href="/explanation/security/#limits">Read all the limits</a></p>
   </div>
 </section>
@@ -57,6 +59,7 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
   .again { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: 24px; }
   .again > p:first-child { color: var(--foreground); }
   .actions { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .restart { max-width: 100ch; margin-top: 24px; font-size: 1rem; }
   .limit { max-width: none; margin-top: 12px; padding-top: 16px; padding-right: max(0px, 100% - 100ch); border-top: 1px solid var(--border); }
   @media (max-width: 767px) {
     .linked p { font-size: .9375rem; }

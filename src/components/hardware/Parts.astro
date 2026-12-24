@@ -10,6 +10,7 @@ import { listBoards } from "../../../scripts/board-targets.mjs";
 import measurements from "../../data/firmware-measurements.json";
 import { BOARD_FEATURES, BOARD_PROFILES, PART_COSTS, PROOF_BOARDS } from "../../data/hardware";
 
+const bytes = (value: number) => `${value.toLocaleString("en-US")} bytes`;
 const boards = PROOF_BOARDS.map(({ name }) => {
   const { identifier } = listBoards().find((board) => board.name === name)!;
   return {
@@ -17,9 +18,9 @@ const boards = PROOF_BOARDS.map(({ name }) => {
     flash: BOARD_PROFILES[identifier].flash,
     features: BOARD_FEATURES[identifier],
     image: measurements.measurements.find(({ board }) => board === identifier)!.image,
+    capacity: Number.parseInt(BOARD_PROFILES[identifier].flash) * 1024 * 1024,
   };
 });
-const largest = Math.max(...boards.map(({ image }) => image));
 const parts = [
   ["Graphical shell", "graphicalShell"],
   ["WebAssembly engine", "webAssembly"],
@@ -28,8 +29,15 @@ const parts = [
   ["Wi-Fi", "wifi"],
   ["Audio playback", "audio"],
 ] as const;
+const plus = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
+/** What the evaluation board has left for your application. */
+const budget = [
+  ["Flash for the firmware", bytes(plus.image), `of a partition of ${bytes(plus.partition)}`],
+  ["Internal RAM in fixed use", bytes(plus.staticRam), `of ${bytes(plus.ram)}, including a heap of ${bytes(plus.primaryHeap)}`],
+  ["PSRAM", "2 MiB", "at most 1,280 KiB for the memory of one application"],
+  ["Frame rate", "Not measured", "on this board"],
+];
 const DECISION = "https://github.com/xila-project/workspace/blob/main/documentation/decisions/0015-non-essential-features-behind-cargo-features.md";
-const bytes = (value: number) => `${value.toLocaleString("en-US")} bytes`;
 ---
 
 <section class="landing-section landing-paper not-content" id="parts" aria-labelledby="parts-title">
@@ -55,16 +63,22 @@ const bytes = (value: number) => `${value.toLocaleString("en-US")} bytes`;
         ))}
         <tr class="image">
           <th scope="row">Firmware image</th>
-          {boards.map(({ image, flash }) => (
+          {boards.map(({ image, flash, capacity }) => (
             <td>
               <b>{formatBinarySize(image)}</b>
-              <i aria-hidden="true" style={`--share:${(image / largest) * 100}%`} />
-              <small>{flash.split(",")[0]} of flash</small>
+              <i aria-hidden="true" style={`--share:${(image / capacity) * 100}%`} />
+              <small>{Math.round((image / capacity) * 100)}% of {flash.split(",")[0]} of flash</small>
             </td>
           ))}
         </tr>
       </tbody>
     </table>
+    <div class="costs">
+      <h3>The budget of the {plus.name}</h3>
+      <dl>
+        {budget.map(([name, value, text]) => <div><dt>{name}</dt><dd>{value}<span>{text}</span></dd></div>)}
+      </dl>
+    </div>
     <div class="costs">
       <h3>What one part costs</h3>
       <dl>
@@ -90,7 +104,7 @@ const bytes = (value: number) => `${value.toLocaleString("en-US")} bytes`;
   .image :is(th, td) { padding-top: 20px; border-bottom: 0; }
   .part { width: 25%; }
   b { display: block; font: 400 clamp(1.0625rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
-  i { display: block; width: var(--share); height: 12px; margin-block: 12px 8px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 45%, var(--background)); }
+  i { display: block; height: 12px; margin-block: 12px 8px; border-radius: 2px; background: linear-gradient(color-mix(in oklab, var(--foreground) 55%, var(--background)) 0 0) 0 / var(--share) 100% no-repeat color-mix(in oklab, var(--foreground) 12%, var(--background)); }
   small { color: var(--muted-foreground); font-size: .8125rem; font-weight: 400; }
   .costs { display: grid; gap: 12px clamp(32px, 6vw, 96px); margin-top: clamp(28px, 3vw, 44px); padding-top: 24px; border-top: 1px solid var(--border); }
   h3 { margin: 0; color: var(--foreground); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }

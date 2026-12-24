@@ -26,7 +26,7 @@ import {
 } from "../../data/demonstration-download";
 import { PRODUCT_START, PRODUCT_START_QUERY } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
-import { BOARD_CRATE, NANO_33_BLE } from "../../data/hardware";
+import { BOARD_CRATE, WT32_SC01_PLUS } from "../../data/hardware";
 import { registrySummary } from "../../data/registry-summary";
 
 const query = PRODUCT_START ? PRODUCT_START_QUERY : "";
@@ -52,7 +52,7 @@ const texts = PRODUCT_START
       running: "When the login screen shows, create an account with any name and password, choose Skip, then open Clock. By default, a reload deletes the account.",
     };
 const facts = [
-  ["Smallest tested board", `${NANO_33_BLE.ram} of RAM, shell`, `/hardware/#board-${findBoard("nano-33-ble")!.identifier}`],
+  ["Tested touch panel", `${WT32_SC01_PLUS.processor}, 2 MiB of PSRAM`, `/hardware/#board-${findBoard("wt32-sc01-plus")!.identifier}`],
   registry && [
     "Applications",
     `${registry.packageCount} signed packages${registry.totalSize ? `, ${formatBinarySize(registry.totalSize)}` : ""}`,
