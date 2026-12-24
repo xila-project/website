@@ -3,7 +3,8 @@
  * The get started paths of the documentation start page (decision record
  * 0048). Each path names its reader, what the reader needs and one primary
  * action. The secondary links lead to the pages that hold the steps, so this
- * component repeats no procedure.
+ * component repeats no procedure. The prerequisites of a build are on the
+ * linked page. The evaluation of a product comes first (decision record 0064).
  */
 import { Icon } from "@astrojs/starlight/components";
 import { BOARD_FLASHER_PAGE } from "@/data/demonstration-entries";
@@ -23,8 +24,8 @@ const paths: Path[] = [
     symbol: "browser",
     title: "Try Xila in the browser",
     reader:
-      "No board required. You see the Xila login screen first. After you log in, you can open Terminal on the desktop.",
-    needs: "A desktop browser with a keyboard and an internet connection.",
+      "No board needed. Create an account, then open Terminal on the desktop.",
+    needs: "A desktop browser with a keyboard.",
     action: {
       label: "Try in browser",
       href: DEMONSTRATION_PAGE,
@@ -39,15 +40,13 @@ const paths: Path[] = [
     symbol: "board",
     title: "Put Xila on a board",
     reader: "For engineers with a supported board.",
-    needs:
-      "The board, a USB data cable and Chrome, Edge, Opera or Zen on a computer.",
+    needs: "A USB data cable and Chrome, Edge, Opera or Zen.",
     action: { label: "Open board flasher", href: BOARD_FLASHER_PAGE },
     links: [
       ["Start Xila after flashing", `${BOARD_FLASHER_PAGE}#start-xila`],
       [
         "Build and flash from the command line",
         "/how-to/install-on-a-board/#before-you-build-the-firmware",
-        "Use x86-64 Linux with Git, mise, a serial terminal and write access to the serial port.",
       ],
       ["Check your board", "/reference/supported-hardware/"],
     ],
@@ -56,8 +55,7 @@ const paths: Path[] = [
     symbol: "application",
     title: "Write an application",
     reader: "For developers who build software for Xila devices.",
-    needs:
-      "A build needs Linux. Use a Debian-based computer with Git, Rustup, a C compiler and libclang. You also need a GitHub account, a desktop browser and an internet connection.",
+    needs: "A Debian-based Linux computer and a GitHub account.",
     action: {
       label: "Build an application",
       href: "/tutorials/first-application/",
@@ -67,16 +65,9 @@ const paths: Path[] = [
       [
         "Build a native application",
         "/how-to/build-native/",
-        "Developer builds only. Native applications are not sandboxed.",
-        "Use x86-64 Linux with Git, mise, Python 3 and an internet connection.",
-        "For Rust, install Rustup. The template selects nightly Rust.",
-        "For C, use Clang, LLD, LLVM, CMake, Make, GNU tar, Zstandard and Python 3.12 or later.",
+        "Developer builds only, without a sandbox.",
       ],
-      [
-        "Submit a package",
-        "/how-to/submit-package/",
-        "You need the HTTPS URL of the signed package and its public key.",
-      ],
+      ["Submit a package", "/how-to/submit-package/"],
     ],
   },
 ];
@@ -90,6 +81,13 @@ const shortcuts = [
 ---
 
 <nav id="first-experience" class="start not-content" aria-label="Get started">
+  <a class="evaluation" href="/explanation/integration-work/">
+    <span
+      ><strong>Do you build a device? Evaluate Xila for it.</strong>
+      What Xila gives, what your team builds and what is not ready.</span
+    >
+    <Icon name="right-arrow" size="1.25rem" />
+  </a>
   <ul class="paths" role="list">
     {
       paths.map(({ symbol, title, reader, needs, action, links }, index) => (
@@ -211,6 +209,36 @@ const shortcuts = [
   .start {
     container-type: inline-size;
     scroll-margin-top: calc(var(--sl-nav-height) + 2rem);
+  }
+  .evaluation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--xila-signal);
+    border-radius: var(--xila-radius-large);
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-small);
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  .evaluation strong {
+    display: block;
+    color: var(--foreground);
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .evaluation :global(svg) {
+    flex: none;
+    color: var(--xila-signal-text);
+  }
+  .evaluation:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
   .paths {
     display: grid;

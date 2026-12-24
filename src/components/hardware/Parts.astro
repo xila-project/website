@@ -1,0 +1,106 @@
+---
+/*
+ * What each tested board takes from Xila, and the measured cost of some parts
+ * (decision record 0064). The rows come from the default features of each
+ * board, and the images from the measured builds.
+ */
+import Arrow from "../home/Arrow.astro";
+import { formatBinarySize } from "../../../scripts/package-registry.mjs";
+import { listBoards } from "../../../scripts/board-targets.mjs";
+import measurements from "../../data/firmware-measurements.json";
+import { BOARD_FEATURES, BOARD_PROFILES, PART_COSTS, PROOF_BOARDS } from "../../data/hardware";
+
+const boards = PROOF_BOARDS.map(({ name }) => {
+  const { identifier } = listBoards().find((board) => board.name === name)!;
+  return {
+    name,
+    flash: BOARD_PROFILES[identifier].flash,
+    features: BOARD_FEATURES[identifier],
+    image: measurements.measurements.find(({ board }) => board === identifier)!.image,
+  };
+});
+const largest = Math.max(...boards.map(({ image }) => image));
+const parts = [
+  ["Graphical shell", "graphicalShell"],
+  ["WebAssembly engine", "webAssembly"],
+  ["Package installer", "packageInstaller"],
+  ["Neural network device", "neuralNetwork"],
+  ["Wi-Fi", "wifi"],
+  ["Audio playback", "audio"],
+] as const;
+const DECISION = "https://github.com/xila-project/workspace/blob/main/documentation/decisions/0015-non-essential-features-behind-cargo-features.md";
+const bytes = (value: number) => `${value.toLocaleString("en-US")} bytes`;
+---
+
+<section class="landing-section landing-paper not-content" id="parts" aria-labelledby="parts-title">
+  <div class="landing-wrap">
+    <div class="landing-head">
+      <h2 id="parts-title">Take only what your device needs</h2>
+      <p>Large optional parts are behind <a href={DECISION}>Cargo features</a>. A board leaves out what it does not need. <span class="landing-pitch">Your pump can work without a piano.</span></p>
+    </div>
+    <table>
+      <colgroup><col class="part" />{boards.map(() => <col />)}</colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Default build</th>
+          {boards.map(({ name }) => <th scope="col">{name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {parts.map(([label, feature]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {boards.map(({ features }) => <td class:list={{ off: !features[feature] }}>{features[feature] ? "On" : "Off"}</td>)}
+          </tr>
+        ))}
+        <tr class="image">
+          <th scope="row">Firmware image</th>
+          {boards.map(({ image, flash }) => (
+            <td>
+              <b>{formatBinarySize(image)}</b>
+              <i aria-hidden="true" style={`--share:${(image / largest) * 100}%`} />
+              <small>{flash.split(",")[0]} of flash</small>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+    <div class="costs">
+      <h3>What one part costs</h3>
+      <dl>
+        {PART_COSTS.map(({ name, flash, ram, board, source }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd><a href={source}>{bytes(flash)}</a><span>{ram ? `of flash and ${bytes(ram)} of static RAM, ` : "of flash, "}{board}</span></dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <p class="limit">The chips and the drivers also differ, so two images do not give the cost of a part. Wi-Fi does not link with the default features on the WT32-SC01. <a class="landing-line" href="/reference/firmware-size/">See each measured build <Arrow /></a></p>
+  </div>
+</section>
+
+<style>
+  table { display: table; width: 100%; margin: clamp(28px, 3vw, 44px) 0 0; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; line-height: 1.4; }
+  th, td { padding: 12px 12px 12px 0; border: 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  thead th { border-bottom: 2px solid var(--foreground); color: var(--foreground); font-size: min(1.125rem, 4vw); font-weight: 600; letter-spacing: -.03em; }
+  tbody th { font-weight: 500; }
+  td { color: var(--foreground); font-weight: 600; }
+  .off { color: var(--muted-foreground); font-weight: 400; }
+  .image :is(th, td) { padding-top: 20px; border-bottom: 0; }
+  .part { width: 25%; }
+  b { display: block; font: 400 clamp(1.0625rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
+  i { display: block; width: var(--share); height: 12px; margin-block: 12px 8px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 45%, var(--background)); }
+  small { color: var(--muted-foreground); font-size: .8125rem; font-weight: 400; }
+  .costs { display: grid; gap: 12px clamp(32px, 6vw, 96px); margin-top: clamp(28px, 3vw, 44px); padding-top: 24px; border-top: 1px solid var(--border); }
+  h3 { margin: 0; color: var(--foreground); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+  dl { display: grid; gap: 16px 32px; margin: 0; }
+  dt { color: var(--muted-foreground); font-size: .875rem; line-height: 1.5; }
+  dd { margin: 0; font: 400 1.0625rem/1.4 var(--sl-font-mono); letter-spacing: -.02em; }
+  dd span { display: block; margin-top: 2px; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font); letter-spacing: normal; }
+  .limit { max-width: none; margin-top: 24px; font-size: .875rem; line-height: 1.55; }
+  .limit .landing-line { display: flex; width: fit-content; }
+  @media (max-width: 599px) { table { font-size: .8125rem; } thead th { font-size: .8125rem; letter-spacing: 0; } th, td { padding-right: 8px; } .part { width: 32%; } tbody th { letter-spacing: -.02em; } b { font-size: .875rem; } }
+  @media (min-width: 40rem) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
