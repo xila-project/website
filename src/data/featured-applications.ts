@@ -7,7 +7,7 @@
 export interface FeaturedApplication {
   /** The last part of the package name, and the name of the capture. */
   id: string;
-  /** Another capture, at the size in its name, for a large card. */
+  /** The capture of a large card. A size other than 480 by 320 is in its name. */
   large?: string;
   title: string;
   description: string;
@@ -20,15 +20,15 @@ export interface FeaturedApplication {
 export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
   {
     id: "dashboard",
-    large: "dashboard-line-600x400",
+    large: "dashboard-greenhouse-720x480",
     title: "Dashboard",
     description:
-      "Values and charts from a Grafana server, on the machine they describe.",
+      "Values and charts from a Grafana server. The greenhouse is the same package as the packaging line above, with another configuration.",
     sampleData: true,
   },
   {
     id: "home-assistant",
-    large: "home-assistant-600x400",
+    large: "home-assistant",
     title: "Home Assistant",
     description: "Heating, lights, blinds and media players.",
     sampleData: true,

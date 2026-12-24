@@ -1,6 +1,6 @@
 # 0056. Show the complete system as an animated map on the home page
 
-- Status: Proposed
+- Status: Proposed. 0061 supersedes the pinned scroll, the place of the text and the time of a step.
 - Date: 2026-12-23
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

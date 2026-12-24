@@ -205,7 +205,7 @@ site-search > button > kbd > kbd,
 /*
  * Buttons (decision record 0060): one solid button in the signal colour for
  * the first action of a page, and an outlined one for each other action. The
- * text reaches 4.66:1 on the light signal colour and 6.82:1 on the dark one.
+ * text reaches 4.65:1 on the light signal colour and 6.60:1 on the dark one.
  * The link buttons of Starlight take the same look.
  */
 .xila-button,

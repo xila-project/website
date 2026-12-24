@@ -4,6 +4,8 @@
 // xila.dashboard-v0.4.2 in Applications. The captures come from
 // public/screens/README.md.
 // When the registry has a newer version, stalePreviews() reports the row.
+import { PRODUCT_START } from "./demonstration-entries.ts";
+
 interface Preview {
   /** The file of the capture in public/screens. */
   screen?: string;
@@ -42,7 +44,8 @@ export const previews: Record<string, Preview> = {
   "dev.xila.dashboard": {
     screen: "dashboard",
     sampleData: true,
-    installsInDemonstration: true,
+    // The version with this start has Dashboard on its desktop.
+    ...(PRODUCT_START ? {} : { installsInDemonstration: true as const }),
     version: "0.4.2",
     needs: "a Grafana server, a token and a network",
     limits: [
