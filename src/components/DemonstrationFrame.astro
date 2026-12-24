@@ -1,7 +1,7 @@
 ---
 /*
- * The browser demonstration of Xila, published by Platforms, in a frame that
- * fills the viewport under the site header. The frame is not sandboxed: the
+ * The browser demonstration of Xila, published by Platforms, in a frame
+ * under the site header (decision records 0011, 0054 and 0063). The frame is not sandboxed: the
  * demonstration keeps its disks in the Origin Private File System, which a
  * sandboxed frame cannot reach. It needs no `allow` permission: it reads the
  * paste event, not the clipboard API, and it does not use full screen. It is
@@ -13,10 +13,16 @@
  * keyboard order, and the Tab key leaves the frame because the demonstration
  * does not consume it.
  *
- * From 1024 pixels, the default view is a panel: the frame has 480 by 320 CSS
- * pixels, the resolution of the WT32-SC01 boards. "Fill window" changes the
- * size only. It must not move or reload the frame: a reload deletes the
- * temporary account of the demonstration.
+ * From 1024 pixels, the page has two parts: the panel, and the steps of a tour
+ * and of the crash test. The panel shows each pixel of Xila as one CSS pixel.
+ * The page does not scale the frame, because the browser then smooths the
+ * edges of the pixels. The views change the size only. They must not move or
+ * reload the frame: a reload deletes the temporary account.
+ *
+ * A narrower window always fills the window. The steps are then in a strip
+ * above the frame, one at a time, so they never cover the on-screen keyboard.
+ * The guide is before the frame in the document, so the Tab key reaches its
+ * steps before it enters the frame. A wide window puts it on the right.
  *
  * The `:global` rules at the end remove the title, footer and spacing of the
  * surrounding page: the frame must not cause a page scroll.
@@ -26,17 +32,26 @@ import {
   DEFAULT_LOCALE,
   DEMONSTRATION_LOCALES,
 } from "../data/demonstration-locales";
-import { CRASH_DOWNLOAD, CRASH_FILE } from "../data/crash-module";
+import { CRASH_BYTES, CRASH_DOWNLOAD, CRASH_FILE } from "../data/crash-module";
+import { PRODUCT_START, PRODUCT_START_QUERY } from "../data/demonstration-entries";
 
 const initial = DEMONSTRATION_LOCALES.find(
   ({ code }) => code === DEFAULT_LOCALE,
 )!;
+
+/** A package that no version of the demonstration contains. */
+const INSTALL = ["sudo package install", "dev.xila.hardware-lab"];
+const guides = [
+  { id: "tour", label: "Quick tour" },
+  { id: "crash-test", label: "Crash test" },
+  ...(PRODUCT_START ? [{ id: "product", label: "Product" }] : []),
+];
 ---
 
 <section
   class="demonstration not-content"
   aria-label="Browser demonstration"
-  data-view="panel"
+  data-view="large"
 >
   <div class="toolbar">
     <label class="language">
@@ -59,8 +74,12 @@ const initial = DEMONSTRATION_LOCALES.find(
     <fieldset class="view">
       <legend class="sr-only">View</legend>
       <label>
-        <input type="radio" name="view" value="panel" checked />
-        Panel, 480 × 320
+        <input type="radio" name="view" value="large" checked />
+        Large panel
+      </label>
+      <label>
+        <input type="radio" name="view" value="board" />
+        Board size, 480 × 320
       </label>
       <label>
         <input type="radio" name="view" value="window" />
@@ -75,11 +94,11 @@ const initial = DEMONSTRATION_LOCALES.find(
     >
     </p>
     <button
-      class="crash-button"
+      class="guide-button"
       type="button"
       aria-expanded="false"
-      aria-controls="crash-test"
-      data-crash-button>Crash test</button
+      aria-controls="guide"
+      data-guide-button>Guide</button
     >
     <a class="full-screen" href={initial.href} data-full-screen>
       <span class="wide">Open in full screen</span><span class="narrow"
@@ -88,62 +107,121 @@ const initial = DEMONSTRATION_LOCALES.find(
       <Icon name="external" size="1rem" />
     </a>
   </div>
-  <div
-    id="crash-test"
-    class="crash-test"
-    role="region"
-    aria-labelledby="crash-test-heading"
-    data-crash-test
-    hidden
-  >
-    <div class="crash-steps" data-markdown>
-      <h2 id="crash-test-heading">Crash an application</h2>
+  <p class="notice" role="status" data-unreachable></p>
+  <div class="workspace">
+  <aside id="guide" class="guide" aria-label="Guide" data-part="tour" data-guide>
+    <div class="guide-tabs" role="tablist" aria-label="Guide">
+      {
+        guides.map(({ id, label }, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-tab`}
+            aria-controls={id}
+            aria-selected={String(index === 0)}
+            tabindex={index === 0 ? undefined : -1}
+            data-guide-tab={id}
+          >
+            {label}
+          </button>
+        ))
+      }
+      <button class="close" type="button" data-guide-close aria-label="Close the guide"
+        ><Icon name="close" size="1.25rem" /></button
+      >
+    </div>
+    {
+      PRODUCT_START && (
+        <div class="first">
+          <p><strong>Go back to the desktop first.</strong> These steps need the desktop. Xila starts again.</p>
+          <button class="xila-button secondary" type="button" data-desktop-start hidden>Back to the desktop</button>
+        </div>
+      )
+    }
+    <div id="tour" role="tabpanel" aria-labelledby="tour-tab" data-guide-panel data-markdown>
+      <h2>Quick tour</h2>
       <ol>
         <li data-current>
-          <a href={CRASH_DOWNLOAD} download={CRASH_FILE}
-            >Download {CRASH_FILE}</a
-          >.
+          <strong>Create an account.</strong> Make up a user name and a password, then select Skip. The account never leaves this browser.
         </li>
-        <li>Create an account in Xila, then skip the setup.</li>
-        <li>Open the Help panel with the &gt; button and choose the file.</li>
         <li>
-          Select Run in developer mode. The desktop continues. <a
+          <strong>Open an application.</strong> Select Calculator or Serpent. To go back, swipe up from the bottom edge.
+        </li>
+        <li>
+          <strong>Install a package.</strong> Open Terminal, run this command and enter your password.
+          <span class="command"><code>{INSTALL[0]} <span>{INSTALL[1]}</span></code> <button type="button" data-copy={INSTALL.join(" ")}>Copy</button></span>
+        </li>
+        <li>
+          <strong>Switch a pin.</strong> Open Hardware Lab on the desktop. The browser version has a simulated pin.
+        </li>
+      </ol>
+      <p class="guide-note">
+        <span class="more">{
+          PRODUCT_START
+            ? "Dashboard on the desktop shows a simulated machine."
+            : "Dashboard installs in the same way. It opens empty until you enter a Grafana server."
+        }</span> A reload deletes the account and the packages, unless you use a saved disk.
+      </p>
+    </div>
+    <div id="crash-test" role="tabpanel" aria-labelledby="crash-test-tab" data-guide-panel data-markdown hidden>
+      <h2>Crash an application</h2>
+      <ol>
+        <li data-current>
+          <strong>Get the application.</strong> <a href={CRASH_DOWNLOAD} download={CRASH_FILE}
+            >Download {CRASH_FILE}</a
+          >. It has {CRASH_BYTES} bytes and writes outside its memory.
+        </li>
+        <li><strong>Create an account.</strong> Make up a user name and a password, then select Skip.</li>
+        <li><strong>Load the file.</strong> Open the Help panel with the &gt; button and choose the file.</li>
+        <li>
+          <strong>Run it.</strong> Select Run in developer mode. The desktop continues. <a
             href="/why-xila/#crash"
             target="_blank"
             >Read why<span class="sr-only"> (new tab)</span></a
           >.
         </li>
       </ol>
+      <p class="guide-note">The browser version runs WebAssembly with Wasmi. The boards use WAMR.</p>
     </div>
-    <p class="sr-only" role="status" data-crash-status></p>
-    <div class="crash-controls">
-      <button class="move" type="button" data-move="-1" aria-disabled="true" aria-label="Previous step"
+    {
+      PRODUCT_START && (
+        <div id="product" role="tabpanel" aria-labelledby="product-tab" data-guide-panel data-markdown hidden>
+          <h2>Start as a product</h2>
+          <p>Dashboard opens at boot as the only screen, without a login. The packaging line and its values are simulated.</p>
+          <p class="starts">
+            <button class="xila-button" type="button" data-product-start>Start Dashboard</button>
+            <button class="xila-button secondary" type="button" data-desktop-start hidden>Back to the desktop</button>
+          </p>
+          <p class="guide-note">This starts Xila again and deletes the temporary account.</p>
+        </div>
+      )
+    }
+    <p class="sr-only" role="status" data-guide-status></p>
+    <div class="moves">
+      <button type="button" data-move="-1" aria-disabled="true" aria-label="Previous step"
         ><Icon name="left-caret" size="1.25rem" /></button
       >
-      <button class="move" type="button" data-move="1" aria-label="Next step"
+      <button type="button" data-move="1" aria-label="Next step"
         ><Icon name="right-caret" size="1.25rem" /></button
       >
-      <button type="button" data-crash-close aria-label="Close the crash test"
-        ><Icon name="close" size="1.25rem" /></button
-      >
     </div>
-  </div>
-  <p class="notice" role="status" data-unreachable></p>
+  </aside>
   <div class="stage">
     <div class="bezel">
       <iframe class="frame" title="Xila browser demonstration" data-frame
       ></iframe>
     </div>
     <p class="panel-note">
-      To start, make up a user name and a password. Then open an application.
-      The account never leaves this browser. A reload removes it unless you use a
-      saved disk.
+      <span data-size></span> The WT32-SC01 boards have 480 × 320.
     </p>
     <p class="panel-note">
-      480 × 320 pixels, the resolution of the WT32-SC01 boards. The size on your
-      monitor is different from the size of the panel. With a keyboard, Page Down
-      and Page Up move between fields. Tab leaves the demonstration.
+      Page Down and Page Up move between fields. Tab leaves the demonstration.
     </p>
+  </div>
+  <p class="next">
+    <span>Does it fit your product?</span>
+    <a href="/explanation/integration-work/">Evaluate Xila for your device <Icon name="right-arrow" size="1rem" /></a>
+  </p>
   </div>
   <noscript>
     <p class="notice">
@@ -163,6 +241,7 @@ const initial = DEMONSTRATION_LOCALES.find(
   import { DEFAULT_LOCALE } from "../data/demonstration-locales";
   import { demonstrationAnswers } from "../scripts/demonstration-host";
 
+  const section = document.querySelector<HTMLElement>(".demonstration")!;
   const frame = document.querySelector<HTMLIFrameElement>("[data-frame]")!;
   const select = document.querySelector<HTMLSelectElement>("[data-language]")!;
   const fullScreen =
@@ -182,12 +261,17 @@ const initial = DEMONSTRATION_LOCALES.find(
     if (fullScreen.href === address) unreachable.textContent = message;
   }
 
-  // Load only the demonstration in the requested locale.
-  function show(code: string): boolean {
+  // Load only the demonstration in the requested locale. `query` selects
+  // another start of the same version.
+  function show(code: string, query = ""): boolean {
     const option = [...select.options].find(({ value }) => value === code);
     if (!option) return false;
     select.value = code;
     const address = option.dataset.href! + query;
+    // The dashboard has its own height in the large panel.
+    section.toggleAttribute("data-product", query !== "");
+    for (const button of section.querySelectorAll<HTMLElement>("[data-desktop-start]"))
+      button.hidden = query === "";
     fullScreen.href = address;
     // A new `src` adds a history entry. Back would then change the frame only,
     // and not the menu or the address of this page. Replace the address of a
@@ -199,33 +283,49 @@ const initial = DEMONSTRATION_LOCALES.find(
     return true;
   }
 
+  const parameters = new URLSearchParams(location.search);
+  const requested = parameters.get("language");
   // The home page links to /demonstration/?start=dashboard.
-  const query =
-    PRODUCT_START && location.search.includes(PRODUCT_START_QUERY.slice(1))
-      ? PRODUCT_START_QUERY
-      : "";
-  const requested = new URLSearchParams(location.search).get("language");
-  if (!requested || !show(requested)) show(DEFAULT_LOCALE);
+  const asProduct =
+    PRODUCT_START && location.search.includes(PRODUCT_START_QUERY.slice(1));
+  const query = asProduct ? PRODUCT_START_QUERY : "";
+  if (!requested || !show(requested, query)) show(DEFAULT_LOCALE, query);
 
   select.addEventListener("change", () => {
-    show(select.value);
+    show(
+      select.value,
+      section.hasAttribute("data-product") ? PRODUCT_START_QUERY : "",
+    );
     const url = new URL(location.href);
     url.searchParams.set("language", select.value);
     history.replaceState(null, "", url);
   });
 
-  // The view changes the style of the frame only.
-  const section = document.querySelector<HTMLElement>(".demonstration")!;
-  for (const radio of document.querySelectorAll<HTMLInputElement>(
-    'input[name="view"]',
-  )) {
-    const apply = () => {
-      if (radio.checked) section.dataset.view = radio.value;
-    };
-    radio.addEventListener("change", apply);
+  // The view changes the style of the frame only. A smaller window has no room
+  // for the large panel, so it does not offer it. The style has the same limits.
+  const views = [
+    ...document.querySelectorAll<HTMLInputElement>('input[name="view"]'),
+  ];
+  const room = matchMedia("(min-width: 1180px) and (min-height: 700px)");
+  function view(value?: string) {
     // A browser can restore the choice when the visitor returns to the page.
-    apply();
+    const chosen =
+      value ?? views.find(({ checked }) => checked)?.value ?? "large";
+    const name = chosen === "large" && !room.matches ? "board" : chosen;
+    for (const radio of views) radio.checked = radio.value === name;
+    section.dataset.view = name;
   }
+  for (const radio of views)
+    radio.addEventListener("change", () => view(radio.value));
+  room.addEventListener("change", () => {
+    if (section.dataset.view !== "window") view(room.matches ? "large" : "board");
+  });
+  view();
+
+  const size = document.querySelector<HTMLElement>("[data-size]")!;
+  new ResizeObserver(() => {
+    size.textContent = `${frame.clientWidth} × ${frame.clientHeight} pixels.`;
+  }).observe(frame);
 
   // The page does not receive key events from the frame. Focus in the frame
   // blurs the window, so that is the moment to tell how to leave it. The
@@ -241,52 +341,125 @@ const initial = DEMONSTRATION_LOCALES.find(
     showHint(false);
   });
 
-  // The steps of the crash test. The address /demonstration/#crash-test opens
-  // them. A closed panel keeps its step.
-  const crash = document.querySelector<HTMLElement>("[data-crash-test]")!;
-  const crashButton =
-    document.querySelector<HTMLButtonElement>("[data-crash-button]")!;
-  const crashStatus = crash.querySelector<HTMLElement>("[data-crash-status]")!;
-  const steps = [...crash.querySelectorAll("li")];
+  // The guide is beside the panel in a wide window. In a narrower one, the
+  // button of the toolbar opens it. The address /demonstration/#crash-test
+  // opens the steps of the crash test. A closed guide keeps its step.
+  const guide = document.querySelector<HTMLElement>("[data-guide]")!;
+  const guideButton =
+    document.querySelector<HTMLButtonElement>("[data-guide-button]")!;
+  const guideStatus = guide.querySelector<HTMLElement>("[data-guide-status]")!;
+  const tabs = [
+    ...guide.querySelectorAll<HTMLButtonElement>("[data-guide-tab]"),
+  ];
+  const moves = [...guide.querySelectorAll<HTMLElement>("[data-move]")];
 
-  function showCrashTest(visible: boolean) {
-    crash.hidden = !visible;
-    crashButton.setAttribute("aria-expanded", String(visible));
+  function openGuide(open: boolean) {
+    section.toggleAttribute("data-guide-open", open);
+    guideButton.setAttribute("aria-expanded", String(open));
   }
-  function closeCrashTest() {
-    showCrashTest(false);
-    crashButton.focus();
+  function closeGuide() {
+    openGuide(false);
+    guideButton.focus();
   }
-  crashButton.addEventListener("click", () => showCrashTest(crash.hidden));
-  crash
-    .querySelector("[data-crash-close]")!
-    .addEventListener("click", closeCrashTest);
+  /** The steps of the visible part, and the number of the current step. */
+  function current() {
+    const steps = [
+      ...guide.querySelectorAll<HTMLElement>("[data-guide-panel]:not([hidden]) li"),
+    ];
+    return { steps, position: steps.findIndex((step) => "current" in step.dataset) };
+  }
+  function updateMoves() {
+    const { steps, position } = current();
+    for (const move of moves) {
+      move.hidden = steps.length === 0;
+      move.setAttribute(
+        "aria-disabled",
+        String(!steps[position + Number(move.dataset.move)]),
+      );
+    }
+  }
+  function selectGuide(name: string) {
+    guide.dataset.part = name;
+    for (const tab of tabs) {
+      const selected = tab.dataset.guideTab === name;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.dataset.guideTab!)!.hidden = !selected;
+    }
+    updateMoves();
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectGuide(tab.dataset.guideTab!));
+    tab.addEventListener("keydown", ({ key }) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[key];
+      if (!step) return;
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      selectGuide(next.dataset.guideTab!);
+      next.focus();
+    });
+  });
+  guideButton.addEventListener("click", () => {
+    openGuide(!section.hasAttribute("data-guide-open"));
+    if (section.hasAttribute("data-guide-open"))
+      tabs.find(({ tabIndex }) => tabIndex === 0)!.focus();
+  });
+  guide
+    .querySelector("[data-guide-close]")!
+    .addEventListener("click", closeGuide);
   // Xila receives the keys while the frame has the focus.
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || crash.hidden) return;
-    if (!document.querySelector("dialog[open]")) closeCrashTest();
+    if (event.key !== "Escape" || !section.hasAttribute("data-guide-open"))
+      return;
+    if (!document.querySelector("dialog[open]")) closeGuide();
   });
+  for (const move of moves)
+    move.addEventListener("click", () => {
+      const { steps, position } = current();
+      const next = position + Number(move.dataset.move);
+      if (!steps[next]) return;
+      delete steps[position].dataset.current;
+      steps[next].dataset.current = "";
+      guideStatus.textContent = `Step ${next + 1} of ${steps.length}: ${steps[next].textContent}`;
+      updateMoves();
+    });
 
-  for (const button of crash.querySelectorAll<HTMLElement>("[data-move]"))
+  const copy = guide.querySelector<HTMLButtonElement>("[data-copy]")!;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy!);
+      copy.textContent = "Copied";
+      guideStatus.textContent = "The command is copied.";
+      setTimeout(() => (copy.textContent = "Copy"), 2000);
+    } catch {
+      getSelection()!.selectAllChildren(copy.previousElementSibling!);
+    }
+  });
+  // Only a version with this start has the button (PRODUCT_START).
+  guide
+    .querySelector<HTMLElement>("[data-product-start]")
+    ?.addEventListener("click", () => {
+      show(select.value, PRODUCT_START_QUERY);
+      frame.focus();
+    });
+  for (const button of guide.querySelectorAll("[data-desktop-start]"))
     button.addEventListener("click", () => {
-      const current = steps.findIndex((step) => "current" in step.dataset);
-      const next = steps[current + Number(button.dataset.move)];
-      if (!next) return;
-      delete steps[current].dataset.current;
-      next.dataset.current = "";
-      const position = steps.indexOf(next);
-      crashStatus.textContent = `Step ${position + 1} of ${steps.length}: ${next.textContent}`;
-      for (const move of crash.querySelectorAll<HTMLElement>("[data-move]"))
-        move.setAttribute(
-          "aria-disabled",
-          String(!steps[position + Number(move.dataset.move)]),
-        );
+      show(select.value);
+      // A reload must not start Dashboard again.
+      const url = new URL(location.href);
+      url.searchParams.delete("start");
+      history.replaceState(null, "", url);
+      frame.focus();
     });
 
   const openFromAddress = () => {
-    if (location.hash === "#crash-test") showCrashTest(true);
+    const name = location.hash.slice(1);
+    if (!tabs.some((tab) => tab.dataset.guideTab === name)) return;
+    selectGuide(name);
+    openGuide(true);
   };
   window.addEventListener("hashchange", openFromAddress);
+  if (asProduct) selectGuide("product");
+  updateMoves();
   openFromAddress();
 
   leave.addEventListener("click", (event) => {
@@ -359,8 +532,7 @@ const initial = DEMONSTRATION_LOCALES.find(
     text-underline-offset: 0.25em;
   }
 
-  .crash-button,
-  .crash-controls button {
+  .demonstration :is(.guide-button, .moves button, .close, .command button) {
     min-height: 2rem;
     padding: 0 0.75rem;
     border: 1px solid var(--border);
@@ -372,137 +544,388 @@ const initial = DEMONSTRATION_LOCALES.find(
     cursor: pointer;
   }
 
-  .crash-button:hover,
-  .crash-controls button:hover {
+  .demonstration :is(.guide-button, .moves button, .close, .command button):hover {
     background: var(--muted);
   }
 
-  .crash-button:focus-visible,
-  .crash-test :is(a, button):focus-visible {
+  .guide-button:focus-visible,
+  .guide :is(a, button):focus-visible {
     outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
   }
 
-  /* The steps are above the frame, so they never cover the system or its
-     on-screen keyboard. A narrow window shows one step at a time. The steps
-     share one grid cell: the longest one sets the height, so a new step does
-     not change the size of the frame. */
-  .crash-test {
+  .workspace {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 1rem;
-    border-bottom: 1px solid var(--border);
-    font-size: var(--sl-text-sm);
-    line-height: 1.4;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
   }
 
-  .crash-test[hidden] {
+  .guide {
+    font-size: var(--sl-text-sm);
+    line-height: 1.5;
+  }
+
+  .guide-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-tabs [role="tab"] {
+    min-height: 44px;
+    margin-bottom: -1px;
+    padding: 0 0.875rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .guide-tabs [aria-selected="true"] {
+    border-color: var(--xila-signal);
+    color: var(--foreground);
+  }
+
+  .guide [role="tab"]:hover {
+    color: var(--foreground);
+  }
+
+  .starts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .starts [hidden] {
     display: none;
   }
 
-  .crash-steps {
-    flex: 1;
-    min-width: 0;
+  .guide h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
   }
 
-  .crash-steps h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .crash-steps ol {
-    display: grid;
-    align-items: center;
+  .guide ol {
     margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
   }
 
-  .crash-steps li {
-    grid-area: 1 / 1;
+  .guide li {
     margin: 0;
-    visibility: hidden;
     counter-increment: step;
   }
 
-  .crash-steps li[data-current] {
-    visibility: visible;
-  }
-
-  .crash-steps li::before {
-    content: counter(step) "/4 ";
+  .guide li::before {
+    content: counter(step);
     color: var(--xila-signal-text);
     font-family: var(--sl-font-mono);
   }
 
-  .crash-steps a {
+  .guide p {
+    margin: 0;
+  }
+
+  .guide-note {
+    color: var(--muted-foreground);
+  }
+
+  .panel-note span {
+    font: inherit;
+  }
+
+  .guide a {
     color: inherit;
     text-underline-offset: 0.25em;
   }
 
-  .crash-controls {
+  .command {
     display: flex;
-    gap: 0.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+    border-radius: var(--xila-radius-control);
+    background: var(--muted);
   }
 
-  .crash-controls button {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    min-height: 2.75rem;
-    padding: 0;
+  .command code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    font: 400 0.8125rem / 1.5 var(--sl-font-mono);
   }
 
-  .crash-controls [aria-disabled="true"] {
-    opacity: 0.4;
-    cursor: default;
+  /* The line breaks before the name of the package, not inside it. */
+  .command code span {
+    font: inherit;
+    white-space: nowrap;
   }
 
-  @media (min-width: 64rem) {
-    .crash-steps {
-      display: flex;
-      align-items: baseline;
-      gap: 2rem;
+  /* The other parts of the guide cannot work with the start as a product. */
+  .first {
+    display: none;
+  }
+
+  .next span {
+    display: block;
+    color: var(--muted-foreground);
+  }
+
+  .next a {
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .next a:hover {
+    text-decoration: underline;
+  }
+
+  .next :global(svg) {
+    color: var(--xila-signal-text);
+  }
+
+  /* A narrow window shows one step at a time, above the frame. The steps share
+     one grid cell: the longest one sets the height, so a new step does not
+     change the size of the frame. */
+  @media (max-width: 63.99rem) {
+    .demonstration:not([data-guide-open]) .guide {
+      display: none;
     }
 
-    .crash-steps ol {
-      flex: 1;
-      grid-template-columns: 3fr 4fr 5fr 7fr;
-      align-items: baseline;
-      gap: 1.5rem;
+    .guide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0 0.75rem;
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    .crash-steps li {
-      grid-area: auto;
+    .guide-tabs {
+      grid-column: 1 / -1;
+      margin-inline: -1rem;
+      padding-inline: 0.125rem;
+    }
+
+    .guide-tabs .close {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      margin-left: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .guide h2:has(+ ol),
+    .guide-note .more,
+    .next span {
+      display: none;
+    }
+
+    .guide h2 {
+      font-size: 1rem;
+    }
+
+    .guide-note {
+      padding-block: 0.375rem 0.625rem;
+      font-size: 0.8125rem;
+    }
+
+    #product .starts {
+      padding-top: 0.625rem;
+    }
+
+    /* The note takes the place of the steps. */
+    [data-product] .guide:not([data-part="product"]) .first {
+      display: grid;
+      grid-column: 1 / -1;
+      justify-items: start;
+      gap: 0.625rem;
+      padding-block: 0.75rem;
+    }
+
+    [data-product] .guide:not([data-part="product"]) :is([role="tabpanel"], .moves) {
+      display: none;
+    }
+
+    [role="tabpanel"] {
+      padding-top: 0.625rem;
+    }
+
+    .guide ol {
+      display: grid;
+    }
+
+    .guide li {
+      grid-area: 1 / 1;
+      visibility: hidden;
+    }
+
+    .guide li[data-current] {
       visibility: visible;
     }
 
-    .crash-steps li::before {
-      content: counter(step) " ";
+    .guide li::before {
+      content: none;
     }
 
-    .crash-controls .move {
+    .guide li strong {
+      display: block;
+    }
+
+    .guide li strong::before {
+      content: counter(step) "/4 ";
+      color: var(--xila-signal-text);
+      font-family: var(--sl-font-mono);
+      font-weight: 400;
+    }
+
+    .moves {
+      display: flex;
+      gap: 0.25rem;
+      padding-top: 0.625rem;
+    }
+
+    .demonstration .moves button {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      min-height: 2.75rem;
+      padding: 0;
+    }
+
+    .moves [hidden] {
+      display: none !important;
+    }
+
+    .moves [aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .next {
+      margin: 0;
+      padding-inline: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: var(--sl-text-sm);
+    }
+  }
+
+  /* The frame needs each line of a low window, such as a turned phone. */
+  @media (max-width: 63.99rem) and (max-height: 30rem) {
+    .next {
       display: none;
     }
   }
 
-  @media (min-width: 80rem) {
-    .crash-steps h2 {
-      position: static;
-      width: auto;
-      height: auto;
-      margin: 0;
-      padding: 0;
-      clip-path: none;
-      font-size: inherit;
+  @media (min-width: 64rem) {
+    .guide-button,
+    .moves,
+    .guide-tabs .close {
+      display: none;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(20rem, 25vw, 24rem);
+    }
+
+    .stage {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+
+    [data-product] .guide:not([data-part="product"]) .first {
+      display: grid;
+      justify-items: start;
+      gap: 0.75rem;
+      margin-inline: -1.5rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide {
+      grid-area: 1 / 2;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 0 1.5rem;
+      border-left: 1px solid var(--border);
+      font-size: 0.9375rem;
+    }
+
+    .guide-tabs {
+      flex: none;
+      margin-inline: -1.5rem;
+      padding-inline: 0.625rem;
+    }
+
+    /* The steps scroll in a low window. The tabs and the next action stay. */
+    .guide [role="tabpanel"] {
+      flex: 1;
+      min-height: 0;
+      margin-inline: -1.5rem;
+      padding: 1.25rem 1.5rem;
+      overflow-y: auto;
+    }
+
+    .guide li {
+      position: relative;
+      padding: 0.75rem 0 0.75rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+
+    .guide li::before {
+      position: absolute;
+      left: 0;
+    }
+
+    .guide strong {
+      display: block;
+      color: var(--foreground);
       font-weight: 600;
-      line-height: inherit;
+    }
+
+    .command {
+      margin-left: -2rem;
+    }
+
+    .guide ol {
+      margin-top: 1rem;
+    }
+
+    .guide-note {
+      padding-top: 0.875rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    #product > p {
+      margin-top: 1rem;
+    }
+
+    .next {
+      grid-area: 2 / 2;
+      margin: 0;
+      padding: 0.75rem 1.5rem 0.5rem;
+      border: solid var(--border);
+      border-width: 1px 0 0 1px;
+      font-size: 0.9375rem;
     }
   }
 
@@ -560,8 +983,8 @@ const initial = DEMONSTRATION_LOCALES.find(
     min-height: 0;
     width: 100%;
     border: 0;
-    /* The demonstration draws its own background. */
-    background-color: var(--background);
+    /* The glass of the panel is dark until the demonstration draws. */
+    background-color: #08080a;
   }
 
   /* Narrower windows always fill the window, so they have no choice. */
@@ -572,7 +995,7 @@ const initial = DEMONSTRATION_LOCALES.find(
 
   @media (min-width: 64rem) {
     .toolbar {
-      padding-block: 0.125rem;
+      padding-block: 0;
     }
 
     .view {
@@ -613,48 +1036,103 @@ const initial = DEMONSTRATION_LOCALES.find(
       accent-color: var(--xila-signal-text);
     }
 
-    [data-view="panel"] .stage {
+    /* A quiet bench below the panel. */
+    [data-view]:not([data-view="window"]) .stage {
       overflow: auto;
-      background: var(--muted);
+      background: radial-gradient(
+          color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
+          transparent 1.5px
+        )
+        50% 50% / 24px 24px var(--muted);
     }
 
     /* The automatic margins centre the panel and keep its top reachable in a
-       low window. */
-    [data-view="panel"] .bezel {
+       low window. The bezel is the one of the home page. */
+    [data-view]:not([data-view="window"]) .bezel {
       flex: none;
       margin: auto auto 0;
-      padding: 12px;
-      /* The bezel of Screen.astro (decision record 0023). */
-      border: 2px solid #2e3031;
-      border-radius: 16px;
-      outline: 1px solid #090a0a;
-      background: #0a0a0c;
+      padding: 13px;
+      border-radius: 22px;
+      background: linear-gradient(
+        160deg,
+        #2b2d30,
+        #0c0d0e 30%,
+        #0a0a0c 70%,
+        #1d1f21
+      );
+      box-shadow:
+        inset 0 0 0 1px #ffffff24,
+        inset 0 1px 0 #ffffff3d,
+        0 32px 64px -24px #000c;
     }
 
-    [data-view="panel"] .frame {
+    [data-view]:not([data-view="window"]) .frame {
       flex: none;
-      width: 480px;
-      height: 320px;
+      width: var(--panel-width, 480px);
+      height: var(--panel-height, 320px);
+      border-radius: 9px;
     }
 
-    [data-view="panel"] .panel-note {
+    [data-view="window"] .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-view="window"] :is(.guide, .next) {
+      display: none;
+    }
+
+    [data-view]:not([data-view="window"]) .panel-note {
       display: block;
-      max-width: 508px;
-      margin: 16px auto auto;
+      max-width: 92ch;
+      margin: 14px auto 0;
+      padding-inline: 16px;
       color: var(--muted-foreground);
-      font-size: var(--xila-text-small);
-      line-height: 1.5;
+      font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
       text-align: center;
     }
 
-    /* The two notes are one block. */
-    [data-view="panel"] .panel-note:has(+ .panel-note) {
-      margin-bottom: 0;
+    [data-view]:not([data-view="window"]) .panel-note + .panel-note {
+      margin: 2px auto auto;
+    }
+  }
+
+  @media (min-width: 64rem) and (max-width: 1179.98px), (min-width: 64rem) and (max-height: 699.98px) {
+    .view label:has([value="large"]) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1180px) and (min-height: 700px) {
+    [data-view="large"] {
+      --panel-width: 720px;
+      --panel-height: 480px;
+    }
+  }
+
+  @media (min-width: 1500px) and (min-height: 900px) {
+    [data-view="large"] {
+      --panel-width: 960px;
+      --panel-height: 640px;
     }
 
-    [data-view="panel"] .panel-note + .panel-note {
-      margin-top: 8px;
+  }
+
+  /* The two rows of the simulated board end at 496 pixels. */
+  @media (min-width: 1180px) and (min-height: 700px) {
+    [data-view="large"][data-product] {
+      --panel-height: 496px;
     }
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    [data-product] .bezel {
+      flex: 0 1 496px;
+    }
+  }
+
+  /* Without JavaScript, only the notice and its link work. */
+  :global(:root:not([data-xila-script])) :is(.toolbar, .workspace) {
+    display: none;
   }
 
   .notice {

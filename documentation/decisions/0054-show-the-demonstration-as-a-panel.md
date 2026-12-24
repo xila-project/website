@@ -1,6 +1,6 @@
 # 0054. Show the demonstration as a 480 by 320 panel
 
-- Status: Proposed
+- Status: Proposed. 0063 supersedes the default size of the panel.
 - Date: 2026-12-23
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
