@@ -7,12 +7,10 @@ if (figure) setup(figure);
 
 function setup(figure: HTMLElement) {
   const root = document.documentElement;
-  const track = figure.closest<HTMLElement>("[data-system-track]");
-  const stage = track?.querySelector<HTMLElement>("[data-system-stage]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const choices = [...figure.querySelectorAll<HTMLButtonElement>("[data-act]")];
   const lists = figure.querySelector<HTMLDetailsElement>("[data-sequences]")!;
-  const narrow = matchMedia("(max-width: 1099px)");
+  const narrow = matchMedia("(max-width: 1199px)");
   const pause = figure.querySelector<HTMLButtonElement>("[data-pause]")!;
   const text = figure.querySelector<HTMLElement>("[data-caption]")!;
   const note = figure.querySelector<HTMLAnchorElement>("[data-note]")!;
@@ -26,9 +24,8 @@ function setup(figure: HTMLElement) {
   let playing = true;
   let visible = false;
   let explained = "";
-  /** The scroll plays the boot until the reader reaches its end or uses a control. */
-  let scrolling = false;
-  let released = false;
+  /** After a choice of the reader, the map plays one sequence and stops at this position. */
+  let end = Infinity;
   let frame = 0;
   let previous = 0;
 
@@ -151,7 +148,6 @@ function setup(figure: HTMLElement) {
       playing &&
       visible &&
       !explained &&
-      !scrolling &&
       !document.hidden &&
       !reduced.matches
     );
@@ -160,10 +156,14 @@ function setup(figure: HTMLElement) {
     frame = 0;
     if (!running()) return;
     // A tab that returns from the background must not skip steps.
-    position = (position + Math.min(now - previous, 100) / STEP_TIME) % total;
+    position += Math.min(now - previous, 100) / STEP_TIME;
     previous = now;
+    if (position >= end) {
+      position = end - 0.001;
+      playing = false;
+    } else position %= total;
     draw();
-    frame = requestAnimationFrame(tick);
+    update();
   }
   function update() {
     pause.setAttribute("aria-label", playing ? "Pause" : "Play");
@@ -172,60 +172,34 @@ function setup(figure: HTMLElement) {
       frame = requestAnimationFrame(tick);
     }
   }
-  function release() {
-    forget();
-    released = true;
-    scrolling = false;
-  }
-
-  /** The scroll position in the track, from 0 to 1, or undefined without a pinned stage. */
-  function scrolled() {
-    if (!track || !stage) return;
-    const style = getComputedStyle(stage);
-    const distance = track.offsetHeight - stage.offsetHeight;
-    if (style.position !== "sticky" || distance < 1) return;
-    return (
-      ((parseFloat(style.top) || 0) - track.getBoundingClientRect().top) /
-      distance
-    );
-  }
-  function follow() {
-    if (released || reduced.matches) return;
-    const share = scrolled();
-    if (share !== undefined && share < 0.96) {
-      scrolling = true;
-      position = (Math.max(0, share) / 0.96) * (boot.length - 0.01);
-      draw();
-    } else if (scrolling) release();
-    update();
-  }
-
   function start() {
     const active = !reduced.matches && root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
-    track?.toggleAttribute("data-pinned", active);
     // The lists are long, so the reader opens them. The player hides them from
     // sight only, so they stay open for it.
     lists.open = active;
     if (!active) return;
     shown = "";
     draw();
-    follow();
     update();
   }
 
+  // The map plays by itself until the reader uses it. Then it plays only what
+  // the reader asks for (decision record 0061).
   choices.forEach((choice, index) =>
     choice.addEventListener("click", () => {
-      release();
+      forget();
       playing = true;
       position = stepCount(ACTS.slice(0, index));
+      end = position + ACTS[index].steps.length;
       draw();
       update();
     }),
   );
   pause.addEventListener("click", () => {
-    release();
+    forget();
     playing = !playing;
+    end = Infinity;
     update();
   });
   // A mouse that moves to a block and stays there shows what the block does.
@@ -242,12 +216,14 @@ function setup(figure: HTMLElement) {
   for (const block of figure.querySelectorAll<SVGGElement>("[data-about]")) {
     block.addEventListener("pointermove", (event) => {
       const moved = event.movementX || event.movementY;
-      if (event.pointerType !== "mouse" || !moved || scrolling) return;
+      if (event.pointerType !== "mouse" || !moved) return;
       if (explained || !figure.hasAttribute("data-player")) return;
       clearTimeout(hover);
       hover = window.setTimeout(() => {
         explained = block.dataset.about!;
         say(explained);
+        playing = false;
+        update();
       }, 250);
     });
     block.addEventListener("pointerleave", forget);
@@ -260,18 +236,10 @@ function setup(figure: HTMLElement) {
     // The map can be higher than the screen, so a share of its height is not safe.
     { rootMargin: "-25% 0px" },
   ).observe(figure);
-  addEventListener(
-    "scroll",
-    () => {
-      forget();
-      follow();
-    },
-    { passive: true },
-  );
+  addEventListener("scroll", forget, { passive: true });
   addEventListener("resize", () => {
     shown = "";
     if (figure.hasAttribute("data-player")) draw();
-    follow();
   });
   document.addEventListener("visibilitychange", update);
   reduced.addEventListener("change", start);

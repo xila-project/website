@@ -24,6 +24,7 @@ const hosts = [
       <div class="teams">
         <p>Your firmware team maintains the board image. An application team, or a customer, builds a screen, tests it on a computer first and signs it with its own key. It never sees your firmware source.</p>
         <p>Build the file once, in Rust or C. Each host runs the same <code>.wasm</code>. <span class="home-pitch">It works on your machine, and for once that means something.</span></p>
+        <p class="lvgl"><strong>Your screens are LVGL.</strong> <code>button_create</code> is <code>lv_button_create</code>, so your team keeps what it knows. The limit: only <a href="/reference/graphics-bindings/">the supported calls</a> exist.</p>
       </div>
       <div class="source home-ink">
         <p class="caption"><span>src/main.rs, excerpt</span> <a href={template + "/blob/main/src/main.rs"}>Read the complete file</a></p>
@@ -57,6 +58,9 @@ const hosts = [
   .teams p { font-size: 1rem; line-height: 1.6; }
   .teams p:first-child { color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.5; }
   .teams p + p { margin-top: 16px; }
+  .teams .lvgl { padding-top: 16px; border-top: 1px solid var(--border); }
+  .lvgl strong { color: var(--foreground); font-weight: 600; }
+  .lvgl a { color: var(--foreground); text-underline-offset: .25em; }
   /* The middle of the code, where the file leaves it. */
   .flow { --middle: 50%; }
   @media (min-width: 64rem) {

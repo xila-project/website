@@ -156,6 +156,10 @@ const initial = DEMONSTRATION_LOCALES.find(
 </section>
 
 <script>
+  import {
+    PRODUCT_START,
+    PRODUCT_START_QUERY,
+  } from "../data/demonstration-entries";
   import { DEFAULT_LOCALE } from "../data/demonstration-locales";
   import { demonstrationAnswers } from "../scripts/demonstration-host";
 
@@ -183,7 +187,7 @@ const initial = DEMONSTRATION_LOCALES.find(
     const option = [...select.options].find(({ value }) => value === code);
     if (!option) return false;
     select.value = code;
-    const address = option.dataset.href!;
+    const address = option.dataset.href! + query;
     fullScreen.href = address;
     // A new `src` adds a history entry. Back would then change the frame only,
     // and not the menu or the address of this page. Replace the address of a
@@ -195,6 +199,11 @@ const initial = DEMONSTRATION_LOCALES.find(
     return true;
   }
 
+  // The home page links to /demonstration/?start=dashboard.
+  const query =
+    PRODUCT_START && location.search.includes(PRODUCT_START_QUERY.slice(1))
+      ? PRODUCT_START_QUERY
+      : "";
   const requested = new URLSearchParams(location.search).get("language");
   if (!requested || !show(requested)) show(DEFAULT_LOCALE);
 

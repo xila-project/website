@@ -1,8 +1,8 @@
 ---
 /*
  * What an update of an application sends, next to the firmware image, at true
- * proportion (decision record 0057). One square is one sector of flash memory.
- * The sizes come from the measured build and from the registry.
+ * proportion (decision records 0057 and 0061). One square is one sector of flash
+ * memory. The sizes come from the measured build and from the registry.
  */
 import Arrow from "./Arrow.astro";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
@@ -11,69 +11,84 @@ import { registryCardFacts } from "../../data/registry-summary";
 
 /** The erase size of the flash memory of the Espressif chips, in bytes. */
 const SECTOR = 4096;
+/** The squares of one column. */
+const ROWS = 10;
 const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
 const dashboard = (await registryCardFacts())["dev.xila.dashboard"];
-/** The rows of a field of squares, for a wide and for a narrow screen. */
-function field(bytes: number, wide: number, narrow: number) {
+/** A field with full columns and a last column with the other squares. */
+function field(bytes: number) {
   const count = Math.ceil(bytes / SECTOR);
-  return {
-    count,
-    style: Object.entries({ wide, narrow })
-      .map(([name, columns]) => `--${name}: ${columns}; --${name}-rows: ${Math.floor(count / columns)}; --${name}-rest: ${count % columns}`)
-      .join(";"),
-  };
+  return { full: Math.floor(count / ROWS), rest: count % ROWS, columns: Math.ceil(count / ROWS) };
 }
-const image = field(firmware.image, 50, 40);
-const archive = dashboard && field(dashboard.size, 9, 10);
+const parts = [
+  { name: "image", size: firmware.image, ...field(firmware.image) },
+  ...(dashboard ? [{ name: "package", size: dashboard.size, ...field(dashboard.size) }] : []),
+];
+/** One free column separates the two parts. */
+const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1);
 ---
 
 <section id="updates" class="home-section home-paper not-content" aria-labelledby="updates-heading">
   <div class="home-wrap">
-    <h2 id="updates-heading">Update an application, not the firmware</h2>
-    <figure>
-      <div class="part">
-        <div class="field home-pitch" style={image.style}><i></i><i></i></div>
-        <p class="size">{formatBinarySize(firmware.image)}</p>
-        <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}, without verified HTTPS and without its storage image. <span class="home-pitch">One square is a flash sector of {SECTOR / 1024} KiB. The proportion is real.</span></p>
+    <div class="home-head">
+      <h2 id="updates-heading">Update an application, not the firmware</h2>
+      <p>The firmware stays on the board. The installer replaces one application and keeps the files of the user.</p>
+    </div>
+    <figure style={`--columns: ${columns}; --rows: ${ROWS}`}>
+      <div class="map home-pitch" aria-hidden="true">
+        {parts.map(({ name, full, rest, size }) => (
+          <div class:list={["field", name]} style={`--full: ${full}; --rest: ${rest}; --share: ${size / firmware.image}`}><i></i><i></i></div>
+        ))}
       </div>
-      {archive && (
-        <div class="part package">
-          <div class="field home-pitch" style={archive.style}><i></i><i></i></div>
-          <p class="size">{formatBinarySize(dashboard.size)}</p>
-          <p><strong>Changes.</strong> The <a href="/packages/?package=dev.xila.dashboard">Dashboard package</a>.</p>
+      <div class="labels">
+        <div class="image">
+          <p class="size">{formatBinarySize(firmware.image)}</p>
+          <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}, without verified HTTPS and without its storage image. <span class="home-pitch"><span class="squares">One square is a flash sector of {SECTOR / 1024} KiB. </span>The proportion is real.</span></p>
         </div>
-      )}
+        {dashboard && (
+          <div class="package">
+            <p class="size">{formatBinarySize(dashboard.size)}</p>
+            <p><strong>Changes.</strong> The <a href="/packages/?package=dev.xila.dashboard">Dashboard package</a>.</p>
+          </div>
+        )}
+      </div>
     </figure>
-    <p class="rule">The installer verifies the signature and the hash of each file. Then it replaces the application and keeps the files of the user. <a href="/reference/supported-hardware/#hardware-test-record">No update on a board is recorded yet.</a></p>
+    <div class="rules">
+      <p>The installer verifies the signature and the hash of each file before it replaces the application. <a href="/reference/supported-hardware/#hardware-test-record">No update on a board is recorded yet.</a></p>
+      <p>A user with <code>sudo</code> rights starts each upgrade on each device. Xila has no service that updates many devices.</p>
+    </div>
     <a class="home-line" href="/explanation/package-management/">See how packages work <Arrow /></a>
   </div>
 </section>
 
 <style>
-  h2 { max-width: none; }
-  /* The two fields share a base line, and the two sizes under them too. */
-  figure { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 12px; margin: clamp(28px, 3vw, 40px) 0 0; }
-  .part { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
-  .field { align-self: end; --columns: var(--wide); --rows: var(--wide-rows); --rest: var(--wide-rest); --cell: round(down, (100cqi + 2px) / 60, 1px); --square: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
-  .field i { display: block; width: calc(var(--columns) * var(--cell)); height: calc(var(--rows) * var(--cell)); background: conic-gradient(from 90deg at 2px 2px, var(--square) 25%, transparent 0) -2px 0 / var(--cell) var(--cell); }
-  .field i + i { width: calc(var(--rest) * var(--cell)); height: calc(min(var(--rest), 1) * var(--cell)); }
-  .package .field { --square: var(--xila-signal); }
-  p { margin-top: 6px; font-size: .9375rem; line-height: 1.5; }
-  .size { margin-top: 14px; color: var(--foreground); font-size: clamp(1.75rem, 3.4cqi, 2.75rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
+  figure { container-type: inline-size; margin: clamp(28px, 3vw, 40px) 0 0; }
+  /* The two parts are one block of flash memory. The changed part is at its end. */
+  .map { --cell: calc(100cqi / var(--columns)); display: flex; justify-content: space-between; }
+  .field { display: flex; --square: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
+  .field i { display: block; width: calc(var(--full) * var(--cell)); height: calc(var(--rows) * var(--cell)); background: conic-gradient(from 90deg at 14% 14%, var(--square) 25%, transparent 0) 0 0 / var(--cell) var(--cell); }
+  .field i + i { width: calc(min(var(--rest), 1) * var(--cell)); height: calc(var(--rest) * var(--cell)); }
+  .field.package { --square: var(--xila-signal); }
+  .labels { display: flex; justify-content: space-between; gap: 32px; margin-top: 10px; }
+  .labels .image { max-width: 62ch; padding-top: 10px; }
+  /* The line joins the changed part and its name. */
+  .labels .package { flex: none; padding: 10px 0 0; border-right: 2px solid var(--xila-signal); padding-right: 14px; text-align: right; }
+  p { font-size: .9375rem; line-height: 1.5; }
+  .size { margin-bottom: 6px; color: var(--foreground); font-size: clamp(1.75rem, 3.4cqi, 2.75rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
   .package .size { color: var(--xila-signal-text); }
   strong { color: var(--foreground); font-weight: 600; }
-  .package { flex: none; width: calc(9 * round(down, (100cqi + 2px) / 60, 1px)); }
   a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  .rule { max-width: 84ch; margin: 28px 0 6px; }
-  :global(:root[data-datasheet="on"]) .part { display: block; }
-  @media (max-width: 999px) {
-    figure { grid-template: none / minmax(0, 1fr); gap: 28px; }
-    .part { display: block; }
-    .field { --cell: round(down, (100cqi + 2px) / 50, 1px); }
-    .package { width: auto; }
+  code { font: 400 .92em/1.5 var(--sl-font-mono); }
+  .rules { display: grid; gap: 12px clamp(32px, 6vw, 96px); margin: 28px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); }
+  @media (min-width: 64rem) { .rules { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+  /* A narrow screen has no room for the squares: two bars have the same proportion. */
+  @media (max-width: 767px) {
+    .map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .field { width: calc(var(--share) * 100%); height: 40px; border-radius: 3px; background: var(--square); }
+    .field i, .squares { display: none; }
+    .labels { display: grid; gap: 16px; }
+    .labels .package { padding: 0 0 0 14px; border-right: 0; border-left: 2px solid var(--xila-signal); text-align: left; }
   }
-  @media (max-width: 599px) {
-    .field { --columns: var(--narrow); --rows: var(--narrow-rows); --rest: var(--narrow-rest); --cell: round(down, (100cqi + 2px) / 40, 1px); }
-  }
+  :global(:root[data-datasheet="on"]) .labels .package { border: 0; padding-inline: 0; }
 </style>

@@ -51,9 +51,9 @@ test("each application has a distinct lossless capture at its display size", () 
     );
     assert.equal(capture.toString("ascii", 8, 16), "WEBPVP8L", file);
     const dimensions = capture.readUInt32LE(21);
-    const [width, height] = large ? [600, 400] : [480, 320];
-    assert.equal((dimensions & 0x3fff) + 1, width, file);
-    assert.equal(((dimensions >>> 14) & 0x3fff) + 1, height, file);
+    const [, width, height] = file.match(/-(\d+)x(\d+)$/) ?? [, 480, 320];
+    assert.equal((dimensions & 0x3fff) + 1, Number(width), file);
+    assert.equal(((dimensions >>> 14) & 0x3fff) + 1, Number(height), file);
     assert.ok(!seen.has(file), file);
     seen.add(file);
   }

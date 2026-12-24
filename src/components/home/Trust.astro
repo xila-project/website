@@ -1,7 +1,7 @@
 ---
 /*
  * The chain of trust of a package and the reach of a guest, in one figure
- * (decision record 0057). The security page holds the evidence and all limits.
+ * (decision records 0057 and 0061). The security page holds the evidence and all limits.
  */
 import Arrow from "./Arrow.astro";
 
@@ -22,7 +22,7 @@ const reach = [
 const cells = Array.from({ length: 48 }, (_, index) => index);
 ---
 
-<section id="how-it-works" class="home-section home-ink not-content" aria-labelledby="trust-heading">
+<section id="how-it-works" class="home-section not-content" aria-labelledby="trust-heading">
   <div class="home-wrap">
     <div class="figure">
       <div class="signed">

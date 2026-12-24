@@ -27,7 +27,7 @@ test("the home page starts with the update and the applications", () => {
 });
 
 test("the trial states its requirement and the life of the account", () => {
-  const trial = select('.home-hero a[href="/demonstration/"]', home);
+  const trial = select('.home-hero a[href^="/demonstration/"]', home);
   assert.ok(trial.properties.className.includes("xila-button"));
   const note = select(`#${trial.properties.ariaDescribedBy}`, home);
   assert.match(toString(note), /needs no board/);
@@ -56,7 +56,7 @@ test("the home page and Why Xila state that no stable release exists", () => {
 // Decision record 0057: only the action of the reader loads the system.
 test("the home page loads no demonstration before the start", () => {
   assert.equal(select("iframe", home), undefined);
-  assert.ok(select(".home-hero [data-start][href='/demonstration/']", home));
+  assert.ok(select(".home-hero [data-start][href^='/demonstration/']", home));
 });
 
 // Decision record 0028: Datasheet mode hides the artwork.
@@ -83,4 +83,31 @@ test("the home page links to the schematic", () => {
 test("the first screen gives the size of the board code", () => {
   const link = select('.home-hero a[href="/hardware/#add-your-board"]', home);
   assert.match(toString(link), /^\d+ to \d+ lines of Rust$/);
+});
+
+// Decision record 0061: only the first screen and the last section are dark.
+test("the sections between the first screen and the end have one ground", () => {
+  const dark = selectAll("section.home-section.home-ink", home);
+  assert.deepEqual(
+    dark.map(({ properties }) => properties.ariaLabelledBy.join(" ")),
+    ["_top", "try"],
+  );
+});
+
+test("the home page says who starts an update and which LVGL calls exist", () => {
+  const updates = toString(select("#updates", home));
+  assert.match(updates, /A user with sudo rights starts each upgrade/);
+  assert.match(updates, /no service that updates many devices/);
+  const screens = select("#tools .lvgl", home);
+  assert.match(toString(screens), /only the supported calls exist/);
+  assert.ok(select('a[href="/reference/graphics-bindings/"]', screens));
+});
+
+// PRODUCT_START in src/data/demonstration-entries.ts selects one of the two texts.
+test("the first screen says what Dashboard shows after the start", () => {
+  const panel = select(".home-hero [data-panel]", home);
+  const text = toString(select("[data-state]", panel));
+  if (panel.properties.dataAddress.endsWith("?start=dashboard"))
+    assert.doesNotMatch(text, /empty|Grafana/);
+  else assert.match(text, /opens empty until you enter a Grafana server/);
 });
