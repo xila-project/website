@@ -221,6 +221,17 @@ test("a signal always leaves a block that the sequence reached before", () => {
   }
 });
 
+// Decision record 0067: with reduced motion, each press of "Next" shows a change.
+test("each step changes the block, the state or the text", () => {
+  for (const { label, steps } of ACTS)
+    steps.slice(1).forEach(({ block, sets, text }, index) => {
+      assert.ok(
+        block !== steps[index].block || sets || text,
+        `${label}, step ${index + 1} changes nothing`,
+      );
+    });
+});
+
 test("a route goes between the blocks of the rows on its way", () => {
   for (const name of ["wide", "phone"]) {
     const drawing = arrange(name);

@@ -18,8 +18,6 @@ import measurements from "../data/firmware-measurements.json";
 import { byUse, previews } from "../data/package-previews";
 import { registryCardFacts, registrySummary } from "../data/registry-summary";
 
-// The page title is the heading of the page for assistive technology. The
-// headline repeats it in display size.
 const headline = Astro.locals.starlightRoute.entry.data.title;
 const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
 const total = (await registrySummary())?.totalSize;
@@ -44,9 +42,9 @@ const start = (title: string) =>
   }
 </script>
 <div class="packages-hero" data-packages-hero>
-  <section class="landing-hero landing-section landing-ink not-content" aria-label="The size of an application">
+  <section class="landing-hero landing-section landing-ink not-content" aria-labelledby="packages-title">
     <div class="landing-wrap layout">
-      <p class="landing-headline" aria-hidden="true">{headline.split(/ (?=at a )/).map((line) => <span>{line} </span>)}</p>
+      <h1 id="packages-title" class="landing-headline" data-page-title>{headline.split(/ (?=at a )/).map((line) => <span>{line} </span>)}</h1>
       <div class="words">
         <p class="landing-introduction">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
         <p class="landing-actions landing-hero-actions">
@@ -102,8 +100,8 @@ const start = (title: string) =>
   .sizes dd { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
   .bar { display: flex; gap: 2px; grid-column: 1 / -1; height: clamp(40px, 9svh, 96px); }
   .image { border-radius: var(--xila-radius-small); background: color-mix(in oklab, var(--foreground) 34%, var(--background)); }
-  /* The package of the example is solid, the others are tinted. */
-  i { min-width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--xila-signal) 42%, var(--background)); }
+  /* The package of the example has the signal colour, the others are neutral. */
+  i { min-width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
   .chart { background: var(--xila-signal); }
   .label { position: relative; margin-top: 8px; padding: 10px 0 0 14px; margin-left: var(--start); font-size: .9375rem; line-height: 1.45; }
   .label::before { content: ""; position: absolute; top: -8px; bottom: 4px; left: 1px; border-left: 2px solid var(--xila-signal); }

@@ -7,7 +7,7 @@
 import { PRODUCT_START, PRODUCT_START_QUERY } from "./demonstration-entries.ts";
 
 interface Preview {
-  /** The file of the capture in public/screens. */
+  /** The file of the capture in public/screens, 480 by 320 pixels without a size in its name. */
   screen?: string;
   /** The capture shows the test data of the application, not a live service. */
   sampleData?: true;
@@ -44,7 +44,7 @@ export const previews: Record<string, Preview> = {
     needs: "a touch screen",
   },
   "dev.xila.dashboard": {
-    screen: "dashboard",
+    screen: "dashboard-line-720x496",
     sampleData: true,
     // The version with this start has Dashboard on its desktop.
     ...(PRODUCT_START

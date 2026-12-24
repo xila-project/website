@@ -76,16 +76,29 @@ test("each Starlight article has one indexed Markdown alternate", () => {
   assert.deepEqual([...pages.keys()], []);
 });
 
-// The theme draws the title row. A change of its markup drops the line for
-// phones without an error.
-test("a documentation page says what Xila is, on each screen width", () => {
+// Decision record 0067: only the footer says it, on each screen width.
+test("the footer of a documentation page says what Xila is", () => {
   const document = fromHtml(read("reference/firmware-size/index.html"));
-  for (const selector of [".docs-nav > .about-xila", ".xila-closing .about"])
-    assert.equal(
-      select(selector, document)?.properties.href,
-      "/why-xila/",
-      selector,
-    );
+  assert.equal(
+    select(".xila-closing .about", document)?.properties.href,
+    "/why-xila/",
+  );
+  assert.equal(select(".about-xila", document), undefined);
+});
+
+// Decision record 0067: the headline is the title, and no other title is hidden.
+test("each landing page has one visible title", () => {
+  for (const [page, title] of [
+    ["index.html", /^A complete operating system/],
+    ["why-xila/index.html", /^Change a screen\./],
+    ["hardware/index.html", /^Start on this panel\./],
+    ["packages/index.html", /^Ship one application at a time/],
+  ]) {
+    const titles = selectAll("h1", fromHtml(read(page)));
+    assert.equal(titles.length, 1, page);
+    assert.match(toString(titles[0]).trim(), title);
+    assert.equal(titles[0].properties.ariaHidden, undefined, page);
+  }
 });
 
 // Decision record 0060: the page that the first action opens leads to a mail.

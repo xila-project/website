@@ -232,7 +232,7 @@ function render(text) {
 test("renders HTML as text and refuses unsafe links and images", () => {
   const html = '<img src="x" onerror="alert(1)">';
   const nodes = render("# Title\n\n" + html);
-  assert.equal(nodes("h4").length, 1);
+  assert.equal(nodes("h3").length, 1);
   assert.deepEqual(nodes("p")[0].children, [html]);
   for (const target of [
     "javascript:alert(1)",

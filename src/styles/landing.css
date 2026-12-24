@@ -93,6 +93,12 @@ main:has(.landing-end) {
   scroll-margin-top: 4rem;
 }
 
+/* Two sections with the same ground have a line between them. */
+.landing-section:not(.landing-ink, .landing-paper)
+  + .landing-section:not(.landing-ink, .landing-paper) {
+  border-top: 1px solid var(--border);
+}
+
 .landing-section h2 {
   margin: 0;
   color: var(--foreground);
