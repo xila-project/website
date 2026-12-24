@@ -1,6 +1,6 @@
 # 0040. Share navigation and page previews
 
-- Status: Proposed
+- Status: Proposed. 0059 supersedes the header entries.
 - Date: 2026-12-20
 - Source: [Website issue 312](https://github.com/xila-project/website/issues/312)
 - Review trigger: Starlight changes the sidebar tree or the site adds locales.

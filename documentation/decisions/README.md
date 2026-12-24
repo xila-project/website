@@ -43,7 +43,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0037   | Present the package catalog as an application store                         | Proposed                                                  | 2026-12-20 |
 | 0038   | Start the documentation with a browser exercise                             | Proposed, with the entry paths changed by 0048            | 2026-12-20 |
 | 0039   | Build the hardware overview from flasher targets                            | Accepted                                                  | 2026-12-20 |
-| 0040   | Share navigation and page previews                                          | Proposed                                                  | 2026-12-20 |
+| 0040   | Share navigation and page previews                                          | Proposed, with the header entries superseded by 0059      | 2026-12-20 |
 | 0042   | Publish static documentation and data for tools                             | Proposed                                                  | 2026-12-20 |
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |
 | 0044   | Compare application updates for device makers                               | Proposed, with the page parts superseded by 0058          | 2026-12-20 |
@@ -61,3 +61,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0056   | Show the complete system as an animated map on the home page                | Proposed                                                  | 2026-12-23 |
 | 0057   | Start the real system in the first screen and give each argument a figure   | Proposed                                                  | 2026-12-23 |
 | 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed                                                  | 2026-12-23 |
+| 0059   | Order the site for a company that builds devices                            | Proposed                                                  | 2026-12-24 |

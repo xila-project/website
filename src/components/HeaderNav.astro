@@ -8,19 +8,12 @@
 import HeaderMenu from "./HeaderMenu.astro";
 import { DEMONSTRATION_ENTRIES } from "../data/demonstration-entries";
 import { DOCUMENTATION_SECTIONS } from "../data/documentation-sections";
+import { HEADER_LINKS } from "../data/header-links";
 import { navigationState } from "../data/navigation-state";
-
-// The header keeps three entries. The footer links the other pages.
-const links = [{ href: "/packages/", label: "Packages" }];
 ---
 
 <nav class="header-nav" aria-label="Site">
-  <HeaderMenu
-    label="Documentation"
-    listLabel="Documentation sections"
-    items={DOCUMENTATION_SECTIONS}
-  />
-  {links.map(({ href, label }) => (
+  {HEADER_LINKS.map(({ href, label }) => (
     <a
       class="header-link"
       href={href}
@@ -29,6 +22,11 @@ const links = [{ href: "/packages/", label: "Packages" }];
       {label}
     </a>
   ))}
+  <HeaderMenu
+    label="Documentation"
+    listLabel="Documentation sections"
+    items={DOCUMENTATION_SECTIONS}
+  />
   <HeaderMenu
     label="Try Xila"
     class="try"
@@ -48,6 +46,11 @@ const links = [{ href: "/packages/", label: "Packages" }];
       align-items: center;
       gap: 0.25rem;
     }
+
+    /* The filled menu is an action, so it stands apart from the links. */
+    .header-nav > :global(.try) {
+      margin-inline-start: 0.5rem;
+    }
   }
 
   /* The look of the menu triggers of HeaderMenu.astro. */
@@ -61,6 +64,7 @@ const links = [{ href: "/packages/", label: "Packages" }];
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.25rem;
+    white-space: nowrap;
     text-decoration: none;
   }
 
