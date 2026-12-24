@@ -112,7 +112,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
           <a href="https://registry.xila.dev/catalog.json">Open the registry catalog</a>
         </details>
       </div>
-      <button type="button" class="catalog-button-primary" data-retry-button>
+      <button type="button" class="xila-button" data-retry-button>
         Retry
       </button>
     </div>
@@ -129,7 +129,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       <p data-empty-message>No package matches the search and the filters.</p>
       <button
         type="button"
-        class="catalog-button-secondary"
+        class="xila-button secondary"
         data-empty-clear-button
       >
         Reset filters
@@ -433,7 +433,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         createElement("strong", undefined, failureTitle(title, error)),
         diagnostics,
       );
-      const button = createElement("button", "catalog-button-primary", "Retry");
+      const button = createElement("button", "xila-button", "Retry");
       button.type = "button";
       button.addEventListener("click", retry);
       alert.append(copy, button);
@@ -914,7 +914,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
         const missing = createElement("div", "catalog-empty");
         const all = createElement(
           "button",
-          "catalog-button-secondary",
+          "xila-button secondary",
           "All packages",
         );
         all.type = "button";
@@ -1078,7 +1078,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       commandPre.append(createElement("code", undefined, commandString));
       const copyCommandButton = createElement(
         "button",
-        "catalog-button-secondary",
+        "xila-button secondary",
         "Copy",
       );
       copyCommandButton.type = "button";
@@ -1732,8 +1732,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
     font-size: var(--xila-text-small);
   }
 
-  .package-catalog :global(.catalog-button-primary),
-  .package-catalog :global(.catalog-button-secondary),
   .package-catalog :global(.catalog-button-ghost) {
     display: inline-flex;
     align-items: center;
@@ -1751,22 +1749,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
       background-color var(--xila-duration) var(--xila-ease),
       border-color var(--xila-duration) var(--xila-ease),
       color var(--xila-duration) var(--xila-ease);
-  }
-
-  .package-catalog :global(.catalog-button-primary) {
-    border: 1px solid var(--foreground);
-    background-color: var(--foreground);
-    color: var(--background);
-  }
-
-  .package-catalog :global(.catalog-button-secondary) {
-    border: 1px solid var(--border);
-    background-color: var(--background);
-    color: var(--foreground);
-  }
-
-  .package-catalog :global(.catalog-button-secondary:hover) {
-    border-color: var(--foreground);
   }
 
   .package-catalog :global(.catalog-button-ghost) {
@@ -2209,16 +2191,15 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   @media (prefers-reduced-motion: no-preference) {
     .package-catalog
-      :global(:is(.package-card, .catalog-button-primary, .package-copy)) {
+      :global(:is(.package-card, .package-copy)) {
       transition:
         transform var(--xila-duration) var(--xila-ease),
         border-color var(--xila-duration) var(--xila-ease);
     }
-    .package-catalog
-      :global(:is(.package-card, .catalog-button-primary):hover) {
+    .package-catalog :global(.package-card:hover) {
       transform: translateY(-2px);
     }
-    .package-catalog :global(:is(button, .catalog-button-primary):active) {
+    .package-catalog :global(button:active) {
       transform: translateY(1px);
     }
   }

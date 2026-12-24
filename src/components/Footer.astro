@@ -71,6 +71,11 @@ const directory = [
       <a href="/" aria-label="Xila home">
         <img src="/images/favicon.svg" width="36" height="36" alt="" /> Xila
       </a>
+      {!isLandingPage && (
+        <a class="about" href="/why-xila/">
+          An operating system for microcontrollers
+        </a>
+      )}
       <a href="#_top">
         Back to top <span aria-hidden="true">↑</span>
       </a>
@@ -124,15 +129,22 @@ const directory = [
     background: var(--background);
   }
 
-  .xila-closing a:not(.home-button) {
+  .xila-closing a {
     color: var(--foreground);
   }
 
   .directory-heading {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    gap: 0 1.5rem;
     margin-bottom: 2rem;
+  }
+  .directory-heading a:last-child {
+    margin-inline-start: auto;
+  }
+  .directory-heading .about {
+    color: var(--muted-foreground);
   }
   .directory-heading a {
     display: flex;

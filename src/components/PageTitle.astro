@@ -18,13 +18,12 @@ const issueUrl =
     body: `Page: ${pageUrl}\n\n`,
   });
 // A reader who arrives from a search can start on any documentation page. A
-// phone shows this line beside the previous and next buttons, where it adds
-// no height. A wider screen shows it at the end of the metadata line.
-const documentation = entry.data.template !== "splash";
-const about = "Xila: an operating system for microcontrollers";
-const lead = documentation
-  ? `<a class="about-xila" href="/why-xila/" data-pagefind-ignore>${about}</a>`
-  : "";
+// phone has no links in its header, so it shows this line beside the page
+// actions, where it adds no height. The footer says it on each screen width.
+const lead =
+  entry.data.template === "splash"
+    ? ""
+    : `<a class="about-xila" href="/why-xila/" data-pagefind-ignore>Xila: an operating system for microcontrollers</a>`;
 ---
 
 <PagefindIgnoreMarkdownActions lead={lead}>
@@ -51,11 +50,6 @@ const lead = documentation
       <Icon name="github" size="0.875rem" />
       Report issue
     </a>
-    {documentation && (
-      <a class="about-xila-wide" href="/why-xila/">
-        {about}
-      </a>
-    )}
   </div>
 )}
 
@@ -105,9 +99,6 @@ const lead = documentation
       line-height: 1rem;
       text-wrap: balance;
       color: var(--muted-foreground);
-    }
-    .page-meta-line > .about-xila-wide {
-      display: none;
     }
   }
 </style>

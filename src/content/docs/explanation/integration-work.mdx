@@ -5,8 +5,35 @@ description: "What Xila gives to a device maker, what the team must build, and w
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
+import IntegrationSummary from "@/components/IntegrationSummary.astro";
+import { CONTACT, EVALUATION_MAIL } from "@/data/contact";
 
 This page is for a team that evaluates Xila for its own device. The team needs a software developer: you write each screen in Rust or C, and Xila has no visual screen editor. Xila is before version 1.0 and has no stable release. A change between two development releases can break an application or a stored file.
+
+<IntegrationSummary />
+
+## Your tests
+
+The [hardware test record](/reference/supported-hardware/#hardware-test-record) has no Wi-Fi traffic, no package update and no run longer than 11 minutes. Do these five tests in this order, and stop at the first failure that your team cannot correct:
+
+1. Estimate the drivers for your buses and your panel.
+2. Build one of your screens and run it in the [browser demonstration](/demonstration/).
+3. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus).
+4. Connect it to your Wi-Fi network and let your application run for some days.
+5. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`.
+
+## Ask about your device
+
+<div class="not-content">
+  <a class="xila-button" href={EVALUATION_MAIL}>{`Write to ${CONTACT}`}</a>
+</div>
+
+The link opens a mail with these questions:
+
+- what your device does, and what its screen must show;
+- the buses and protocols that it uses;
+- the number of devices that you plan, and how you update them today;
+- if you have chosen a board: its chip, flash memory, PSRAM type, panel controller and touch controller.
 
 ## What Xila gives
 
@@ -18,7 +45,7 @@ This page is for a team that evaluates Xila for its own device. The team needs a
 
 ### Closed source applications
 
-You can keep the source code of your application closed (proprietary), and you can sell the application. The repositories have the Apache License 2.0 or the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). See [the license of each repository](/about/#authors-and-license).
+You can keep the source code of your application closed (proprietary), and you can sell the application. The system has the Apache License 2.0. The application templates have the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). See [the license of each repository](/about/#authors-and-license).
 
 ## What does not exist
 
@@ -75,25 +102,6 @@ The [registry guide](https://github.com/xila-project/package_manager/blob/main/d
 ### The security settings
 
 [Security](/explanation/security/#what-a-device-maker-configures) lists the settings that a product needs and the known limits. No board verifies its firmware at boot.
-
-### Your tests
-
-The [hardware test record](/reference/supported-hardware/#hardware-test-record) has no Wi-Fi traffic, no package update and no run longer than 11 minutes. Test in this order, and stop at the first failure that your team cannot correct:
-
-1. Estimate the drivers for your buses and your panel.
-2. Build one of your screens and run it in the [browser demonstration](/demonstration/).
-3. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus).
-4. Connect it to your Wi-Fi network and let your application run for some days.
-5. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`.
-
-## Ask about your device
-
-Write to [contact@xila.dev](mailto:contact@xila.dev). Give these facts:
-
-- what your device does, and what its screen must show;
-- the buses and protocols that it uses;
-- the number of devices that you plan, and how you update them today;
-- if you have chosen a board: its chip, flash memory, PSRAM type, panel controller and touch controller.
 
 ## Related
 

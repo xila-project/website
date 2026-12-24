@@ -1,6 +1,6 @@
 # 0058. Argue against the linked image on Why Xila and prove it with a crash
 
-- Status: Proposed. Changes the page parts of 0044 and the header rule of 0057. 0059 supersedes the form of the regulation and comparison sections.
+- Status: Proposed. Changes the page parts of 0044 and the header rule of 0057. 0059 supersedes the form of the regulation and comparison sections. 0060 supersedes the separate button styles of item 9.
 - Date: 2026-12-23
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

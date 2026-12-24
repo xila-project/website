@@ -80,12 +80,27 @@ test("each Starlight article has one indexed Markdown alternate", () => {
 // phones without an error.
 test("a documentation page says what Xila is, on each screen width", () => {
   const document = fromHtml(read("reference/firmware-size/index.html"));
-  for (const selector of [".docs-nav > .about-xila", ".about-xila-wide"])
+  for (const selector of [".docs-nav > .about-xila", ".xila-closing .about"])
     assert.equal(
       select(selector, document)?.properties.href,
       "/why-xila/",
       selector,
     );
+});
+
+// Decision record 0060: the page that the first action opens leads to a mail.
+test("the integration guide opens with the tests and a mail with questions", () => {
+  const document = fromHtml(read("explanation/integration-work/index.html"));
+  const headings = selectAll(".sl-markdown-content h2", document);
+  assert.deepEqual(
+    headings.slice(0, 2).map((heading) => heading.properties.id),
+    ["your-tests", "ask-about-your-device"],
+  );
+  const mail = select('a.xila-button[href^="mailto:"]', document);
+  const address = new URL(mail.properties.href);
+  assert.ok(address.searchParams.get("subject"));
+  assert.match(address.searchParams.get("body"), /panel controller/);
+  assert.equal(toString(mail), "Write to contact@xila.dev");
 });
 
 test("the reading list resolves and the full download includes every page in order", () => {

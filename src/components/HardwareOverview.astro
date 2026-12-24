@@ -118,15 +118,20 @@ const sourceOf = (path: string) =>
 <div class="not-content">
   <section class="landing-hero landing-section landing-ink not-content" aria-label="The panel to start with">
     <div class="landing-wrap first">
+      <p class="landing-headline" aria-hidden="true">{headline.split(/(?<=\.) /).map((line) => <span>{line} </span>)}</p>
       <div class="words">
-        <p class="headline" aria-hidden="true">{headline.split(/(?<=\.) /).map((line) => <span>{line} </span>)}</p>
-        <p class="introduction">Evaluate Xila on the WT32-SC01 Plus: an ESP32-S3, a 3.5-inch touch screen and Wi-Fi. Then port your own board. The board support code of the two panels has {crateLines} and {BOARD_CRATE.linesOfPlus} lines of Rust.</p>
-        <p class="actions">
-          <a class="landing-button signal" href="/board-flasher/">Flash a board from the browser <Arrow /></a>
+        <p class="landing-introduction">Evaluate Xila on the WT32-SC01 Plus: an ESP32-S3, a 3.5-inch touch screen and Wi-Fi. Then port your own board: the firmware drives one panel controller and one touch controller today.</p>
+        <p class="landing-actions landing-hero-actions">
+          <a class="xila-button" href="/board-flasher/">Flash a board from the browser <Arrow /></a>
           <a class="landing-line" href="#add-your-board">See what your board needs <Arrow /></a>
         </p>
       </div>
-      <figure>
+      <dl class="landing-sheet">
+        <div><dt>Panel controller</dt><dd><a href="#add-your-board">ST7796, 480 × 320</a></dd></div>
+        <div><dt>Touch controller</dt><dd><a href="#add-your-board">FT6336U</a></dd></div>
+        <div><dt>Board support code</dt><dd><a href="#add-your-board">{crateLines} to {BOARD_CRATE.linesOfPlus} lines of Rust</a></dd></div>
+      </dl>
+      <figure class="landing-figure">
         <div class="stage" aria-hidden="true"><BoardIllustration board="wt32-sc01-plus" /></div>
         <div class="console">
           <p>USB console, {SERIAL_EXCERPT.board.name}</p>
@@ -222,7 +227,7 @@ const sourceOf = (path: string) =>
       </div>
       <p class="limit"><strong>When to take another system:</strong> your board must run soon and it is not on this page. Zephyr <a href="https://docs.zephyrproject.org/latest/boards/index.html">lists more than 1,500 boards and shields</a>. Xila lists {boards.length}. A port must also live <a href="https://github.com/xila-project/platforms/issues/659">in the Platforms repository</a>, for now.</p>
       <p class="actions">
-        <a class="landing-button signal" href={sourceOf("documentation/add-a-board-with-a-screen.md")}>Read the port guide <Arrow /></a>
+        <a class="xila-button" href={sourceOf("documentation/add-a-board-with-a-screen.md")}>Read the port guide <Arrow /></a>
         <a class="landing-line" href={`mailto:${CONTACT}`}>Propose your board <Arrow /></a>
       </p>
     </div>
@@ -242,12 +247,6 @@ const sourceOf = (path: string) =>
 </script>
 
 <style>
-  .first { display: grid; gap: 32px clamp(32px, 5vw, 80px); }
-  .landing-hero { display: grid; align-items: center; padding-block: clamp(28px, 5svh, 56px); }
-  .words { container-type: inline-size; }
-  .headline { margin: 0; color: var(--foreground); font-size: min(var(--xila-text-display), 11.4cqi); font-weight: 600; line-height: 1.04; letter-spacing: -.055em; }
-  .headline span { display: block; font-size: inherit; }
-  .introduction { max-width: 42ch; margin-top: 24px; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 28px; }
   figure { min-width: 0; margin: 0; }
   .stage { display: grid; place-items: center; }
@@ -314,9 +313,13 @@ const sourceOf = (path: string) =>
     .others summary { display: grid; column-gap: 24px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 3fr); }
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  /* A log line that is too long scrolls, so the first screen keeps its height. */
+  @media (min-width: 64rem) and (max-width: 80rem), (min-width: 64rem) and (max-height: 840px) {
+    pre { white-space: pre; }
+    .stage :global(svg) { max-width: 260px; }
+  }
   @media (min-width: 64rem) {
-    :global(:root:not([data-datasheet="on"])) .landing-hero { min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px); }
-    .first, .port { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .port { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
     .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .hardware-cards .hardware-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -325,5 +328,4 @@ const sourceOf = (path: string) =>
     .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   :global(:root[data-datasheet="on"]) :is(.stage, .plate) { display: none; }
-  :global(:root[data-datasheet="on"]) .headline { font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); letter-spacing: -.035em; }
 </style>

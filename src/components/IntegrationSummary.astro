@@ -1,0 +1,96 @@
+---
+/*
+ * The first part of "Integration work for a product" (decision record 0060).
+ * The first action of the landing pages leads to this guide, so it opens with
+ * the dark ground of these pages: what a device maker gets, what the team
+ * builds and what does not exist yet. Each part links to its section.
+ */
+import { registrySummary } from "../data/registry-summary";
+import { listBoards } from "../../scripts/board-targets.mjs";
+import { TESTED_BOARDS } from "../data/hardware";
+
+const applications = (await registrySummary())?.packageCount;
+const parts = [
+  {
+    label: "What you get",
+    text: `The operating system, firmware for ${listBoards().length} boards, ${TESTED_BOARDS.length} of them tested on hardware${applications ? `, ${applications} applications` : ""} and the tool that signs packages. The source is open, and your application can stay closed.`,
+    link: ["What Xila gives", "#what-xila-gives"],
+  },
+  {
+    label: "What you build",
+    text: "The crate of your board, the drivers that do not exist yet, your application in Rust or C, and the service that starts each update.",
+    link: ["What your team builds", "#what-your-team-builds"],
+  },
+  {
+    label: "What is not ready",
+    text: "A stable release, a recorded package update on a board, firmware updates over the network, verified boot, wired Ethernet, and protocols such as Modbus.",
+    link: ["What does not exist", "#what-does-not-exist"],
+  },
+];
+---
+
+<div class="summary not-content">
+  {parts.map(({ label, text, link: [name, href] }) => (
+    <div>
+      <strong class="label">{label}</strong>
+      <p>{text}</p>
+      <a href={href}>{name}</a>
+    </div>
+  ))}
+</div>
+
+<style>
+  .summary {
+    container-type: inline-size;
+    display: grid;
+    gap: 1.25rem clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--xila-radius-large);
+    background: var(--background);
+    color: var(--foreground);
+  }
+  :global(:root:not([data-datasheet="on"])) .summary {
+    --background: #151617;
+    --foreground: #f7f7f5;
+    --muted-foreground: #c7c9cb;
+    --xila-signal: #ff7044;
+    --xila-signal-text: #ff8059;
+    color-scheme: dark;
+  }
+  :global(:root[data-theme="dark"]:not([data-datasheet="on"])) .summary {
+    --background: #08090a;
+  }
+  .summary > div {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.5rem;
+    padding-top: 0.875rem;
+    border-top: 2px solid var(--xila-signal);
+  }
+  .label {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  a {
+    justify-self: start;
+    padding-block: 0.625rem;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-underline-offset: 0.3em;
+  }
+  @media (min-width: 48rem) {
+    .summary {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

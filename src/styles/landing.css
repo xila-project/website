@@ -116,7 +116,7 @@ main:has(.landing-end) {
   font-size: inherit;
 }
 
-.landing-section :is(p, td, dd) a:not(.landing-line, .landing-button) {
+.landing-section :is(p, td, dd) a:not(.landing-line, .xila-button) {
   color: var(--foreground);
   text-underline-offset: 0.25em;
 }
@@ -193,49 +193,146 @@ main:has(.landing-end) {
   }
 }
 
-:root:has(.landing-hero.landing-ink) header.header .try summary {
-  background: transparent;
-  color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--border);
+/* The first screen of each landing page has the same headline size, the same
+   top edge and the same last line, at the end of the window (record 0060). */
+.landing-hero {
+  display: grid;
+  padding-block: clamp(28px, 5svh, 56px);
 }
 
-/* Actions: a signal button for the first action, an ink one and a link. */
-.landing-button,
+.landing-hero > .landing-wrap {
+  container-type: inline-size;
+}
+
+.landing-section .landing-headline {
+  max-width: none;
+  margin: 0;
+  color: var(--foreground);
+  font-size: min(var(--xila-text-display), 9.6cqi);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.landing-section .landing-headline span {
+  display: block;
+  font-size: inherit;
+}
+
+.landing-section .landing-introduction {
+  max-width: 40ch;
+  color: var(--foreground);
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  line-height: 1.55;
+}
+
+/* The orange action, then the text link below it. */
+.landing-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.landing-section .landing-hero-actions {
+  max-width: none;
+  margin-top: 24px;
+}
+
+/* The facts at the end of the first screen, as on the home page. */
+.landing-sheet {
+  align-self: end;
+  margin: 0;
+  border-top: 1px solid var(--border);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  :is(dt, dd) {
+    margin: 0;
+    font: 400 0.8125rem / 1.5 var(--sl-font-mono);
+  }
+
+  dt {
+    color: var(--muted-foreground);
+  }
+
+  dd {
+    text-align: right;
+  }
+
+  dd a:not(.landing-line, .xila-button) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* On a narrow window, the figure comes before the facts. */
+@media (max-width: 63.99rem) {
+  .landing-hero > .landing-wrap {
+    display: grid;
+    gap: 24px;
+  }
+
+  .landing-sheet {
+    order: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .landing-sheet div {
+    display: grid;
+    gap: 0;
+  }
+
+  .landing-sheet dd {
+    text-align: left;
+  }
+}
+
+/* The headline, the words and the facts on the left, the figure on the right. */
+@media (min-width: 64rem) {
+  .landing-hero > .landing-wrap {
+    display: grid;
+    grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px clamp(32px, 6vw, 96px);
+  }
+
+  .landing-hero > .landing-wrap > .landing-figure {
+    grid-area: 1 / 2 / 4 / 3;
+  }
+
+  :root:not([data-datasheet="on"]) .landing-hero {
+    /* The window without the header and the last line (LandingBar.astro). */
+    min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px);
+  }
+
+  .landing-section .landing-headline {
+    font-size: min(var(--xila-text-display), 4.6cqi);
+  }
+}
+
+/* A text link with an arrow. The buttons are in xila.css. */
 .landing-line {
   display: inline-flex;
   align-items: center;
   gap: 0.875rem;
   min-height: 44px;
+  color: var(--foreground);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.32;
   text-decoration: none;
-}
-
-.landing-button {
-  justify-content: center;
-  min-height: 52px;
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--xila-radius-control);
-  background: var(--foreground);
-  color: var(--background);
-}
-
-.landing-button.signal {
-  background: var(--xila-signal);
-  color: #151617;
-}
-
-.landing-button:hover {
-  background: color-mix(in oklab, var(--foreground) 86%, var(--background));
-}
-
-.landing-button.signal:hover {
-  background: color-mix(in oklab, var(--xila-signal) 84%, #fff);
-}
-
-.landing-line {
-  color: var(--foreground);
 }
 
 .landing-line:hover {
@@ -247,12 +344,12 @@ main:has(.landing-end) {
   color: var(--xila-signal-text);
 }
 
-:is(.landing-button, .landing-line) svg {
+.landing-line svg {
   flex: none;
   transition: transform var(--xila-duration) var(--xila-ease);
 }
 
-:is(.landing-button, .landing-line):hover svg {
+.landing-line:hover svg {
   transform: translateX(3px);
 }
 
@@ -266,7 +363,7 @@ main:has(.landing-end) {
     padding-block: 40px;
   }
 
-  .landing-button {
+  .landing-section .xila-button {
     width: 100%;
   }
 }
@@ -284,6 +381,11 @@ main:has(.landing-end) {
 
   .landing-section h2 {
     font-size: min(clamp(1.5rem, 3vw, 2.125rem), 11vw);
+    letter-spacing: -0.035em;
+  }
+
+  .landing-section .landing-headline {
+    font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw);
     letter-spacing: -0.035em;
   }
 }

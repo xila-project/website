@@ -47,17 +47,22 @@ const start = (title: string) =>
 <div class="packages-hero" data-packages-hero>
   <section class="landing-hero landing-section landing-ink not-content" aria-label="The size of an application">
     <div class="landing-wrap layout">
-      <p class="headline" aria-hidden="true">{headline.split(/ (?=at a )/).map((line) => <span>{line} </span>)}</p>
+      <p class="landing-headline" aria-hidden="true">{headline.split(/ (?=at a )/).map((line) => <span>{line} </span>)}</p>
       <div class="words">
-        <p class="introduction">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
-        <p class="actions">
-          <a class="landing-button signal" href={DEMONSTRATION_PAGE}>Try Xila in the browser <Arrow /></a>
+        <p class="landing-introduction">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
+        <p class="landing-actions landing-hero-actions">
+          <a class="xila-button" href={DEMONSTRATION_PAGE}>Try Xila in the browser <Arrow /></a>
           <a class="landing-line" href="/why-xila/#release">See what an installation checks <Arrow /></a>
         </p>
         {installed > 0 && <p class="contents">The browser version starts with {installed} applications. {new Intl.ListFormat("en-GB").format(installable)} install from its Terminal.</p>}
       </div>
+      <dl class="landing-sheet">
+        <div><dt>Signature</dt><dd><a href="/explanation/package-management/">Ed25519 and SLH-DSA</a></dd></div>
+        <div><dt>Language</dt><dd><a href="/reference/guest/">Rust or C</a></dd></div>
+        <div><dt>Smallest and largest</dt><dd>{smallest ? `${formatBinarySize(smallest.size)} to ${formatBinarySize(packages[0].size)}` : "See the catalog"}</dd></div>
+      </dl>
       {total && smallest && (
-        <figure class="sizes">
+        <figure class="landing-figure sizes">
           <dl>
             <div>
               <dt><a href="/reference/firmware-size/">Xila firmware</a> for the {firmware.name}</dt>
@@ -72,7 +77,7 @@ const start = (title: string) =>
           </dl>
           <p class="label" style={`--start:${start(dashboard.title)}`}><strong>{dashboard.title}, {formatBinarySize(dashboard.size)}.</strong> A change of its screens ships this.</p>
           <figcaption>
-            The applications range from {formatBinarySize(smallest.size)} to {formatBinarySize(packages[0].size)}. {packages[0].title === "Story Writer" && <span class="landing-pitch">The largest one, Story Writer, carries a language model for bedtime stories. We make no apology. </span>}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. No installation from the registry on a board is recorded yet.
+            {packages[0].title === "Story Writer" && <span class="landing-pitch">The largest one, Story Writer, carries a language model for bedtime stories. We make no apology. </span>}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. No installation from the registry on a board is recorded yet.
           </figcaption>
         </figure>
       )}
@@ -87,21 +92,16 @@ const start = (title: string) =>
 
 <style>
   :global(:root[data-package-detail]) .packages-hero { display: none; }
-  .landing-hero { display: grid; align-items: center; padding-block: clamp(28px, 5svh, 56px); }
-  .layout { container-type: inline-size; display: grid; gap: 24px clamp(32px, 6vw, 96px); }
-  .headline { max-width: none; color: var(--foreground); font-size: min(var(--xila-text-display), 9.6cqi); font-weight: 600; line-height: 1.04; letter-spacing: -.055em; }
-  .headline span { display: block; font-size: inherit; }
-  .introduction { max-width: 40ch; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
-  .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; }
   .contents { max-width: 46ch; margin-top: 12px; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
 
   figure { min-width: 0; margin: 0; }
-  dl { display: grid; gap: 24px; margin: 0; }
-  dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px 16px; }
-  dt { font-size: .9375rem; font-weight: 500; line-height: 1.4; }
-  dt a { color: inherit; text-underline-offset: .25em; }
-  dd { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
-  .bar { display: flex; gap: 2px; grid-column: 1 / -1; height: clamp(40px, 7svh, 64px); }
+  .sizes { align-self: center; }
+  .sizes dl { display: grid; gap: clamp(24px, 4.4svh, 48px); margin: 0; }
+  .sizes dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px 16px; }
+  .sizes dt { font-size: .9375rem; font-weight: 500; line-height: 1.4; }
+  .sizes dt a { color: inherit; text-underline-offset: .25em; }
+  .sizes dd { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
+  .bar { display: flex; gap: 2px; grid-column: 1 / -1; height: clamp(40px, 9svh, 96px); }
   .image { border-radius: var(--xila-radius-small); background: color-mix(in oklab, var(--foreground) 34%, var(--background)); }
   /* The package of the example is solid, the others are tinted. */
   i { min-width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--xila-signal) 42%, var(--background)); }
@@ -111,14 +111,6 @@ const start = (title: string) =>
   strong { color: var(--foreground); font-weight: 600; }
   figcaption { max-width: 60ch; margin-top: 20px; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
 
-  @media (min-width: 64rem) {
-    :global(:root:not([data-datasheet="on"])) .landing-hero { min-height: min(100svh - var(--sl-nav-height) - 3.75rem - 1px, 37rem); }
-    .layout { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
-    .headline { font-size: min(var(--xila-text-display), 4.6cqi); }
-    .sizes { grid-area: 1 / 2 / 3 / 3; align-self: center; }
-  }
-  @media (max-width: 520px) { .actions .landing-button { gap: 8px; padding-inline: 12px; font-size: .875rem; } }
-  :global(:root[data-datasheet="on"]) .headline { font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); letter-spacing: -.035em; }
   @media (prefers-reduced-motion: no-preference) {
     i { transform-origin: 0 50%; animation: grow .5s var(--xila-ease) backwards; }
     @keyframes grow { from { opacity: 0; transform: scaleX(0); } }
