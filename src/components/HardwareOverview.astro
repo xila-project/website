@@ -13,6 +13,7 @@
  * its build task.
  */
 import "../styles/landing.css";
+import LandingBar from "./LandingBar.astro";
 import BoardIllustration from "./BoardIllustration.astro";
 import Arrow from "./home/Arrow.astro";
 import { CONTACT } from "../data/contact";
@@ -114,7 +115,7 @@ const sourceOf = (path: string) =>
   `https://github.com/xila-project/platforms/blob/main/${path}`;
 ---
 
-<div class="hardware">
+<div class="not-content">
   <section class="landing-hero landing-section landing-ink not-content" aria-label="The panel to start with">
     <div class="landing-wrap first">
       <div class="words">
@@ -127,25 +128,33 @@ const sourceOf = (path: string) =>
       </div>
       <figure>
         <div class="stage" aria-hidden="true"><BoardIllustration board="wt32-sc01-plus" /></div>
-        <pre tabindex="0" role="group" aria-label="Boot log">{SERIAL_EXCERPT.lines.map(({ text }) => <span>{`${text}\n`}</span>)}</pre>
-        <figcaption>{SERIAL_EXCERPT.board.name}, USB console, first boot on {longDate(SERIAL_EXCERPT.date)}. {SERIAL_EXCERPT.lines.length} lines of the log. <span class="landing-pitch">The board is a drawing, the log is real.</span></figcaption>
+        <div class="console">
+          <p>USB console, {SERIAL_EXCERPT.board.name}</p>
+          <pre tabindex="0" role="group" aria-label="Boot log">{SERIAL_EXCERPT.lines.map(({ text }) => <span>{`${text}\n`}</span>)}</pre>
+        </div>
+        <figcaption>First boot on {longDate(SERIAL_EXCERPT.date)}, {SERIAL_EXCERPT.lines.length} lines of the log. <span class="landing-pitch">The board is a drawing, the log is real.</span></figcaption>
       </figure>
     </div>
   </section>
+
+  <LandingBar><a href="#proof">See what passed</a></LandingBar>
 
   <ProofTable />
 
   <section class="landing-section landing-paper not-content" id="choose-a-board" aria-labelledby="hardware-choice-title">
     <div class="landing-wrap split">
-      <h2 id="hardware-choice-title">Which board do you need?</h2>
+      <div>
+        <h2 id="hardware-choice-title">Which board do you need?</h2>
+        <p class="before">You supply the enclosure and the power. Use the IP address of your server, because Xila does not find <code>.local</code> names.</p>
+      </div>
       <dl class="rows">
         <div>
           <dt>A panel with a network</dt>
-          <dd><a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a>. The other panel has no Wi-Fi in its firmware. Use the IP address of your server: Xila does not find <code>.local</code> names. You supply the enclosure and the power.</dd>
+          <dd><a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a>. The other panel has no Wi-Fi in its firmware.</dd>
         </div>
         <div>
           <dt>A panel without a network</dt>
-          <dd>The same board, or the <a href="#board-wt32-sc01">WT32-SC01</a>.{!receivesPackages("wt32-sc01") && " You cannot add applications to the WT32-SC01 image yet."}</dd>
+          <dd>The same board, or the <a href="#board-wt32-sc01">WT32-SC01</a>.{!receivesPackages("wt32-sc01") && " You cannot add applications to its image yet."}</dd>
         </div>
         <div>
           <dt>A shell and GPIO in 256 KiB of RAM</dt>
@@ -153,7 +162,7 @@ const sourceOf = (path: string) =>
         </div>
         <div>
           <dt>A development board without a screen</dt>
-          <dd>The generic image of its Espressif chip. Nobody has run one on a real board yet.{genericCannotReceive && " It has a shell only, and you cannot add applications to it yet."}</dd>
+          <dd>The generic image of its Espressif chip, not yet run on a real board.{genericCannotReceive && " It has a shell only, and you cannot add applications."}</dd>
         </div>
       </dl>
     </div>
@@ -162,7 +171,7 @@ const sourceOf = (path: string) =>
   <section class="landing-section not-content" id="boards" aria-labelledby="hardware-boards-title">
     <div class="landing-wrap">
       <h2 id="hardware-boards-title">{boards.length} boards, {tested.length} tested</h2>
-      <p class="lead">Open a card for its build and its features. A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>. A ring has no hardware result. The drawings show the desktop of the browser version.</p>
+      <p class="lead">Open a card for its build and its features. A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>, a ring has no result. The drawings show captures of the browser version.</p>
       <ul class="hardware-cards" role="list">
         {tested.map((board) => (
           <li class="hardware-card" id={`board-${board.identifier}`} aria-labelledby={`hardware-name-${board.identifier}`}>
@@ -180,7 +189,7 @@ const sourceOf = (path: string) =>
             <details>
               <summary>
                 <span class="name" id={`hardware-name-${board.identifier}`}>{board.name}</span>
-                <span>{board.chipName}</span>
+                <span>{board.profile.flash} flash. {board.profile.memory}.</span>
                 <span class="hardware-status">{board.profile.status}</span>
               </summary>
               <div class="facts"><BoardFacts {...facts(board)} /></div>
@@ -243,11 +252,15 @@ const sourceOf = (path: string) =>
   figure { min-width: 0; margin: 0; }
   .stage { display: grid; place-items: center; }
   .stage :global(svg) { max-width: 420px; }
-  pre { display: grid; gap: 2px; margin: 16px 0 0; padding: 0; overflow-x: auto; background: none; color: var(--muted-foreground); font: 400 .75rem/1.55 var(--sl-font-mono); white-space: pre-wrap; }
+  .console { margin-top: 20px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: #0a0a0c; }
+  :global(:root[data-datasheet="on"]) .console { background: var(--muted); }
+  .console p { max-width: none; padding: 8px 14px; border-bottom: 1px solid var(--border); color: var(--foreground); font: 400 .75rem/1.5 var(--sl-font-mono); }
+  pre { display: grid; gap: 2px; margin: 0; padding: 12px 14px; border: 0; overflow-x: auto; background: none; color: var(--muted-foreground); font: 400 .75rem/1.55 var(--sl-font-mono); white-space: pre-wrap; }
   pre span { padding-left: 2ch; text-indent: -2ch; }
   figcaption { margin-top: 12px; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.5; }
 
   .split { display: grid; gap: 28px clamp(32px, 6vw, 96px); }
+  .before { margin-top: 20px; font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.6; }
   .rows { margin: 0; border-top: 1px solid var(--border); }
   .rows div { display: grid; gap: 4px 32px; padding-block: 16px; border-bottom: 1px solid var(--border); }
   .rows dt { color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
@@ -260,7 +273,7 @@ const sourceOf = (path: string) =>
   .hardware-cards .hardware-card { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-content: start; align-items: center; gap: 14px 16px; }
   .hardware-cards .hardware-card > :global(:is(dl, p.next, details)) { grid-column: 1 / -1; }
   .hardware-card:target { outline: 2px solid var(--xila-signal); outline-offset: 10px; border-radius: var(--xila-radius-small); }
-  .plate { grid-row: span 2; display: grid; place-items: center; padding: 10px; border-radius: var(--xila-radius-large); background: #1c1e20; }
+  .plate { grid-row: span 2; display: grid; place-items: center; padding: 10px; border-radius: var(--xila-radius-large); background: var(--muted); }
   .plate :global(svg) { max-width: 260px; }
   h3 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
   .hardware-status { color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
@@ -281,28 +294,28 @@ const sourceOf = (path: string) =>
 
   .port { display: grid; gap: 40px clamp(32px, 6vw, 96px); margin-top: clamp(28px, 3vw, 44px); }
   .crate figcaption { margin: 0 0 12px; font: 400 .8125rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
-  .crate li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding-block: 9px 12px; background: linear-gradient(var(--xila-signal), var(--xila-signal)) 0 100% / var(--share) 3px no-repeat; }
+  .crate li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding-block: 9px 12px; background: linear-gradient(var(--xila-signal), var(--xila-signal)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--border), var(--border)) 0 100% / 100% 3px no-repeat; }
   .crate code { padding: 0; background: none; color: var(--foreground); font-size: .875rem; }
   .crate b { grid-row: span 2; align-self: center; font: 400 1.25rem/1 var(--sl-font-mono); }
   .crate li span { color: var(--muted-foreground); font-size: .8125rem; }
   .crate p { margin-top: 20px; font-size: .9375rem; line-height: 1.5; }
-  dd code { padding: 0; background: none; font-size: inherit; }
+  :is(dd, .before) code { padding: 0; background: none; font-size: inherit; }
   strong { color: var(--foreground); font-weight: 600; }
   table { display: table; width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; line-height: 1.5; }
   th, td { padding: 14px 16px 14px 0; border: 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
   thead th { padding-top: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
   tbody th { font-weight: 600; }
   td:last-child { color: var(--muted-foreground); }
-  .limit { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .limit { max-width: none; margin-top: 40px; padding-right: max(0px, 100% - 90ch); padding-top: 20px; border-top: 1px solid var(--border); }
 
   @media (max-width: 30rem) { table { font-size: .8125rem; } th, td { padding-right: 8px; } thead th { font-size: .75rem; } }
   @media (min-width: 40rem) {
     .rows div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; }
-    .others summary { display: grid; column-gap: 24px; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr); }
+    .others summary { display: grid; column-gap: 24px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 3fr); }
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 64rem) {
-    :global(:root:not([data-datasheet="on"])) .landing-hero { min-height: calc(100svh - var(--sl-nav-height)); }
+    :global(:root:not([data-datasheet="on"])) .landing-hero { min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px); }
     .first, .port { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
     .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }

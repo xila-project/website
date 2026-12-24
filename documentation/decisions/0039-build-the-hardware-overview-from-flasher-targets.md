@@ -1,6 +1,6 @@
 # 0039. Build the hardware overview from flasher targets
 
-- Status: Accepted
+- Status: Accepted. 0059 changes the first screen, the legend and the board rows.
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/311)
 - Crates: none

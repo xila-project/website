@@ -57,6 +57,7 @@ main:has(.home-hero) .sl-container > :not(.home-section) {
     .xila-directory a {
       min-height: 34px;
       font-size: 0.875rem;
+      line-height: 1.2;
     }
 
     .xila-footer {
