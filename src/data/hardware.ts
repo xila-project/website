@@ -104,7 +104,7 @@ export const WT32_SC01: TestedBoard = {
       href: "https://github.com/xila-project/package_manager/issues/123",
     },
     after:
-      "). The development build cannot receive a package, and the test record does not hold this test.",
+      "). The WT32-SC01 development build cannot receive a package, and the test record does not hold this test.",
   },
 };
 

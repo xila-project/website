@@ -18,9 +18,9 @@ The [hardware test record](/reference/supported-hardware/#hardware-test-record) 
 
 1. Estimate the drivers for your buses and your panel.
 2. Build one of your screens and run it in the [browser demonstration](/demonstration/).
-3. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus).
+3. Buy a WT32-SC01 Plus from Wireless-Tag, not a WT32-SC01. Flash the [development build](/board-flasher/#wt32-sc01-plus), then install your package over USB. No test record holds this transfer.
 4. Connect it to your Wi-Fi network and let your application run for some days.
-5. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`.
+5. Upgrade your signed package. Remove the power during an upgrade, then run `sudo package recover`. Nothing repairs the package at boot: until this command, an application that the upgrade replaces can be missing, and a device that starts only this application shows the login screen. After the command, restart the device.
 
 ## Ask about your device
 
@@ -62,7 +62,7 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 
 ### The hardware port
 
-A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. For a board with a screen, use the [screen guide](https://github.com/xila-project/platforms/blob/main/documentation/add-a-board-with-a-screen.md). It lists the parts that have a driver.
+A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. The firmware and the drivers are Rust, on `esp-hal`. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. For a board with a screen, use the [screen guide](https://github.com/xila-project/platforms/blob/main/documentation/add-a-board-with-a-screen.md). It lists the parts that have a driver.
 
 The Espressif firmware has one panel setup and one touch driver. Another panel or touch controller needs new code: see [which screens work](/hardware/#add-your-board). A board that installs official packages needs the Cargo feature `package-slh-dsa-sha2-128s`. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
 
@@ -81,6 +81,14 @@ An application opens a device as a file. It needs the rights of its user on that
 
 A WebAssembly application uses the [Guest API](/reference/guest/). You can update it without new firmware. Do not put code with strict timing in an application: on the WT32-SC01, all tasks share one executor, and one task held it for 95 ms in a test ([Platforms issue 591](https://github.com/xila-project/platforms/issues/591)). With the `watchdog` feature, a stalled board can keep a frozen screen for [up to 60 seconds](/reference/debugging/#recovery-after-a-panic) before the reset. The [first application tutorial](/tutorials/first-application/) shows the steps from the source to an installed package.
 
+### Debugging
+
+- **On a computer.** Run the application in a window on Linux or in the browser demonstration, and read its messages in the terminal of the computer or in the developer console of the browser.
+- **On a board.** Read the live log on the serial console, or the last lines with `log`. The WT32 firmware can keep a crash report, but the feature is off by default.
+- **With a probe.** Platforms gives no JTAG procedure for Espressif boards.
+
+[Debugging](/reference/debugging/) lists the logs and the crash reports of each target.
+
 ### Your keys and your registry
 
 You can publish in the official registry, or operate your own. Your own registry needs:
@@ -95,7 +103,7 @@ The [registry guide](https://github.com/xila-project/package_manager/blob/main/d
 
 ### Your update service
 
-- **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results.
+- **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results. A device that shows only a startup application has no Terminal: a person upgrades it on the serial console, with a cable.
 - **Settings.** Xila has no service that copies a configuration to many devices or restores it on a replacement device. With a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md), the graphical Settings screen is not available. To change the Wi-Fi password, a person must then work on the serial console of each device.
 - **Firmware.** A firmware update needs a computer connected to the board. The update over the network is in development ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
 

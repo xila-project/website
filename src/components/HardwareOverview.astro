@@ -213,7 +213,7 @@ const sourceOf = (path: string) =>
   <section class="landing-section landing-ink not-content" id="add-your-board" aria-labelledby="hardware-port-title">
     <div class="landing-wrap">
       <h2 id="hardware-port-title">Your board is one crate</h2>
-      <p class="lead">A crate sets up the pins and the drivers, then starts the Espressif firmware that both WT32 panels share. <span class="landing-pitch">The first hour is a copy of a folder. The hours after it belong to the schematic.</span></p>
+      <p class="lead">A crate sets up the pins and the drivers, then starts the Espressif firmware that both WT32 panels share. It is Rust, on <code>esp-hal</code>. An ESP-IDF component does not work there without a port. <span class="landing-pitch">The first hour is a copy of a folder. The hours after it belong to the schematic.</span></p>
       <div class="port">
         <figure class="crate">
           <figcaption><a href={crateSource}>{BOARD_CRATE.path}</a></figcaption>
@@ -319,9 +319,7 @@ const sourceOf = (path: string) =>
     .others summary { display: grid; column-gap: 24px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 3fr); }
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  /* A log line that is too long scrolls, so the first screen keeps its height. */
   @media (min-width: 64rem) and (max-width: 80rem), (min-width: 64rem) and (max-height: 840px) {
-    pre { white-space: pre; }
     .stage :global(svg) { max-width: 260px; }
   }
   @media (min-width: 64rem) {

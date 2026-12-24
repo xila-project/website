@@ -169,6 +169,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   <figcaption>
     <p class="caption"><span data-caption></span> <a class="home-tag" data-note hidden></a></p>
     <p class="legend"><span class="firmware">Firmware</span><span class="replaced">Application package</span><span class="later">Coming soon</span></p>
+    <p class="all">The drivers are those of all boards together. The two WT32 panels have no UART, I2C or RS-485 device for your application.</p>
     <details class="sequences" data-sequences>
       <summary>Read the {ACTS.length} sequences</summary>
       <div>
@@ -266,6 +267,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   .caption span { max-width: 84ch; }
   [data-player] .legend { flex: none; margin: 0; }
   .caption .home-tag[hidden] { display: none; }
+  .all { max-width: none; margin-top: 12px; font-size: .8125rem; line-height: 1.5; }
   [data-player] .trace { display: revert; transition: opacity .6s; }
   [data-player] .trace[data-past] { opacity: .42; }
   [data-player] .signal[data-moving] { opacity: 1; }
@@ -311,6 +313,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
     [data-player] .caption { order: 1; align-content: center; min-height: 5.4em; margin: 16px 0; padding: 10px 14px; border-left: 2px solid var(--xila-signal); background: var(--muted); font-size: .9375rem; }
     [data-player] .phone { width: 100%; }
     [data-player] .legend { order: 3; margin-top: 16px; }
+    [data-player] .all { order: 4; }
   }
   /* The narrow map uses half of a medium window. The controls and the step use the other half. */
   @media (min-width: 700px) and (max-width: 1199px) {
