@@ -10,7 +10,11 @@ for (const button of document.querySelectorAll(".copy-page-action")) {
   label.setAttribute("aria-live", "polite");
   button.addEventListener("click", async () => {
     // The clipboard gets a promise: Safari refuses a write after a request.
-    const text = fetch(new URL("index.md", location.origin + location.pathname))
+    // Without a limit, a server that does not answer gives the reader no result.
+    const text = fetch(
+      new URL("index.md", location.origin + location.pathname),
+      { signal: AbortSignal.timeout(10_000) },
+    )
       .then((response) => (response.ok ? response.text() : Promise.reject()))
       .then((markdown) => new Blob([markdown], { type: "text/plain" }));
     try {
