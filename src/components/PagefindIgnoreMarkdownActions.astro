@@ -3,7 +3,8 @@
  * Renders its slot with the theme's "Copy page" actions marked
  * data-pagefind-ignore to keep their labels out of search excerpts.
  * Starlight runs Pagefind without exclude selectors. Also give the
- * dropdown button an accessible name.
+ * dropdown button an accessible name, and remove the source of the page
+ * from the copy button: src/scripts/copy-page.ts copies the Markdown file.
  */
 const html = await Astro.slots.render("default");
 const marked = html
@@ -14,7 +15,12 @@ const marked = html
   .replaceAll(
     '<button class="markdown-actions-trigger"',
     '<button aria-label="More page actions" class="markdown-actions-trigger"',
-  );
+  )
+  .replace(/(<button class="copy-page-action")\s+data-content="[^"]*"/, "$1");
 ---
 
 <Fragment set:html={marked} />
+
+<script>
+  import "../scripts/copy-page";
+</script>
