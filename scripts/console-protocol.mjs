@@ -1,10 +1,16 @@
-// Frames and messages of the Xila console protocol, version 2.
+// Frames and messages of the Xila console protocol, versions 2 and 3.
 // The reference implementation is the `xila-console-protocol` crate in Core
 // (Core decision 0370). This module has only the messages that the package
 // panel uses. `tests/console-protocol.test.mjs` compares it with frames that
 // the crate encodes.
 
-export const VERSION = 2;
+// The page speaks the version of the board. Version 3 differs from version 2
+// in one request of this module: `writeBegin` also has the permission bits of
+// the file.
+export const VERSIONS = [2, 3];
+// The value of the bits when the board must select them. The page sends only
+// temporary archives, so it has no bits to give.
+const NO_MODE = [0xff, 0xff];
 export const FRAME_PREFIX = "~XC";
 
 // The console input queue of the Espressif boards holds 256 bytes. A frame
@@ -69,12 +75,16 @@ const field = (value, limit, what) => {
   return [bytes.length & 0xff, bytes.length >> 8, ...bytes];
 };
 
-/** Encode one request as a frame line, line feed included. Throws when a
- * field is over its limit in the Core crate. */
-export function encodeFrame(message) {
+/** Encode one request as a frame line, line feed included, for a board that
+ * speaks `version`. Only `writeBegin` needs the version. Throws when a field
+ * is over its limit in the Core crate. */
+export function encodeFrame(message, version) {
   const body = [REQUESTS[message.type]];
   switch (message.type) {
     case "writeBegin":
+      if (!VERSIONS.includes(version)) {
+        throw new Error(`The protocol version ${version} is not supported.`);
+      }
       if (
         !Number.isInteger(message.size) ||
         message.size < 0 ||
@@ -91,6 +101,7 @@ export function encodeFrame(message) {
         0,
         0,
         0,
+        ...(version === 2 ? [] : NO_MODE),
       );
       break;
     case "writeData":

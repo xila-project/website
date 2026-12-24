@@ -12,7 +12,9 @@ import {
 } from "../scripts/console-protocol.mjs";
 
 // Frames that `encode_frame` of the `xila-console-protocol` crate made from
-// the messages below (Core commit 26d145c).
+// the messages below. `requests` and `responses` use version 2 of the protocol
+// (Core commit 26d145c). `version3` holds the frames that differ in version 3
+// (core#1132).
 const vectors = JSON.parse(
   readFileSync(
     new URL("fixtures/console-protocol-vectors.json", import.meta.url),
@@ -34,7 +36,7 @@ test("encodes each request as the Core crate does", () => {
     { type: "end" },
   ];
   assert.deepEqual(
-    requests.map(encodeFrame),
+    requests.map((request) => encodeFrame(request, 2)),
     vectors.requests.map((frame) => `${frame}\n`),
   );
 });
@@ -57,6 +59,25 @@ test("decodes the responses of the Core crate", () => {
   );
 });
 
+test("encodes and decodes version 3 as the Core crate does", () => {
+  const { writeBegin, welcome } = vectors.version3;
+  assert.equal(
+    encodeFrame(
+      { type: "writeBegin", path: "/temporary/é.xpk", size: 116224 },
+      3,
+    ),
+    `${writeBegin}\n`,
+  );
+  assert.equal(decodeFrame(welcome.slice(3)).version, 3);
+});
+
+test("refuses to start a write for another version", () => {
+  const request = { type: "writeBegin", path: "/temporary/a.xpk", size: 0 };
+  for (const version of [undefined, 1, 4]) {
+    assert.throws(() => encodeFrame(request, version), /is not supported/);
+  }
+});
+
 test("rejects a damaged frame", () => {
   const [, done] = vectors.responses;
   assert.equal(decodeFrame(`${done.slice(3, -4)}AAAA`), null);
@@ -75,8 +96,8 @@ test("accepts a path of 255 bytes and refuses 256", () => {
         : type === "run"
           ? { type, path, arguments: [] }
           : { type, path };
-    assert.doesNotThrow(() => encodeFrame(message));
-    assert.throws(() => encodeFrame({ ...message, path: `${path}a` }), {
+    assert.doesNotThrow(() => encodeFrame(message, 3));
+    assert.throws(() => encodeFrame({ ...message, path: `${path}a` }, 3), {
       message: `The path is ${MAXIMUM_PATH + 1} bytes long; the board accepts at most ${MAXIMUM_PATH} bytes.`,
     });
   }
@@ -118,18 +139,18 @@ test("accepts an argument list of 255 bytes and refuses 256", () => {
 test("accepts a file size below 2^32 and refuses 2^32", () => {
   const path = "/temporary/a.xpk";
   assert.doesNotThrow(() =>
-    encodeFrame({ type: "writeBegin", path, size: MAXIMUM_SIZE - 1 }),
+    encodeFrame({ type: "writeBegin", path, size: MAXIMUM_SIZE - 1 }, 3),
   );
   assert.throws(
-    () => encodeFrame({ type: "writeBegin", path, size: MAXIMUM_SIZE }),
+    () => encodeFrame({ type: "writeBegin", path, size: MAXIMUM_SIZE }, 3),
     /whole number of bytes below 2\^32/,
   );
   assert.throws(
-    () => encodeFrame({ type: "writeBegin", path, size: 1.5 }),
+    () => encodeFrame({ type: "writeBegin", path, size: 1.5 }, 3),
     /whole number of bytes below 2\^32/,
   );
   assert.throws(
-    () => encodeFrame({ type: "writeBegin", path, size: -1 }),
+    () => encodeFrame({ type: "writeBegin", path, size: -1 }, 3),
     /whole number of bytes below 2\^32/,
   );
 });

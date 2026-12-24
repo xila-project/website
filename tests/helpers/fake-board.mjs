@@ -12,9 +12,9 @@ export function responseFrame(...body) {
 const DONE = responseFrame(0x82);
 const exited = (status) => responseFrame(0x88, status, 0, 0, 0);
 
-// version 2, privileged, `maximum_data` as a little-endian u16, services.
-const welcome = (maximumData) =>
-  responseFrame(0x81, 2, 1, maximumData & 0xff, maximumData >> 8, 1);
+// version, privileged, `maximum_data` as a little-endian u16, services.
+const welcome = (version, maximumData) =>
+  responseFrame(0x81, version, 1, maximumData & 0xff, maximumData >> 8, 1);
 
 // Split a request body into its length-prefixed fields.
 function fields(body, count) {
@@ -36,6 +36,8 @@ export function fakeBoard({
   available = "0.2.0",
   // Largest data field of the board in its welcome message.
   maximumData = 512,
+  // Protocol version of the board.
+  version = 2,
   // Milliseconds before the first prompt. Keys sent before it wait in the
   // input, as in the receive buffer of a board that starts.
   bootTime = 0,
@@ -45,6 +47,7 @@ export function fakeBoard({
     commands: [],
     uploads: new Map(),
     chunkSizes: [],
+    writeBeginTails: [],
     installed,
     state: bootTime ? "starting" : loggedInAs ? "shell" : "userName",
     userName: loggedInAs,
@@ -69,7 +72,7 @@ export function fakeBoard({
     if (line.endsWith("transfer serve")) {
       if (board.transferEnabled) {
         board.state = "transfer";
-        send(welcome(maximumData));
+        send(welcome(version, maximumData));
         return;
       }
       send(
@@ -103,9 +106,18 @@ export function fakeBoard({
   function request(body) {
     const text = (value) => new TextDecoder().decode(value);
     switch (body[0]) {
-      case 0x05:
-        upload = { path: text(fields(body, 1)[0]), data: [] };
+      case 0x05: {
+        const [path] = fields(body, 1);
+        // Kind, path field, size (u64) and, from version 3, the mode (u16).
+        const length = 3 + path.length + 8 + (version >= 3 ? 2 : 0);
+        if (body.length !== length) {
+          send(responseFrame(0x83, 0, 0, 0));
+          return;
+        }
+        board.writeBeginTails.push([...body.subarray(3 + path.length + 8)]);
+        upload = { path: text(path), data: [] };
         break;
+      }
       case 0x06: {
         const [data] = fields(body, 1);
         board.chunkSizes.push(data.length);

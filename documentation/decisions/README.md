@@ -20,7 +20,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0014   | Read the registry catalog summary for the package list                      | Accepted                                                  | 2026-12-01 |
 | 0015   | Flash boards from release files that the build copies                       | Accepted, with the button and loading superseded by 0033  | 2026-12-06 |
 | 0016   | Style every component with one set of design tokens                         | Superseded by 0023                                        | 2026-12-07 |
-| 0017   | Install packages on a board from the catalog over Web Serial                | Accepted                                                  | 2026-12-14 |
+| 0017   | Install packages on a board from the catalog over Web Serial                | Accepted, with the version rule superseded by 0068        | 2026-12-14 |
 | 0018   | Offer the browser demonstration and the board flasher in one header menu    | Accepted, with the flasher destination superseded by 0019 | 2026-12-15 |
 | 0019   | Give the board flasher its own page                                         | Accepted, with the board choice superseded by 0033        | 2026-12-15 |
 | 0020   | Show the product and tested facts on the home page                          | Superseded by 0026                                        | 2026-12-15 |
@@ -70,3 +70,4 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0065   | State the limits that an engineer finds on the first day                    | Proposed                                                  | 2026-12-24 |
 | 0066   | Shorten the home page and say how a key changes                             | Proposed                                                  | 2026-12-24 |
 | 0067   | Correct the visual faults of the landing pages and of the demonstration     | Proposed                                                  | 2026-12-24 |
+| 0068   | Speak two console protocol versions in the package panel                    | Proposed                                                  | 2026-12-24 |
