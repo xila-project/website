@@ -1,0 +1,133 @@
+---
+/*
+ * The datasheet of Datasheet mode (decision record 0028): the first content
+ * after the first screen. The normal mode hides it. No number is written
+ * here: each one comes from a data file with its source.
+ */
+import measurements from "../../data/firmware-measurements.json";
+import { findBoard, findChip } from "../../../scripts/board-targets.mjs";
+import {
+  DATASHEET_FACTS_CHECKED,
+  NETWORK_FACTS,
+  NOT_MEASURED,
+  UPDATE_FACTS,
+} from "../../data/datasheet";
+import { BOARD_PROFILES, MEASURED_INSTALLATION, NANO_33_BLE } from "../../data/hardware";
+import { formatKiB, GUEST_LIMITS, LIMITS_CHECKED, WATCHDOGS } from "../../data/limits";
+
+const panels = ["wt32-sc01", "wt32-sc01-plus"].map((identifier) => {
+  const board = findBoard(identifier)!;
+  const build = measurements.measurements.find((entry) => entry.board === identifier)!;
+  const limit = GUEST_LIMITS.find((entry) => entry.identifier === identifier)!;
+  const watchdog = WATCHDOGS.find((entry) => entry.boards.includes(identifier))!;
+  return { identifier, board, build, limit, watchdog, profile: BOARD_PROFILES[identifier] };
+});
+type Panel = (typeof panels)[number];
+
+const bytes = (value: number) => value.toLocaleString("en-US");
+const rows: [string, (panel: Panel) => string][] = [
+  ["Chip", ({ board }) => findChip(board.chip)!.name],
+  ["Flash", ({ profile }) => profile.flash],
+  ["External RAM", ({ profile }) => profile.memory ?? "None"],
+  ["Firmware image / partition, bytes", ({ build }) => `${bytes(build.image)} / ${bytes(build.partition)}`],
+  ["Static RAM / RAM region, bytes", ({ build }) => `${bytes(build.staticRam)} / ${bytes(build.ram)}`],
+  ["Linear memory of one application", ({ limit }) => formatKiB(limit.linearMemoryKiB)],
+  ["Module file of one application", ({ limit }) => formatKiB(limit.moduleFileKiB)],
+  ["Watchdog timeout, configured", ({ watchdog }) => watchdog.timeout.replaceAll("`wifi`", "Wi-Fi")],
+  [
+    "Package installation on the board",
+    ({ board }) =>
+      board.name === MEASURED_INSTALLATION.board.name
+        ? `${MEASURED_INSTALLATION.seconds.toFixed(1)} s with a test firmware and test keys, ${MEASURED_INSTALLATION.date}`
+        : "No recorded test",
+  ],
+];
+const facts = [
+  {
+    name: "Smallest tested board",
+    value: `${NANO_33_BLE.name}, ${NANO_33_BLE.ram} of RAM. Serial console and shell.`,
+    source: { label: "Firmware size", href: "/reference/firmware-size/" },
+  },
+  ...UPDATE_FACTS,
+  ...NETWORK_FACTS,
+];
+const run = `https://github.com/xila-project/platforms/actions/runs/${measurements.run}`;
+---
+
+<section id="datasheet" class="home-section home-technical not-content" aria-labelledby="datasheet-heading">
+  <div class="home-wrap">
+    <h2 id="datasheet-heading">Datasheet</h2>
+    <p class="note">Before version 1.0. Sizes of the CI build {measurements.revision.slice(0, 7)} of {measurements.date} (<a href={run}>run</a>). Limits read in the code on {LIMITS_CHECKED.date}. A configured limit is not a measurement.</p>
+
+    <h3 id="datasheet-panels">The two tested touch panels</h3>
+    <div class="scroll" role="region" aria-labelledby="datasheet-panels" tabindex="0">
+      <table class="panels" aria-labelledby="datasheet-panels">
+        <thead>
+          <tr><th scope="col"><span class="hidden">Value</span></th>{panels.map(({ board }) => <th scope="col">{board.name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, value]) => <tr><th scope="row">{name}</th>{panels.map((panel) => <td>{value(panel)}</td>)}</tr>)}
+          {NOT_MEASURED.map(({ name, source }) => (
+            <tr><th scope="row">{name}</th><td colspan={panels.length}>Not measured (<a href={source.href}>{source.label}</a>)</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="sources">Sources: <a href="/reference/firmware-size/">Firmware size</a>, <a href="/reference/wasm-runtime/#guest-memory-limits">Guest memory limits</a>, <a href="/reference/debugging/">Recovery after a panic</a>, <a href={MEASURED_INSTALLATION.source}>installation measurement</a>.</p>
+
+    <h3 id="datasheet-facts">Updates, signatures and network, read on {DATASHEET_FACTS_CHECKED}</h3>
+    <div class="scroll" role="region" aria-labelledby="datasheet-facts" tabindex="0">
+      <table class="facts" aria-labelledby="datasheet-facts">
+        <tbody>
+          {facts.map(({ name, value, source }) => (
+            <tr><th scope="row">{name}</th><td>{value} <a href={source.href}>{source.label}</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="datasheet-builds">All {measurements.measurements.length} measured builds, sizes in bytes. A build is not a board test.</h3>
+    <div class="scroll" role="region" aria-labelledby="datasheet-builds" tabindex="0">
+      <table class="builds" aria-labelledby="datasheet-builds">
+        <thead>
+          <tr><th scope="col">Build</th><th scope="col">Firmware image / partition</th><th scope="col">Static RAM / RAM region</th></tr>
+        </thead>
+        <tbody>
+          {measurements.measurements.map((build) => (
+            <tr>
+              <th scope="row">{build.name}</th>
+              <td><span>{bytes(build.image)} /</span> <span>{bytes(build.partition)}</span></td>
+              <td><span>{bytes(build.staticRam)} /</span> <span>{bytes(build.ram)}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="sources">Sources: <a href="/reference/firmware-size/">Firmware size</a> gives the features of each build and what the sizes do not include.</p>
+  </div>
+</section>
+
+<style>
+  .note { margin-top: 12px; }
+  h3 { margin: 28px 0 8px; font: 600 1rem/1.4 var(--sl-font); }
+  .scroll { max-width: 60rem; overflow-x: auto; }
+  .scroll:focus-visible, a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  table { width: 100%; border-collapse: collapse; font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  th, td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  thead th { border-bottom-color: var(--foreground); font-weight: 600; vertical-align: bottom; }
+  tbody th { color: var(--muted-foreground); font-weight: 400; }
+  .panels th:first-child, .facts th, .builds th:first-child { width: 34%; }
+  td span { white-space: nowrap; }
+  /* A release name has no break point. */
+  .facts td { overflow-wrap: anywhere; }
+  a { color: var(--foreground); text-underline-offset: .25em; }
+  .sources { max-width: 60rem; margin-top: 10px; font-size: .875rem; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 520px) {
+    table { font-size: .75rem; }
+    th, td { padding-right: 8px; }
+    /* A label is above its value. */
+    .facts, .facts :is(tbody, tr, th, td) { display: block; width: auto; }
+    .facts th { padding-bottom: 0; border: 0; }
+  }
+</style>

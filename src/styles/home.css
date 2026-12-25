@@ -301,9 +301,11 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 }
 
 /*
- * `home-pitch` holds the jokes and the artwork. Datasheet mode hides them
- * (decision record 0028).
+ * `home-pitch` holds the jokes and the artwork. Datasheet mode hides them.
+ * `home-technical` holds what only Datasheet mode shows (decision record
+ * 0028).
  */
-:root[data-datasheet="on"] .home-pitch {
+:root[data-datasheet="on"] .home-pitch,
+:root:not([data-datasheet="on"]) .home-technical {
   display: none;
 }

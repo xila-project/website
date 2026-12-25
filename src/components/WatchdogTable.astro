@@ -1,0 +1,26 @@
+---
+/* The watchdog settings of the debugging reference. */
+import { WATCHDOGS } from "../data/limits";
+import LimitTarget from "./LimitTarget.astro";
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Target</th>
+      <th><code>watchdog</code> by default</th>
+      <th>Watchdog timeout</th>
+      <th>After a panic, with the default features</th>
+    </tr>
+  </thead>
+  <tbody>
+    {WATCHDOGS.map((watchdog) => (
+      <tr>
+        <td><LimitTarget target={watchdog.target} /></td>
+        <td>{watchdog.enabledByDefault ? "On" : "Off"}</td>
+        <td>{watchdog.timeout.split("`").map((part, index) => (index % 2 ? <code>{part}</code> : part))}</td>
+        <td>{watchdog.afterPanic}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
