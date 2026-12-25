@@ -194,7 +194,7 @@ The storage column gives the space for LittleFS. The firmware formats blank stor
 
 In the current release, no account can join a network on the ESP32-S3 and ESP32-C3 generic boards. `wifi connect` needs root, and these images have no root shell. [Platforms pull request 646](https://github.com/xila-project/platforms/pull/646) corrects this for a later release.
 
-The WT32-SC01 firmware mounts these GPIO devices: `pin2`, `pin4`, `pin5`, `pin12`, `pin25`, `pin26`, `pin27`, `pin32`, `pin33`, `pin34`, `pin35` and `pin36`. Pins 34, 35 and 36 are input only. Pins 2, 5 and 12 are strapping pins.
+The WT32-SC01 firmware mounts these GPIO devices: `pin2`, `pin4`, `pin5`, `pin12`, `pin25`, `pin26`, `pin27`, `pin32`, `pin34`, `pin35` and `pin36`. GPIO 33 is the PWM output `/devices/pwm/main`. Pins 34, 35 and 36 are input only. Pins 2, 5 and 12 are strapping pins.
 
 The firmware withholds every other pin, so that no GPIO device can change the display, the touch panel, the console, the flash or the memory. The shell has no command that configures a GPIO pin. Applications use the control commands of the GPIO device.
 
