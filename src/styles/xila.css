@@ -19,6 +19,15 @@
  * - radii: the scale below;
  * - motion: --xila-duration and --xila-ease.
  */
+/* Native controls, such as scrollbars, follow the theme. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 :root {
   /* Montserrat for words, Geist Mono for code and measured values. */
   --sl-font: "Montserrat", Arial, Helvetica, sans-serif;

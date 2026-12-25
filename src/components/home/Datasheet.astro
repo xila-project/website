@@ -97,7 +97,10 @@ const groups: { name: string; numeric: boolean; rows: Row[] }[] = [
       ],
       [
         "Internal heap free after Wi-Fi start",
-        ({ board }) => (board.name === SERIAL_EXCERPT.board.name ? `${number(Number(wifiHeap))} bytes, ${SERIAL_EXCERPT.date}` : "Not recorded"),
+        ({ identifier, board }) => {
+          if (board.name === SERIAL_EXCERPT.board.name) return `${number(Number(wifiHeap))} bytes, ${SERIAL_EXCERPT.date}`;
+          return NETWORK[identifier].wifi === "None" ? "No Wi-Fi" : "Not recorded";
+        },
       ],
       [
         "Installation of Dashboard",
@@ -206,7 +209,7 @@ const run = `https://github.com/xila-project/platforms/actions/runs/${measuremen
   dt { color: var(--muted-foreground); font-size: .875rem; }
   dd { margin: 0; font-size: .9375rem; line-height: 1.5; }
   @media (min-width: 521px) { dl div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 16px; } }
-  .scroll { max-width: 60rem; overflow-x: auto; }
+  .scroll { max-width: 60rem; overflow-x: auto; scrollbar-color: var(--muted-foreground) var(--background); }
   .scroll.wide { max-width: none; }
   .scroll:focus-visible, a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   table { width: 100%; border-collapse: collapse; font-size: .875rem; line-height: 1.5; }
@@ -216,10 +219,9 @@ const run = `https://github.com/xila-project/platforms/actions/runs/${measuremen
   thead th { border-bottom-color: var(--foreground); font-weight: 600; vertical-align: bottom; }
   tbody th { color: var(--muted-foreground); font-weight: 400; }
   tbody th.group { padding-top: 18px; color: var(--foreground); font-weight: 600; }
-  .number { text-align: right; }
+  /* One alignment in each column: the panels to the left, the builds to the right. */
+  .builds .number { text-align: right; }
   td.number { font-family: var(--sl-font-mono); font-size: .8125rem; }
-  /* The head of a numeric column stands above its numbers. */
-  .panels thead th:not(:first-child) { text-align: right; }
   .builds tbody th { min-width: 14rem; color: var(--foreground); }
   .features { display: block; color: var(--muted-foreground); font-size: .75rem; }
   a { color: var(--foreground); text-underline-offset: .25em; }
