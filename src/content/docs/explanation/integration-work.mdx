@@ -101,6 +101,8 @@ You can publish in the official registry, or operate your own. Your own registry
 - your repository file, with your root key, in the file system image of the device;
 - the root certificates of your servers in the trust store of the device.
 
+Your private keys can stay in a key server. [Package Builder 0.11.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.11.0) takes an [external signer](https://github.com/xila-project/package_manager/blob/main/documentation/signed-data.md#external-signer) in place of each private seed file, and verifies each signature before it writes it.
+
 The [registry guide](https://github.com/xila-project/package_manager/blob/main/documentation/run-a-registry.md) gives the commands. Two of them need a build of `main`. To put your repository file in the image, build it from Platforms `928727dc` or later. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that the development release holds.
 
 ### Your update service
