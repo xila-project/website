@@ -27,6 +27,8 @@ const movedDocumentation = [
   "/how-to/validate-core",
   "/how-to/run-container-guest",
   "/how-to/reset-browser-storage",
+  "/how-to/package-application",
+  "/how-to/submit-package",
   "/reference/container-runtime",
   "/explanation/architecture/components",
   "/explanation/architecture/executables/calculator",

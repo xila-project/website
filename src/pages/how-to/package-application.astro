@@ -1,0 +1,14 @@
+---
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+
+const target = "/how-to/publish-package/";
+// Fragments of the old "Package an application" page, mapped to the section
+// with the same name of the merged "Publish a package" page.
+const fragments: Record<string, string> = {
+  "before-you-begin": `${target}#before-you-begin`,
+  steps: `${target}#steps`,
+  related: `${target}#related`,
+};
+---
+
+<LegacyRedirect target={target} fragments={fragments} />

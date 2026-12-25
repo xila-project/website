@@ -57,8 +57,7 @@ const sidebar = [
           page("Build a native application", "/how-to/build-native/"),
           page("Run a guest application", "/how-to/run-guest/"),
           page("Add a launcher shortcut", "/how-to/add-shortcut/"),
-          page("Package an application", "/how-to/package-application/"),
-          page("Submit a package", "/how-to/submit-package/"),
+          page("Publish a package", "/how-to/publish-package/"),
         ],
       },
       {

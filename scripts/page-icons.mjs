@@ -32,8 +32,7 @@ export const links = {
   "/how-to/build-on-github/": "add-document",
   "/how-to/add-shortcut/": "star",
   "/how-to/run-guest/": "mobile-android",
-  "/how-to/package-application/": "padlock",
-  "/how-to/submit-package/": "approve-check-circle",
+  "/how-to/publish-package/": "padlock",
   "/how-to/run-xila-with-docker/": "cloud-download",
   "/how-to/contribute-core/": "code-branch",
   "/how-to/debug-native/": "magnifier",
@@ -167,7 +166,7 @@ export const sharedIcons = {
   padlock: {
     subject: "signing, verification and security",
     hrefs: [
-      "/how-to/package-application/",
+      "/how-to/publish-package/",
       "/explanation/package-management/",
       "/explanation/security/",
     ],
