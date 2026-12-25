@@ -275,6 +275,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   font-weight: 600;
   line-height: 1.32;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .home-line:hover {

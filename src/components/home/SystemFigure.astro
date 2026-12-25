@@ -312,7 +312,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   }
   /* The map is taller than a phone. The step is above it and moves with the page. */
   @media (max-width: 699px) {
-    [data-player] .head { display: block; }
+    [data-player] .head { display: block; container-type: inline-size; }
     [data-player] .acts { display: grid; grid-template-columns: repeat(4, auto); }
     [data-player] .acts button { padding-inline: 8px; }
     [data-player] .acts .pause { grid-column: span 2; }
@@ -321,6 +321,10 @@ function names({ wide }: (typeof LAYERS)[number]) {
     [data-player] .phone { width: 100%; }
     [data-player] .legend { order: 3; margin-top: 16px; }
     [data-player] .all { order: 4; }
+  }
+  /* Large text: four buttons do not fit on one row. */
+  @container (max-width: 16rem) {
+    [data-player] .acts { grid-template-columns: repeat(2, auto); }
   }
   /* The narrow map uses half of a medium window. The controls and the step use the other half. */
   @media (min-width: 700px) and (max-width: 1199px) {

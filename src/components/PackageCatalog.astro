@@ -1809,6 +1809,8 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
   }
 
   .package-catalog .catalog-count {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--foreground);
     font-size: 1.375rem;
     font-weight: 600;
@@ -1997,7 +1999,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
     width: 70%;
   }
   .skeleton-card > .skeleton-action {
-    width: 11rem;
+    width: min(11rem, 100%);
     height: 2.75rem;
     border-radius: var(--xila-radius-control);
   }
