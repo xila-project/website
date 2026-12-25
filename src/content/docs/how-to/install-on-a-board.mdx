@@ -539,7 +539,7 @@ The firmware builds from the Platforms repository root.
     ```
 
     :::note
-    An account cannot write to `/configuration/system`; only root can. The `sudo` command runs external commands only, not commands of the shell such as `echo`. For a root task, such as the microSD format request of the Plus, first start a root shell with `sudo command_line_shell`. See the microSD section of the <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/README.md">WT32-SC01 Plus README</CodeReference>.
+    An account cannot write to `/configuration/system`; only root can. The `sudo` command runs external commands and the `time_zone` built-in when enabled, not other commands of the shell such as `echo`. For a root task, such as the microSD format request of the Plus, first start a root shell with `sudo command_line_shell`. See the microSD section of the <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/README.md">WT32-SC01 Plus README</CodeReference>.
     :::
 
     <h3 id="troubleshooting-wt32-sc01-plus">Troubleshooting</h3>
