@@ -26,7 +26,7 @@ developer documentation.
 | Build a Wasm application                   | [Guest application guide](https://www.xila.dev/how-to/build-guest).                                                                           |
 | Understand the OS                          | [Architecture and design](https://www.xila.dev/explanation/) and the [architecture overview](https://www.xila.dev/explanation/architecture/). |
 | Look up commands, capabilities, or APIs    | [Reference](https://www.xila.dev/reference/).                                                                                                 |
-| Improve a guide or fix a documentation gap | [Documentation contribution guide](src/how-to/write-documentation.md).                                                                        |
+| Improve a guide or fix a documentation gap | [Documentation contribution guide](src/content/docs/how-to/write-documentation.mdx).                                                          |
 
 Xila's Rust implementation lives in **[xila-project/core](https://github.com/xila-project/core)**.
 The Node.js commands below build the documentation website; use the
@@ -146,7 +146,7 @@ npm run <command>
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) for documentation conventions and [docs/templates/README.md](docs/templates/README.md) to choose a writing template. The [documentation contribution guide](src/how-to/write-documentation.md) covers the workflow for this repository; [Core contributions](src/how-to/contribute-core.md) have their own tooling and checks.
+Read [AGENTS.md](AGENTS.md) for documentation conventions and [docs/templates/README.md](docs/templates/README.md) to choose a writing template. The [documentation contribution guide](src/content/docs/how-to/write-documentation.mdx) covers the workflow for this repository; [Core contributions](src/content/docs/how-to/contribute-core.mdx) have their own tooling and checks.
 
 Keep each substantive page focused on one reader need. Split mixed onboarding pages into guided tutorials, independent task guides, exact reference, and conceptual explanation, then connect them with links. Use the `sidebar` in `astro.config.mjs` and the landing pages to make content discoverable. The site is pre-production: moved pages use their new URLs directly, without redirects.
 
