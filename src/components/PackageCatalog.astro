@@ -404,6 +404,8 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
       const known = cardFacts[pkg.name];
       return known?.version === pkg.latestVersion ? known : undefined;
     };
+    const latestSize = (pkg: CatalogPackage) =>
+      pkg.archiveSize ?? latestFacts(pkg)?.size;
 
     // An open package has two parts: its name on the dark band, and the rest.
     const detailHeading = () =>
@@ -643,7 +645,7 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
           pkg.summary ?? "No summary published for this package.",
         ),
         ...needs(pkg.name, pkg.latestVersion),
-        meta(pkg.latestVersion, pkg.xilaVersion, latestFacts(pkg)?.size),
+        meta(pkg.latestVersion, pkg.xilaVersion, latestSize(pkg)),
       );
       const preview = createPreview(pkg);
       if (preview) card.append(preview);
@@ -745,8 +747,9 @@ Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: e
 
       emptyState.hidden = true;
       grid.hidden = false;
+      // The note is for the sizes that the live catalog does not give.
       const sized = catalog.packages.some(
-        (pkg) => latestFacts(pkg)?.size !== undefined,
+        (pkg) => pkg.archiveSize === null && latestFacts(pkg) !== undefined,
       );
       sizeNote.hidden = !sized;
       sizeNote.textContent = sized

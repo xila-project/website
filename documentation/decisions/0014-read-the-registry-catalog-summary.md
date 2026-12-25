@@ -64,3 +64,13 @@ This update also applies to the list view that record 0010 started and this reco
 - The signal colour marks only the size bars and the selected version. It is never the colour of text.
 
 Reading every entry in the browser to get the sizes was rejected: it brings back the request count that this record removed. Sizes in the registry catalog summary would remove the build step: see https://github.com/xila-project/package_manager/issues/147.
+
+## Update for the archive size in the catalog summary
+
+- Status: Accepted
+- Date: 2026-12-25
+- Source: Recorded (https://github.com/xila-project/website/issues/435, https://github.com/xila-project/package_manager/pull/195)
+
+The catalog summary can give `archive_size`, the archive size of the latest version. The website uses this value for the sizes of the package cards and for the total size. The value is optional: without a valid value, the website uses the size from the registry entry. On 25 December 2026 the published catalog has no `archive_size`.
+
+The website build still reads the registry entry of the latest version of each package, because the key fingerprint comes from the package key, and the catalog summary does not give that key. One request for each package and each build remains.
