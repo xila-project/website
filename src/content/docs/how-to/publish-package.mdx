@@ -4,14 +4,12 @@ docType: how-to
 description: "Build, sign and release a Xila application package, then add it to the Xila registry."
 ---
 
-import CodeReference from "@/components/CodeReference.astro";
-
 This guide is for the publisher of a Xila application. You build a signed package (`.xpk` file), release it at an HTTPS URL and add it to the Xila registry. For a worked example with a README and screenshot, see [Publish Hello Xila](/tutorials/first-application/#publish-the-package).
 
 ## Before you begin
 
 - An application project that builds with Cargo, Make or CMake, and its toolchain. To create a project, follow [Build and package your first application](/tutorials/first-application/).
-- Install the <CodeReference repo="package_manager" path="crates/builder">package builder</CodeReference> with Rust 1.100 or newer: `cargo install --locked --git https://github.com/xila-project/package_manager --tag xila-package-builder-v0.8.0 xila-package-builder`. Or download a binary from the [release page](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.8.0).
+- Install the [package builder](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.10.0/crates/builder) with Rust 1.100 or newer: `cargo install --locked --git https://github.com/xila-project/package_manager --tag xila-package-builder-v0.10.0 xila-package-builder`. Or download a binary from the [release page](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.10.0).
 - A public GitHub repository that holds the source of the application. Its URL is the `source` value of the package metadata.
 - A GitHub account. It opens the submission in the registry. Sign in to the [GitHub CLI](https://cli.github.com/) with `gh auth login` for the release commands.
 - A public host for the package, such as a release or the GitHub Pages site of the source repository of the application.
@@ -19,9 +17,9 @@ This guide is for the publisher of a Xila application. You build a signed packag
 
 ## Steps
 
-1. Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. Set the identifier, the version, the target, the minimum Xila version and `artifact`, the path of the executable that your build makes. This guide uses the identifier `io.github.example.weather` and the version `0.1.0`. Replace them with your own. In the catalog metadata, set `summary`, `license` and `source`. Set `source` to the URL of your source repository. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-a-project). If you already have a compiled executable and a prepared bundle source directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-an-existing-bundle-source-directory) instead of step 3.
+1. Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. Set the identifier, the version, the target, the minimum Xila version and `artifact`, the path of the executable that your build makes. This guide uses the identifier `io.github.example.weather` and the version `0.1.0`. Replace them with your own. In the catalog metadata, set `summary`, `license` and `source`. Set `source` to the URL of your source repository. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.10.0/crates/builder#build-from-a-project). If you already have a compiled executable and a prepared bundle source directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.10.0/crates/builder#build-from-an-existing-bundle-source-directory) instead of step 3.
 
-2. In the project directory, generate one package key for your package identifier, outside the project.
+2. In the project directory, generate one package key for your package identifier. The key directory must be outside every Git repository. `../signing` is an example: check that the parent directory of your project is not in a repository.
 
    ```sh
    mkdir ../signing
@@ -31,7 +29,7 @@ This guide is for the publisher of a Xila application. You build a signed packag
    The official registry requires hybrid package keys (package policy `hybrid-required`). Without `--suite`, `xila-package key generate` writes an `ed25519` key, which devices refuse for packages from this registry.
 
    :::caution
-   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. A key rotation also needs this file.
+   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. A key rotation also needs this file. If you lose it, the identifier gets no more updates. You can then only publish under a new identifier.
    :::
 
 3. In the same directory, build the signed package.
@@ -44,9 +42,9 @@ This guide is for the publisher of a Xila application. You build a signed packag
    into `executables/` in the bundle. It adds any declared launcher shortcuts
    to the file inventory and generates and signs the runtime manifest.
    The builder verifies the package and writes `target/<identifier>-<version>.xpk`.
-   Keep the identifier and the version in the file name. The builder does not replace
-   an existing file, and the registry needs a different file name for each version.
-   To build the same version again, first move the old file out of `target`.
+   Keep this file name. The registry accepts `<identifier>-<version>.xpk`, or a name
+   that starts with `<identifier>-<version>-`, and only one entry can use a name.
+   The builder does not replace an existing file. To build the same version again, first move the old file out of `target`.
 
 4. In the same shell, verify the archive with the corresponding public key.
 
@@ -68,7 +66,7 @@ This guide is for the publisher of a Xila application. You build a signed packag
    [native loader](/explanation/architecture/libraries/abi/#loading-native-executables).
    The headless Docker image has no `package` command.
 
-   For an unsigned development package, run `xila-package build .` without a signing key and install it with `sudo package install <archive> --allow-untrusted`. The installer still checks the file hashes. The registry does not accept an unsigned package.
+   For an unsigned development package, run `xila-package build . --output target/unsigned.xpk` without a signing key and install it with `sudo package install <archive> --allow-untrusted`. The installer still checks the file hashes. The separate file name keeps the signed archive for the release. The registry does not accept an unsigned package.
 
 6. Release the archive at an HTTPS URL. Commit the source that you built and push it to GitHub. Then, for example, create a GitHub release at that commit:
 
@@ -84,14 +82,14 @@ This guide is for the publisher of a Xila application. You build a signed packag
 8. In the project directory, print the public key as text. The submission form asks for this text.
 
    ```sh
-   printf "ed25519+slh-dsa-sha2-128s:%s\n" "$(tail -c +2 ../signing/public.key | base64 -w0)"
+   xila-package key print ../signing/public.key
    ```
 
-   The key file starts with one suite byte. The command removes that byte and writes the suite name before the payload.
+   The command prints the suite name, a colon and the base64 payload.
 
 9. Open the registry's [Submit a package form](https://github.com/xila-project/registry/issues/new?template=submit-package.yml). Fill in these fields.
 
-   - **Archive URL.** Enter the HTTPS URL of the released `.xpk` file. The archive can be at most 16 MiB. A download can take at most 120 seconds and 5 redirects. The URL must end in `.xpk` and be at most 256 characters long. Use a public host name and omit the port, query string and fragment. Do not change the file after publication: the entry pins its size and SHA-256.
+   - **Archive URL.** Enter the HTTPS URL of the released `.xpk` file. The archive can be at most 16 MiB. A download can take at most 120 seconds and 5 redirects. The URL must end with the file name of step 3 and be at most 256 characters long. Use a public host name and omit the port, query string and fragment. Do not change the file after publication: the entry pins its size and SHA-256.
    - **Archive SHA-256.** This field is optional. Enter the 64 hexadecimal digits of the digest, or the HTTPS URL of a `.sha256` file that begins with the digest. The same URL restrictions apply, with `.sha256` as the suffix. A digest that differs from the archive's digest causes the submission to fail.
    - **Package public key.** Enter the key in the form `<suite>:<base64 payload>`, as in a registry entry.
 
@@ -114,9 +112,9 @@ This guide is for the publisher of a Xila application. You build a signed packag
 
 ## Review rules
 
-The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key. If the form cannot verify your namespace, use a maintainer pull request.
+The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://www.xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key. If the form cannot verify your namespace, use a maintainer pull request.
 
-A later Wasm version merges automatically when the archive is signed with the current pinned package key and comes from a GitHub release or GitHub Pages site of the source repository that the signed manifest names in `metadata.source`. Native executables and archives from other sources wait for a maintainer review. To correct a refused submission, edit the issue description; the workflow runs again. A change of the title only does not start it.
+A later Wasm version merges automatically when the archive is signed with the current pinned package key and is a GitHub release asset or a GitHub Pages file of the source repository that the signed manifest names in `metadata.source`. The only accepted GitHub Pages address is `https://<owner>.github.io/<repository>/packages/<directory>/<directory>/<file>.xpk`. The latest published version must name the same repository. Native executables, archives from other sources and a change of the source repository wait for a maintainer review. Other GitHub Pages paths also wait for a review. To correct a refused submission, edit the issue description; the workflow runs again. A change of the title only does not start it.
 
 ## Verify the result
 
@@ -127,6 +125,10 @@ Check the workflow comment on your submission issue.
 - **Waits for a maintainer.** Follow the pull request in the comment. The comment gives the review reasons or reports that the automatic merge failed.
 - **Already in the registry.** The workflow closes the submission as not planned. Release a new version to publish a change.
 - **Refused.** Use the reason in the comment to correct the submission. Edit the issue description to retry.
+- **Already in progress.** A submission branch of this version exists. The comment links its pull request, or says that a maintainer must delete the branch.
+- **Failed before a decision.** The workflow reports an error. A maintainer looks at the run.
+
+If your package is stopped, the pull request gives the reason.
 
 ## When it fails
 
@@ -140,7 +142,11 @@ Increase the version in the package metadata. Repeat steps 3, 4, 6, 8 and 9 with
 
 ## Rotate the package key
 
-A rotation changes the key that signs the later versions. You need a checkout of the [registry repository](https://github.com/xila-project/registry) and access to open a pull request. The commands below expect the checkout beside your project directory, so that `../signing` is the key directory of step 2.
+A rotation changes the key that signs the later versions.
+
+If another person has your private seed, do not open a public issue. Send a [private vulnerability report to the registry](https://github.com/xila-project/registry/security/advisories/new) first. The maintainers can [stop the automatic merges of your package](https://github.com/xila-project/registry#stolen-package-key). The thief can also sign a rotation. If you lose the seed, the identifier gets no more updates, because the registry has no procedure to replace the key ([Package manager issue 212](https://github.com/xila-project/package_manager/issues/212)). Publish under a new identifier.
+
+You need a checkout of the [registry repository](https://github.com/xila-project/registry) and access to open a pull request. The commands below expect the checkout beside your project directory, so that `../signing` is the key directory of step 2.
 
 1. In the root of the registry checkout, generate a new hybrid key pair. Create the rotation record with the previous private seed.
 
@@ -179,13 +185,13 @@ To submit by hand, you need a checkout of the [registry repository](https://gith
 
    The first entry of an identifier pins package key generation 1. After a rotation, give `registry entry` the new public key and `--generation <n>`.
 
-3. Validate the checkout, then open a pull request with the entry and the claim.
+3. Validate the checkout, then open a pull request with the entry and the claim. The script needs a Linux x86-64 computer, `curl` and `jq`. On other systems, skip it: the pull request runs the same check.
 
    ```sh
    bash tools/validate.sh
    ```
 
-Published entries and rotations cannot be modified or deleted. Submit a new version instead. The `tools/check_immutable.sh` check enforces this.
+Published entries and rotations cannot be modified or deleted. Submit a new version instead. On a pull request, `xila-package registry check --previous` enforces this. The `tools/check_immutable.sh` check covers only the archived formats 2 and 4.
 
 ## How a submission reaches the registry
 
