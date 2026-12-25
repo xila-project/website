@@ -152,13 +152,13 @@ Continue here to test installation or publish the application. This example uses
 
 ## Build and sign the package
 
-Use [Package Builder 0.8.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.8.0) for this example. The key recipe in the template README makes an Ed25519 key, which is for local testing only. Use the hybrid key recipe below to publish to the official registry.
+Use [Package Builder 0.10.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.10.0) for this example. The key recipe in the template README makes an Ed25519 key, which is for local testing only. Use the hybrid key recipe below to publish to the official registry.
 
 1. In the project directory, install the `xila-package` tool:
 
    ```sh
    cargo install --locked --git https://github.com/xila-project/package_manager \
-     --tag xila-package-builder-v0.8.0 xila-package-builder
+     --tag xila-package-builder-v0.10.0 xila-package-builder
    ```
 
    Cargo installs the `xila-package` command in `~/.cargo/bin`.
@@ -172,7 +172,7 @@ Use [Package Builder 0.8.0](https://github.com/xila-project/package_manager/rele
    ```
 
    :::caution
-   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. The command refuses to overwrite an existing key file.
+   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. If you lose it, the identifier gets no more updates. The command refuses to overwrite an existing key file.
    :::
 
 3. In the project directory, build the signed package:
@@ -181,7 +181,7 @@ Use [Package Builder 0.8.0](https://github.com/xila-project/package_manager/rele
    xila-package build . --signing-key ../hello-xila-keys/private.seed --output target/HelloXila.xpk
    ```
 
-   The builder compiles the application for `wasm32-wasip1`, signs the manifest and verifies the package. The last line is the path of `target/HelloXila.xpk`.
+   The builder compiles the application for `wasm32-wasip1`, signs the manifest and verifies the package. The last line is the path of `target/HelloXila.xpk`. The builder does not replace an existing file: to build again to the same path, first move the old file.
 
 4. In the same directory, verify the archive against your public key:
 
@@ -361,7 +361,7 @@ Sign in to the [GitHub CLI](https://cli.github.com/) with the account that owns 
 3. Print the public key for the submission form:
 
    ```sh
-   printf 'ed25519+slh-dsa-sha2-128s:%s\n' "$(tail -c +2 ../hello-xila-keys/public.key | base64 -w0)"
+   xila-package key print ../hello-xila-keys/public.key
    ```
 
 4. Open the registry's [Submit a package form](https://github.com/xila-project/registry/issues/new?template=submit-package.yml) with the GitHub account used in the identifier. Enter the key text and the archive URL, and confirm that you control the key. Choose the archive URL based on where users will install it:
