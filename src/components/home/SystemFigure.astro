@@ -324,7 +324,8 @@ function names({ wide }: (typeof LAYERS)[number]) {
   }
   /* Large text: four buttons do not fit on one row. */
   @container (max-width: 16rem) {
-    [data-player] .acts { grid-template-columns: repeat(2, auto); }
+    /* A button has the width of its text, so its bar is at the text. */
+    [data-player] .acts { grid-template-columns: repeat(2, auto); justify-items: start; }
   }
   /* The narrow map uses half of a medium window. The controls and the step use the other half. */
   @media (min-width: 700px) and (max-width: 1199px) {

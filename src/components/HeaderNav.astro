@@ -53,6 +53,13 @@ import { navigationState } from "../data/navigation-state";
     }
   }
 
+  /* Large text: see Header.astro. */
+  @container site-header (max-width: calc(68rem - 130px)) {
+    .header-nav {
+      display: none;
+    }
+  }
+
   /* The look of the menu triggers of HeaderMenu.astro. */
   .header-link {
     position: relative;
