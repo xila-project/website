@@ -92,7 +92,7 @@ File manager does not create its own shortcut file at runtime. Platforms seeds t
 
 ## Limits
 
-- **File actions**: With the `file-actions` feature, press and hold a row to rename, delete, copy or move an item. There is no progress indication and no cancellation. File manager cannot create a file.
+- **File actions**: With the `file-actions` feature, press and hold a row to rename, delete, copy or move an item. A deletion, a copy or a move that takes more than a quarter of a second shows a dialog with a **Cancel** button. A cancelled copy or move removes what it created, and the source stays complete. A cancelled deletion does not restore the deleted items. A move to another file system deletes the source after the complete copy, so a cancellation during that deletion keeps the copy and the rest of the source. The dialog does not show how much is done. File manager cannot create a file.
 - **No file opening or execution**: Clicking a regular file does not open it in a viewer application and does not run it. File launching is handled through the shell or the desktop.
 
 ## API reference

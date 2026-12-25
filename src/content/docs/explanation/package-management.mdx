@@ -79,9 +79,17 @@ Key changes use signed rotation records. A rotation binds the package identifier
 
 The installer remembers the accepted root and index versions and refuses an older one. A new device has no accepted version, so a server can give it an old index. With `--public-key`, the installer verifies a local archive with the public key you supply. By default, a local archive goes through the registry entry that pins it. The installer finds the entry for the archive's name and version in the configured repositories and checks the archive against it.
 
+## Withdraw a version
+
+[Package Builder 0.11.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.11.0) can withdraw a published version that has a security problem. The repository key signs the index, and the index carries the reason. The withdrawal needs no other key. The entry and the archive stay published.
+
+A device with the installer of the `main` branch refuses to install the withdrawn version from the registry, and an upgrade skips it. An installed copy stays, and `package list` warns about it after the device has read the new index. A local archive that you install with `--public-key` or `--allow-untrusted` reads no index, so the installer does not refuse it.
+
+Update your devices before the first withdrawal. An older installer refuses the complete index of a registry that has one withdrawn version. The official registry has no withdrawn version.
+
 ## Limits
 
-The registry cannot withdraw a published version that has a security problem ([Package manager issue 169](https://github.com/xila-project/package_manager/issues/169)). A device does not report by itself that a newer version exists ([Platforms issue 613](https://github.com/xila-project/platforms/issues/613)).
+No development release refuses a withdrawn version. A device does not report by itself that a newer version exists. A firmware with the `package-updates` feature, which the `main` branch enables on the WT32-SC01 Plus and the ESP32-S3 generic board, lists the newer versions when a user asks.
 
 Installation by name needs [verified HTTPS](/reference/supported-hardware/#registry-installation-on-boards).
 
