@@ -64,6 +64,8 @@ The Core, Platforms and Applications repositories did not have these parts on 22
 
 A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. The firmware and the drivers are Rust, on `esp-hal`. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. For a board with a screen, use the [screen guide](https://github.com/xila-project/platforms/blob/main/documentation/add-a-board-with-a-screen.md). It lists the parts that have a driver.
 
+A board crate is a folder of the Platforms repository. A build from another repository is not supported ([Platforms issue 659](https://github.com/xila-project/platforms/issues/659)). Keep a fork, or send your board to the project.
+
 The Espressif firmware has one panel setup and one touch driver. Another panel or touch controller needs new code: see [which screens work](/hardware/#add-your-board). A board that installs official packages needs the Cargo feature `package-slh-dsa-sha2-128s`. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
 
 ### The drivers for your buses
@@ -106,6 +108,17 @@ The [registry guide](https://github.com/xila-project/package_manager/blob/main/d
 - **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results. A device that shows only a startup application has no Terminal: a person upgrades it on the serial console, with a cable.
 - **Settings.** Xila has no service that copies a configuration to many devices or restores it on a replacement device. With a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md), the graphical Settings screen is not available. To change the Wi-Fi password, a person must then work on the serial console of each device.
 - **Firmware.** A firmware update needs a computer connected to the board. The update over the network is in development ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
+
+#### Firmware update over the network: what exists
+
+These parts are on the `main` branches. No board firmware mounts the update, so no device can use it. No board test is recorded.
+
+- A [signed firmware manifest](https://github.com/xila-project/package_manager/blob/main/crates/firmware/README.md) names the board, the partition table, a security version and the image.
+- `root.json` can list [firmware signing keys](https://github.com/xila-project/package_manager/blob/main/documentation/decisions/0026-delegate-firmware-signing.md) that are separate from the repository key. A stolen repository key cannot sign firmware. The official `root.json` lists no firmware key.
+- Core has the [update transaction](/explanation/architecture/libraries/firmware_update/). Platforms has a [backend for two firmware slots](https://github.com/xila-project/platforms/blob/main/firmware/update/README.md).
+- The WT32-SC01 Plus has [two slots of 6 MiB and a bootloader that can return to the previous slot](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md).
+
+The [pull request that connects these parts to the board](https://github.com/xila-project/platforms/pull/576) is open.
 
 ### The security settings
 
