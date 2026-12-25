@@ -27,7 +27,7 @@ type Panel = (typeof panels)[number];
 const bytes = (value: number) => value.toLocaleString("en-US");
 const rows: [string, (panel: Panel) => string][] = [
   ["Chip", ({ board }) => findChip(board.chip)!.name],
-  ["Flash", ({ profile }) => profile.flash],
+  ["Flash chip", ({ profile }) => profile.flash],
   ["External RAM", ({ profile }) => profile.memory ?? "None"],
   ["Firmware image / partition, bytes", ({ build }) => `${bytes(build.image)} / ${bytes(build.partition)}`],
   ["Static RAM / RAM region, bytes", ({ build }) => `${bytes(build.staticRam)} / ${bytes(build.ram)}`],
