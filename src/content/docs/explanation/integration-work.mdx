@@ -49,11 +49,11 @@ You can keep the source code of your application closed (proprietary), and you c
 
 ## What does not exist
 
-The Core, Platforms and Applications repositories did not have these parts on 22 December 2026:
+The Core, Platforms and Applications repositories did not have these parts on 25 December 2026:
 
-- **Protocols for controllers and building equipment.** No Modbus, OPC UA, OpenTherm, BACnet or KNX implementation.
+- **Protocols for controllers and building equipment.** No OPC UA, OpenTherm, BACnet or KNX implementation. For Modbus, the Applications repository has a <CodeReference repo="applications" path="executables/modbus_mqtt/README.md">service that reads Modbus TCP devices</CodeReference> and publishes over MQTT. No release holds it, and no board test of it is recorded.
 - **Wired Ethernet.** No board has an Ethernet driver.
-- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. No firmware in Platforms mounts it.
+- **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. The Espressif firmware can mount it with the optional feature `mqtt`. No published image has this feature.
 - **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
 - **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The current release has no component list (SBOM). The release workflow writes one for each board since 22 December 2026.
 - **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
@@ -109,16 +109,16 @@ The [registry guide](https://github.com/xila-project/package_manager/blob/main/d
 - **Settings.** Xila has no service that copies a configuration to many devices or restores it on a replacement device. With a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md), the graphical Settings screen is not available. To change the Wi-Fi password, a person must then work on the serial console of each device.
 - **Firmware.** A firmware update needs a computer connected to the board. The update over the network is in development ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
 
-#### Firmware update over the network: what exists
+#### Firmware update over the network: not available yet
 
-These parts are on the `main` branches. No board firmware mounts the update, so no device can use it. No board test is recorded.
+No device can update its firmware over the network. These parts are on the `main` branches, but no board firmware uses them.
 
 - A [signed firmware manifest](https://github.com/xila-project/package_manager/blob/main/crates/firmware/README.md) names the board, the partition table, a security version and the image.
 - `root.json` can list [firmware signing keys](https://github.com/xila-project/package_manager/blob/main/documentation/decisions/0026-delegate-firmware-signing.md) that are separate from the repository key. A stolen repository key cannot sign firmware. The official `root.json` lists no firmware key.
 - Core has the [update transaction](/explanation/architecture/libraries/firmware_update/). Platforms has a [backend for two firmware slots](https://github.com/xila-project/platforms/blob/main/firmware/update/README.md).
-- The WT32-SC01 Plus has [two slots of 6 MiB and a bootloader that can return to the previous slot](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md).
+- The WT32-SC01 Plus has [two slots of 6 MiB and a bootloader that can return to the previous slot](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md). A test in an emulator, not on a board, starts the new slot once. After a reset without a confirmation, the previous slot starts.
 
-The [pull request that connects these parts to the board](https://github.com/xila-project/platforms/pull/576) is open.
+The [pull request that connects them](https://github.com/xila-project/platforms/pull/576) is a draft. It never ran on a board.
 
 ### The security settings
 
