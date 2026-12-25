@@ -403,7 +403,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "8 MiB PSRAM, 4 MiB usable",
     console: "3.5-inch, 480 × 320 touch screen",
     extras: ["Serial console and shell", "GPIO"],
-    comingSoon: [{ name: "Package transfer", issue: 637 }],
+    comingSoon: [{ name: "Package transfer", issue: 656 }],
   },
   "wt32-sc01-plus": {
     status: "Tested on hardware",
@@ -433,7 +433,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "Internal RAM only, PSRAM unused",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Package transfer", issue: 617 }],
+    comingSoon: [{ name: "Package transfer", issue: 656 }],
   },
   "esp32-s3-generic": {
     status: "Build only",
@@ -441,7 +441,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "Internal RAM only, PSRAM unused",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Package transfer", issue: 617 }],
+    comingSoon: [{ name: "Package transfer", issue: 656 }],
   },
   "esp32-c3-generic": {
     status: "Build only",
@@ -457,10 +457,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "No PSRAM interface",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Serial console and shell"],
-    comingSoon: [
-      { name: "Wi-Fi", issue: 448 },
-      { name: "Package transfer", issue: 617 },
-    ],
+    comingSoon: [{ name: "Package transfer", issue: 656 }],
   },
   "esp32-p4-function-ev-board": {
     status: "Build only",
