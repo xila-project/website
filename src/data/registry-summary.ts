@@ -65,24 +65,28 @@ export async function registrySummary(): Promise<RegistrySummary | undefined> {
   const result = await registryCatalog();
   if (!result) return undefined;
   const packageCount = result.packages.length;
-  const sizes = Object.values(await registryCardFacts()).map(
-    ({ size }) => size,
-  );
+  let sizes = result.packages.map(({ archiveSize }) => archiveSize);
+  if (sizes.includes(null)) {
+    const facts = await registryCardFacts();
+    sizes = result.packages.map(
+      ({ name, archiveSize }) => archiveSize ?? facts[name]?.size ?? null,
+    );
+  }
+  const known = sizes.filter((size) => size !== null);
   return {
     packageCount,
     totalSize:
-      sizes.length === packageCount
-        ? sizes.reduce((sum, size) => sum + size, 0)
+      known.length === packageCount
+        ? known.reduce((sum, size) => sum + size, 0)
         : undefined,
   };
 }
 
 /*
- * The catalog summary has no archive size, so the build reads the registry
+ * The catalog summary has no package key, so the build reads the registry
  * entry of the latest version of each package: one request per package and
  * per build, not per page view. A package whose entry cannot be read gets no
- * size or key fingerprint. Size and key data in the catalog summary would remove this step
- * (https://github.com/xila-project/package_manager/issues/147).
+ * card data. The size comes from the catalog summary when it has one.
  */
 async function readCardFacts(): Promise<Record<string, CardFacts>> {
   const result = await registryCatalog();
@@ -107,7 +111,7 @@ async function readCardFacts(): Promise<Record<string, CardFacts>> {
         if (entry) {
           facts[entry.name] = {
             version: entry.version,
-            size: entry.archive.size,
+            size: catalogPackage.archiveSize ?? entry.archive.size,
             keyFingerprint: packageKeyFingerprint(
               `${entry.packageKey.suite}:${entry.packageKey.publicKey}`,
             ),

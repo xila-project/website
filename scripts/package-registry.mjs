@@ -372,6 +372,10 @@ export function parseCatalogPackage(raw) {
   const presentationPath = isPresentationPath(raw.presentation_path)
     ? raw.presentation_path
     : null;
+  const archiveSize =
+    Number.isInteger(raw.archive_size) && raw.archive_size >= 1
+      ? raw.archive_size
+      : null;
   let icon = null;
   if (raw.icon !== undefined && raw.icon !== null) {
     try {
@@ -393,6 +397,7 @@ export function parseCatalogPackage(raw) {
     latestVersion: raw.latest_version,
     versions: [...raw.versions],
     entryPath: raw.entry_path,
+    archiveSize,
     presentationPath,
     icon,
   };

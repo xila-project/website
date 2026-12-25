@@ -625,6 +625,16 @@ test("parses one catalog package summary", () => {
   assert.equal(nulls.license, null);
 });
 
+test("reads the archive size of the latest version when it is valid", () => {
+  const sizeOf = (archive_size) =>
+    parseCatalogPackage(makeCatalogPackage({ archive_size })).archiveSize;
+
+  assert.equal(sizeOf(95_744), 95_744);
+  for (const invalid of [undefined, null, 0, -1, 1.5, "95744"]) {
+    assert.equal(sizeOf(invalid), null);
+  }
+});
+
 test("rejects catalog package summaries that do not match the schema", () => {
   const repeat = (count) => "a".repeat(count);
 
