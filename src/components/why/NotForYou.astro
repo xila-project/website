@@ -12,7 +12,7 @@ import CodeReference from "../CodeReference.astro";
     <dl>
       <div><dt>One application that rarely changes</dt><dd>LVGL with ESP-IDF or Zephyr can be enough. You then do not need accounts, packages and a registry.</dd></div>
       <div><dt>Strict timing</dt><dd>During file uploads to a WT32-SC01, the system <a href="https://github.com/xila-project/platforms/issues/591">did not switch tasks for 95 ms</a>. All applications wait that long.</dd></div>
-      <div><dt>Modbus, BACnet, KNX or wired Ethernet</dt><dd>Xila has none of them. Zephyr has <a href="https://docs.zephyrproject.org/latest/services/modbus/index.html">Modbus</a>.</dd></div>
+      <div><dt>Modbus, BACnet, KNX or wired Ethernet</dt><dd>Xila has no BACnet, KNX or wired Ethernet. Its Modbus TCP service is not released and not tested on a board. Zephyr has <a href="https://docs.zephyrproject.org/latest/services/modbus/index.html">Modbus</a>.</dd></div>
       <div><dt>Drivers that you already have in C</dt><dd>The firmware and its drivers are Rust, on <a href="https://github.com/esp-rs/esp-hal">esp-hal</a>. An ESP-IDF component does not work there without a port, and a C driver needs a Rust interface.</dd></div>
       <div><dt>Pictures, a brand font or a visual editor</dt><dd>A WebAssembly application has no image widget, no font of its own and no style objects. It can draw a small picture pixel by pixel. You write each screen in <a href="/reference/graphics-bindings/">Rust or C</a>.</dd></div>
       <div><dt>Heavy computation in the application</dt><dd>Boards <CodeReference repo="applications" path="documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md">interpret WebAssembly</CodeReference>. Native code computes faster.</dd></div>
