@@ -84,7 +84,7 @@ An executable records the Xila `major.minor` that it was built for in its ELF AB
 ## Limits
 
 - Only builds with the `native-dev` feature load a separate executable. The [supported hardware page](/reference/supported-hardware/#software) lists these builds.
-- No dynamic linking: the loader rejects shared libraries ([Core #690](https://github.com/xila-project/core/issues/690)).
+- Dynamic linking is off by default, and no board enables it. The <CodeReference repo="core" path="libraries/native_loader/README.md">`shared_libraries` feature</CodeReference> loads libraries on x86-64, Cortex-M and RISC-V, not on Xtensa. A library cannot have writable data, constructors or thread-local data. No physical board ran one.
 - No Rust standard library for native applications ([Core #688](https://github.com/xila-project/core/issues/688)). Rust applications use the `no_std` bindings of the SDK and the pinned nightly toolchain. The SDK does not build Rust applications for Xtensa.
 - The threads of one program are cooperative. They share one coroutine scheduler and do not run in parallel.
 - No Xila release contains the SDK archives yet. Core continuous integration builds them as workflow artifacts, and a developer can build them from the Core sources.
