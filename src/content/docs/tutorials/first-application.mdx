@@ -172,7 +172,7 @@ Use [Package Builder 0.10.0](https://github.com/xila-project/package_manager/rel
    ```
 
    :::caution
-   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. The command refuses to overwrite an existing key file.
+   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. If you lose it, the identifier gets no more updates. The command refuses to overwrite an existing key file.
    :::
 
 3. In the project directory, build the signed package:
