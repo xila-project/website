@@ -21,10 +21,12 @@ import { registryCardFacts, registrySummary } from "../data/registry-summary";
 
 const headline = Astro.locals.starlightRoute.entry.data.title;
 const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
-const total = (await registrySummary())?.totalSize;
+const summary = await registrySummary();
 const packages = Object.entries(await registryCardFacts())
   .map(([name, { size, keyFingerprint }]) => ({ name, title: packageTitle(name), size, keyFingerprint }))
   .sort((first, second) => second.size - first.size);
+// The figure lists each package. Without one entry, a total would not match it.
+const total = packages.length === summary?.packageCount ? summary?.totalSize : undefined;
 const keys = new Set(packages.map(({ keyFingerprint }) => keyFingerprint)).size;
 const dashboard = packages.find(({ title }) => title === "Dashboard") ?? packages[0];
 const smallest = packages.at(-1);
