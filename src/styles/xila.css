@@ -219,6 +219,14 @@ site-search > button > kbd > kbd,
   text-wrap: balance;
 }
 
+/* On a phone, the theme sets 1.875rem. The second value acts only with large
+   text: it keeps one word, such as "Reference", on one line. */
+@media (max-width: 30rem) {
+  :root:root .page-title .page-title-header h1 {
+    font-size: min(1.875rem, 13vw);
+  }
+}
+
 /*
  * Buttons (decision record 0060): one solid button in the signal colour for
  * the first action of a page, and an outlined one for each other action. The
@@ -243,6 +251,16 @@ site-search > button > kbd > kbd,
   transition:
     background-color var(--xila-duration) var(--xila-ease),
     border-color var(--xila-duration) var(--xila-ease);
+}
+
+/* A long label wraps in a narrow window with large text. */
+.xila-button,
+:root:root .sl-link-button:not(.minimal) {
+  max-width: 100%;
+  height: auto;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
 }
 
 .xila-button:hover,
@@ -389,6 +407,23 @@ header.header {
   color: var(--foreground);
   font-size: var(--sl-text-base);
   white-space: normal;
+}
+
+/* A narrow footer, measured in text size, stacks the two links. A container
+   query follows the text size of the page, a media query does not. */
+main footer:has(> .pagination-links) {
+  container-type: inline-size;
+}
+
+@container (max-width: 16rem) {
+  :root:root .pagination-links {
+    flex-direction: column;
+  }
+
+  :root:root .pagination-links :is(a.prev, a.next) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 }
 
 :root:root .pagination-links :is(a.prev, a.next):hover {
@@ -580,6 +615,25 @@ header.header {
 .sl-markdown-content .sl-link-card:hover > svg {
   color: var(--foreground);
   transform: translateX(2px);
+}
+
+/* A card that is narrow, measured in text size, leaves no room beside the
+   text for the icon and the arrow. */
+.sl-markdown-content .sl-link-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 12rem) {
+  :root:root .sl-link-card::before,
+  :root:root .sl-link-card::after,
+  :root:root .sl-link-card > svg {
+    display: none;
+  }
+
+  :root:root .sl-link-card > .stack {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
 }
 
 .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
