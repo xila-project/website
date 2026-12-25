@@ -17,7 +17,7 @@ This guide is for the publisher of a Xila application. You build a signed packag
 
 ## Steps
 
-1. Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. Set the identifier, the version, the target, the minimum Xila version and `artifact`, the path of the executable that your build makes. This guide uses the identifier `io.github.example.weather` and the version `0.1.0`. Replace them with your own. In the catalog metadata, set `summary`, `license` and `source`. Set `source` to the URL of your source repository. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.11.0/crates/builder#build-from-a-project). If you already have a compiled executable and a prepared bundle source directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.11.0/crates/builder#build-from-an-existing-bundle-source-directory) instead of step 3.
+1. Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. Set the identifier, the version, the target, the minimum Xila version and `artifact`, the path of the executable that your build makes. This guide uses the identifier `io.github.example.weather` and the version `0.1.0`. Replace them with your own. In the catalog metadata, set `summary`, `license` and `source`. Set `source` to the URL of your source repository. An `xila-package.json` file also needs `"format_version": 3` and a `capabilities` list, which can be empty, and it gives the path as `build.artifact`. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.11.0/crates/builder#build-from-a-project). If you already have a compiled executable and a prepared bundle source directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.11.0/crates/builder#build-from-an-existing-bundle-source-directory) instead of step 3.
 
 2. In the project directory, generate one package key for your package identifier. The key directory must be outside every Git repository. `../signing` is an example: check that the parent directory of your project is not in a repository.
 
@@ -45,6 +45,8 @@ This guide is for the publisher of a Xila application. You build a signed packag
    Keep this file name. The registry accepts `<identifier>-<version>.xpk`, or a name
    that starts with `<identifier>-<version>-`, and only one entry can use a name.
    The builder does not replace an existing file. To build the same version again, first move the old file out of `target`.
+
+   For a native target, the builder refuses a program that is not an ELF file for that target, or that has no Xila version note. See the [checks of native programs](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.11.0/crates/builder#checks-of-native-programs). If your key is in a key server, give `--signing-key` an [external signer file](https://github.com/xila-project/package_manager/tree/xila-package-builder-v0.11.0/documentation/signed-data.md#external-signer) in place of the seed file.
 
 4. In the same shell, verify the archive with the corresponding public key.
 
