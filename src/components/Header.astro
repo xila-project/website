@@ -224,4 +224,25 @@ const shouldRenderSearch =
       justify-self: center;
     }
   }
+
+  /* Large text: the desktop header does not fit. A media query cannot see the
+     size of the root element, a container query can. The header then has the
+     form that it has in a window below 64rem, also in HeaderNav.astro and
+     MobileMenu.astro. The limit is the measured width that the desktop header
+     needs: it is 958px at normal text size, below the content width of this
+     header in a 64rem window with a scroll bar, so nothing changes there. */
+  :global(header.header) {
+    container: site-header / inline-size;
+  }
+
+  @container site-header (max-width: calc(68rem - 130px)) {
+    .header {
+      display: flex;
+      gap: min(var(--sl-nav-gap), max(16px, 4vw));
+    }
+
+    .social-icons {
+      display: none;
+    }
+  }
 </style>

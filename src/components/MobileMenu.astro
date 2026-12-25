@@ -106,6 +106,14 @@ const groups = [
       display: none;
     }
   }
+  /* Large text: see Header.astro. */
+  @container site-header (max-width: calc(68rem - 130px)) {
+    @media screen {
+      .mobile-menu-button {
+        display: grid;
+      }
+    }
+  }
   :global(html:has(#site-menu[open])) {
     overflow: hidden;
   }
