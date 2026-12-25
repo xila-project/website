@@ -1,0 +1,200 @@
+---
+title: "Publish a package"
+docType: how-to
+description: "Build, sign and release a Xila application package, then add it to the Xila registry."
+---
+
+import CodeReference from "@/components/CodeReference.astro";
+
+This guide is for the publisher of a Xila application. You build a signed package (`.xpk` file), release it at an HTTPS URL and add it to the Xila registry. For a worked example with a README and screenshot, see [Publish Hello Xila](/tutorials/first-application/#publish-the-package).
+
+## Before you begin
+
+- An application project that builds with Cargo, Make or CMake, and its toolchain. To create a project, follow [Build and package your first application](/tutorials/first-application/).
+- Install the <CodeReference repo="package_manager" path="crates/builder">package builder</CodeReference> with Rust 1.100 or newer: `cargo install --locked --git https://github.com/xila-project/package_manager --tag xila-package-builder-v0.8.0 xila-package-builder`. Or download a binary from the [release page](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.8.0).
+- A source repository with a public URL, for the `source` value of the package metadata.
+- A GitHub account. It opens the submission in the registry.
+- A public host for the package, such as a release or the GitHub Pages site of the source repository of the application. The release command below also uses the [GitHub CLI](https://cli.github.com/).
+- A package identifier with at least three lowercase components, in a namespace that you can prove. The submission form accepts `io.github.<account>` from that GitHub account. For another namespace, a maintainer must first accept your claim in a pull request to the [registry](https://github.com/xila-project/registry#publishing-a-version).
+
+## Steps
+
+1. Add `[package.metadata.xila]` to your Cargo project or `xila-package.json` to your Make or CMake project. Set the identifier, the version, the target and the minimum Xila version. In the catalog metadata, set `summary`, `license` and `source`. Set `source` to the URL of your source repository. See the [builder metadata reference](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-a-project). If you already have a compiled executable and a prepared bundle source directory, use the [manual bundle commands](https://github.com/xila-project/package_manager/tree/main/crates/builder#build-from-an-existing-bundle-source-directory) instead of step 3.
+
+2. In the project directory, generate one package key for your package identifier, outside the project.
+
+   ```sh
+   mkdir ../signing
+   xila-package key generate --suite ed25519+slh-dsa-sha2-128s ../signing/private.seed ../signing/public.key
+   ```
+
+   The official registry requires hybrid package keys (package policy `hybrid-required`). Without `--suite`, `xila-package key generate` writes an `ed25519` key, which devices refuse for packages from this registry.
+
+   :::caution
+   Keep `private.seed` out of Git and make a backup of it. Anyone who has this file can sign packages as you. A key rotation also needs this file.
+   :::
+
+3. In the same directory, build the signed package.
+
+   ```sh
+   xila-package build . --signing-key ../signing/private.seed --output target/Weather.xpk
+   ```
+
+   The builder runs the project toolchain and copies the executable directly
+   into `executables/` in the bundle. It adds any declared launcher shortcuts
+   to the file inventory and generates and signs the runtime manifest.
+   The builder verifies the package and writes `target/Weather.xpk`.
+   If you omit `--output`, it writes `target/<identifier>-<version>.xpk`.
+
+4. In the same shell, verify the archive with the corresponding public key.
+
+   ```sh
+   xila-package verify target/Weather.xpk ../signing/public.key
+   ```
+
+   Successful verification exits with status `0`.
+
+5. Optional: test the installation on your device. Copy the archive and the public key to the device and run in Xila:
+
+   ```sh
+   sudo package install /temporary/Weather.xpk --public-key /temporary/public.key
+   ```
+
+   The on-device installer accepts `wasm32-wasip1` and compatible native
+   archives. A native archive must be compatible with the device's target and
+   Xila binary interface. To launch a native executable, the runtime must register a
+   [native loader](/explanation/architecture/libraries/abi/#loading-native-executables).
+   The headless Docker image has no `package` command.
+
+   For an unsigned development package, run `xila-package build .` without a signing key and install it with `sudo package install <archive> --allow-untrusted`. The installer still checks the file hashes. The registry does not accept an unsigned package.
+
+6. Release the archive at an HTTPS URL. For example, create a GitHub release:
+
+   ```sh
+   gh release create v0.1.0 target/Weather.xpk --title "Weather 0.1.0" --notes "First release."
+   ```
+
+   A web page cannot download a GitHub release asset. If a web page must download the package, serve it from GitHub Pages. See [archives on GitHub Pages](https://github.com/xila-project/package_manager/blob/main/documentation/reusable-wasm-package-workflow.md#archives-on-github-pages).
+
+7. Optional: prepare a presentation document, which shows a README in the catalog. Submit it through a [maintainer pull request](https://github.com/xila-project/registry/blob/main/README.md#publishing-a-presentation-document). The form processes the archive only.
+
+8. In the project directory, print the public key as text. The submission form asks for this text.
+
+   ```sh
+   printf "ed25519+slh-dsa-sha2-128s:%s\n" "$(tail -c +2 ../signing/public.key | base64 -w0)"
+   ```
+
+   The key file starts with one suite byte. The command removes that byte and writes the suite name before the payload.
+
+9. Open the registry's [Submit a package form](https://github.com/xila-project/registry/issues/new?template=submit-package.yml). Fill in these fields.
+
+   - **Archive URL.** Enter the HTTPS URL of the released `.xpk` file. The archive can be at most 16 MiB. A download can take at most 120 seconds and 5 redirects. The URL must end in `.xpk` and be at most 256 characters long. Use a public host name and omit the port, query string and fragment. Do not change the file after publication: the entry pins its size and SHA-256.
+   - **Archive SHA-256.** This field is optional. Enter the 64 hexadecimal digits of the digest, or the HTTPS URL of a `.sha256` file that begins with the digest. The same URL restrictions apply, with `.sha256` as the suffix. A digest that differs from the archive's digest causes the submission to fail.
+   - **Package public key.** Enter the key in the form `<suite>:<base64 payload>`, as in a registry entry.
+
+   Prefer the GitHub Pages URL so browsers can fetch the archive. A GitHub release URL works for device downloads only. See the [two archive URL examples](/tutorials/first-application/#release-and-submit-version-010).
+
+   Use the text of step 8. The workflow refuses a raw base64 key without a suite. Under **Confirmation**, select the checkbox to confirm that you control the signing key and may publish the package. Submit the issue.
+
+   The submission workflow then does these steps:
+   - It downloads the archive and checks the digest, if you gave one.
+   - It verifies the archive signature with your key.
+   - It generates the format 5 entry and validates the registry.
+   - It writes the result as a comment on the issue and opens a pull request with the entry.
+
+## Publication timeline
+
+1. **Contributor.** Publish the signed archive and submit its URL and public key. If you have a presentation document, make it available with the release for a [maintainer pull request](https://github.com/xila-project/registry/blob/main/README.md#publishing-a-presentation-document). The form processes the archive only.
+2. **Maintainer review.** The submission workflow validates the archive and opens a registry pull request. The first release waits for a maintainer to review the namespace and key. Eligible WebAssembly updates merge automatically.
+3. **Registry publication.** After the merge, the publication workflow signs the registry and deploys a new `catalog.json`. A presentation can be merged with the version or later.
+4. **Catalog update.** The website reads the published catalog when you open or reload it. The latest version shows a README panel when its presentation document is published.
+
+## Review rules
+
+The first publication of an identifier also proves namespace ownership. The workflow checks the `dev.xila` domain proof (the token at `https://xila.dev/.well-known/xila-namespace.txt`, recorded in `claims/dev.xila.json`) or matches an `io.github.<account>` namespace to the GitHub account that opened the issue. A maintainer reviews the first publication of every package and verifies the package public key. If the form cannot verify your namespace, use a maintainer pull request.
+
+A later Wasm version merges automatically when the archive is signed with the current pinned package key and comes from a GitHub release or GitHub Pages site of the source repository that the signed manifest names in `metadata.source`. Native executables and archives from other sources wait for a maintainer review. To correct a refused submission, edit the issue description; the workflow runs again. A change of the title only does not start it.
+
+## Verify the result
+
+Check the workflow comment on your submission issue.
+
+- **Published.** The pull request merged automatically and the signed registry was deployed.
+- **Merged automatically.** If the publication step failed, the version can appear after the next successful publication. The registry runs publication after pushes to `main` and once a week.
+- **Waits for a maintainer.** Follow the pull request in the comment. The comment gives the review reasons or reports that the automatic merge failed.
+- **Already in the registry.** The workflow closes the submission as not planned. Release a new version to publish a change.
+- **Refused.** Use the reason in the comment to correct the submission. Edit the issue description to retry.
+
+## When it fails
+
+- **Build.** If the builder cannot find the executable, check `artifact` and the target. For a Cargo project, confirm that `cargo build --release` succeeds and that the file path in the build output matches the manifest.
+- **Upload.** If registry validation cannot download the archive, open the exact URL without signing in. Check that the response is the released `.xpk` file and that the upload is at most 16 MiB. For browser downloads, check that the host allows cross-origin requests. Edit the submission issue description to retry.
+- **Installation.** If Xila refuses the package, read the first error from `package install`. For a local signed archive, verify it on the host with `xila-package verify <archive> <public-key>`, then install with that key. For a registry install, check that the version has been published and that the target, Xila version and signature suite match the device.
+
+## Publish a new version
+
+Increase the version. Repeat steps 3, 4, 6, 8 and 9 with the same key pair.
+
+## Rotate the package key
+
+A rotation changes the key that signs the later versions. You need a checkout of the registry repository and access to open a pull request. In the root of that checkout, generate a new hybrid key pair. Create the rotation record with the previous private seed.
+
+```sh
+xila-package key generate --suite ed25519+slh-dsa-sha2-128s ../signing/next.seed ../signing/next.pub
+mkdir -p rotations/dev/xila/weather
+xila-package registry rotate dev.xila.weather 2 ../signing/private.seed ../signing/next.pub rotations/dev/xila/weather/2.json
+```
+
+Add the rotation JSON and its detached signature in a maintainer pull request. Later versions then use the new key and generation.
+
+## Submit without the form
+
+To submit by hand instead of the form, you need a checkout of the [registry repository](https://github.com/xila-project/registry) and access to open a pull request. Run in a host shell in the registry repository root, and replace the paths and the address with your own:
+
+```sh
+mkdir -p packages/dev/xila/weather
+xila-package registry entry ./Weather.xpk ./weather.pub https://xila.example/Weather.xpk packages/dev/xila/weather/1.0.0.json
+xila-package registry check-owner packages/dev/xila/weather/1.0.0.json claims/dev.xila.json
+```
+
+The first entry of an identifier pins package key generation 1 and must match a namespace claim (`registry check-owner`). After a rotation, pass `--generation <n>`. Then validate the checkout and open a pull request with the entry:
+
+```sh
+bash tools/validate.sh
+```
+
+Published entries and rotations cannot be modified or deleted. Submit a new version instead. The `tools/check_immutable.sh` check enforces this.
+
+## How a submission reaches the registry
+
+The following diagram shows the current submission path, from the release URL to the published registry entry.
+
+<div className="diagram">
+
+```d2 title="From a released package to a published registry entry"
+direction: down
+
+release: "Released .xpk at an HTTPS URL" { class: io }
+form: "Submit a package issue form" { class: component }
+workflow: "Submission workflow" { class: component }
+pull_request: "Pull request: registry entry pinning the package key" { class: component }
+publish: "xila-package registry sign" { class: component }
+registry: "Published registry at registry.xila.dev" { class: stored }
+repository_key: "Repository key" { class: key }
+
+release -> form: "URL, SHA-256, package public key"
+form -> workflow: "issue text"
+workflow -> pull_request: "downloads, verifies, generates the entry"
+pull_request -> publish: "validate.sh, then merge (automatic or after review)"
+publish -> registry: deploys
+repository_key -> publish: signs { class: trust }
+```
+
+</div>
+
+The repository key signs the published entries and the index (the thick arrow). The [registry documentation](https://github.com/xila-project/registry/blob/main/README.md) describes the checks and the publication. Registry decisions [0003](https://github.com/xila-project/registry/blob/main/documentation/decisions/0003-pinned-xila-package-validation.md) and [0008](https://github.com/xila-project/registry/blob/main/documentation/decisions/0008-issue-form-submissions.md) give the security rules of the workflow.
+
+## Related
+
+- [Package management](/explanation/package-management/)
+- [Package format](/reference/package-format/)

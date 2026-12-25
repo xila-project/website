@@ -28,8 +28,7 @@ const sections = {
   Applications: [
     "/reference/guest/",
     "/how-to/build-guest/",
-    "/how-to/package-application/",
-    "/how-to/submit-package/",
+    "/how-to/publish-package/",
   ],
   System: [
     "/explanation/architecture/",
