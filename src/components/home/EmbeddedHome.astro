@@ -4,12 +4,15 @@ import Applications from "./Applications.astro";
 import Boards from "./Boards.astro";
 import BuildAndSign from "./BuildAndSign.astro";
 import Closing from "./Closing.astro";
+import Datasheet from "./Datasheet.astro";
 import HomeHero from "./HomeHero.astro";
 import SystemFigure from "./SystemFigure.astro";
 import UpdateSize from "./UpdateSize.astro";
 ---
 
 <HomeHero />
+
+<Datasheet />
 
 <UpdateSize />
 
@@ -41,7 +44,7 @@ import UpdateSize from "./UpdateSize.astro";
   .card { padding: clamp(16px, 2vw, 28px) clamp(16px, 2.8vw, 40px); border-radius: 12px; background: var(--background); color: var(--foreground); }
   @media (min-width: 600px) { :global(:root[data-theme="dark"]) .card { box-shadow: inset 0 0 0 1px var(--border); } }
   .card h2 { max-width: none; font-size: clamp(1.625rem, 2.5vw, 2.25rem); letter-spacing: -.045em; }
-  :global(:root[data-datasheet="on"]) .card { padding: 0; box-shadow: none; }
+  :global(:root[data-datasheet="on"]) .card { margin: 0; padding: 0; box-shadow: none; }
   /* On a phone, the names of the map need the complete width of the window. */
   @media (max-width: 599px) {
     #system { padding-bottom: 0; }

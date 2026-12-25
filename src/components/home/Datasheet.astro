@@ -1,0 +1,236 @@
+---
+/*
+ * The datasheet of Datasheet mode (decision record 0028): the first content
+ * after the first screen. The normal mode hides it. No number is written
+ * here: each one comes from a data file with its source.
+ */
+import measurements from "../../data/firmware-measurements.json";
+import { findBoard, findChip } from "../../../scripts/board-targets.mjs";
+import {
+  APPLICATION_UPDATE,
+  DATASHEET_FACTS_CHECKED,
+  FIRMWARE_UPDATE,
+  NETWORK,
+  NOT_MEASURED,
+  PUBLISHED_IMAGE,
+  SIGNATURES,
+} from "../../data/datasheet";
+import {
+  BOARD_PROFILES,
+  MEASURED_INSTALLATION,
+  NANO_33_BLE,
+  SERIAL_EXCERPT,
+  STRESS_TESTS,
+  TESTED_BOARDS,
+  WT32_SC01_PLUS,
+} from "../../data/hardware";
+import { formatKiB, GUEST_LIMITS, LIMITS_CHECKED, WATCHDOGS } from "../../data/limits";
+
+type Build = (typeof measurements.measurements)[number];
+const number = (value: number) => value.toLocaleString("en-US");
+const buildOf = (identifier: string) => measurements.measurements.find((entry) => entry.board === identifier)!;
+/* On Espressif the static data holds the heap reservation, so take it out. */
+const staticRam = (build: Build) => number(build.staticRam - build.heapReservation);
+/* Without a reservation the heap size is an estimate. */
+const heap = (build: Build) => `${build.heapReservation ? "" : "~"}${number(build.primaryHeap)}`;
+const used = (build: Build) => `${Math.round((100 * build.image) / build.partition)} %`;
+
+const panels = ["wt32-sc01", "wt32-sc01-plus"].map((identifier) => ({
+  identifier: identifier as keyof typeof NETWORK,
+  board: findBoard(identifier)!,
+  build: buildOf(identifier),
+  profile: BOARD_PROFILES[identifier],
+  limit: GUEST_LIMITS.find((entry) => entry.identifier === identifier)!,
+  watchdog: WATCHDOGS.find((entry) => entry.boards.includes(identifier))!,
+}));
+type Panel = (typeof panels)[number];
+
+const stressOf = ({ board }: Panel) => STRESS_TESTS.find((test) => test.board.name === board.name)!;
+const wifiHeap = SERIAL_EXCERPT.lines.map(({ text }) => /after startup (\d+) bytes/.exec(text)?.[1]).find(Boolean)!;
+type Row = [string, (panel: Panel) => string];
+/** `numeric` rows align to the right. */
+const groups: { name: string; numeric: boolean; rows: Row[] }[] = [
+  {
+    name: "Board",
+    numeric: false,
+    rows: [
+      ["Chip", ({ board }) => findChip(board.chip)!.name],
+      ["Flash chip", ({ profile }) => profile.flash],
+      ["External RAM", ({ profile }) => profile.memory ?? "None"],
+      ["Wi-Fi", ({ identifier }) => NETWORK[identifier].wifi],
+      ["Network, read in the code", ({ identifier }) => NETWORK[identifier].protocols],
+    ],
+  },
+  {
+    name: "Memory, bytes",
+    numeric: true,
+    rows: [
+      ["Firmware image, measured build", ({ build }) => number(build.image)],
+      ["Image partition", ({ build }) => number(build.partition)],
+      ["Partition used", ({ build }) => used(build)],
+      ["Published image with HTTPS", ({ identifier }) => (identifier === PUBLISHED_IMAGE.board ? number(PUBLISHED_IMAGE.bytes) : "None")],
+      ["Static RAM without heap", ({ build }) => staticRam(build)],
+      ["Heap", ({ build }) => heap(build)],
+      ["RAM region", ({ build }) => number(build.ram)],
+    ],
+  },
+  {
+    name: "Limits, read in the code",
+    numeric: true,
+    rows: [
+      ["Linear memory of one application", ({ limit }) => formatKiB(limit.linearMemoryKiB)],
+      ["Module file of one application", ({ limit }) => formatKiB(limit.moduleFileKiB)],
+      /* The WT32-SC01 image has no Wi-Fi, so only the first time applies. */
+      ["Watchdog timeout", ({ identifier, watchdog }) => (identifier === "wt32-sc01" ? watchdog.timeout.split(",")[0] : watchdog.timeout)],
+    ],
+  },
+  {
+    name: "Measured on the board",
+    numeric: false,
+    rows: [
+      [
+        "Application starts over reboots",
+        (panel) => {
+          const test = stressOf(panel);
+          return `${test.keptRunning} of ${test.starts} over ${test.reboots} reboots, ${test.seconds} s, ${test.date}`;
+        },
+      ],
+      [
+        "Internal heap free after Wi-Fi start",
+        ({ identifier, board }) => {
+          if (board.name === SERIAL_EXCERPT.board.name) return `${number(Number(wifiHeap))} bytes, ${SERIAL_EXCERPT.date}`;
+          return NETWORK[identifier].wifi === "None" ? "No Wi-Fi" : "Not recorded";
+        },
+      ],
+      [
+        "Installation of Dashboard",
+        ({ board }) =>
+          board.name === MEASURED_INSTALLATION.board.name
+            ? `${number(MEASURED_INSTALLATION.archiveBytes)} bytes in ${MEASURED_INSTALLATION.seconds.toFixed(1)} s, test firmware and test keys, ${MEASURED_INSTALLATION.date}`
+            : "No recorded test",
+      ],
+    ],
+  },
+];
+
+const nano = buildOf("nano-33-ble");
+const lastTest = TESTED_BOARDS.map((board) => board.testDate).sort().at(-1)!;
+const plusTest = STRESS_TESTS.find((test) => test.board === WT32_SC01_PLUS)!;
+const record = { label: "Hardware test record", href: "/reference/supported-hardware/#hardware-test-record" };
+const glance = [
+  {
+    name: "Smallest tested board",
+    value: `${NANO_33_BLE.name} with ${NANO_33_BLE.ram} of RAM. Its firmware image, a serial console and shell, has ${number(nano.image)} bytes.`,
+    source: { label: "Firmware size", href: "/reference/firmware-size/" },
+  },
+  {
+    name: "Tested boards",
+    value: `${TESTED_BOARDS.map((board) => board.name).join(", ")}. Last board test: ${lastTest}.`,
+    source: record,
+  },
+  {
+    name: `${plusTest.board.name} stress test`,
+    value: `${plusTest.keptRunning} of ${plusTest.starts} application starts over ${plusTest.reboots} reboots.`,
+    source: { label: "Stress tests", href: "/reference/supported-hardware/#stress-tests" },
+  },
+  { name: "Application update", ...APPLICATION_UPDATE },
+  { name: "Signatures", ...SIGNATURES },
+  {
+    name: "Wi-Fi",
+    value: `Of the two panels, only the ${WT32_SC01_PLUS.name} has it. Its radio start is tested. No connection or traffic test is recorded.`,
+    source: record,
+  },
+  { name: "Firmware update over the network", ...FIRMWARE_UPDATE },
+];
+const run = `https://github.com/xila-project/platforms/actions/runs/${measurements.run}`;
+---
+
+<section id="datasheet" class="home-section home-technical not-content" aria-labelledby="datasheet-heading">
+  <div class="home-wrap">
+    <h2 id="datasheet-heading">Datasheet</h2>
+    <p class="note">Before version 1.0. Facts read on {DATASHEET_FACTS_CHECKED}.</p>
+
+    <h3 id="datasheet-glance">At a glance</h3>
+    <dl aria-labelledby="datasheet-glance">
+      {glance.map(({ name, value, source }) => (
+        <div><dt>{name}</dt><dd>{value} <a href={source.href}>{source.label}</a></dd></div>
+      ))}
+    </dl>
+
+    <h3 id="datasheet-panels">The two tested touch panels</h3>
+    <div class="scroll" role="region" aria-labelledby="datasheet-panels" tabindex="0">
+      <table class="panels" aria-labelledby="datasheet-panels">
+        <thead>
+          <tr><th scope="col"><span class="hidden">Value</span></th>{panels.map(({ board }) => <th scope="col">{board.name}</th>)}</tr>
+        </thead>
+        {groups.map((group) => (
+          <tbody>
+            <tr><th scope="rowgroup" colspan={panels.length + 1} class="group">{group.name}</th></tr>
+            {group.rows.map(([name, value]) => (
+              <tr><th scope="row">{name}</th>{panels.map((panel) => <td class:list={{ number: group.numeric }}>{value(panel)}</td>)}</tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="sources">Not measured yet: {NOT_MEASURED.map(({ name, source }, index) => (
+      <Fragment>{index ? ", " : ""}<a href={source.href}>{name}</a></Fragment>
+    ))}.</p>
+    <p class="sources">Limits read on {LIMITS_CHECKED.date}. A configured limit is not a measurement. Sources: <a href="/reference/wasm-runtime/#guest-memory-limits">Guest memory limits</a>, <a href="/reference/debugging/#recovery-after-a-panic">Recovery after a panic</a>, <a href="/reference/network-exposure/">Network exposure</a>, <a href={record.href}>{record.label}</a>, <a href={MEASURED_INSTALLATION.source}>installation measurement</a>.</p>
+
+    <h3 id="datasheet-builds">All {measurements.measurements.length} measured builds, bytes</h3>
+    <div class="scroll wide" role="region" aria-labelledby="datasheet-builds" tabindex="0">
+      <table class="builds" aria-labelledby="datasheet-builds">
+        <thead>
+          <tr>
+            <th scope="col">Build</th>
+            {["Firmware image", "Partition", "Partition used", "Static RAM without heap", "Heap", "RAM region"].map((name) => <th scope="col" class="number">{name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {measurements.measurements.map((build) => (
+            <tr>
+              <th scope="row">{build.name}<span class="features">{build.features}</span></th>
+              {[number(build.image), number(build.partition), used(build), staticRam(build), heap(build), number(build.ram)].map((value) => <td class="number">{value}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="sources">CI build {measurements.revision.slice(0, 7)} of {measurements.date} (<a href={run}>run</a>). A build is not a board test. A heap with ~ is an estimate. <a href="/reference/firmware-size/">Firmware size</a> says what the sizes do not include.</p>
+  </div>
+</section>
+
+<style>
+  .note { margin-top: 12px; }
+  h3 { margin: 32px 0 8px; font: 600 1rem/1.4 var(--sl-font); }
+  dl { max-width: 60rem; margin: 0; border-top: 1px solid var(--foreground); }
+  dl div { padding-block: 8px; border-bottom: 1px solid var(--border); }
+  dt { color: var(--muted-foreground); font-size: .875rem; }
+  dd { margin: 0; font-size: .9375rem; line-height: 1.5; }
+  @media (min-width: 521px) { dl div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 16px; } }
+  .scroll { max-width: 60rem; overflow-x: auto; scrollbar-color: var(--muted-foreground) var(--background); }
+  .scroll.wide { max-width: none; }
+  .scroll:focus-visible, a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; line-height: 1.5; }
+  .panels { table-layout: fixed; min-width: 20rem; }
+  .panels thead th:first-child { width: 34%; }
+  th, td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  thead th { border-bottom-color: var(--foreground); font-weight: 600; vertical-align: bottom; }
+  tbody th { color: var(--muted-foreground); font-weight: 400; }
+  tbody th.group { padding-top: 18px; color: var(--foreground); font-weight: 600; }
+  /* One alignment in each column: the panels to the left, the builds to the right. */
+  .builds .number { text-align: right; }
+  td.number { font-family: var(--sl-font-mono); font-size: .8125rem; }
+  .builds tbody th { min-width: 14rem; color: var(--foreground); }
+  .features { display: block; color: var(--muted-foreground); font-size: .75rem; }
+  a { color: var(--foreground); text-underline-offset: .25em; }
+  .sources { max-width: 60rem; margin-top: 10px; font-size: .875rem; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 520px) {
+    table { font-size: .75rem; }
+    th, td { padding-right: 8px; }
+    td.number { font-size: .75rem; }
+    .builds tbody th { min-width: 7.5rem; }
+  }
+</style>

@@ -81,7 +81,7 @@ const reach = [
 </section>
 
 <style>
-  .split { display: grid; gap: 40px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 2.6vw, 36px); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 2.6vw, 36px); }
   /* The file and its signatures are side by side. The reach is a row below both. */
   @media (min-width: 64rem) {
     .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }

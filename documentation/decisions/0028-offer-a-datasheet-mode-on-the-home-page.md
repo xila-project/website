@@ -19,6 +19,21 @@ The home page has a voice with dry jokes and artwork (records 0023 and 0026, and
 - The switch needs a script, so it is hidden without one. The page then shows the normal mode.
 - When the mode changes, the page keeps the first visible section at the same place on the screen.
 
+## Update 2026-12-25: the datasheet comes first
+
+A reader expected limits and measurements and found none ([issue #393](https://github.com/xila-project/website/issues/393)). The maintainer chose to put a datasheet first.
+
+- In Datasheet mode, `src/components/home/Datasheet.astro` follows the first screen. It gives three blocks: at most seven facts at a glance, the two tested touch panels, and each measured build. The other sections follow it. The normal mode hides it with the class `home-technical`.
+- The static RAM of an Espressif build holds the heap reservation. The datasheet shows static RAM without heap, the heap and the RAM region, so that the builds compare.
+- A firmware size comes only from `firmware-measurements.json`, which measures complete images. A size probe without a logger reads too low ([Core issue 1503](https://github.com/xila-project/core/issues/1503)).
+- No number is written in the component. Sizes come from `firmware-measurements.json`, limits from `src/data/limits.ts`, boards from `hardware.ts` and the other facts from `src/data/datasheet.ts`, each with its source.
+- `limits.ts` also supplies the tables of the Wasm runtime and debugging references, so that a limit has one copy.
+- One line names the values that no record holds and links their issues.
+- The switch keeps its own place on the screen when the mode changes.
+- On a narrow screen, a table that does not fit scrolls in its container, which the keyboard can reach.
+- The alternatives were a new name, "Compact mode", and no switch. Neither gives the reader the numbers.
+- The datasheet is in the page in both modes, so it adds to the page weight of the home page.
+
 ## Impact on the design priorities
 
 - RAM, flash memory, CPU time: no impact on the devices.

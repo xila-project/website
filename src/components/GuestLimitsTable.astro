@@ -1,0 +1,28 @@
+---
+/* The guest memory limits of the Wasm runtime reference. */
+import { formatKiB, GUEST_LIMITS } from "../data/limits";
+import LimitTarget from "./LimitTarget.astro";
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Target</th>
+      <th>Linear memory</th>
+      <th>Module file</th>
+      <th>Growth allowance</th>
+      <th>Elements in each table</th>
+    </tr>
+  </thead>
+  <tbody>
+    {GUEST_LIMITS.map((limit) => (
+      <tr>
+        <td><LimitTarget target={limit.target} /></td>
+        <td>{formatKiB(limit.linearMemoryKiB)}</td>
+        <td>{formatKiB(limit.moduleFileKiB)}</td>
+        <td>{formatKiB(limit.growthKiB)}</td>
+        <td>{limit.tableElements.toLocaleString("en-US")}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

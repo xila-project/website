@@ -9,7 +9,8 @@ const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 
 // Decision record 0059: the update comes first, then applications, before the internals.
 test("the home page starts with the update and the applications", () => {
-  const sections = selectAll("section.home-section", home);
+  // The datasheet is not a section of the normal page (decision record 0028).
+  const sections = selectAll("section.home-section:not(.home-technical)", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
     sections.slice(1).map((section) => section.properties.id),
@@ -48,7 +49,24 @@ test("the update section links to the comparison of Why Xila", () => {
   const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
   assert.ok(select('#updates a[href="/why-xila/#comparison"]', home));
   assert.ok(select("#comparison table", why));
-  assert.equal(select("table", home), undefined);
+  // The normal page has no table: each one belongs to the datasheet.
+  assert.equal(
+    selectAll("table", home).length,
+    selectAll("#datasheet.home-technical table", home).length,
+  );
+});
+
+// Decision record 0028: the datasheet follows the first screen, and only
+// Datasheet mode shows it. `display: none` also hides it from screen readers.
+test("the datasheet is hidden outside Datasheet mode", () => {
+  const sections = selectAll("section.home-section", home);
+  assert.equal(sections[1].properties.id, "datasheet");
+  assert.ok(sections[1].properties.className.includes("home-technical"));
+  assert.ok(select("#datasheet table", home));
+  assert.match(
+    readFileSync("src/styles/home.css", "utf8"),
+    /:root:not\(\[data-datasheet="on"\]\) \.home-technical\s*\{\s*display: none;/,
+  );
 });
 
 // Decision record 0066: the first screen shows Dashboard, so no card repeats it.
