@@ -4,6 +4,7 @@ docType: reference
 description: "Compare linked firmware images, firmware partitions and internal RAM for Xila board builds."
 ---
 
+import { PUBLISHED_IMAGE } from "@/data/datasheet";
 import FirmwareMeasurements from "@/components/FirmwareMeasurements.astro";
 import measurements from "@/data/firmware-measurements.json";
 
@@ -15,7 +16,7 @@ All sizes are in bytes. Partition is the flash capacity available to the firmwar
 
 <FirmwareMeasurements />
 
-The WT32-SC01 Plus image of release <code>development-2026-12-22-55a8ca2d63</code> has 3,819,680 bytes, because it also contains verified HTTPS.
+The WT32-SC01 Plus image of release <code>{PUBLISHED_IMAGE.release}</code> has {PUBLISHED_IMAGE.bytes.toLocaleString("en-US")} bytes, because it also contains verified HTTPS.
 
 All rows come from the <a href={`https://github.com/xila-project/platforms/actions/runs/${measurements.run}`}>Platforms continuous integration (CI) run</a> on **{measurements.date}** at revision <a href={`https://github.com/xila-project/platforms/commit/${measurements.revision}`}><code>{measurements.revision.slice(0, 7)}</code></a>. The reports measure linked images. The build features differ across boards.
 

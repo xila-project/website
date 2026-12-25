@@ -121,15 +121,8 @@
     button.addEventListener("click", () => {
       const root = document.documentElement;
       const on = root.dataset.datasheet !== "on";
-      // Keep the first visible section in place while the page changes.
-      const headerBottom =
-        document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
-      const anchor = [
-        ...document.querySelectorAll("main section, footer"),
-      ].find(
-        (element) => element.getBoundingClientRect().bottom > headerBottom + 1,
-      );
-      const anchorTop = anchor?.getBoundingClientRect().top;
+      // Keep the switch at its place on the screen while the page changes.
+      const anchorTop = button.getBoundingClientRect().top;
       if (on) root.dataset.datasheet = "on";
       else delete root.dataset.datasheet;
       button.setAttribute("aria-checked", String(on));
@@ -139,8 +132,8 @@
       } catch {
         // Without storage, the mode lasts until the page is left.
       }
-      if (anchor && anchorTop !== undefined && window.scrollY > 0)
-        window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
+      if (window.scrollY > 0)
+        window.scrollBy(0, button.getBoundingClientRect().top - anchorTop);
     });
   }
 </script>
