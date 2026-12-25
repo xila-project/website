@@ -185,7 +185,7 @@ To submit by hand, you need a checkout of the [registry repository](https://gith
 
    The first entry of an identifier pins package key generation 1. After a rotation, give `registry entry` the new public key and `--generation <n>`.
 
-3. Validate the checkout, then open a pull request with the entry and the claim.
+3. Validate the checkout, then open a pull request with the entry and the claim. The script needs a Linux x86-64 computer, `curl` and `jq`. On other systems, skip it: the pull request runs the same check.
 
    ```sh
    bash tools/validate.sh
