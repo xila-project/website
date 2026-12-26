@@ -600,5 +600,5 @@ test("the proof table says only what the test record and the images support", ()
     "Not available",
     "Not available",
   ]);
-  assert.deepEqual(table.GPIO, ["Passed", "Not tested", "Passed"]);
+  assert.deepEqual(table.GPIO, ["Passed", "Not tested", "Not available"]);
 });

@@ -75,7 +75,7 @@ Core defines device classes for GPIO, PWM, analog input and output, I2C, SPI, UA
 - The WT32-SC01 Plus mounts GPIO pins, one PWM output and the speaker. CAN and 1-Wire are Cargo features that are off by default.
 - The WT32-SC01 and the WT32-SC01 Plus do not mount an I2C or UART device ([Platforms issue 514](https://github.com/xila-project/platforms/issues/514)).
 - The WT32-SC01 Plus has an RS-485 connector, but Xila has no driver for it ([Platforms issue 11](https://github.com/xila-project/platforms/issues/11)). The board documentation says that the connector can share a pin with the microSD slot.
-- The Arduino Nano 33 BLE mounts I2C, SPI and UART devices.
+- The Arduino Nano 33 BLE mounts I2C, SPI and UART devices. Its GPIO pins are behind the `gpio` Cargo feature, off by default.
 
 An application opens a device as a file. It needs the rights of its user on that file. See [Control GPIO pins](/how-to/control-gpio-pins/).
 

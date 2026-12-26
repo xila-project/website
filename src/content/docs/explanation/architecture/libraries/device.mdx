@@ -47,7 +47,7 @@ The GPIO contract uses versioned structures. Their version must equal `ABI_VERSI
 | <Api path="device::gpio::GET_LEVEL"><code>GET_LEVEL</code></Api>               | `VersionAbi`   | `LevelAbi`        | Return the line level without waiting.            |
 | <Api path="device::gpio::RELEASE"><code>RELEASE</code></Api>                   | `VersionAbi`   | `VersionAbi`      | Release the line and return it to high impedance. |
 
-The Core GPIO adapter returns the line to high impedance when the last descriptor of the opening closes. A duplicate descriptor keeps the line configured. The Arduino Nano 33 BLE uses a separate GPIO driver that retains the pin configuration after close.
+The Core GPIO adapter returns the line to high impedance when the last descriptor of the opening closes. A duplicate descriptor keeps the line configured.
 
 #### GPIO edge events
 

@@ -69,26 +69,11 @@ The adapter pipeline consists of two constructs:
 
 Mount helpers such as <Api path="drivers_peripherals::mount_peripheral" /> and `mount_gpio` mount adapters under standard paths such as `/devices/gpio/<name>`.
 
-### GPIO device behavior and text read/write semantics
+### GPIO device behavior
 
-A mounted GPIO character device supports both binary I/O and typed control commands:
+A mounted GPIO character device supports binary I/O and typed control commands. The <CodeReference path="drivers/peripherals/src/gpio.rs" /> adapter exposes a single line handle. `read` writes one byte (`0` for low, `1` for high) to the caller buffer. It returns `Kind::DeviceUnavailable` if the pin is not configured. `write` accepts one byte (`0` or `1`). It rejects other byte values with `Kind::InvalidArgument`, and it rejects writes on an input pin with `Kind::Unsupported`.
 
-- **Core binary adapter** (<CodeReference path="drivers/peripherals/src/gpio.rs" />): `GpioHandle` exposes a single line handle. `read` writes one byte (`0` for low, `1` for high) to the caller buffer. It returns `Kind::DeviceUnavailable` if the pin is not configured. `write` accepts one byte (`0` or `1`). It rejects other byte values with `Kind::InvalidArgument`, and it rejects writes on an input pin with `Kind::Unsupported`.
-- **Interactive shell text adapter** (such as `drivers_nordic` on the Arduino Nano 33 BLE): reads format the pin level as text `0\n` or `1\n` followed by an end-of-file condition, so shell utilities like `cat` terminate cleanly. Writes accept ASCII `0` or `1` with optional surrounding whitespace (`\r`, `\n`, spaces), or binary bytes `0` and `1`. Unconfigured pins auto-configure as input on read or push-pull output on write.
-
-```sh title="Xila shell"
-# Read the current digital level:
-cat /devices/gpio/d2
-```
-
-```text title="Output"
-0
-```
-
-```sh title="Xila shell"
-# Turn on the red LED, which is active-low:
-echo 0 > /devices/gpio/led_red
-```
+The bytes are binary values, not ASCII digits. The shell has no command that configures a pin, so `cat` and `echo` cannot read or set a line.
 
 Typed control commands for pin reservation, direction, pull resistors, and electrical drive modes are defined by the `device` crate. For the complete command table and ABI specifications, see the [Device](/explanation/architecture/libraries/device/) documentation.
 
