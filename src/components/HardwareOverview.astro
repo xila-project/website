@@ -103,8 +103,8 @@ const genericCannotReceive = boards
 // documentation/add-a-board-with-a-screen.md of Platforms.
 const parts = [
   ["Display bus", "8080 with 8 data lines on the ESP32-S3, SPI on the ESP32", "SPI on the ESP32-S3, parallel RGB, MIPI DSI, quad SPI"],
-  ["Panel controller", "ST7796, 480 × 320", "Each other controller or resolution"],
-  ["Touch controller", "FT6336U", "GT911, CST816, XPT2046"],
+  ["Panel controller", "ST7796, 480 × 320", "Each other controller or resolution. The mipidsi library has a model for many controllers"],
+  ["Touch controller", "FT6336U. The GT911 has a driver without a hardware test, and no board uses it yet", "CST816, XPT2046"],
   ["PSRAM of the ESP32-S3", "Quad SPI", "Octal SPI"],
 ] as const;
 const crateLines = BOARD_CRATE.files.reduce((sum, file) => sum + file.lines, 0);
