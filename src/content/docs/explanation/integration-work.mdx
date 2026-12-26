@@ -37,8 +37,8 @@ The link opens a mail with these questions:
 
 ## What Xila gives
 
-- **The operating system.** Tasks, memory, users, a virtual file system, a shell and a graphical shell. A device can also start one application, without the graphical shell. See the <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup application</CodeReference>.
-- **Firmware for some boards.** [Supported hardware](/reference/supported-hardware/) lists the boards, their features and the recorded hardware tests.
+- **The operating system.** Tasks, memory, users, a virtual file system, a shell and a graphical shell. A device can also start one application, without the graphical shell.
+- **Firmware for some boards.** The WT32-SC01 Plus, the WT32-SC01 and the Arduino Nano 33 BLE passed [hardware tests](/reference/supported-hardware/#hardware-test-record). No other board has a recorded hardware test.
 - **Applications.** The [package catalog](/packages/) lists them. Dashboard shows values from Grafana. Home Assistant controls entities of a Home Assistant server.
 - **Signed packages.** The `xila-package` tool builds and signs application packages, and generates their registry entries. The device verifies them. See [Package management](/explanation/package-management/).
 - **Tools.** The `xila` command line builds file system images. The <CodeReference repo="platforms" path="tools/fs_image/README.md">image documentation</CodeReference> describes their contents.
@@ -54,7 +54,7 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 - **Protocols for controllers and building equipment.** No OPC UA, OpenTherm, BACnet or KNX implementation. For Modbus, the Applications repository has a <CodeReference repo="applications" path="executables/modbus_mqtt/README.md">service that reads Modbus TCP devices</CodeReference> and publishes over MQTT. No release holds it, and no board test of it is recorded.
 - **Wired Ethernet.** No board has an Ethernet driver.
 - **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. The Espressif firmware can mount it with the optional feature `mqtt`. No published image has this feature.
-- **A service for many devices.** No server that lists devices, starts updates or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
+- **A service for many devices.** No server that lists devices, starts updates, copies settings or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
 - **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The current release has no component list (SBOM). The release workflow writes one for each board since 22 December 2026.
 - **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
 
@@ -62,11 +62,19 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 
 ### The hardware port
 
-A board of an Espressif chip needs its own crate on the shared Espressif firmware. The crate sets the chip feature, the pins, the drivers and the partition layout. The firmware and the drivers are Rust, on `esp-hal`. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface. Another chip family needs its own firmware on the driver crate of its vendor. Platforms has driver crates for Espressif, Nordic, STMicroelectronics and Raspberry Pi chips. A chip of another vendor also needs a driver crate. Start from the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. For a board with a screen, use the [screen guide](https://github.com/xila-project/platforms/blob/main/documentation/add-a-board-with-a-screen.md). It lists the parts that have a driver.
+| Your chip                                  | What you write                                                         | Start from                                                                                                                                                                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Espressif                                  | A board crate: the chip feature, the pins, the drivers, the partitions | The <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>, or the [screen guide](https://github.com/xila-project/platforms/blob/main/documentation/add-a-board-with-a-screen.md) |
+| Nordic, STMicroelectronics or Raspberry Pi | The board crate and the firmware, on the driver crate of the vendor    | The board of the vendor in [Platforms](https://github.com/xila-project/platforms/tree/main/examples)                                                                                                                    |
+| Another vendor                             | The board crate, the firmware and the driver crate                     | No example                                                                                                                                                                                                              |
+
+[Your board is one crate](/hardware/#add-your-board) shows the size of a board crate, and which panels and touch controllers have a driver.
+
+The firmware and the drivers are Rust, on `esp-hal` for Espressif chips. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface.
 
 A board crate is a folder of the Platforms repository. A build from another repository is not supported ([Platforms issue 659](https://github.com/xila-project/platforms/issues/659)). Keep a fork, or send your board to the project.
 
-The Espressif firmware has one panel setup and one touch driver. Another panel or touch controller needs new code: see [which screens work](/hardware/#add-your-board). A board that installs official packages needs the Cargo feature `package-slh-dsa-sha2-128s`. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
+A board that installs official packages needs the Cargo feature `package-slh-dsa-sha2-128s`. Compare the memory of your board with the [firmware size](/reference/firmware-size/) of a similar board.
 
 ### The drivers for your buses
 
@@ -93,34 +101,37 @@ A WebAssembly application uses the [Guest API](/reference/guest/). You can updat
 
 ### Your keys and your registry
 
-You can publish in the official registry, or operate your own. Your own registry needs:
+You can publish in the official registry, or operate your own. The official registry uses [development keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. Your own registry is a set of signed files on a web server with HTTPS. It needs these keys:
 
-- a root key, a repository key and one key for each package;
-- a procedure to keep the root key offline, to make backups and to replace a key;
-- a web server with HTTPS for the registry files and the packages;
-- your repository file, with your root key, in the file system image of the device;
-- the root certificates of your servers in the trust store of the device.
+| Key                                  | What it signs                     | How you replace it                                                                      | If you lose it                                     |
+| ------------------------------------ | --------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Root key, kept offline with a backup | The list of repository keys       | Two new versions of `root.json`. The current development release refuses the second one | You add a new registry on each device              |
+| Repository key                       | The index and each registry entry | A new `root.json`                                                                       | You replace it with the root key                   |
+| Package key                          | The files of one package          | A record that the old key signs                                                         | The installed copies of the package get no upgrade |
+| Trust store key                      | The root certificates for HTTPS   | New firmware on each device                                                             | New firmware on each device                        |
+
+A device follows a new repository key at its next installation or upgrade, and a new package key when it upgrades that package. It needs no new firmware for this. Only firmware from the present `main` follows a new root key: no development release does. Tests on a computer cover these changes. No key change on a board is recorded.
+
+The device must trust the root certificate of each server that holds your registry files and your packages. If the development release does not hold that certificate, build the firmware with your own trust store key and your own certificates. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that it holds.
 
 Your private keys can stay in a key server. [Package Builder 0.11.0](https://github.com/xila-project/package_manager/releases/tag/xila-package-builder-v0.11.0) takes an [external signer](https://github.com/xila-project/package_manager/blob/main/documentation/signed-data.md#external-signer) in place of each private seed file, and verifies each signature before it writes it.
 
-The [registry guide](https://github.com/xila-project/package_manager/blob/main/documentation/run-a-registry.md) gives the commands. Package Builder 0.11.0 has all of them. To put your repository file in the image, build it from Platforms `928727dc` or later. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that the development release holds.
+The [registry guide](https://github.com/xila-project/package_manager/blob/main/documentation/run-a-registry.md) gives the commands. To put your repository file in the image, build it from Platforms `928727dc` or later.
 
-### Your update service
+### Updates in the field
 
-- **Applications.** A user with `sudo` rights starts each installation and each upgrade. No device installs an upgrade by itself. An update service must start the upgrade on each device and collect the results. A device that shows only a startup application has no Terminal: a person upgrades it on the serial console, with a cable.
-- **Settings.** Xila has no service that copies a configuration to many devices or restores it on a replacement device. With a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md), the graphical Settings screen is not available. To change the Wi-Fi password, a person must then work on the serial console of each device.
-- **Firmware.** A firmware update needs a computer connected to the board. The update over the network is in development ([Platforms issue 349](https://github.com/xila-project/platforms/issues/349)).
+No device installs an update by itself. Your service must start each update and collect the result.
 
-#### Firmware update over the network: not available yet
+| Update                    | How it starts on each device                                                                           | Recorded test                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application               | On the WT32-SC01 Plus, a user with `sudo` rights upgrades it from a file or from a registry over HTTPS | No upgrade on a board. One [installation](/reference/supported-hardware/#hardware-test-record) from a file on the WT32-SC01, with a test firmware and test keys |
+| Settings                  | A person uses the Settings screen                                                                      | None on a board                                                                                                                                                 |
+| Firmware                  | A computer writes it through a cable                                                                   | Installation on the three tested boards                                                                                                                         |
+| Firmware over the network | [Not available](https://github.com/xila-project/platforms/issues/349)                                  | Start of the new slot and return to the old one, in an emulator                                                                                                 |
 
-No device can update its firmware over the network. These parts are on the `main` branches, but no board firmware uses them.
+A device with a [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md) shows no Terminal and no Settings. To upgrade the application or to change the Wi-Fi password, a person uses its serial console, with a cable.
 
-- A [signed firmware manifest](https://github.com/xila-project/package_manager/blob/main/crates/firmware/README.md) names the board, the partition table, a security version and the image.
-- `root.json` can list [firmware signing keys](https://github.com/xila-project/package_manager/blob/main/documentation/decisions/0026-delegate-firmware-signing.md) that are separate from the repository key. A stolen repository key cannot sign firmware. The official `root.json` lists no firmware key.
-- Core has the [update transaction](/explanation/architecture/libraries/firmware_update/). Platforms has a [backend for two firmware slots](https://github.com/xila-project/platforms/blob/main/firmware/update/README.md).
-- The WT32-SC01 Plus has [two slots of 6 MiB and a bootloader that can return to the previous slot](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md). A test in an emulator, not on a board, starts the new slot once. After a reset without a confirmation, the previous slot starts.
-
-The [pull request that connects them](https://github.com/xila-project/platforms/pull/576) is a draft. It never ran on a board.
+For the firmware update over the network, `main` has a [signed manifest](https://github.com/xila-project/package_manager/blob/main/crates/firmware/README.md), [separate firmware keys](https://github.com/xila-project/package_manager/blob/main/documentation/decisions/0026-delegate-firmware-signing.md), an [update transaction](/explanation/architecture/libraries/firmware_update/), a [backend for two firmware slots](https://github.com/xila-project/platforms/blob/main/firmware/update/README.md) and a WT32-SC01 Plus [bootloader that can return to the old slot](https://github.com/xila-project/platforms/blob/main/documentation/decisions/0073-wt32-sc01-plus-two-firmware-slots.md). No board firmware uses them. The [pull request that connects them](https://github.com/xila-project/platforms/pull/576) is a draft and never ran on a board. A stolen repository key cannot sign firmware.
 
 ### The security settings
 
