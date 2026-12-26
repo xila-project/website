@@ -141,12 +141,23 @@ export function summarizeReport(report) {
   const unverified = report.warnings?.find(
     (warning) => warning.kind === "not-verified-in-secure-download-mode",
   );
-  const lines = [
-    report.verified
-      ? `Done: ${report.board} was written, verified and restarted.`
-      : `Done: ${report.board} was written and restarted, but not verified: ${unverified?.message ?? "verification was turned off"}.`,
-  ];
+  const resetFailed = report.warnings?.find(
+    (warning) => warning.kind === "reset-failed",
+  );
+  const notVerified = unverified?.message ?? "verification was turned off";
+  let summary;
+  if (report.verified) {
+    summary = resetFailed
+      ? `Done: ${report.board} was written and verified, but did not restart: ${resetFailed.message}.`
+      : `Done: ${report.board} was written, verified and restarted.`;
+  } else {
+    summary = resetFailed
+      ? `Done: ${report.board} was written, not verified (${notVerified}), and did not restart: ${resetFailed.message}.`
+      : `Done: ${report.board} was written and restarted, but not verified: ${notVerified}.`;
+  }
+  const lines = [summary];
   for (const warning of report.warnings ?? [])
-    if (warning !== unverified) lines.push(`Warning: ${warning.message}.`);
+    if (warning !== unverified && warning !== resetFailed)
+      lines.push(`Warning: ${warning.message}.`);
   return lines;
 }

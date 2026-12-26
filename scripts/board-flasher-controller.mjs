@@ -213,8 +213,14 @@ export function createFlasherController({
       state.chip = `${chipName(report.chip?.chip)}${size ? `, ${size} flash` : ""}`;
       state.progress = 100;
       setPhase("done", "Done");
-      // The board restarts after the flash, so the port is gone.
-      forget("Restarted. Connect it again for another action.");
+      // The board restarts after the flash, so the port is gone. When the
+      // reset fails, the port stays in the bootloader: select it again too.
+      const restarted = !report.warnings?.some(
+        (warning) => warning.kind === "reset-failed",
+      );
+      forget(
+        `${restarted ? "Restarted" : "Not restarted"}. Connect it again for another action.`,
+      );
     } catch (error) {
       state.progress = null;
       if (error?.kind === "no-port-chosen") {
