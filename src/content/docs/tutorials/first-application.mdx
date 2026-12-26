@@ -15,6 +15,20 @@ Build a WebAssembly (Wasm) application with a window, a counter and two buttons.
 - **Test package installation on Linux.** Use x86-64 Linux with an active Wayland or X11 session, [mise](https://mise.jdx.dev/) and [Node.js](https://nodejs.org/) 24 with npm. The [runtime setup](#build-the-xila-runtime) installs the required system packages, including the ALSA, Wayland and X11 development packages.
 - **Publish the package.** Use a public application repository and sign in to the [GitHub command line](https://cli.github.com/) with the account that owns it.
 
+### Time and disk space
+
+One run on 26 December 2026 gave these values. It used four processor cores, empty Cargo and npm caches and an installed Rust toolchain. Your computer and network change the times. The table does not include the installation of the tools and system packages.
+
+| Stage                                 | Time  | Disk space of the build output |
+| ------------------------------------- | ----- | ------------------------------ |
+| Install `xila-package`                | 47 s  | Not measured                   |
+| Build the application                 | 32 s  | 143 MB                         |
+| Install the npm packages of Platforms | 15 s  | 56 MB                          |
+| Build the disk image tool             | 58 s  | Included in the next row       |
+| First build of the Xila runtime       | 280 s | 3.5 GB                         |
+
+The Cargo download cache grew to 800 MB and the npm cache to 110 MB. Keep 5 GB of disk space free. The largest build process used 1.1 GB of memory.
+
 ## Create the project
 
 1. On the [Wasm application template](https://github.com/xila-project/wasm_application_template), select **Use this template** and create a repository named `hello-xila` under your GitHub account. Make it public if you plan to publish the package. In a host shell, clone your new repository. Replace `example` with your GitHub account name.
