@@ -63,6 +63,8 @@
 .sidebar-content
   :is(a.entry-link, a.group-link)[href="/how-to/build-guest/"]::before,
 .sidebar-content
+  :is(a.entry-link, a.group-link)[href="/how-to/build-c-guest/"]::before,
+.sidebar-content
   :is(a.entry-link, a.group-link)[href="/how-to/build-on-github/"]::before,
 .sidebar-content
   :is(a.entry-link, a.group-link)[href="/how-to/add-shortcut/"]::before,
@@ -573,6 +575,31 @@
     [href="/how-to/build-guest"],
     [href^="/how-to/build-guest/#"],
     [href^="/how-to/build-guest#"]
+  )::before {
+  mask-image: var(--xila-icon-add-document);
+}
+
+.sidebar-content
+  :is(a.entry-link, a.group-link)[href="/how-to/build-c-guest/"]::before,
+.sl-markdown-content
+  .sl-link-card:has(
+    > .stack
+      > a:is(
+        [href="/how-to/build-c-guest/"],
+        [href="/how-to/build-c-guest"],
+        [href^="/how-to/build-c-guest/#"],
+        [href^="/how-to/build-c-guest#"]
+      )
+  )::before,
+.sl-markdown-content
+  .sl-heading-wrapper:has(> :is(#related-documentation, #next-steps))
+  + ul
+  > li
+  > a:first-child:is(
+    [href="/how-to/build-c-guest/"],
+    [href="/how-to/build-c-guest"],
+    [href^="/how-to/build-c-guest/#"],
+    [href^="/how-to/build-c-guest#"]
   )::before {
   mask-image: var(--xila-icon-add-document);
 }

@@ -4,7 +4,7 @@ docType: how-to
 description: "Compile a WebAssembly guest application for Xila using the wasm32-wasip1 target and xila-wasm crate."
 ---
 
-This guide shows how to compile a WebAssembly (Wasm) guest application for the `wasm32-wasip1` target so that it runs in Xila.
+This guide shows how to compile a WebAssembly (Wasm) guest application in Rust for the `wasm32-wasip1` target so that it runs in Xila.
 
 ## Before you begin
 
@@ -104,6 +104,7 @@ target/wasm32-wasip1/release-wasm/calculator.wasm: WebAssembly (wasm) binary mod
 ## Related
 
 - [Run a guest application](/how-to/run-guest/)
+- [Build a guest application in C](/how-to/build-c-guest/)
 - [Add a launcher shortcut](/how-to/add-shortcut/)
 - [Guest API](/reference/guest/)
 - [Wasm runtime](/reference/wasm-runtime/)
