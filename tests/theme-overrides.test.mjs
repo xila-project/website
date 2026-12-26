@@ -58,3 +58,16 @@ test("the mobile menu button keeps a visible focus ring", () => {
   assert.ok(rule, "xila.css has no focus rule for the mobile menu button.");
   assert.match(rule[1], /outline:\s*2px solid var\(--xila-signal-text\)/);
 });
+
+// Website#483: the menu button was cut off in a window of 160 pixels. The
+// header needs its own sizes below the width of the logo and three buttons.
+test("a window below 268 pixels makes the header buttons smaller", () => {
+  const css = fs.readFileSync(
+    new URL("../src/styles/xila.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    css,
+    /@media \(max-width: 267px\)\s*\{\s*header\.header\s*\{\s*--xila-header-button: clamp\(32px,/,
+  );
+});

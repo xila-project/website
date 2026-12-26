@@ -343,6 +343,33 @@ header.header {
   }
 }
 
+/*
+ * The logo and three buttons of 44 pixels need a window of 268 pixels. A
+ * narrower window, for example at 200 % zoom, first loses the space around
+ * them, then button size down to 32 pixels, then logo size. All fit in 160
+ * pixels. The limits are in pixels: a large font size must not change them.
+ * 100cqi is the content width of the header.
+ */
+@media (max-width: 267px) {
+  header.header {
+    --xila-header-button: clamp(32px, calc((100cqi - 76px) / 3), 44px);
+    padding-inline: 8px;
+  }
+
+  header.header .header {
+    gap: 4px;
+  }
+
+  header.header .header-actions {
+    gap: 0;
+  }
+
+  header.header .site-title-block .site-title img {
+    width: clamp(44px, calc(100cqi - 100px), 72px);
+    height: auto;
+  }
+}
+
 .main-frame {
   width: 100%;
   max-width: var(--xila-frame-width);
