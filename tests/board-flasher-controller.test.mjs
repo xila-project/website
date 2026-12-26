@@ -405,3 +405,22 @@ test("builds the USB filters of the port chooser from the manifests", () => {
   ]);
   assert.deepEqual(filtersOf(DATA, "wt32-sc01"), []);
 });
+
+test("a board that stays in its bootloader is not reported as restarted", async () => {
+  const { controller, view } = setup({
+    ports: [NANO],
+    results: [
+      {
+        board: "nano-33-ble",
+        verified: true,
+        warnings: [{ kind: "reset-failed", message: "stayed in bootloader" }],
+      },
+    ],
+    selected: "nano-33-ble",
+  });
+  await controller.act("update");
+  assert.equal(
+    view().port,
+    "Not restarted. Connect it again for another action.",
+  );
+});

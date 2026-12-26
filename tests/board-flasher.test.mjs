@@ -178,6 +178,25 @@ test("summarizes a flash report with its warnings", () => {
   });
   assert.match(lines[0], /not verified: secure mode\.$/);
   assert.deepEqual(lines.slice(1), ["Warning: storage grew."]);
+  const stalled = summarizeReport({
+    board: "arduino-nano-33-ble",
+    verified: true,
+    warnings: [{ kind: "reset-failed", message: "stayed in bootloader" }],
+  });
+  assert.deepEqual(stalled, [
+    "Done: arduino-nano-33-ble was written and verified, but did not restart: stayed in bootloader.",
+  ]);
+  const unverifiedStalled = summarizeReport({
+    board: "wt32-sc01-plus",
+    verified: false,
+    warnings: [
+      { kind: "not-verified-in-secure-download-mode", message: "secure mode" },
+      { kind: "reset-failed", message: "reset it by hand" },
+    ],
+  });
+  assert.deepEqual(unverifiedStalled, [
+    "Done: wt32-sc01-plus was written, not verified (secure mode), and did not restart: reset it by hand.",
+  ]);
 });
 
 test("formats the detected chip and its flash size", () => {
