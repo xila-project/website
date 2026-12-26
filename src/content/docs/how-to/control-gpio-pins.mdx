@@ -1,19 +1,32 @@
 ---
 title: "Control GPIO pins"
 docType: how-to
-description: "List the GPIO pins of a board and read or write them through the character devices under /devices/gpio/."
+description: "List the GPIO pins of a board and configure, read or write them through the character devices under /devices/gpio/."
 ---
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`. This guide shows how to list the pins of your board, and how to read or write them from the shell of the Arduino Nano 33 BLE. On a WT32 board, only an application can do this. [Install Xila on a board](/how-to/install-on-a-board/) first, then log in on the serial console. For the features of each board, see [Supported hardware](/reference/supported-hardware/).
+Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`. This guide shows how to list the pins of your board, and how a program reads and writes them. The shell has no command that configures a pin. Thus `cat` and `echo` cannot read or set one, however politely you ask. [Install Xila on a board](/how-to/install-on-a-board/) first, then log in on the serial console. For the features of each board, see [Supported hardware](/reference/supported-hardware/).
 
 ## Before you begin
 
 - Xila installed on the board and a logged-in command-line shell. See [Install Xila on a board](/how-to/install-on-a-board/).
 - A board whose firmware mounts GPIO devices. The tabs below list the devices of each board.
+- On an Arduino Nano 33 BLE, firmware that you build with the `gpio` Cargo feature. See [Build the Nano 33 BLE firmware with GPIO](#build-the-nano-33-ble-firmware-with-gpio).
 
 ## Steps
+
+### Build the Nano 33 BLE firmware with GPIO
+
+The `gpio` Cargo feature is off by default on the Arduino Nano 33 BLE, because no program of the default firmware can configure a line. The [board flasher](/board-flasher/) installs the default firmware. Skip this section on a WT32 board.
+
+In a Platforms checkout that is [ready to build the firmware](/how-to/install-on-a-board/), build the firmware, export the image and write it. `--skip-deps` stops the last two tasks from building the default firmware over yours. Set `FLASH_PORT` to the port of the board.
+
+```sh title="Host shell, in the Platforms checkout"
+mise run build:nano-33-ble -- --features gpio
+mise run --skip-deps release:nano-33-ble-image
+FLASH_PORT=/dev/ttyACM0 mise run --skip-deps flash:nano-33-ble
+```
 
 ### List the GPIO devices of your board
 
@@ -28,13 +41,15 @@ The output lists the devices of your board:
 <Tabs syncKey="board">
   <TabItem label="Arduino Nano 33 BLE">
 
+    With the `gpio` feature, the firmware mounts these devices. Without it, the board has no `/devices/gpio` directory.
+
     | GPIO device                                                                 | Board resource      | Notes                     |
     | --------------------------------------------------------------------------- | ------------------- | ------------------------- |
     | `/devices/gpio/d2` to `/devices/gpio/d4`, `/devices/gpio/d6` to `/devices/gpio/d9` | Header digital pins |                           |
     | `/devices/gpio/a1` to `/devices/gpio/a3`, `/devices/gpio/a6`, `/devices/gpio/a7` | Header analog pins  |                           |
     | `/devices/gpio/led_red`, `/devices/gpio/led_green`, `/devices/gpio/led_blue` | Onboard RGB LEDs    | Active-low, initially off |
 
-    The other header pins and the yellow LED on D13 have no GPIO device. The firmware gives these pins to the I2C, SPI, UART, analog input and PWM devices.
+    The other header pins and the yellow LED on D13 have no GPIO device. The firmware gives these pins to the I2C, SPI, UART, analog input and PWM devices. The `one_wire` feature also takes `d2` and `d3`.
 
     Internal power-enable lines (sensor power rails and I2C pull-ups) remain reserved and cannot be altered through GPIO devices.
 
@@ -82,70 +97,45 @@ The output lists the devices of your board:
   </TabItem>
 </Tabs>
 
-### Read and write a pin
+### Read and write a pin from a program
 
-<Tabs syncKey="board">
-  <TabItem label="Arduino Nano 33 BLE">
+A program does these operations with control commands of kind `b'g'` and file operations:
 
-    1. In the Xila shell, read the device file of a pin to read its state:
+1. Open `/devices/gpio/<name>`. A second open of the same pin fails with `ResourceBusy`.
+2. Send `CONFIGURE` to make the pin an input or an output. A read or write before this command fails with `DeviceUnavailable`.
+3. Read or write one byte. The byte is the binary value `0` or `1`, not an ASCII digit.
+4. Close the file. The pin returns to high impedance. A duplicate descriptor keeps the pin configured until you close it too. `RELEASE` also returns the pin to high impedance.
 
-    ```sh title="Xila shell"
-    cat /devices/gpio/d2
-    ```
+The RGB LEDs of the Nano 33 BLE are active-low: `0` turns an LED on. For the structures of the commands, see [GPIO controls](/explanation/architecture/libraries/device/#gpio-controls).
 
-    The device outputs `0` or `1` followed by a newline.
-
-    2. Write to the device file of a pin to set its output level. The RGB LEDs are active-low: `0` turns the LED on, and `1` turns it off.
-
-    ```sh title="Xila shell"
-    # Turn on the red LED:
-    echo 0 > /devices/gpio/led_red
-
-    # Turn off the red LED:
-    echo 1 > /devices/gpio/led_red
-    ```
-
-    The first read makes an unconfigured pin an input, and the first write makes it an output. A write to an input fails.
-
-    Writing any character other than `0` or `1` (surrounded by optional whitespace) returns an error.
-
-  </TabItem>
-  <TabItem label="WT32-SC01">
-
-    The command-line shell has no command that sends GPIO control commands. A read or write on a GPIO device fails with `DeviceUnavailable` until an application configures the pin.
-
-    Applications use the `CONFIGURE`, `RELEASE` and `GET_CAPABILITIES` control commands of kind `b'g'` on `/devices/gpio/pin<number>`, and then read or write one byte (`0` or `1`). `RELEASE` returns the pin to high impedance. The pin also returns to high impedance when the last descriptor of the opening closes. Keep a descriptor open to maintain an output level. See [GPIO controls](/explanation/architecture/libraries/device/#gpio-controls).
-
-  </TabItem>
-  <TabItem label="WT32-SC01 Plus">
-
-    The command-line shell has no command that sends GPIO control commands. A read or write on a GPIO device fails with `DeviceUnavailable` until an application configures the pin.
-
-    Applications use the `CONFIGURE`, `RELEASE` and `GET_CAPABILITIES` control commands of kind `b'g'` on `/devices/gpio/pin<number>`, and then read or write one byte (`0` or `1`). `RELEASE` returns the pin to high impedance. The pin also returns to high impedance when the last descriptor of the opening closes. Keep a descriptor open to maintain an output level. See [GPIO controls](/explanation/architecture/libraries/device/#gpio-controls).
-
-  </TabItem>
-</Tabs>
+On a WT32 board, an application can do these operations. The Nano 33 BLE runs no WebAssembly application, and its shell cannot do them. Only native code that you add to its firmware can use a pin.
 
 ## Verify the result
 
 1. In the serial terminal, verify that the shell prompt (`user@host:directory$`) appears after logging in.
 2. Run `ls /devices/gpio` and check that the output lists the pins of your board.
+3. Read a pin that no program configured. The read fails with `DeviceUnavailable`, as expected.
 
 <Tabs syncKey="board">
   <TabItem label="Arduino Nano 33 BLE">
 
-    3. Run `echo 0 > /devices/gpio/led_red` and observe that the red onboard LED lights up.
-    4. Run `echo 1 > /devices/gpio/led_red` and observe that the red LED turns off.
+    ```sh title="Xila shell"
+    cat /devices/gpio/d2
+    ```
 
   </TabItem>
   <TabItem label="WT32-SC01">
 
-    3. Run `cat /devices/gpio/pin2` before an application configures the pin. The read fails with `DeviceUnavailable`, as expected.
+    ```sh title="Xila shell"
+    cat /devices/gpio/pin2
+    ```
 
   </TabItem>
   <TabItem label="WT32-SC01 Plus">
 
-    3. Run `cat /devices/gpio/pin10` before an application configures the pin. The read fails with `DeviceUnavailable`, as expected.
+    ```sh title="Xila shell"
+    cat /devices/gpio/pin10
+    ```
 
   </TabItem>
 </Tabs>

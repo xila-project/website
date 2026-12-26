@@ -67,10 +67,10 @@ const empty = names.format(
       console is the shell.
     </p>
     <p>
-      On an Arduino Nano 33 BLE,{" "}
-      <a href="/how-to/control-gpio-pins/">read and write the GPIO pins</a> from
-      the shell, under <code>/devices/gpio</code>. On a WT32 board, an
-      application must configure a pin first.
+      The shell cannot read or write a GPIO pin. On a WT32 board,{" "}
+      <a href="/how-to/control-gpio-pins/">an application configures a pin</a>
+      {" "}under <code>/devices/gpio</code>. The Arduino Nano 33 BLE image has no
+      GPIO devices.
     </p>
     <Screen
       src="/screens/desk.webp"

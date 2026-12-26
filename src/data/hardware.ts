@@ -73,7 +73,6 @@ export const NANO_33_BLE: TestedBoard = {
   mergeDate: true,
   recordedFeatures: {
     "Serial console and shell": "Boot, shell, GPIO, recovery",
-    GPIO: "Boot, shell, GPIO, recovery",
   },
   result: "Passed: boot, login, file system, GPIO and recovery",
 };
@@ -424,7 +423,8 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "1 MiB",
     memory: `${NANO_33_BLE.ram} RAM`,
     console: "USB console",
-    extras: ["Serial console and shell", "GPIO"],
+    // The GPIO devices are behind a Cargo feature, off in the board image.
+    extras: ["Serial console and shell"],
     comingSoon: [],
   },
   "esp32-generic": {
