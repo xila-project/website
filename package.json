@@ -34,7 +34,7 @@
     "@expressive-code/plugin-line-numbers": "^0.44.3",
     "astro": "^7.5.2",
     "astro-d2": "0.15.0",
-    "nanoflash": "0.2.0",
+    "nanoflash": "0.3.3",
     "pagefind": "^1.6.0",
     "starlight-theme-black": "^0.7.2"
   }

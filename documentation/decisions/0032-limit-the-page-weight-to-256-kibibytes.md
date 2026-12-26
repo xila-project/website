@@ -59,7 +59,7 @@ Build of website `main` at `10f5422`, without the API reference:
 
 Every page shares about 107 KiB: the main stylesheet (33.2 KiB), Montserrat normal and italic (29.9 and 31.3 KiB), Geist Mono (9.6 KiB) and the two logos (1.7 KiB each).
 
-Some files that the rules exclude are large. The board flasher loads one nanoflash WebAssembly module when its install panel is on screen: 231 to 249 KiB with gzip (650 to 692 KiB on disk). The page then transfers about 390 KiB, more than the budget. This is accepted: writing the firmware is the function of the page, and a visitor who does not reach the install panel does not load the module. The search interface adds 95 KiB of script on disk before its index.
+Some files that the rules exclude are large. The board flasher loads one nanoflash WebAssembly module when its install panel is on screen: 231 to 250 KiB with gzip (648 to 692 KiB on disk for the Espressif and SAM-BA modules of nanoflash 0.3.3). The page then transfers about 390 KiB, more than the budget. This is accepted: writing the firmware is the function of the page, and a visitor who does not reach the install panel does not load the module. The search interface adds 95 KiB of script on disk before its index.
 
 ## Consequences
 

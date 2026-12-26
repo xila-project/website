@@ -69,7 +69,7 @@ Record 0015 stays in force for the release files: the build copies the pinned fi
 
 - When Platforms adds a board, a release or a Rust target, the website check fails until `scripts/board-targets.mjs` follows it.
 - The installation guide keeps its board tabs. The flasher reads their stored choice but has no tabs of its own.
-- The page follows the result and error types of nanoflash 0.2 itself (`FlashReport`, the error kinds and the progress stages). A new major version of nanoflash needs a check of `scripts/board-flasher.mjs` and `scripts/board-flasher-controller.mjs`.
+- The page follows the result and error types of nanoflash 0.3 itself (`FlashReport`, the error kinds and the progress stages). A new major version of nanoflash needs a check of `scripts/board-flasher.mjs` and `scripts/board-flasher-controller.mjs`.
 - The bootloader path of the Arduino Nano 33 BLE and the flash itself were not tested on hardware for this change. A mocked port tested the confirmation, the bootloader step, the chip check, the lazy loading and the error path.
 
 ## References
