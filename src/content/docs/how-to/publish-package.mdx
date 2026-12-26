@@ -108,8 +108,8 @@ This guide is for the publisher of a Xila application. You build a signed packag
 ## Publication timeline
 
 1. **Contributor.** Publish the signed archive and submit its URL and public key. If you have a presentation document, make it available with the release for a [maintainer pull request](https://github.com/xila-project/registry/blob/main/README.md#publishing-a-presentation-document). The form processes the archive only.
-2. **Maintainer review.** The submission workflow validates the archive and opens a registry pull request. The first release waits for a maintainer to review the namespace and key. Eligible WebAssembly updates merge automatically.
-3. **Registry publication.** After the merge, the publication workflow signs the registry and deploys a new `catalog.json`. A presentation can be merged with the version or later.
+2. **Maintainer review.** The submission workflow validates the archive and opens a registry pull request. The first release waits for a maintainer to review the namespace and key. Eligible WebAssembly updates merge automatically. The project promises no review time.
+3. **Registry publication.** After the merge, the publication workflow signs the registry and deploys a new `catalog.json`. A presentation can be merged with the version or later. From 26 October to 25 December 2026, 45 [publication runs](https://github.com/xila-project/registry/actions/workflows/publish.yml) after a merge succeeded. Half of them took 2 minutes or less, and 40 of them took 14 minutes or less. The longest took 41 minutes.
 4. **Catalog update.** The website reads the published catalog when you open or reload it. The latest version shows a README panel when its presentation document is published.
 
 ## Review rules
