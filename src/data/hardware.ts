@@ -68,7 +68,6 @@ export const NANO_33_BLE: TestedBoard = {
   mergeDate: true,
   recordedFeatures: {
     "Serial console and shell": "Boot, shell, GPIO, recovery",
-    GPIO: "Boot, shell, GPIO, recovery",
   },
   result: "Passed: boot, login, file system, GPIO and recovery",
 };
@@ -425,7 +424,8 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "1 MiB",
     memory: `${NANO_33_BLE.ram} RAM`,
     console: "USB console",
-    extras: ["Serial console and shell", "GPIO"],
+    // The GPIO devices are behind a Cargo feature, off in the board image.
+    extras: ["Serial console and shell"],
     comingSoon: [],
   },
   "esp32-2432s028r": {
@@ -557,7 +557,7 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
     wifi: "No",
     storage: "448 KiB",
     microSd: "No",
-    gpio: "d2 to d4, d6 to d9, a1 to a3, a6, a7, three RGB LED lines",
+    gpio: "Optional gpio Cargo feature, off by default and not tested on a board: d2 to d4, d6 to d9, a1 to a3, a6, a7, three RGB LED lines",
     shell: "USB console",
   },
   "esp32-generic": {
