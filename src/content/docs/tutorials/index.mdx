@@ -8,7 +8,7 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Choose a language and runtime
 
 - **Rust WebAssembly (recommended).** [Build Hello Xila](/tutorials/first-application/) and run it as a sandboxed guest in your browser without rebuilding firmware.
-- **C WebAssembly.** Use the [C bindings](/reference/guest/#cargo-features) to call the graphics interface from a sandboxed C application. See the [C example that checks the graphics header](https://github.com/xila-project/applications/blob/main/executables/wasm/tests/graphics_header.c).
+- **C WebAssembly.** [Build a command-line guest in C](/how-to/build-c-guest/). Xila publishes no C header or library for windows.
 - **Native Rust.** Use the [Rust template](https://github.com/xila-project/native_rust_application_template#two-native-modes) to reuse the same Rust application code in a loadable executable and in firmware.
 - **Native C.** Use the [C template](https://github.com/xila-project/native_c_application_template) for standard C functions such as `getenv`.
 

@@ -29,6 +29,7 @@ export const links = {
   "/how-to/write-device-driver/": "list-format",
   "/how-to/build-native/": "add-document",
   "/how-to/build-guest/": "add-document",
+  "/how-to/build-c-guest/": "add-document",
   "/how-to/build-on-github/": "add-document",
   "/how-to/add-shortcut/": "star",
   "/how-to/run-guest/": "mobile-android",
@@ -122,6 +123,7 @@ export const sharedIcons = {
     subject: "building applications",
     hrefs: [
       "/how-to/build-guest/",
+      "/how-to/build-c-guest/",
       "/how-to/build-native/",
       "/how-to/build-on-github/",
     ],
