@@ -6,11 +6,7 @@ import { DEMONSTRATION_ENTRIES } from "../data/demonstration-entries";
 import { HEADER_LINKS } from "../data/header-links";
 import { navigationState } from "../data/navigation-state";
 
-// The order of the header: the pages, the ways to try Xila, the documentation.
-const groups = [
-  { id: "site-menu-pages", title: "Xila", links: HEADER_LINKS },
-  { id: "site-menu-try", title: "Try Xila", links: DEMONSTRATION_ENTRIES },
-];
+// The order of the header: the pages, the documentation, the ways to try Xila.
 ---
 
 <button
@@ -31,28 +27,37 @@ const groups = [
     </button>
   </form>
   <nav aria-label="Site">
-    {groups.map(({ id, title, links }) => (
-      <>
-        <h2 id={id}>{title}</h2>
-        <ul role="list" aria-labelledby={id}>
-          {links.map(({ label, href }) => (
-            <li>
-              <a
-                href={href}
-                aria-current={navigationState(Astro.url.pathname, href)}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </>
-    ))}
+    <h2 id="site-menu-pages">Xila</h2>
+    <ul role="list" aria-labelledby="site-menu-pages">
+      {HEADER_LINKS.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={navigationState(Astro.url.pathname, href)}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
     <h2 id="site-menu-learn">Learn</h2>
     <MobileLinks
       entries={Astro.locals.starlightRoute.sidebar}
       labelledBy="site-menu-learn"
     />
+    <h2 id="site-menu-try">Try Xila</h2>
+    <ul role="list" aria-labelledby="site-menu-try">
+      {DEMONSTRATION_ENTRIES.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={navigationState(Astro.url.pathname, href)}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
     {config.social?.length ? (
       <>
         <h2 id="site-menu-community">Community</h2>
