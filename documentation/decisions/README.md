@@ -63,11 +63,11 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed, with parts superseded by 0059 and 0070          | 2026-12-23 |
 | 0059   | Order the site for a company that builds devices                            | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0060   | Use one style for the actions and the first screens of the site             | Proposed                                                  | 2026-12-24 |
-| 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed                                                  | 2026-12-24 |
+| 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0062   | State the cost of an exit on Why Xila                                       | Proposed                                                  | 2026-12-24 |
 | 0063   | Put a guide beside the demonstration panel                                  | Proposed                                                  | 2026-12-24 |
 | 0064   | Lead Packages, Hardware and the documentation to the evaluation             | Proposed                                                  | 2026-12-24 |
-| 0065   | State the limits that an engineer finds on the first day                    | Proposed                                                  | 2026-12-24 |
+| 0065   | State the limits that an engineer finds on the first day                    | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0066   | Shorten the home page and say how a key changes                             | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0067   | Correct the visual faults of the landing pages and of the demonstration     | Proposed                                                  | 2026-12-24 |
 | 0068   | Speak two console protocol versions in the package panel                    | Proposed                                                  | 2026-12-24 |
