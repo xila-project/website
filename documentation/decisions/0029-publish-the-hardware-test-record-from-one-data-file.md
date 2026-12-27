@@ -1,6 +1,6 @@
 # 0029. Publish the hardware test record from one data file
 
-- Status: Home page examples superseded by 0034. 0069 moves the hardware overview into Supported hardware; the specifications stay in the Markdown tables.
+- Status: Home page examples superseded by 0034. 0069 moves the hardware overview into Supported hardware; the comparison table is generated from `BOARD_FEATURES` and `BOARD_DETAILS` and the full test record stays in Markdown.
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none

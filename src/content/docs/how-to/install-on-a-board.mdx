@@ -656,6 +656,17 @@ On a board with a screen:
   </TabItem>
 </Tabs>
 
+## Build options
+
+The following Cargo features and build variables change application support, wireless drivers, or verified HTTPS in custom board builds.
+
+- **`native-dev` (developer only, no sandbox):** loads a separate native executable from the file system. The ESP32-S3 and ESP32-C6 QEMU builds enable it. The ESP32-P4X-Function-EV-Board, the WT32-SC01 Plus and the Arduino Nano 33 BLE offer it as an option. The native Linux runtime offers it on Linux x86-64 and AArch64. The Arduino Nano 33 BLE firmware does not fit in its flash with `native-dev` enabled.
+- **`wasm-engine-wamr` and `wasm-engine-wasmi`:** the default builds of the WT32-SC01, the WT32-SC01 Plus and the ESP32-S3 QEMU target run WebAssembly applications with the WAMR classic interpreter ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). WAMR saves 696,064 bytes of flash on the WT32-SC01 and 658,448 bytes on the WT32-SC01 Plus compared with Wasmi (espflash application image, 2026-12-13). Wasmi remains available through `wasm-engine-wasmi`. The generic development boards arrived later ([Platforms pull request 601](https://github.com/xila-project/platforms/pull/601), merged 2026-12-21): the ESP32 and ESP32-S3 generic boards use WAMR classic by default, and the ESP32-C6 generic board uses Wasmi by default. The ESP32-C6 QEMU and ESP32-P4 builds offer Wasmi because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)).
+- **`transport_layer_security` (WT32-SC01 Plus):** enables verified HTTPS at `/devices/network/https_client`. Set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time and `XILA_TRUST_ANCHORS_DIRECTORY` to the signed anchor directory when building the storage image. The build fits in either 6 MiB firmware slot. See the [verified HTTPS instructions](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/examples/boards/wt32-sc01-plus/README.md#verified-https).
+- **`analog-input` (ESP32-P4X-Function-EV-Board):** assigns ADC1 to GPIO 20 instead of entropy, which prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545)).
+- **`can` and `one_wire` (WT32-SC01 Plus):** `can` reserves pins 14 and 21, and `one_wire` reserves pin 13 (<CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/src/firmware/gpio.rs" />).
+- **`wifi` (ESP32 generic and WT32-SC01):** on the ESP32 generic board, Wi-Fi is an opt-in build that leaves out WebAssembly. On the WT32-SC01, Wi-Fi does not link with the default features; the Wi-Fi-only check build disables all default features ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
+
 ## Related
 
 - [Copy files and run programs with xila device](/how-to/use-xila-device/)

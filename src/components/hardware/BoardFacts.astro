@@ -1,14 +1,19 @@
 ---
 /*
- * The facts of one board on the hardware page. A tested board shows its chip,
+ * The facts of one board on Supported hardware. A tested board shows its chip,
  * its memory, its screen, the date of its newest result and one action. The
  * complete result, the build and the features are in its disclosure, where a
- * ring marks each feature that has no hardware result. Another board shows
+ * ring marks each feature that has no complete hardware result. Another board shows
  * all its facts, because its row is already a disclosure. A board without
  * release files shows its build task instead of the flasher.
  */
 import Arrow from "../home/Arrow.astro";
-import { boardFeatureNames, hardwareResult } from "../../data/hardware";
+import {
+  BOARD_DETAILS,
+  type BoardDetailValue,
+  boardFeatureNames,
+  hardwareResult,
+} from "../../data/hardware";
 
 const { board, image, longDate, sourceOf } = Astro.props;
 const { identifier, profile, record } = board;
@@ -30,16 +35,30 @@ const console = [profile.console.includes("screen") ? "Screen" : "Interface", pr
 const specifications = record
   ? [chip, memory, console]
   : [chip, ["Core", profile.core], flash, memory, console].filter(([, value]) => value);
+const info = BOARD_DETAILS[identifier];
+const sameShell = info.shell.toLowerCase() === profile.console.toLowerCase();
+const detailRows = [
+  ["Display", info.display],
+  ["Touch", info.touch],
+  ["Wi-Fi", info.wifi],
+  ["Storage", info.storage],
+  ["microSD", info.microSd],
+  ["GPIO", info.gpio],
+  ["WebAssembly", info.wasm],
+  ["Native applications", info.native],
+  ["Shell", sameShell ? undefined : info.shell],
+  ["Hardware", info.hardware],
+].filter((entry): entry is [string, BoardDetailValue] => Boolean(entry[1]));
 const Disclosure = record ? "details" : Fragment;
 ---
 
 <dl class="specifications">
   {specifications.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
-  {record && <div><dt>Result</dt><dd><a href={TEST_RECORD}>Passed, {record.mergeDate && "merged "}<time datetime={record.testDate}>{longDate(record.testDate)}</time><span class="sr-only">, hardware test record</span></a></dd></div>}
+  {record && <div><dt>Boot and login</dt><dd><a href={TEST_RECORD}>passed, {record.mergeDate && "merged "}<time datetime={record.testDate}>{longDate(record.testDate)}</time><span class="sr-only">, hardware test record</span></a></dd></div>}
 </dl>
-{record && image && <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser</a></p>}
+{record && image && <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>}
 <Disclosure>
-{record && <summary>Build, features and test</summary>}
+{record && <summary>Build, features and test<span class="sr-only"> for {board.name}</span></summary>}
 <dl class="hardware-evidence">
   {record && (
     <div>
@@ -53,12 +72,24 @@ const Disclosure = record ? "details" : Fragment;
   ) : (
     <div><dt>Build task</dt><dd><code>mise run build:<wbr /><span class="identifier">{identifier}</span></code></dd></div>
   )}
+  {detailRows.map(([name, value]) => (
+    <div>
+      <dt>{name}</dt>
+      <dd>
+        {typeof value === "string" ? (
+          value
+        ) : (
+          <>{value.text}<a href={value.href}>{value.linkLabel}</a>{value.after ?? ""}</>
+        )}
+      </dd>
+    </div>
+  ))}
 </dl>
-{record && <p class="key">A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>. A ring has no result.{profile.comingSoon.length > 0 && " A dashed ring is not in the default build."}</p>}
+{record && <p class="key">A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>. A ring has no complete result.{profile.comingSoon.length > 0 && " A dashed ring is not in the default build."}</p>}
 <ul class="features" role="list" aria-label="Default build">
   {boardFeatureNames(identifier).map((feature) =>
     record && !record.recordedFeatures[feature] ? (
-      <li class="unrecorded">{feature}<span class="sr-only">, no hardware result</span></li>
+      <li class="unrecorded">{feature}<span class="sr-only">, no complete hardware result</span></li>
     ) : (
       <li class:list={{ recorded: record }}>{feature}</li>
     ),
@@ -68,9 +99,9 @@ const Disclosure = record ? "details" : Fragment;
   ))}
 </ul>
 {image && record ? (
-  <a class="board-link" href={FIRMWARE_SIZE}>Firmware size <Arrow /></a>
+  <a class="board-link" href={FIRMWARE_SIZE}>Firmware size<span class="sr-only"> of {board.name}</span> <Arrow /></a>
 ) : image ? (
-  <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser</a></p>
+  <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>
 ) : (
   <p class="next">
     <span>Browser flashing coming soon</span>

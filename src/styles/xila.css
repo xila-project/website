@@ -1134,3 +1134,111 @@ main:has(.missing-page) {
     justify-content: flex-start;
   }
 }
+
+/* Disclosures, spacing and evidence table on Supported hardware (decision 0069). */
+.sl-markdown-content:has(.board-directory) > .sl-heading-wrapper:has(> h2) {
+  margin-top: 2rem;
+}
+
+.sl-markdown-content:has(.board-directory) > .sl-heading-wrapper:has(> h3) {
+  margin-top: 1.25rem;
+}
+
+.sl-markdown-content:has(.board-directory) > ul > li {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.sl-markdown-content:has(.board-directory) > .table-scroll > table :is(th, td) {
+  padding-block: 0.4rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.hardware-disclosure {
+  margin-block: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--xila-radius-large);
+  background: var(--background);
+}
+
+.hardware-disclosure > summary {
+  padding: 0.75rem 1rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hardware-disclosure[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.hardware-disclosure > :not(summary) {
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
+.full-test-record table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.full-test-record :is(th, td) {
+  padding: 0.625rem 0.625rem 0.625rem 0;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.full-test-record :is(th:nth-child(1), td:nth-child(1)) {
+  width: 18%;
+}
+
+.full-test-record :is(th:nth-child(2), td:nth-child(2)) {
+  width: 17%;
+}
+
+.full-test-record :is(th:nth-child(3), td:nth-child(3)) {
+  width: 45%;
+}
+
+.full-test-record :is(th:nth-child(4), td:nth-child(4)) {
+  width: 20%;
+  padding-right: 0;
+}
+
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll > table {
+  display: table;
+  width: 100%;
+  min-width: 34rem;
+  overflow: visible;
+}
+
+.table-scroll[aria-label="Targets that run without a board"] > table {
+  min-width: 44rem;
+}
+
+.table-scroll[aria-label="Logged-in stress test results"] > table {
+  min-width: 28rem;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--xila-signal-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .full-test-record .table-scroll > table {
+    min-width: 36rem;
+  }
+}

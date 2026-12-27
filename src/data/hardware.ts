@@ -9,14 +9,7 @@ import { BOARD_EXPOSURE, WIFI_SCAN_ONLY } from "./network-exposure.ts";
 
 export interface TestedBoard {
   name: string;
-  /** Short name for narrow places, such as the milestone line. */
-  shortName: string;
   processor: string;
-  flash: string;
-  /** Size of the LittleFS `storage` partition in the internal flash. */
-  storage: string;
-  /** How a person uses the board after boot. */
-  interface: string;
   ram?: string;
   /**
    * ISO 8601 date of the newest hardware result of the board in the hardware
@@ -39,11 +32,12 @@ export interface TestedBoard {
   recordedFeatures: Record<string, string>;
   /**
    * Results for the proof table that are not a capability of the card. Each
-   * value of `displayAndTouch` and `radioStart` is the Feature column of a row
-   * of the test record. `testFirmwarePackages` is for a board that installed a
-   * package with a test firmware only (MEASURED_INSTALLATION).
+   * value of `displayAndTouch`, `gpioListed` and `radioStart` is the Feature
+   * column of a row of the test record. `testFirmwarePackages` is for a board
+   * that installed a package with a test firmware only (MEASURED_INSTALLATION).
    */
   displayAndTouch?: string;
+  gpioListed?: string;
   radioStart?: string;
   testFirmwarePackages?: true;
   /** Short result of the newest row, for a board without a stress test. */
@@ -62,11 +56,7 @@ export const TESTED_FIRMWARE = {
 
 export const NANO_33_BLE: TestedBoard = {
   name: "Arduino Nano 33 BLE",
-  shortName: "Nano 33 BLE",
   processor: "nRF52840",
-  flash: "1 MiB",
-  storage: "512 KiB",
-  interface: "USB console",
   ram: "256 KiB",
   testDate: "2026-11-11",
   testPullRequest: 71,
@@ -80,11 +70,7 @@ export const NANO_33_BLE: TestedBoard = {
 
 export const WT32_SC01: TestedBoard = {
   name: "WT32-SC01",
-  shortName: "WT32-SC01",
   processor: "ESP32",
-  flash: "4 MiB",
-  storage: "832 KiB",
-  interface: "480 × 320 touch",
   testDate: "2026-12-13",
   testPullRequest: TESTED_FIRMWARE.pullRequest,
   recordedFeatures: {
@@ -97,11 +83,7 @@ export const WT32_SC01: TestedBoard = {
 
 export const WT32_SC01_PLUS: TestedBoard = {
   name: "WT32-SC01 Plus",
-  shortName: "WT32-SC01 Plus",
   processor: "ESP32-S3",
-  flash: "16 MiB",
-  storage: "3.88 MiB",
-  interface: "480 × 320 touch",
   testDate: "2026-12-13",
   testPullRequest: TESTED_FIRMWARE.pullRequest,
   recordedFeatures: {
@@ -109,9 +91,9 @@ export const WT32_SC01_PLUS: TestedBoard = {
     "Graphical shell": "Display, touch, graphical login",
     "WebAssembly applications": "Wasm applications",
     "microSD card": "microSD card",
-    GPIO: "GPIO devices",
   },
   displayAndTouch: "Display, touch, graphical login",
+  gpioListed: "GPIO devices",
   radioStart: "Wi-Fi",
 };
 
@@ -154,6 +136,10 @@ export interface StressTest {
   date: string;
   starts: number;
   keptRunning: number;
+  /** Distinct guest applications exercised in each cycle. */
+  applications: number;
+  /** Seeded guest excluded from the pass count, if any. */
+  excluded?: string;
   reboots: number;
   seconds: number;
 }
@@ -164,6 +150,8 @@ export const STRESS_TESTS: StressTest[] = [
     date: "2026-12-13",
     starts: 72,
     keptRunning: 72,
+    applications: 8,
+    excluded: "Tile Merge",
     reboots: 9,
     seconds: 657,
   },
@@ -172,6 +160,7 @@ export const STRESS_TESTS: StressTest[] = [
     date: "2026-12-13",
     starts: 56,
     keptRunning: 56,
+    applications: 2,
     reboots: 14,
     seconds: 628,
   },
@@ -487,6 +476,154 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
   },
 };
 
+export interface BoardDetailLink {
+  text: string;
+  linkLabel: string;
+  href: string;
+  after?: string;
+}
+
+export type BoardDetailValue = string | BoardDetailLink;
+
+export interface BoardDetails {
+  display?: BoardDetailValue;
+  touch?: BoardDetailValue;
+  wifi?: BoardDetailValue;
+  storage: string;
+  microSd?: BoardDetailValue;
+  gpio?: BoardDetailValue;
+  wasm?: BoardDetailValue;
+  native?: BoardDetailValue;
+  shell: string;
+  hardware?: BoardDetailValue;
+}
+
+/**
+ * Detailed per-board facts shown inside each board's card or row disclosure on
+ * Supported hardware (decision record 0069). Moved out of the former Display,
+ * Connectivity and Software tables so each fact lives once.
+ */
+export const BOARD_DETAILS: Record<string, BoardDetails> = {
+  "wt32-sc01-plus": {
+    display: "480 × 320 ST7796, 8-bit 8080 bus",
+    touch: "FT6336U, polled",
+    wifi: "2.4 GHz station, open and WPA2 Personal",
+    storage: "3.88 MiB",
+    microSd: "LittleFS only, 1-bit native SD mode",
+    gpio: "5 pins: pin10, pin12 to pin14, pin21",
+    wasm: {
+      text: "WAMR classic by default (Tile Merge 0.1.1 fixes the start failure of 0.1.0, not yet tested on the board, ",
+      linkLabel: "Applications issue 502",
+      href: "https://github.com/xila-project/applications/issues/502",
+      after: ")",
+    },
+    native: "Activity, File manager, Settings, Terminal",
+    shell: "USB console and Terminal application",
+  },
+  "wt32-sc01": {
+    display: "480 × 320 ST7796S, SPI",
+    touch: "FT6336U, polled",
+    wifi: "No",
+    storage: "832 KiB",
+    microSd: "No",
+    gpio: "11 pins: pin2, pin4, pin5, pin12, pin25, pin26, pin27, pin32, pin34, pin35, pin36 (34 to 36 input only; 2, 5, 12 strapping). GPIO 33 is PWM /devices/pwm/main",
+    wasm: "WAMR classic by default",
+    native: "Activity, File manager, Settings, Terminal",
+    shell: "UART0 and Terminal application",
+    hardware: "ESP32 revision v1.0",
+  },
+  "nano-33-ble": {
+    display: "No",
+    wifi: "No",
+    storage: "512 KiB",
+    microSd: "No",
+    gpio: "d2 to d4, d6 to d9, a1 to a3, a6, a7, three RGB LED lines",
+    shell: "USB console",
+  },
+  "esp32-generic": {
+    display: "No",
+    wifi: "No (opt-in build leaves out WebAssembly)",
+    storage: "1.94 MiB",
+    microSd: "No",
+    gpio: "No",
+    wasm: "WAMR classic (engine only; package installer, cannot receive a package yet)",
+    shell:
+      "UART0 (GPIO1 transmit, GPIO3 receive); first login creates the first account",
+    hardware:
+      "Chip revision v1.0 or later; for example ESP32-DevKitC, no board wiring",
+  },
+  "esp32-s3-generic": {
+    display: "No",
+    wifi: {
+      text: "wifi command (scan, status, connect, forget); connect needs a root shell, absent in the current release (",
+      linkLabel: "Platforms pull request 646",
+      href: "https://github.com/xila-project/platforms/pull/646",
+      after: " corrects it later)",
+    },
+    storage: "960 KiB",
+    microSd: "No",
+    gpio: "No",
+    wasm: "WAMR classic (engine only; package installer, cannot receive a package yet)",
+    shell:
+      "UART0 (GPIO43 transmit, GPIO44 receive); first login creates the first account",
+    hardware: "for example ESP32-S3-DevKitC-1, no board wiring",
+  },
+  "esp32-c3-generic": {
+    display: "No",
+    wifi: {
+      text: "wifi command (scan, status, connect, forget); connect needs a root shell, absent in the current release (",
+      linkLabel: "Platforms pull request 646",
+      href: "https://github.com/xila-project/platforms/pull/646",
+      after: " corrects it later)",
+    },
+    storage: "1.94 MiB",
+    microSd: "No",
+    gpio: "No",
+    wasm: "No (no atomic instructions)",
+    shell:
+      "UART0 (GPIO21 transmit, GPIO20 receive); first login creates the first account",
+    hardware:
+      "Chip revision v0.3 or later; for example ESP32-C3-DevKitM-1, no board wiring",
+  },
+  "esp32-c6-generic": {
+    display: "No",
+    wifi: "No (drivers/espressif has no ESP32-C6 radio support yet)",
+    storage: "1.44 MiB",
+    microSd: "No",
+    gpio: "No",
+    wasm: "Wasmi (engine only; package installer, cannot receive a package yet)",
+    shell:
+      "UART0 (GPIO16 transmit, GPIO17 receive); first login creates the first account",
+    hardware: "for example ESP32-C6-DevKitC-1, no board wiring",
+  },
+  "esp32-p4-function-ev-board": {
+    display: "No",
+    wifi: "No (chip has no radio)",
+    storage: "12.94 MiB",
+    microSd: "No",
+    gpio: "No",
+    shell: "UART0 (GPIO37 transmit, GPIO38 receive)",
+    hardware:
+      "ESP32-P4X-Function-EV-Board, revision v3.0 or later (older ESP32-P4-Function-EV-Board silicon is refused)",
+  },
+  "raspberry-pi-pico-2-w": {
+    display: "No",
+    wifi: "Not in the default build",
+    storage: "2 MiB",
+    microSd: "No",
+    gpio: "No",
+    shell: "USB console",
+  },
+  "stm32f746g-discovery": {
+    display: "Not driven yet",
+    wifi: "No",
+    storage: "16 MiB external QSPI flash",
+    microSd: "No",
+    gpio: "No",
+    shell: "USART1",
+  },
+};
+
 /**
  * True when the flasher image of a board has a way to receive a package:
  * verified HTTPS, console file transfer or a microSD card. The values come
@@ -606,7 +743,13 @@ export function proofRows(): { capability: string; cells: ProofCell[] }[] {
         ),
     ],
     ["microSD card", (entry) => extra(entry, "microSD card")],
-    ["GPIO", (entry) => extra(entry, "GPIO")],
+    [
+      "GPIO",
+      (entry) =>
+        entry.board.gpioListed
+          ? { state: "partial", text: "Devices listed" }
+          : extra(entry, "GPIO"),
+    ],
     [
       "Wi-Fi",
       (entry) =>

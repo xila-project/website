@@ -5,26 +5,27 @@
 import { listBoards } from "../../../scripts/board-targets.mjs";
 import { receivesPackages } from "../../data/hardware";
 
-const genericCannotReceive = listBoards()
-  .filter((board) => board.generic)
-  .every((board) => !receivesPackages(board.identifier));
+const genericBoards = listBoards().filter((board) => board.generic);
+const genericCannotReceive = genericBoards.every((board) => !receivesPackages(board.identifier));
+const DECISION_0080 = "https://github.com/xila-project/platforms/blob/d469cc39351b230ae9a21976e7f3cc3ed6db2a5c/documentation/decisions/0080-generic-images-for-development-boards.md";
 ---
 
 <div class="board-choice not-content">
-  <p class="note">You supply the enclosure and the power. Use the IP address of your server, because Xila does not find <code>.local</code> names.</p>
+  <p class="note">You supply the enclosure and the power. Use the IP address of your server, because Xila does not find <code>.local</code> names. <a href="#hardware-test-record">See what ran on a board</a>.</p>
   <dl class="rows">
     <div><dt>A panel with a network</dt><dd><a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a>. The other panel has no Wi-Fi in its firmware.</dd></div>
-    <div><dt>A panel without a network</dt><dd>The same board, or the <a href="#board-wt32-sc01">WT32-SC01</a>.{!receivesPackages("wt32-sc01") && " You cannot add applications to its image yet."}</dd></div>
+    <div><dt>A panel without a network</dt><dd>The same board, or the <a href="#board-wt32-sc01">WT32-SC01</a>.{!receivesPackages("wt32-sc01") && " You cannot add applications to the WT32-SC01 image yet."}</dd></div>
     <div><dt>A shell and GPIO in 256 KiB of RAM</dt><dd><a href="#board-nano-33-ble">Arduino Nano 33 BLE</a>. It runs no WebAssembly applications.</dd></div>
-    <div><dt>A development board without a screen</dt><dd>The generic image of its Espressif chip, not yet run on a real board.{genericCannotReceive && " It has a shell only, and you cannot add applications."}</dd></div>
+    <div><dt>A development board without a screen</dt><dd>The generic image of its Espressif chip ({genericBoards.map((board, index) => <>{index > 0 && ", "}<a href={`#board-${board.identifier}`}>{board.name.replace(" generic board", "")}</a></>)}): 4 MiB of flash, console on UART0 through a USB-to-UART bridge, and no console on a board with native USB only (<a href={DECISION_0080}>Platforms decision 0080</a>). Not yet run on a real board.{genericCannotReceive && " It has a shell only, and you cannot add applications."}</dd></div>
+    <div><dt>Your own board or panel</dt><dd>Display and touch drivers tested on hardware: ST7796 and FT6336U (GT911 has a driver without a hardware test). Another chip family needs its own firmware. See <a href="/explanation/integration-work/#add-your-board">Your board is one crate</a>.</dd></div>
   </dl>
 </div>
 
 <style>
-  .board-choice { margin-block: 1rem 1.5rem; }
-  .note { margin: 0 0 1rem; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.55; }
+  .board-choice { margin-block: .5rem 1rem; }
+  .note { margin: 0 0 .5rem; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
   .rows { margin: 0; border-top: 1px solid var(--border); }
-  .rows div { display: grid; gap: 4px 24px; padding-block: 14px; border-bottom: 1px solid var(--border); }
+  .rows div { display: grid; gap: 4px 24px; padding-block: 8px; border-bottom: 1px solid var(--border); }
   dt { color: var(--foreground); font-size: .9375rem; font-weight: 600; line-height: 1.45; }
   dd { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
   .board-choice a { color: var(--foreground); text-underline-offset: .25em; }

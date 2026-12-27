@@ -14,6 +14,7 @@ head:
 import { Code } from "@astrojs/starlight/components";
 import CodeReference from "@/components/CodeReference.astro";
 import BoardChoice from "@/components/hardware/BoardChoice.astro";
+import BoardComparison from "@/components/hardware/BoardComparison.astro";
 import BoardList from "@/components/hardware/BoardList.astro";
 import Parts from "@/components/hardware/Parts.astro";
 import ProofTable from "@/components/ProofTable.astro";
@@ -47,13 +48,8 @@ export const withoutPackages = boards.filter(
 export const withoutApplications = withoutPackages.filter(
   (board) => !shipsApplications(board.identifier),
 );
-export const waitsForDisplay = boards.filter((board) =>
-  board.comingSoon.some((entry) => entry.name === "Display"),
-);
 
-Compare the default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/platforms/tree/d4973f0edb6c9f0423017eaa0c814b94d8d5083f) (20 December 2026). The [hardware test record](#hardware-test-record) identifies the firmware and dates of earlier tests. A feature in a build does not imply a hardware test.
-
-To install a published build without a toolchain, open the [board flasher](/board-flasher/). To port a new board, see [Your board is one crate](/explanation/integration-work/#add-your-board).
+Install a published build from the [board flasher](/board-flasher/), or port a board with [Your board is one crate](/explanation/integration-work/#add-your-board).
 
 ## Choose a board
 
@@ -63,103 +59,38 @@ To install a published build without a toolchain, open the [board flasher](/boar
 
 ## Boards
 
-The <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> describes the firmware. The [continuous integration workflow](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/.github/workflows/ci.yml) builds board images and runs emulator tests.
+Default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/platforms/tree/d4973f0edb6c9f0423017eaa0c814b94d8d5083f) (20 December 2026); generic boards from [Platforms decision 0080](https://github.com/xila-project/platforms/blob/d469cc39351b230ae9a21976e7f3cc3ed6db2a5c/documentation/decisions/0080-generic-images-for-development-boards.md) (`d469cc39`, 21 December 2026). See the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> and the [continuous integration workflow](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/.github/workflows/ci.yml). **Tested on hardware** means a maintainer booted Xila on the board; **Renode emulator** means CI boots it in Renode only; **Build only** means CI builds it with no recorded boot.
 
 <BoardList />
 
-- **Tested on hardware** means a maintainer booted Xila on the board.
-- **Renode emulator** means continuous integration (CI) boots the firmware in Renode. The test does not check the physical board.
-- **Build only** means CI builds the board firmware. No boot on the board is recorded.
+<span id="software" class="sr-only"></span>
+<span id="display-and-input" class="sr-only"></span>
+<span id="connectivity-and-storage" class="sr-only"></span>
 
-The separate QEMU targets emulate a chip with 4 MiB of flash and no PSRAM. A QEMU test does not cover the physical board with the same chip.
+### Compare boards
 
-| Other target     | Processor or compilation target | Status        |
-| ---------------- | ------------------------------- | ------------- |
-| ESP32-S3 in QEMU | ESP32-S3                        | Emulator only |
-| ESP32-C3 in QEMU | ESP32-C3                        | Emulator only |
-| ESP32-C6 in QEMU | ESP32-C6                        | Emulator only |
-| Browser          | `wasm32-unknown-unknown`        | Host runtime  |
-| Native Linux     | Host CPU (CI builds x86-64)     | Host runtime  |
+<BoardComparison />
 
-The WT32-SC01 uses ESP32 revision v1.0. The Arduino Nano 33 BLE has no PSRAM. The ESP32-P4 row describes the ESP32-P4X-Function-EV-Board with chip revision v3.0 or later. An older ESP32-P4-Function-EV-Board has silicon that the firmware refuses to boot.
+## Run without a board
 
-The four generic boards are headless images for a development board that has only a serial console, for example the ESP32-DevKitC, the ESP32-S3-DevKitC-1, the ESP32-C3-DevKitM-1 and the ESP32-C6-DevKitC-1. Each image needs no board wiring and uses UART0 as console. The rows of these boards come from the board documentation and [decision record 0080](https://github.com/xila-project/platforms/blob/d469cc39351b230ae9a21976e7f3cc3ed6db2a5c/documentation/decisions/0080-generic-images-for-development-boards.md) of Platforms at commit `d469cc39` (21 December 2026). No generic image has run on a board yet, so their status is Build only. The [board flasher](/board-flasher/) installs them from a development build. The ESP32 image needs chip revision v1.0 or later, and the ESP32-C3 image needs v0.3 or later. These images lack verified HTTPS and console file transfer. See [registry installation on boards](#registry-installation-on-boards). The flash column gives the 4 MiB that the layout uses. A module with more flash works, and Xila leaves the rest unused. Modules with octal flash, for example the ESP32-S3-WROOM-2, are not supported.
+<div
+  class="table-scroll"
+  role="region"
+  tabindex="0"
+  aria-label="Targets that run without a board"
+>
 
-### Display and input
+| Target           | Processor or target         | Status        | Display and input                                                 | Network and storage                          | Applications and shell                                                                                                             |
+| ---------------- | --------------------------- | ------------- | ----------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| ESP32-S3 in QEMU | ESP32-S3                    | Emulator only | One test frame at boot                                            | Built with Wi-Fi (no radio); 640 KiB         | WAMR classic, linked C programs, UART0                                                                                             |
+| ESP32-C3 in QEMU | ESP32-C3                    | Emulator only | No                                                                | No; 1.94 MiB                                 | No Wasm, UART0 (no account on fresh disk)                                                                                          |
+| ESP32-C6 in QEMU | ESP32-C6                    | Emulator only | No                                                                | No; 1.94 MiB                                 | No Wasm, linked C programs, UART0 (no account on fresh disk)                                                                       |
+| Browser          | `wasm32-unknown-unknown`    | Host runtime  | HTML canvas; mouse and touch                                      | Fetch API; 16 MiB memory disk                | Wasmi, linked native applications, graphical shell, command-line shell in the Terminal application only                            |
+| Native Linux     | Host CPU (CI builds x86-64) | Host runtime  | `--gui` window or `--display-driver headless`; mouse and keyboard | Mock only (`--mock-wifi`); 16 MiB disk image | Wasmi, linked native applications, graphical shell (`--gui`), command-line shell with `--terminal` and in the Terminal application |
 
-| Target                      | Display                                                                | Touch                          |
-| --------------------------- | ---------------------------------------------------------------------- | ------------------------------ |
-| WT32-SC01 Plus              | Yes: 480 x 320 ST7796 on an 8-bit 8080 bus                             | Yes: FT6336U, polled           |
-| WT32-SC01                   | Yes: 480 x 320 ST7796S on SPI                                          | Yes: FT6336U, polled           |
-| Arduino Nano 33 BLE         | No                                                                     | No                             |
-| ESP32 generic board         | No                                                                     | No                             |
-| ESP32-S3 generic board      | No                                                                     | No                             |
-| ESP32-C3 generic board      | No                                                                     | No                             |
-| ESP32-C6 generic board      | No                                                                     | No                             |
-| Raspberry Pi Pico 2 W       | No                                                                     | No                             |
-| STM32F746G-DISCO            | No                                                                     | No                             |
-| ESP32-P4X-Function-EV-Board | No                                                                     | No                             |
-| ESP32-S3 in QEMU            | Test frame only: the emulator panel shows one frame at boot            | No                             |
-| ESP32-C3 in QEMU            | No                                                                     | No                             |
-| ESP32-C6 in QEMU            | No                                                                     | No                             |
-| Browser                     | Yes: HTML canvas                                                       | Yes: mouse and touch events    |
-| Native Linux                | Yes: window (`--gui`) or headless screen (`--display-driver headless`) | No: mouse pointer and keyboard |
+</div>
 
-### Connectivity and storage
-
-The storage column gives the space for LittleFS. The firmware formats blank storage with LittleFS at the first boot. It does not format storage that already contains data when a mount fails. In that case, boot stops and the console repeats `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` every 10 seconds. Erase the storage partition to format it. A changed partition size can prevent a mount, so erase storage after a layout change. No erase procedure is documented for the STM32F746G-DISCO QSPI flash after boot stops. The ESP32-P4 and QEMU targets define storage in `partitions.csv`. The <CodeReference repo="platforms" path="examples/boards/stm32f746g-discovery/README.md">STM32F746G-DISCO</CodeReference> uses external QSPI flash. Other boards use `layout.toml`.
-
-| Target                      | Wi-Fi                                                                                            | Storage (LittleFS)                                   | microSD                                  | GPIO                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| WT32-SC01 Plus              | Yes: 2.4 GHz station, open and WPA2 Personal                                                     | 3.88 MiB                                             | Yes: LittleFS only, 1-bit native SD mode | Yes: 5 pins, `pin10`, `pin12` to `pin14` and `pin21`                           |
-| WT32-SC01                   | No                                                                                               | 832 KiB                                              | No                                       | Yes: 11 pins (listed below)                                                    |
-| Arduino Nano 33 BLE         | No                                                                                               | 512 KiB                                              | No                                       | Yes: `d2` to `d4`, `d6` to `d9`, `a1` to `a3`, `a6`, `a7`, three RGB LED lines |
-| ESP32 generic board         | No: Wi-Fi is an opt-in build that leaves out WebAssembly                                         | 1.94 MiB                                             | No                                       | No                                                                             |
-| ESP32-S3 generic board      | Yes: `wifi` command (`scan`, `status`, `connect`, `forget`); `connect` is untested on this board | 960 KiB                                              | No                                       | No                                                                             |
-| ESP32-C3 generic board      | Yes: `wifi` command (`scan`, `status`, `connect`, `forget`); `connect` is untested on this board | 1.94 MiB                                             | No                                       | No                                                                             |
-| ESP32-C6 generic board      | No: `drivers/espressif` has no ESP32-C6 radio support yet                                        | 1.44 MiB                                             | No                                       | No                                                                             |
-| Raspberry Pi Pico 2 W       | No                                                                                               | 2 MiB                                                | No                                       | No                                                                             |
-| STM32F746G-DISCO            | No                                                                                               | 16 MiB QSPI                                          | No                                       | No                                                                             |
-| ESP32-P4X-Function-EV-Board | No: the chip has no radio                                                                        | 12.94 MiB                                            | No                                       | No                                                                             |
-| ESP32-S3 in QEMU            | No: built with Wi-Fi, but QEMU has no radio                                                      | 640 KiB                                              | No                                       | No                                                                             |
-| ESP32-C3 in QEMU            | No                                                                                               | 1.94 MiB                                             | No                                       | No                                                                             |
-| ESP32-C6 in QEMU            | No                                                                                               | 1.94 MiB                                             | No                                       | No                                                                             |
-| Browser                     | No: HTTP and HTTPS requests use the browser Fetch API                                            | Not applicable: a 16 MiB disk image in memory        | Not applicable                           | No                                                                             |
-| Native Linux                | Mock only (`--mock-wifi`)                                                                        | Not applicable: a disk image file, 16 MiB by default | Not applicable                           | No                                                                             |
-
-In the current release, no account can join a network on the ESP32-S3 and ESP32-C3 generic boards. `wifi connect` needs root, and these images have no root shell. [Platforms pull request 646](https://github.com/xila-project/platforms/pull/646) corrects this for a later release.
-
-The WT32-SC01 firmware mounts these GPIO devices: `pin2`, `pin4`, `pin5`, `pin12`, `pin25`, `pin26`, `pin27`, `pin32`, `pin34`, `pin35` and `pin36`. GPIO 33 is the PWM output `/devices/pwm/main`. Pins 34, 35 and 36 are input only. Pins 2, 5 and 12 are strapping pins.
-
-The firmware withholds every other pin, so that no GPIO device can change the display, the touch panel, the console, the flash or the memory. The shell has no command that configures a GPIO pin. Applications use the control commands of the GPIO device.
-
-### Software
-
-| Target                      | Wasm applications                                                                                                                                                                                            | Native applications                             | Graphical shell | Command-line shell                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
-| WT32-SC01 Plus              | Yes: WAMR classic interpreter by default (Tile Merge 0.1.1 fixes the start failure of 0.1.0, not yet tested on the board, [Applications issue 502](https://github.com/xila-project/applications/issues/502)) | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on the USB console and in the Terminal application                                    |
-| WT32-SC01                   | Yes: WAMR classic interpreter by default                                                                                                                                                                     | Yes: Activity, File manager, Settings, Terminal | Yes             | Yes: on UART0 and in the Terminal application                                              |
-| Arduino Nano 33 BLE         | No                                                                                                                                                                                                           | No                                              | No              | Yes: on the USB console                                                                    |
-| ESP32 generic board         | Yes: WAMR classic interpreter and the package installer                                                                                                                                                      | No                                              | No              | Yes: on UART0 (GPIO1 transmit, GPIO3 receive). The first login creates the first account   |
-| ESP32-S3 generic board      | Yes: WAMR classic interpreter and the package installer                                                                                                                                                      | No                                              | No              | Yes: on UART0 (GPIO43 transmit, GPIO44 receive). The first login creates the first account |
-| ESP32-C3 generic board      | No: the chip has no atomic instructions                                                                                                                                                                      | No                                              | No              | Yes: on UART0 (GPIO21 transmit, GPIO20 receive). The first login creates the first account |
-| ESP32-C6 generic board      | Yes: Wasmi engine and the package installer                                                                                                                                                                  | No                                              | No              | Yes: on UART0 (GPIO16 transmit, GPIO17 receive). The first login creates the first account |
-| Raspberry Pi Pico 2 W       | No                                                                                                                                                                                                           | No                                              | No              | Yes, USB console                                                                           |
-| STM32F746G-DISCO            | No                                                                                                                                                                                                           | No                                              | No              | Yes, USART1                                                                                |
-| ESP32-P4X-Function-EV-Board | No                                                                                                                                                                                                           | No                                              | No              | Yes: on UART0 (GPIO37 transmit, GPIO38 receive)                                            |
-| ESP32-S3 in QEMU            | Yes: WAMR classic interpreter                                                                                                                                                                                | Yes, linked C programs                          | No              | Yes: on UART0                                                                              |
-| ESP32-C3 in QEMU            | No                                                                                                                                                                                                           | No                                              | No              | Yes: on UART0, but no account exists on a fresh disk                                       |
-| ESP32-C6 in QEMU            | No                                                                                                                                                                                                           | Yes, linked C programs                          | No              | Yes, UART0. No account exists on a fresh disk.                                             |
-| Browser                     | Yes: Wasmi engine                                                                                                                                                                                            | Yes: linked into the runtime                    | Yes             | Yes: in the Terminal application only                                                      |
-| Native Linux                | Yes: Wasmi engine                                                                                                                                                                                            | Yes: linked into the runtime                    | Yes (`--gui`)   | Yes (`--terminal`) and in the Terminal application                                         |
-
-The native applications column lists programs that the build links into the firmware or runtime. The [linked C programs](https://github.com/xila-project/platforms/blob/main/examples/boards/README.md#linked-c-programs) are `c_demo` and `hexdump`. A Wasm application is a `wasm32-wasip1` guest that the Wasm runtime executes from the file system.
-
-The following build options affect application support.
-
-- Loading a separate native executable from the file system needs the `native-dev` feature. The feature is for developers only and does not sandbox the executable. The ESP32-S3 and ESP32-C6 QEMU builds enable it. The ESP32-P4 board, the WT32-SC01 Plus and the Nano 33 BLE offer it as an option. The native Linux runtime offers it as an option on Linux x86-64 and AArch64. The firmware of the Nano 33 BLE does not fit in its flash with the feature enabled.
-- The default builds of the WT32-SC01, the WT32-SC01 Plus and the ESP32-S3 QEMU board run WebAssembly applications with the WAMR classic interpreter: the `wasm-engine-wamr` feature is in the default features of these board crates ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). Wasmi stays available as a build option with the `wasm-engine-wasmi` feature. WAMR saves 696,064 bytes of flash on the WT32-SC01 and 658,448 bytes on the WT32-SC01 Plus, each compared with the Wasmi build of the same board (espflash application image, 2026-12-13).
-- The default builds of the ESP32 and ESP32-S3 generic boards run WebAssembly applications with the WAMR classic interpreter and install them with the package installer. The ESP32-C3 builds have no WebAssembly engine. The ESP32-C6 generic board uses Wasmi by default. The ESP32-C6 QEMU and ESP32-P4 builds offer Wasmi through `wasm-engine-wasmi` because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)). The native Linux example and the browser example also run guests with Wasmi.
+QEMU targets emulate 4 MiB of flash with no PSRAM and do not cover physical boards. The [linked C programs](https://github.com/xila-project/platforms/blob/main/examples/boards/README.md#linked-c-programs) are `c_demo` and `hexdump`; a Wasm application is a `wasm32-wasip1` guest. Try the [browser tutorial](/tutorials/browser/) or [run Xila natively](/tutorials/native/).
 
 ## Take only what your device needs
 
@@ -167,47 +98,48 @@ The following build options affect application support.
 
 ## Limits
 
+- **All boards:** blank storage is formatted with LittleFS at boot; a failed mount on non-blank storage stops boot and repeats `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` every 10 seconds. Erase storage after a partition layout change.
+- **WT32-SC01 Plus:** the microSD slot has no card-detect line (checked once at boot) and shares GPIO 38 with RS-485, so do not connect an RS-485 device while a card is in the slot.
+- **WT32-SC01 Plus:** screen dimming and shut-off (Settings, Appearance) have no board test, Wi-Fi has no traffic test, and the firmware exposes plain HTTP at `/devices/network/http_client`.
+- **WT32-SC01 Plus:** pin 11 is reserved for PWM; `can` and `one_wire` reserve extra pins ([build options](/how-to/install-on-a-board/#build-options)).
+- **WT32-SC01:** no Wi-Fi in the default build because it overflows flash and shrinks the main stack below 40 KiB ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
+- **WT32-SC01 and WT32-SC01 Plus:** the shell has no GPIO configuration command (applications use device control commands); on the WT32-SC01, the firmware withholds every pin that has no GPIO device so no GPIO device can change the display, touch panel, console, flash or memory.
+- **Generic Espressif boards:** the 4 MiB layout leaves extra flash unused; octal flash modules (for example ESP32-S3-WROOM-2) are unsupported; on ESP32-S3 and ESP32-C3, `wifi connect` needs a root shell, absent in the current release ([Platforms pull request 646](https://github.com/xila-project/platforms/pull/646) corrects it in a later release).
+- **Arduino Nano 33 BLE:** clock resets to the build date on every power-up; `native-dev` does not fit in flash.
+- **ESP32-P4X-Function-EV-Board:** `analog-input` prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545); [build options](/how-to/install-on-a-board/#build-options)).
+- **STM32F746G-DISCO:** Xila does not drive the screen yet ([Platforms issue 464](https://github.com/xila-project/platforms/issues/464)), and no erase procedure is documented for QSPI flash after boot stops.
+- **QEMU targets (ESP32-C3, ESP32-C6):** no secure entropy source, so the firmware cannot create the first account on blank storage.
+- **Browser:** disk stays in memory; saved disks need more browser functions ([Browser storage](/explanation/browser-storage/)).
+
 {withoutPackages.length > 0 && (
 
-  <>
-- The development builds of these boards cannot receive a package yet: {names(withoutPackages)}. They have no verified HTTPS, no console file transfer and no microSD card. The `main` branch adds the console file transfer to them ([Platforms pull request 656](https://github.com/xila-project/platforms/pull/656)). No development release holds it yet.
-  </>
+  <p><strong>Package transfer ({names(withoutPackages)}):</strong> development builds cannot receive a package yet (no verified HTTPS, console transfer or microSD); <code>main</code> adds console transfer (<a href="https://github.com/xila-project/platforms/pull/656">Platforms pull request 656</a>). No development release holds it yet.</p>
 )}
+
 {withoutApplications.length > 0 && (
-  <>
-- These images also include no application, so they give you a shell only: {names(withoutApplications)}.
-  </>
+
+  <p><strong>Generic images ({names(withoutApplications)}):</strong> these images include no applications (shell only). The ESP32-C3 generic image has no WebAssembly engine and no package installer (shell only).</p>
 )}
-{waitsForDisplay.length > 0 && (
-  <>
-- Xila does not drive the screen of the {names(waitsForDisplay)} yet ([Platforms issue 464](https://github.com/xila-project/platforms/issues/464)).
-  </>
-)}
-- The ESP32-C3 and ESP32-C6 QEMU targets have no secure entropy source. The firmware cannot create the first account on blank storage.
-- The default ESP32-P4 firmware reserves ADC1 for entropy to create the first account. The optional `analog-input` feature assigns ADC1 to GPIO 20 and prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545)).
-- The WT32-SC01 Plus microSD slot has no card-detect line. The firmware looks for a card once, at boot. The slot shares GPIO 38 with the RS-485 connector, so do not connect an RS-485 device while a card is in the slot.
-- The default WT32-SC01 Plus build can dim and turn off the screen. Set the times in Settings, Appearance. No board test is recorded.
-- The WT32-SC01 Plus reserves pin 11 for PWM. The default firmware exposes five GPIO devices. The `can` feature reserves pins 14 and 21. The `one_wire` feature reserves pin 13 (<CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/src/firmware/gpio.rs" />).
-- The WT32-SC01 Plus has no recorded Wi-Fi traffic test. Its firmware exposes plain HTTP at `/devices/network/http_client`.
-- The default WT32-SC01 firmware has no Wi-Fi. Wi-Fi does not link with the default features on this chip: the code overflows the flash region and the main stack falls below its 40 KiB minimum. The Wi-Fi-only check build disables all default features, for example WebAssembly, the neural-network loader and the package installer ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
-- The firmware of the Nano 33 BLE sets its clock to the build date at every power-up. The board keeps no time without power.
-- The browser runtime keeps its disk in memory. A saved disk needs more browser functions. See [Browser storage](/explanation/browser-storage/).
 
 ## Registry installation on boards
 
-The [board flasher](/board-flasher/#wt32-sc01-plus) offers [`development-2026-12-22-55a8ca2d63`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-22-55a8ca2d63). Only the WT32-SC01 Plus image in this release includes verified HTTPS and signed trust anchors for registry installation. The [hardware test record](#hardware-test-record) has no package installation and no package update yet. [Platforms issue 186](https://github.com/xila-project/platforms/issues/186) tracks the test of verified HTTPS.
-
-The HTTPS client at `/devices/network/https_client` verifies server certificates against the signed trust anchors. It needs network time, which is [unauthenticated](https://github.com/xila-project/core/issues/1008). The firmware pins an interim trust store publisher key for development builds only. See [Platforms decision 0081](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/documentation/decisions/0081-verified-https-in-wt32-sc01-plus-development-releases.md).
-
-To compile the client into a custom Plus build, enable `transport_layer_security` and set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time. The build fits in either 6 MiB firmware slot. Set `XILA_TRUST_ANCHORS_DIRECTORY` to the signed anchor directory when you build the storage image. See the [board build instructions](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/examples/boards/wt32-sc01-plus/README.md#verified-https).
+Only the WT32-SC01 Plus image in [`development-2026-12-22-55a8ca2d63`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-22-55a8ca2d63) ([board flasher](/board-flasher/#wt32-sc01-plus)) includes verified HTTPS (`/devices/network/https_client`) and signed trust anchors with an interim development key ([Platforms decision 0081](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/documentation/decisions/0081-verified-https-in-wt32-sc01-plus-development-releases.md)). No installation or update from the registry is recorded yet ([Platforms issue 186](https://github.com/xila-project/platforms/issues/186)). HTTPS needs network time, and that time is not authenticated ([Core issue 1008](https://github.com/xila-project/core/issues/1008)). To enable HTTPS in a custom build, see [Build options](/how-to/install-on-a-board/#build-options).
 
 ## Hardware test record
 
-A maintainer booted Xila on {countStatus("Tested on hardware")} of the {boards.length} boards, continuous integration boots {countStatus("Renode emulator")} in the Renode emulator only, and {countStatus("Build only")} are build only.
+A maintainer booted Xila on {countStatus("Tested on hardware")} of the {boards.length} boards, continuous integration boots {countStatus("Renode emulator")} in Renode only, and {countStatus("Build only")} are build only. The full record gives the source of each result. A result without a date has no recorded test date. A feature that is absent from the record has no recorded hardware result.
 
 <ProofTable />
 
-This table lists the results that the repositories record. A result without a date has no recorded test date. A feature that is absent from the table has no recorded hardware result.
+<details class="hardware-disclosure full-test-record" id="full-test-record">
+  <summary>Full hardware test record</summary>
+
+<div
+  class="table-scroll"
+  role="region"
+  tabindex="0"
+  aria-label="Full hardware test record"
+>
 
 | Target                      | Feature                              | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Source                                                                                                                                         |
 | --------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -215,7 +147,7 @@ This table lists the results that the repositories record. A result without a da
 | WT32-SC01 Plus              | Display, touch, graphical login      | Passed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | [Pull request 176](https://github.com/xila-project/platforms/pull/176)                                                                         |
 | WT32-SC01 Plus              | Wasm applications                    | 2026-11-23: Calculator and Clock each started alone and ran. Starting both at once failed with `FailedToInstantiateMemory(OutOfSystemMemory)` in a run with older guests. 2026-12-13: Passed with the WAMR classic interpreter: boot, first account creation, the seeded guests started and kept running (Tile Merge excepted, [Applications issue 502](https://github.com/xila-project/applications/issues/502)), logged-in [stress test](#stress-tests) of about 10 minutes. Synth causes I2S underruns ([Platforms issue 475](https://github.com/xila-project/platforms/issues/475)) | [Pull request 180](https://github.com/xila-project/platforms/pull/180), [Pull request 443](https://github.com/xila-project/platforms/pull/443) |
 | WT32-SC01 Plus              | microSD card                         | 2026-11-24: Passed: detection, format, mount, persistence, and file access by `administrator`. One card tested (SanDisk SDXC, 59.47 GiB)                                                                                                                                                                                                                                                                                                                                                                                                                                                | <CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/README.md" />                                                             |
-| WT32-SC01 Plus              | GPIO devices                         | 2026-11-24: Passed: `ls /devices/gpio` lists exactly `pin10`, `pin11`, `pin12`, `pin13`, `pin14` and `pin21`. A read before `CONFIGURE` fails as expected. Pin levels are not recorded                                                                                                                                                                                                                                                                                                                                                                                                  | [Issue 221](https://github.com/xila-project/platforms/issues/221)                                                                              |
+| WT32-SC01 Plus              | GPIO devices                         | 2026-11-24: Partial: `ls /devices/gpio` lists exactly `pin10`, `pin11`, `pin12`, `pin13`, `pin14` and `pin21`. A read before `CONFIGURE` fails as expected. Pin levels are not recorded. Pin 11 is now reserved for PWM, so the current default firmware exposes 5 pins                                                                                                                                                                                                                                                                                                                 | [Issue 221](https://github.com/xila-project/platforms/issues/221)                                                                              |
 | WT32-SC01 Plus              | Wi-Fi                                | The radio started and the startup heap was measured. No association or traffic result is recorded                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | [Pull request 179](https://github.com/xila-project/platforms/pull/179)                                                                         |
 | WT32-SC01                   | Headless boot                        | Passed: shell on UART0, LittleFS, PSRAM                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | [Issue 177](https://github.com/xila-project/platforms/issues/177)                                                                              |
 | WT32-SC01                   | Display and touch                    | Passed: clean image and working touch at a 40 MHz bus clock                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | [Pull request 191](https://github.com/xila-project/platforms/pull/191)                                                                         |
@@ -235,43 +167,62 @@ This table lists the results that the repositories record. A result without a da
 | ESP32-C3 in QEMU            | Boot, LittleFS, login prompt         | CI runs `mise run test:esp32-c3-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
 | ESP32-C6 in QEMU            | Boot, LittleFS, login prompt         | CI runs `mise run test:esp32-c6-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
 
+</div>
+
+</details>
+
 ### Stress tests
 
-On 13 December 2026, a maintainer ran a logged-in stress test of about 10 minutes on each WT32-SC01 board. Each reboot cycle logs in, starts the guest applications one at a time, uses the shell and reboots, which stops the guests. The firmware is Platforms <a href={`https://github.com/xila-project/platforms/tree/${TESTED_FIRMWARE.commit}`}><code>{commit}</code></a> ([pull request 443](https://github.com/xila-project/platforms/pull/443)) with the {TESTED_FIRMWARE.engine}, flashed with a fresh storage partition. The results cover only the guests that each board starts: the Wasm applications rows above list them and the exceptions.
+On 13 December 2026, a maintainer ran a logged-in stress test of about 10 minutes on each WT32-SC01 board. Each reboot cycle logs in, starts the guest applications one at a time, uses the shell and reboots, which stops the guests. The firmware is Platforms <a href={`https://github.com/xila-project/platforms/tree/${TESTED_FIRMWARE.commit}`}><code>{commit}</code></a> ([pull request 443](https://github.com/xila-project/platforms/pull/443)) with the {TESTED_FIRMWARE.engine}, flashed with a fresh storage partition. The results cover only the guests that each board starts: open the full hardware test record above for the exceptions.
 
-<table>
-  <thead>
-    <tr>
-      <th scope="col">Target</th>
-      <th scope="col">Duration</th>
-      <th scope="col">Reboot cycles</th>
-      <th scope="col">Guest starts</th>
-      <th scope="col">Guests that kept running until the reboot</th>
-    </tr>
-  </thead>
-  <tbody>
-    {STRESS_TESTS.map((test) => (
+<div
+  class="table-scroll"
+  role="region"
+  tabindex="0"
+  aria-label="Logged-in stress test results"
+>
+  <table>
+    <thead>
       <tr>
-        <th scope="row">{test.board.name}</th>
-        <td>{test.seconds} s</td>
-        <td>{test.reboots}</td>
-        <td>{test.starts}</td>
-        <td>{test.keptRunning}</td>
+        <th scope="col">Target</th>
+        <th scope="col">Duration</th>
+        <th scope="col">Reboot cycles</th>
+        <th scope="col">Guest starts</th>
+        <th scope="col">Guests that kept running until the reboot</th>
       </tr>
-    ))}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {STRESS_TESTS.map((test) => (
+        <tr>
+          <th scope="row">{test.board.name}</th>
+          <td>{test.seconds} s</td>
+          <td>{test.reboots}</td>
+          <td>{test.starts}</td>
+          <td>{test.keptRunning}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
 
 ### Serial log excerpt
 
-These lines come from the USB console of the WT32-SC01 Plus at the first boot of the same firmware, on {SERIAL_EXCERPT.date}. The log level, the module name and the colour codes are removed. The full log contains personal data and is not public.
+<details class="hardware-disclosure">
+  <summary>{SERIAL_EXCERPT.board.name}, USB console ({SERIAL_EXCERPT.date}, {SERIAL_EXCERPT.lines.length} lines)</summary>
 
-<Code
-  code={SERIAL_EXCERPT.lines.map((line) => line.text).join("\n")}
-  lang="text"
-  wrap
-  title={`${SERIAL_EXCERPT.board.name}, USB console`}
-/>
+<p>
+  First boot of the same firmware. Log level, module name and colour codes are
+  removed; the full log contains personal data and is not public.
+</p>
+
+  <Code
+    code={SERIAL_EXCERPT.lines.map((line) => line.text).join("\n")}
+    lang="text"
+    wrap
+    title={`${SERIAL_EXCERPT.board.name}, USB console`}
+  />
+</details>
+
 ## Related
 
 - [Evaluate Xila for your device](/explanation/integration-work/) (includes [Your board is one crate](/explanation/integration-work/#add-your-board))

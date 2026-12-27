@@ -248,7 +248,7 @@ export const ACTS: Act[] = [
     title: "A C program runs without an engine",
     note: {
       text: "Developer builds",
-      href: "/reference/supported-hardware/#software",
+      href: "/how-to/install-on-a-board/#build-options",
     },
     steps: [
       { block: "shells", text: "You start a C program from the shell." },

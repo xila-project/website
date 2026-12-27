@@ -1,0 +1,119 @@
+---
+/*
+ * Compact cross-board comparison generated from BOARD_FEATURES, BOARD_DETAILS
+ * and the release data so storage values and capabilities live in one place.
+ */
+import { listBoards } from "../../../scripts/board-targets.mjs";
+import {
+  BOARD_DETAILS,
+  BOARD_FEATURES,
+  BOARD_PROFILES,
+  PROOF_BOARDS,
+  receivesPackages,
+  shipsApplications,
+} from "../../data/hardware";
+import { BOARD_EXPOSURE, WIFI_SCAN_ONLY } from "../../data/network-exposure";
+
+const allBoards = listBoards();
+const ordered = [
+  ...PROOF_BOARDS.map(({ name }) => allBoards.find((board) => board.name === name)!),
+  ...allBoards.filter(
+    (board) => !PROOF_BOARDS.some((proof) => proof.name === board.name),
+  ),
+];
+
+const engineOf = (identifier: string) => {
+  if (!BOARD_FEATURES[identifier].webAssembly) return "No";
+  const engine = identifier === "esp32-c6-generic" ? "Wasmi" : "WAMR classic";
+  return receivesPackages(identifier) || shipsApplications(identifier)
+    ? engine
+    : `${engine} (engine only)`;
+};
+
+const screenOf = (identifier: string) => {
+  if (BOARD_PROFILES[identifier].console.includes("touch screen")) {
+    return "480 × 320 touch";
+  }
+  if (BOARD_PROFILES[identifier].comingSoon.some((item) => item.name === "Display")) {
+    return "Not driven";
+  }
+  return "No";
+};
+
+const networkOf = (identifier: string) => {
+  if (BOARD_FEATURES[identifier].wifi) {
+    if (WIFI_SCAN_ONLY.includes(identifier)) return "Wi-Fi scan*";
+    return identifier === "wt32-sc01-plus" ? "Wi-Fi†" : "Wi-Fi";
+  }
+  if (BOARD_PROFILES[identifier].comingSoon.some((item) => item.name === "Wi-Fi")) {
+    return "Not in the default build";
+  }
+  return "No";
+};
+
+const packagesOf = (identifier: string) => {
+  if (receivesPackages(identifier)) {
+    return BOARD_EXPOSURE[identifier]?.features.verifiedHttps
+      ? "Offline, HTTPS*"
+      : "Offline";
+  }
+  if (identifier === "wt32-sc01") return "Test firmware only";
+  if (BOARD_FEATURES[identifier].packageInstaller) return "Installer, no transport";
+  return "No";
+};
+---
+
+<div
+  class="table-scroll"
+  role="region"
+  tabindex="0"
+  aria-label="Comparison of supported boards"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Board</th>
+        <th scope="col">WebAssembly engine</th>
+        <th scope="col">Screen</th>
+        <th scope="col">Network</th>
+        <th scope="col">Package install</th>
+        <th scope="col">Storage (LittleFS)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {ordered.map((board) => (
+        <tr>
+          <td>{board.name}</td>
+          <td>{engineOf(board.identifier)}</td>
+          <td>{screenOf(board.identifier)}</td>
+          <td>{networkOf(board.identifier)}</td>
+          <td>{packagesOf(board.identifier)}</td>
+          <td>{BOARD_DETAILS[board.identifier].storage}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<p class="comparison-note">
+  *Verified HTTPS is in the WT32-SC01 Plus development build only (hardware test
+  pending). On ESP32-S3 and ESP32-C3 generic boards, <code>wifi connect</code>{" "}
+  needs a root shell (see <a href="#limits">Limits</a>).<br />
+  †The WT32-SC01 Plus Wi-Fi has only a radio start test. The table shows what a
+  build contains, not what a test proved. Open a board card or row above for
+  pins, buses and shell details, or see{" "}
+  <a href="/how-to/install-on-a-board/#build-options">Build options</a>.
+</p>
+
+<style>
+  .comparison-note {
+    margin: 0.5rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .comparison-note a {
+    color: var(--foreground);
+    text-underline-offset: 0.2em;
+  }
+</style>

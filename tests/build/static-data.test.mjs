@@ -306,7 +306,7 @@ test("the hardware page and home page share the board targets", () => {
     const marks = selectAll(".unrecorded", card).map((mark) => toString(mark));
     assert.deepEqual(
       marks,
-      expectedMarks.map((feature) => `${feature}, no hardware result`),
+      expectedMarks.map((feature) => `${feature}, no complete hardware result`),
       board.name,
     );
     if (record) {

@@ -64,7 +64,7 @@ Do not depend on interrupt timing while Xila writes to the internal flash. If a 
 
 Native executables, including built-in Rust programs, linked C programs and loaded ELF files, share the kernel's address space on every target that runs them. A fault or an invalid write in native code can stop Xila or corrupt kernel memory.
 
-**Product releases.** Run untrusted applications only as [WebAssembly guests](/explanation/architecture/guest-applications/). A guest has its own linear memory. It shares the executor, the allocator and the devices that it can open. The runner [limits each execution slice](/explanation/architecture/executables/wasm/#cooperative-fuel-slicing) by instruction count, not by time. A build without a WebAssembly engine cannot run untrusted applications. See [Supported hardware](/reference/supported-hardware/#software).
+**Product releases.** Run untrusted applications only as [WebAssembly guests](/explanation/architecture/guest-applications/). A guest has its own linear memory. It shares the executor, the allocator and the devices that it can open. The runner [limits each execution slice](/explanation/architecture/executables/wasm/#cooperative-fuel-slicing) by instruction count, not by time. A build without a WebAssembly engine cannot run untrusted applications. See [Build options](/how-to/install-on-a-board/#build-options).
 
 Build trusted native code into the firmware or runtime. The installer also accepts native packages for a compatible target, but Xila can launch them only in a build with the `native-dev` Cargo feature. This feature is for developers and does not sandbox the code. Enable it only if every package that the device can install holds trusted code.
 
