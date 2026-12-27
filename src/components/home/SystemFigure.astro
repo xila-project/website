@@ -252,7 +252,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   [data-player] .sequences :is(a, summary) { display: none; }
   /* The heading and the sequences share one line, then the step and the legend are above the map. */
   [data-player] .head { display: flex; align-items: end; justify-content: space-between; gap: 8px 32px; border-bottom: 1px solid var(--border); }
-  .head > :global(h2) { padding-bottom: 14px; }
+  .head > :global(h3) { padding-bottom: 14px; }
   [data-player] .acts { display: flex; flex: none; align-items: center; }
   [data-player] > svg { order: 2; }
   [data-player] figcaption { order: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px 40px; min-height: 64px; }
@@ -331,7 +331,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
   @media (min-width: 700px) and (max-width: 1199px) {
     figure[data-player] { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) clamp(400px, 42vw, 480px); gap: 20px 32px; }
     [data-player] .head { display: block; border: 0; }
-    .head > :global(h2) { padding-bottom: 20px; }
+    .head > :global(h3) { padding-bottom: 20px; }
     [data-player] .acts { flex-direction: column; align-items: stretch; }
     [data-player] .acts button { padding-inline: 0; border-bottom: 1px solid var(--border); font-size: 1rem; text-align: left; }
     [data-player] .acts .pause { justify-content: start; border: 0; }

@@ -61,6 +61,6 @@ const products = [
   :global(:root[data-datasheet="on"]) label { background: none; box-shadow: none; cursor: auto; }
   :global(:root[data-datasheet="on"]) input { visibility: hidden; }
   .source { max-width: none; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
-  .source a { color: var(--foreground); text-underline-offset: .25em; }
-  .source a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  .source :global(a) { color: var(--foreground); text-underline-offset: .25em; }
+  .source :global(a:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
 </style>

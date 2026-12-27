@@ -20,7 +20,6 @@ test("the home page starts with the update and the applications", () => {
       "applications",
       "variants",
       "crash",
-      "system",
       "tools",
       "platforms",
       "browser",
@@ -90,16 +89,37 @@ test("no card repeats a capture of the home page", () => {
     assert.doesNotMatch(card, /dashboard|home-assistant/);
 });
 
-// Decision record 0066: a key change has its limit next to it.
-test("the home page says how a key changes and what a lost key costs", () => {
-  const trust = toString(select("#how-it-works", home));
+// Decision records 0066 and 0070: a key change links to its limits.
+test("the home page says how a key changes and links to the limits", () => {
+  const trust = select("#how-it-works", home);
   assert.match(
-    trust,
+    toString(trust),
     /replace a repository key or a package key without a firmware update/,
   );
-  assert.match(trust, /a device of the current release keeps its root key/);
-  assert.match(trust, /if you lose a package key, the installer cannot/);
-  assert.match(trust, /No key change on a board is recorded yet/);
+  assert.match(toString(trust), /keys are interim until version 1\.0/);
+  assert.ok(
+    select(
+      'a[href="/explanation/integration-work/#your-keys-and-your-registry"]',
+      trust,
+    ),
+  );
+  const guide = toString(
+    select(
+      "main",
+      fromHtml(
+        readFileSync("dist/explanation/integration-work/index.html", "utf8"),
+      ),
+    ),
+  );
+  assert.match(guide, /no development release does/);
+  assert.match(guide, /The installed copies of the package get no upgrade/);
+  assert.match(guide, /No key change on a board is recorded/);
+});
+
+// Decision record 0070: the map is a part of the build section.
+test("the build section holds the map of the system", () => {
+  assert.ok(select("#tools #system.home-ink [data-system]", home));
+  assert.equal(selectAll("[data-system]", home).length, 1);
 });
 
 // Decision record 0066: the switch works without a script.
