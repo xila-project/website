@@ -68,21 +68,33 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
 </div>
 
 <script>
-  const open = () => {
-    const row = document.getElementById(location.hash.slice(1))?.querySelector<HTMLDetailsElement>("details");
-    if (row && row.closest(".others")) row.open = true;
+  const openForHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    const details =
+      target instanceof HTMLDetailsElement
+        ? target
+        : target.matches(".others li")
+          ? target.querySelector<HTMLDetailsElement>("details")
+          : target.closest("details");
+    if (details && !details.open) {
+      details.open = true;
+      target.scrollIntoView({ block: "start" });
+    }
   };
-  addEventListener("hashchange", open);
-  open();
+  addEventListener("hashchange", openForHash);
+  openForHash();
 </script>
 
 <style>
-  .board-directory { container-type: inline-size; margin-block: 1rem 1.5rem; }
-  .lead { margin: 0 0 1.25rem; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.55; }
+  .board-directory { container-type: inline-size; margin-block: .5rem 1rem; }
+  .lead { margin: 0 0 .75rem; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
   .hardware-cards, .others { margin: 0; padding: 0; list-style: none; }
-  .hardware-cards { display: grid; gap: 1.25rem; }
+  .hardware-cards { display: grid; gap: 1rem; }
   .hardware-card { scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); }
-  .hardware-cards .hardware-card { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-content: start; align-items: center; gap: 12px 16px; padding: 1rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); }
+  .hardware-cards .hardware-card { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-content: start; align-items: center; gap: 8px 14px; padding: .875rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); }
   .hardware-cards .hardware-card > :global(:is(dl, p.next, details)) { grid-column: 1 / -1; }
   .hardware-card:target { outline: 2px solid var(--xila-signal); outline-offset: 4px; border-radius: var(--xila-radius-large); }
   /* Hide the connector callout inside compact cards so no stray rule clips. */
@@ -93,12 +105,12 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
   .hardware-status { margin: 0; color: var(--muted-foreground); font: 400 .75rem/1.5 var(--sl-font-mono); }
   .hardware-cards h3 { align-self: end; }
   .hardware-cards .hardware-status { align-self: start; margin-top: -8px; }
-  .group { margin: 2rem 0 .75rem; font-size: 1.0625rem; }
+  .group { margin: 1.25rem 0 .5rem; font-size: 1.0625rem; }
   .others { border-top: 1px solid var(--border); }
   .others li.hardware-card { border-bottom: 1px solid var(--border); }
-  .others summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 14px 28px 14px 0; color: var(--muted-foreground); font-size: .875rem; line-height: 1.5; list-style: none; cursor: pointer; }
+  .others summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 9px 28px 9px 0; color: var(--muted-foreground); font-size: .875rem; line-height: 1.45; list-style: none; cursor: pointer; }
   .others summary::-webkit-details-marker { display: none; }
-  .others summary::after { content: ""; position: absolute; top: 1.35rem; right: 6px; width: 8px; height: 8px; border: solid var(--foreground); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+  .others summary::after { content: ""; position: absolute; top: 1rem; right: 6px; width: 8px; height: 8px; border: solid var(--foreground); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
   .others [open] > summary::after { rotate: 225deg; translate: 0 4px; }
   .others summary:focus-visible { outline: 2px solid var(--xila-signal-text); outline-offset: 2px; }
   .others summary:hover .name { text-decoration: underline; text-underline-offset: 4px; }
@@ -111,9 +123,9 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @container (min-width: 44rem) {
-    .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; row-gap: 12px; }
+    .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .875rem; row-gap: 8px; }
     .hardware-cards .hardware-card { grid-row: span 6; grid-template: subgrid / minmax(0, 1fr); align-items: start; }
-    .hardware-cards .plate { grid-row: auto; padding: 12px; }
+    .hardware-cards .plate { grid-row: auto; padding: 10px; }
     .hardware-cards .hardware-status { margin-top: -6px; }
   }
   :global(:root[data-datasheet="on"]) .plate { display: none; }

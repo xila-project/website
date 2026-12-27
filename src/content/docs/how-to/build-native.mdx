@@ -9,7 +9,7 @@ next:
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Build a command-line application that prints a greeting and its arguments. The result is a native executable for the Xila loader on x86-64 Linux. Only a Xila build with the developer-only `native-dev` feature loads this executable from the file system ([supported hardware](/reference/supported-hardware/#software)).
+Build a command-line application that prints a greeting and its arguments. The result is a native executable for the Xila loader on x86-64 Linux. Only a Xila build with the developer-only `native-dev` feature loads this executable from the file system ([build options](/how-to/install-on-a-board/#build-options)).
 
 Native applications share memory with Xila. Use only code you trust. For a sandboxed application, [build a WebAssembly guest](/tutorials/first-application/) instead.
 
@@ -76,13 +76,13 @@ mise run check
 
 Look for a line that has `: ok` after the path of the executable. For a C application, this path is absolute. The check tests the file format and the Xila application binary interface (ABI). It does not run the program.
 
-To run the executable, use a Xila runtime built with the developer-only `native-dev` feature. Other builds link native applications into the runtime and do not load this file. The [supported hardware](/reference/supported-hardware/#software) page lists which targets offer the feature.
+To run the executable, use a Xila runtime built with the developer-only `native-dev` feature. Other builds link native applications into the runtime and do not load this file. The [build options](/how-to/install-on-a-board/#build-options) section lists which targets offer the feature.
 
 To change the greeting, edit the application code. Run `mise run build` and `mise run check` again in the same directory.
 
 ## Related
 
 - [How the native loader starts an executable](/explanation/architecture/libraries/abi/#loading-native-executables)
-- [Platforms that support the native loader](/reference/supported-hardware/#software)
+- [Platforms that support the native loader](/how-to/install-on-a-board/#build-options)
 - [Link a Rust application into firmware](https://github.com/xila-project/native_rust_application_template#two-native-modes)
 - [Link a C application into firmware](https://github.com/xila-project/native_c_application_template#two-output-modes)

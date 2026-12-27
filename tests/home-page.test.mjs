@@ -1,29 +1,19 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { listBoards } from "../scripts/board-targets.mjs";
 import { FEATURED_APPLICATIONS } from "../src/data/featured-applications.ts";
 import {
+  BOARD_DETAILS,
   SERIAL_EXCERPT,
   STRESS_TESTS,
-  TESTED_BOARDS,
 } from "../src/data/hardware.ts";
 
-// The board specifications must agree with Supported hardware.
-test("the board specifications match Supported hardware", () => {
-  const page = fs.readFileSync(
-    new URL(
-      "../src/content/docs/reference/supported-hardware.mdx",
-      import.meta.url,
-    ),
-    "utf8",
-  );
-  for (const board of TESTED_BOARDS) {
-    const storage = page
-      .split("\n")
-      .map((line) => line.split("|").map((cell) => cell.trim()))
-      .filter((row) => row[1] === board.name)
-      .some((row) => row[3] === board.storage);
-    assert.ok(storage, `${board.name}: ${board.storage}`);
+// Every board listed by the site must define a storage size once in BOARD_DETAILS.
+test("every board has a storage value in BOARD_DETAILS", () => {
+  for (const board of listBoards()) {
+    const details = BOARD_DETAILS[board.identifier];
+    assert.ok(details?.storage, `${board.name}: missing storage`);
   }
 });
 

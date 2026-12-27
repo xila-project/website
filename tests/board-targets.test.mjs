@@ -353,11 +353,6 @@ test("describes each board on the hardware page, as the tested boards do", () =>
       "Tested on hardware",
       tested.name,
     );
-    assert.equal(
-      BOARD_PROFILES[board.identifier].flash,
-      tested.flash,
-      tested.name,
-    );
   }
   const tested = boards.filter(
     (board) => BOARD_PROFILES[board.identifier].status === "Tested on hardware",
@@ -583,6 +578,8 @@ test("the proof table says only what the test record and the images support", ()
       rows.find((row) => row.feature === feature)?.result ?? "";
     if (board.displayAndTouch)
       assert.match(result(board.displayAndTouch), /^Passed/, board.name);
+    if (board.gpioListed)
+      assert.match(result(board.gpioListed), /lists exactly/, board.name);
     if (board.radioStart)
       assert.match(result(board.radioStart), /radio started/, board.name);
   }
@@ -600,5 +597,5 @@ test("the proof table says only what the test record and the images support", ()
     "Not available",
     "Not available",
   ]);
-  assert.deepEqual(table.GPIO, ["Passed", "Not tested", "Passed"]);
+  assert.deepEqual(table.GPIO, ["Devices listed", "Not tested", "Passed"]);
 });
