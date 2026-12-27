@@ -15,15 +15,15 @@ const heap = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-
 <section id="crash" class="home-section not-content" aria-labelledby="crash-heading">
   <div class="home-wrap">
     <div class="home-head">
-      <h2 id="crash-heading">A WebAssembly crash does not stop the desktop</h2>
-      <p>Each WebAssembly application has its own memory. A write outside it stops the application, not the system. When the startup application of a device ends, Xila <CodeReference repo="platforms" path="firmware/startup_application/README.md">starts it again</CodeReference>.</p>
+      <h2 id="crash-heading">A sandboxed application can crash. The system continues.</h2>
+      <p>Each WebAssembly application has its own memory. A write outside it stops the application, not the system. Xila also <CodeReference repo="platforms" path="firmware/startup_application/README.md">starts a startup application again</CodeReference> when it ends.</p>
     </div>
     <div class="split">
       <div class="linked">
         <h3>In a usual ESP-IDF project, all parts share the memory</h3>
         <p>A supplier library with a wild pointer can damage your network stack. Espressif describes the result:</p>
         <blockquote cite={heap}>“the source of the corruption could be completely unrelated to the symptoms of the corruption”</blockquote>
-        <p>After a fatal error, ESP-IDF <a href={errors}>restarts the chip</a> by default.</p>
+        <p>After a fatal error, ESP-IDF <a href={errors}>restarts the chip</a> by default. <a href="/compare/">Compare Xila with ESP-IDF and Zephyr</a></p>
       </div>
       <div class="run home-ink">
         <p class="caption"><span>supplier.wat</span>{" "}<span>1 page of memory, 65,536 bytes</span></p>

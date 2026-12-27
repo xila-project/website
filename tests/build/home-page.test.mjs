@@ -7,9 +7,9 @@ import { toString } from "hast-util-to-string";
 
 const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 
-// Decision records 0059 and 0070: the update comes first, then the applications,
-// before the internals.
-test("the home page starts with the update and the applications", () => {
+// Decision records 0059 and 0070: the update comes first, then the crash and the
+// products, before the internals.
+test("the home page starts with the update and the two arguments", () => {
   // The datasheet is not a section of the normal page (decision record 0028).
   const sections = selectAll("section.home-section:not(.home-technical)", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
@@ -17,9 +17,9 @@ test("the home page starts with the update and the applications", () => {
     sections.slice(1).map((section) => section.properties.id),
     [
       "updates",
-      "applications",
-      "variants",
       "crash",
+      "variants",
+      "applications",
       "tools",
       "platforms",
       "browser",
@@ -57,6 +57,9 @@ test("the home page and the comparison page state that no stable release exists"
 test("the update section links to the comparison page", () => {
   const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
   assert.ok(select('#updates a[href="/compare/#comparison"]', home));
+  // Decision record 0070: the crash and the last section link to the page too.
+  assert.ok(select('#crash a[href="/compare/"]', home));
+  assert.ok(select('#browser a[href="/compare/"]', home));
   assert.ok(select("#comparison table", compare));
   // The normal page has no table: each one belongs to the datasheet.
   assert.equal(

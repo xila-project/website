@@ -112,7 +112,7 @@ const chain = [
   .card { margin-top: clamp(28px, 3vw, 40px); padding: clamp(16px, 2vw, 28px) clamp(16px, 2.8vw, 40px); border-radius: 12px; background: var(--background); color: var(--foreground); }
   @media (min-width: 600px) { :global(:root[data-theme="dark"]) .card { box-shadow: inset 0 0 0 1px var(--border); } }
   .card h3 { font-size: clamp(1.375rem, 2.2vw, 2rem); letter-spacing: -.045em; line-height: 1.1; }
-  :global(:root[data-datasheet="on"]) .card { padding: 0; box-shadow: none; }
+  :global(:root[data-datasheet="on"]) .card { margin-inline: 0; padding: 0; box-shadow: none; }
   /* On a phone, the names of the map need the complete width of the window. */
   @media (max-width: 599px) {
     .card { margin-inline: calc(-1 * var(--home-gutter)); padding: 32px var(--home-gutter); border-radius: 0; }
