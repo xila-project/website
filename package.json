@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "hast-util-from-html": "^2.1.0",
-    "hast-util-select": "^6.0.4",
+    "hast-util-select": "^7.0.0",
     "hast-util-to-mdast": "^10.1.4",
     "hast-util-to-string": "^3.0.1",
     "mdast-util-gfm-table": "^2.0.1",
