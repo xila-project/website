@@ -38,6 +38,7 @@ const movedDocumentation = [
   "/explanation/architecture/executables/text_editor",
   "/explanation/architecture/executables/weather",
   "/docs",
+  "/hardware",
 ];
 
 export default defineConfig({

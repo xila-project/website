@@ -37,7 +37,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
         <li>
           <div class="plate home-pitch"><BoardIllustration board={identifier} /></div>
           <div class="about">
-          <h3><a href={`/hardware/#board-${identifier}`}>{name}</a> <span>{chip(processor)}</span></h3>
+          <h3><a href={`/reference/supported-hardware/#board-${identifier}`}>{name}</a> <span>{chip(processor)}</span></h3>
           <p>{BOARD_PROFILES[identifier].memory!.replace(/(\d) (?=[KM]iB)/g, "$1\u00a0")}</p>
           <p class="result">{result(record)}. {record.mergeDate ? "Merged" : "Tested"} {date(record.testDate)}.</p>
           </div>
@@ -46,7 +46,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
     </ul>
     <div class="others">
       <p>Builds for {others} more boards, {emulated} of them tested in an emulator. No RISC-V board test yet. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
-      <a class="home-line" href="/hardware/">Compare all boards <Arrow /></a>
+      <a class="home-line" href="/reference/supported-hardware/">Compare all boards <Arrow /></a>
     </div>
   </div>
 </section>

@@ -38,7 +38,7 @@ This guide shows how to compile a WebAssembly (Wasm) guest application in Rust f
    wasm = { package = "xila-wasm", git = "https://github.com/xila-project/applications", default-features = false, features = ["guest", "memory_32"] }
    ```
 
-   These features build a console application. For an application that opens a window, start from the [Wasm application template](https://github.com/xila-project/wasm_application_template), which also configures the graphics bindings. Such an application needs a screen, see the [hardware page](/hardware/).
+   These features build a console application. For an application that opens a window, start from the [Wasm application template](https://github.com/xila-project/wasm_application_template), which also configures the graphics bindings. Such an application needs a screen, see [Supported hardware](/reference/supported-hardware/).
 
 2. Configure Cargo to target `wasm32-wasip1` in `.cargo/config.toml`:
    ```toml title=".cargo/config.toml" ins={1-2}

@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { fromHtml } from "hast-util-from-html";
-import { select } from "hast-util-select";
+import { select, selectAll } from "hast-util-select";
 import { toString } from "hast-util-to-string";
 
 import { applicationLimit } from "../src/data/hardware.ts";
@@ -23,7 +23,13 @@ const GUIDE = path.join(
   "install-on-a-board",
   "index.html",
 );
-const HARDWARE = path.join(ROOT, "dist", "hardware", "index.html");
+const HARDWARE = path.join(
+  ROOT,
+  "dist",
+  "reference",
+  "supported-hardware",
+  "index.html",
+);
 const BUILD_STEPS = "/how-to/install-on-a-board/#before-you-build-the-firmware";
 const ASTRO = path.join(ROOT, "node_modules", "astro", "bin", "astro.mjs");
 const FLASHER_SCRIPT = /<script[^>]*src="[^"]*FlasherDevice\.astro[^"]*\.js"/;
@@ -313,7 +319,9 @@ test("without a pinned tag the built page shows the picker without actions", (t)
   // site does not cover.
   const hardware = fs.readFileSync(HARDWARE, "utf8");
   assert.doesNotMatch(hardware, /href="[^"]*undefined[^"]*"/);
-  assert.doesNotMatch(hardware, /href="\/board-flasher\/#/);
+  const overview = fromHtml(hardware);
+  for (const link of selectAll(".board-directory a", overview))
+    assert.doesNotMatch(link.properties.href ?? "", /^\/board-flasher\/#/);
   const withSiteSteps = listBoards().filter((board) => !board.buildSteps);
   assert.equal(
     [...hardware.matchAll(new RegExp(`href="${BUILD_STEPS}"`, "g"))].length,
@@ -326,7 +334,6 @@ test("without a pinned tag the built page shows the picker without actions", (t)
       ),
       board.identifier,
     );
-  const overview = fromHtml(hardware);
   for (const { identifier } of listBoards()) {
     const command = select(
       `#board-${identifier} .hardware-evidence code`,

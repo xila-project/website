@@ -10,7 +10,7 @@ import { CONTACT } from "../data/contact";
 
 const isLandingPage =
   Astro.url.pathname === "/" ||
-  ["why-xila", "hardware", "packages"].includes(Astro.locals.starlightRoute.entry.id);
+  ["why-xila", "packages"].includes(Astro.locals.starlightRoute.entry.id);
 
 const directory = [
   {
@@ -21,8 +21,7 @@ const directory = [
       { label: "Packages", href: "/packages/" },
       { label: "Browser demonstration", href: DEMONSTRATION_PAGE },
       { label: "Board flasher", href: BOARD_FLASHER_PAGE },
-      { label: "Hardware", href: "/hardware/" },
-      { label: "Hardware reference", href: "/reference/supported-hardware/" },
+      { label: "Supported hardware", href: "/reference/supported-hardware/" },
       { label: "Firmware size", href: "/reference/firmware-size/" },
     ],
   },

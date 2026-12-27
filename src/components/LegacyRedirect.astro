@@ -7,9 +7,11 @@ interface Props {
   target: string;
   // Old fragments of the moved page, mapped to the anchors of the new page.
   fragments: Record<string, string>;
+  // Emit noindex unless the redirect must preserve search results.
+  noindex?: boolean;
 }
 
-const { target, fragments } = Astro.props;
+const { target, fragments, noindex = true } = Astro.props;
 const canonical = Astro.site ? new URL(target, Astro.site).href : target;
 ---
 
@@ -19,7 +21,7 @@ const canonical = Astro.site ? new URL(target, Astro.site).href : target;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="refresh" content={`0;url=${target}`} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content="noindex" />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>Page moved</title>
     <script is:inline define:vars={{ target, fragments }}>
       var hash = window.location.hash.slice(1);

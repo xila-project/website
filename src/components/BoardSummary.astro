@@ -2,7 +2,7 @@
 /*
  * The compact card of the selected board in the board flasher (decision
  * record 0045): its drawing, name, chip, Rust target and the features of the
- * default build. The values come from the same data as the hardware page.
+ * default build. The values come from the same data as Supported hardware.
  */
 import BoardIllustration from "./BoardIllustration.astro";
 import { ARCHITECTURES, findBoard, findChip } from "../../scripts/board-targets.mjs";
@@ -32,7 +32,7 @@ const architecture = ARCHITECTURES.find(
     <p class="summary-more">
       {profile.flash} flash{profile.memory && `, ${profile.memory}`}.{" "}
       {board.startsWith("wt32-") && "The drawing shows the desktop of the browser version. "}
-      <a href={`/hardware/#board-${board}`}>All specifications</a>
+      <a href={`/reference/supported-hardware/#board-${board}`}>All specifications</a>
     </p>
   </div>
 </div></div>
