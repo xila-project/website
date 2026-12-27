@@ -159,9 +159,12 @@ test("the documentation has the limits of the two moved sections", () => {
   const guide = read("explanation/integration-work");
   assert.match(guide, /Each panel model needs its own firmware image/);
   assert.match(guide, /each language needs its own image and packages/);
-  assert.match(guide, /are not in the board image/);
-  assert.match(guide, /without a recorded test there/);
+  assert.match(guide, /board images do not contain Dashboard and Home Assistant/);
+  assert.match(guide, /no test of these applications with it is recorded/);
   const security = read("explanation/security");
+  // A line break in the source must not stay as the two characters \n.
+  assert.doesNotMatch(guide, /\\n/);
+  assert.doesNotMatch(security, /\\n/);
   assert.match(security, /a native application has no sandbox/);
   assert.match(security, /No crash test of an application on a board/);
   assert.match(security, /No board test records this restart/);
@@ -253,4 +256,25 @@ test("the comparison page gives the cost of an exit and says who starts an updat
     toString(select(".landing-hero", compare)),
     /sudo rights starts/,
   );
+});
+
+// Decision record 0070: three header entries, in one order for both menus, and
+// the old address is not in the sitemap.
+test("the header has three entries and the sitemap has no old address", () => {
+  const labels = (selector) =>
+    selectAll(selector, home).map((element) => toString(element).trim());
+  assert.deepEqual(labels(".header-nav > a"), ["Packages"]);
+  assert.deepEqual(labels(".header-nav .header-menu > summary"), [
+    "Documentation",
+    "Try Xila",
+  ]);
+  assert.deepEqual(labels("#site-menu h2"), [
+    "Xila",
+    "Learn",
+    "Try Xila",
+    "Community",
+  ]);
+  const sitemap = readFileSync("dist/sitemap-0.xml", "utf8");
+  assert.match(sitemap, /\/compare\/</);
+  assert.doesNotMatch(sitemap, /why-xila/);
 });

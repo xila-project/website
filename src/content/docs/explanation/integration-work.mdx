@@ -40,7 +40,8 @@ The link opens a mail with these questions:
 
 - **The operating system.** Tasks, memory, users, a virtual file system, a shell and a graphical shell. A device can also start one application, without the graphical shell.
 - **Firmware for some boards.** The WT32-SC01 Plus, the WT32-SC01 and the Arduino Nano 33 BLE passed [hardware tests](/reference/supported-hardware/#hardware-test-record). No other board has a recorded hardware test.
-- **Applications.** The [package catalog](/packages/) lists them. Dashboard shows values from Grafana. Home Assistant controls entities of a Home Assistant server. Dashboard and Home Assistant are not in the board image, so install them first. They need the network of the WT32-SC01 Plus, without a recorded test there.\n- **Interface languages.** The [language is a build setting](/explanation/architecture/libraries/internationalization/), so each language needs its own image and packages.
+- **Applications.** The [package catalog](/packages/) lists them. Dashboard shows values from Grafana. Home Assistant controls entities of a Home Assistant server. The board images do not contain Dashboard and Home Assistant. Install each one before a startup file selects it. Both need a network connection. Of the two tested panels, only the WT32-SC01 Plus has one, and no test of these applications with it is recorded.
+- **Interface languages.** The [language is a build setting](/explanation/architecture/libraries/internationalization/), so each language needs its own image and packages.
 - **Signed packages.** The `xila-package` tool builds and signs application packages, and generates their registry entries. The device verifies them. See [Package management](/explanation/package-management/).
 - **Tools.** The `xila` command line builds file system images. The <CodeReference repo="platforms" path="tools/fs_image/README.md">image documentation</CodeReference> describes their contents.
 
