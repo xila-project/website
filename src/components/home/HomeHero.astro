@@ -88,10 +88,10 @@ const facts = [
           </picture>
         </div>
       </div>
-      <a class="leave" href="#start-note" data-leave hidden>Leave the panel</a>
+      <a class="leave" href="#start-note" data-leave data-pagefind-ignore hidden>Leave the panel</a>
       <div class="state">
         <p role="status" data-state>{texts.idle}<span class="here"> in this frame</span>{PRODUCT_START ? " " : ". "}{texts.after}</p>
-        <p data-controls hidden>
+        <p data-controls data-pagefind-ignore hidden>
           <a href={page}>Open the full page</a>
           <button type="button" data-stop>Turn off</button>
         </p>

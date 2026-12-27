@@ -181,10 +181,7 @@ function setup(figure: HTMLElement) {
     }
   }
   function start() {
-    // With reduced motion, only the button changes the caption, so a screen
-    // reader can say it.
-    if (reduced.matches) text.setAttribute("aria-live", "polite");
-    else text.removeAttribute("aria-live");
+    text.removeAttribute("aria-live");
     const active = root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
     // The lists are long, so the reader opens them. The player hides them from
@@ -196,6 +193,9 @@ function setup(figure: HTMLElement) {
     shown = "";
     draw();
     update();
+    // With reduced motion, the caption changes only after an action of the
+    // reader, so a screen reader can say it. The first caption stays silent.
+    if (reduced.matches) text.setAttribute("aria-live", "polite");
   }
 
   // The map plays by itself until the reader uses it. Then it plays only what

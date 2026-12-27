@@ -102,7 +102,7 @@ function names({ wide }: (typeof LAYERS)[number]) {
 <figure data-system aria-label="Map of the system">
   <div class="head">
   <slot />
-  <div class="acts" role="group" aria-label="Sequence">
+  <div class="acts" role="group" aria-label="Sequence" data-pagefind-ignore>
     {ACTS.map((act) => <button type="button" data-act>{act.label}</button>)}
     <button type="button" class="pause" aria-label="Pause" data-pause><span>Next</span><svg viewBox="-8 -8 16 16" aria-hidden="true"><path class="stop" d="M-3-5V5M3-5V5" /><path class="play" d="M-3-5L5 0L-3 5Z" /><path class="next" d="M-2-5L3 0L-2 5" /></svg></button>
   </div>

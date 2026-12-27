@@ -27,6 +27,11 @@ test("the home page starts with the update and the two arguments", () => {
   );
 });
 
+test("the search skips the datasheet, which the normal page hides", () => {
+  const datasheet = select("#datasheet", home);
+  assert.equal(datasheet.properties.dataPagefindIgnore, "all");
+});
+
 test("the trial states its requirement and the life of the account", () => {
   const trial = select('.home-hero a[href^="/demonstration/"]', home);
   assert.ok(trial.properties.className.includes("xila-button"));
