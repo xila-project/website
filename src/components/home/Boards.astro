@@ -16,8 +16,7 @@ const tested = named("Tested on hardware")
   .sort((left, right) => Number(right.record === WT32_SC01_PLUS) - Number(left.record === WT32_SC01_PLUS));
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const emulated = named("Renode emulator").length;
-const others = emulated + named("Build only").length;
+const others = named("Renode emulator").length + named("Build only").length;
 /** The last result in a few words. The hardware page has the complete one. */
 const result = (record: TestedBoard) => {
   const stress = STRESS_TESTS.find(({ board }) => board === record);
@@ -30,7 +29,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
   <div class="home-wrap">
     <div class="home-head">
       <h2 id="processors">From 256&nbsp;KiB of RAM to a touch panel</h2>
-      <p>Two of these boards have a touch screen. The third has 256&nbsp;KiB of RAM, no screen and a serial shell.</p>
+      <p>Each board below passed hardware tests. Two have a touch screen. The third has 256&nbsp;KiB of RAM, no screen and a serial shell.</p>
     </div>
     <ul role="list" class="tested">
       {tested.map(({ identifier, name, chip: processor, record }) => (
@@ -45,7 +44,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
       ))}
     </ul>
     <div class="others">
-      <p>Builds for {others} more boards, {emulated} of them tested in an emulator. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
+      <p>Builds for {others} more boards. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
       <a class="home-line" href="/reference/supported-hardware/">Compare all boards <Arrow /></a>
     </div>
   </div>

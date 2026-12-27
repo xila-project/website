@@ -237,7 +237,7 @@ test("the sections between the first screen and the end have one ground", () => 
 // Decision record 0071: the last section alone states what Xila lacks.
 test("the home page says who starts an update and which LVGL calls exist", () => {
   const end = toString(select("#browser", home));
-  assert.match(end, /A user with sudo rights starts each upgrade/);
+  assert.match(end, /A user with sudo rights starts each application update/);
   assert.match(end, /a service that updates many devices/);
   const screens = select("#tools .lvgl", home);
   assert.match(toString(screens), /only the supported calls exist/);
