@@ -266,13 +266,8 @@ test("the hardware page and home page share the board targets", () => {
     TESTED_BOARDS.map(() => "Tested on hardware"),
   );
   const boards = listBoards();
-  const emulated = boards.filter(
-    ({ identifier }) => BOARD_PROFILES[identifier].status === "Renode emulator",
-  );
   assert.ok(
-    others.includes(
-      `${boards.length - tested.length} more boards, ${emulated.length} of them`,
-    ),
+    others.includes(`${boards.length - tested.length} more boards.`),
     others,
   );
   for (const board of boards) {
@@ -330,6 +325,6 @@ test("the home page counts the packages of the catalog, not the captures", () =>
   else
     assert.match(
       heading.trim(),
-      new RegExp(`^${index.packages.length} applications\\b`),
+      new RegExp(`^Start with ${index.packages.length} signed applications$`),
     );
 });

@@ -1,6 +1,6 @@
 # 0070. Move two arguments to the home page and compare on one page
 
-- Status: Proposed. Supersedes the name and the address of the page of 0044 and 0058, the Why Xila link of the header of 0059, the large applications card of 0066 and the place of its three products. Changes the home page of 0057, 0059, 0061 and 0066, the crash text of 0065 and the header consequence of 0069.
+- Status: Proposed. Supersedes the name and the address of the page of 0044 and 0058, the Why Xila link of the header of 0059, the large applications card of 0066 and the place of its three products. Changes the home page of 0057, 0059, 0061 and 0066, the crash text of 0065 and the header consequence of 0069. 0071 changes two headings of the home page and the limits of its update and boards sections.
 - Date: 2026-12-27
 - Source: Maintainer decision on 2026-12-27 ([website#508](https://github.com/xila-project/website/issues/508))
 - Crates: none

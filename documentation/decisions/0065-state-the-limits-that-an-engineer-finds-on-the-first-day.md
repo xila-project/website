@@ -1,6 +1,6 @@
 # 0065. State the limits that an engineer finds on the first day
 
-- Status: Proposed. Changes the first screen of 0055 and the parts section of 0064. 0070 moves the crash section to the home page and its note about the board test to the security page. This is an exception to item 1.
+- Status: Proposed. Changes the first screen of 0055 and the parts section of 0064. 0070 moves the crash section to the home page and its note about the board test to the security page. This is an exception to item 1. 0071 moves the upgrade limits from the update section to the last section.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

@@ -7,7 +7,6 @@
 import Arrow from "./Arrow.astro";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
 import measurements from "../../data/firmware-measurements.json";
-import { INSTALLATION_RESULT } from "../../data/hardware";
 import { registryCardFacts } from "../../data/registry-summary";
 
 /** The erase size of the flash memory of the Espressif chips, in bytes. */
@@ -33,7 +32,7 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
   <div class="home-wrap">
     <div class="home-head">
       <h2 id="updates-heading">Update an application, not the firmware</h2>
-      <p>The firmware stays on the board. The installer replaces one application and keeps the files of the user.</p>
+      <p>The installer verifies the signature and the hash of each file before it replaces the application. The firmware does not change, and the files of the user stay.</p>
     </div>
     <figure style={`--columns: ${columns}; --rows: ${ROWS}`}>
       <div class="map home-pitch" aria-hidden="true">
@@ -44,7 +43,7 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
       <div class="labels">
         <div class="image">
           <p class="size">{formatBinarySize(firmware.image)}</p>
-          <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}, without verified HTTPS and without its storage image. <span class="home-pitch"><span class="squares">One square is a flash sector of {SECTOR / 1024} KiB. </span>The proportion is real.</span></p>
+          <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}. <span class="home-pitch"><span class="squares">One square is a flash sector of {SECTOR / 1024} KiB. </span>The proportion is real.</span></p>
         </div>
         {dashboard && (
           <div class="package">
@@ -54,10 +53,6 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
         )}
       </div>
     </figure>
-    <div class="rules">
-      <p>The installer verifies the signature and the hash of each file before it replaces the application. <a href="/reference/supported-hardware/#hardware-test-record">{INSTALLATION_RESULT}</a> No upgrade on a board is recorded yet.</p>
-      <p>A user with <code>sudo</code> rights starts each upgrade on each device. A device that shows only one application needs a cable for it: the upgrade runs on the serial console. Xila has no service that updates many devices.</p>
-    </div>
     <p class="go">
       <a class="home-line" href="/explanation/package-management/">See how packages work <Arrow /></a>
       <a class="home-line" href="/compare/#comparison">Compare with ESP-IDF, Zephyr, NuttX and FreeRTOS <Arrow /></a>
@@ -83,10 +78,7 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
   strong { color: var(--foreground); font-weight: 600; }
   a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  .go { display: flex; flex-wrap: wrap; gap: 0 32px; max-width: none; }
-  code { font: 400 .92em/1.5 var(--sl-font-mono); }
-  .rules { display: grid; gap: 12px clamp(32px, 6vw, 96px); margin: 24px 0 6px; padding-top: 18px; border-top: 1px solid var(--border); }
-  @media (min-width: 64rem) { .rules { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+  .go { display: flex; flex-wrap: wrap; gap: 0 32px; max-width: none; margin: 24px 0 6px; padding-top: 12px; border-top: 1px solid var(--border); }
   /* A narrow screen has no room for the squares: two bars have the same proportion. */
   @media (max-width: 767px) {
     .map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }

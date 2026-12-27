@@ -23,12 +23,12 @@ const FLOPPY_DISK = 1_474_560;
   <div class="home-wrap">
     <div class="home-head">
     <h2 id="applications-heading">
-      {registry
-        ? `${registry.packageCount} applications${registry.totalSize ? ` in ${formatBinarySize(registry.totalSize)}` : ""}`
-        : "Applications that run on Xila"}
+      {registry ? `Start with ${registry.packageCount} signed applications` : "Applications that run on Xila"}
     </h2>
     <p>
-      Each one is a signed WebAssembly package. A product can start with one of them, without a desktop.
+      Each one is a WebAssembly package.
+      {registry?.totalSize && ` Together, they take ${formatBinarySize(registry.totalSize)}.`}
+      {" "}A product can start with one of them, without a desktop.
       {registry?.totalSize && <span class="home-pitch">{" "}All of them fit on {Math.ceil(registry.totalSize / FLOPPY_DISK)} floppy disks.</span>}
     </p>
     </div>

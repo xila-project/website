@@ -300,10 +300,6 @@ export const ACTS: Act[] = [
   {
     label: "Update",
     title: "A new version replaces the application",
-    note: {
-      text: "Board test pending",
-      href: "/reference/supported-hardware/#hardware-test-record",
-    },
     steps: [
       {
         block: "installer",
