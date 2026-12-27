@@ -162,7 +162,10 @@ test("the documentation has the limits of the two moved sections", () => {
   const guide = read("explanation/integration-work");
   assert.match(guide, /Each panel model needs its own firmware image/);
   assert.match(guide, /each language needs its own image and packages/);
-  assert.match(guide, /board images do not contain Dashboard and Home Assistant/);
+  assert.match(
+    guide,
+    /board images do not contain Dashboard and Home Assistant/,
+  );
   assert.match(guide, /no test of these applications with it is recorded/);
   const security = read("explanation/security");
   // A line break in the source must not stay as the two characters \n.

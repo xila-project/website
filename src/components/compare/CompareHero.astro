@@ -29,11 +29,6 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
         <a class="landing-line" href="#comparison">Compare the update methods <Arrow /></a>
       </p>
     </div>
-    <dl class="landing-sheet">
-      <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
-      <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
-      <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
-    </dl>
     <fieldset class="landing-figure">
       <legend>What changes?</legend>
       <div class="choices">
@@ -62,6 +57,11 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
       </div>
       <p class="who">A user with <code>sudo</code> rights starts each upgrade on each device. Xila has no service that updates many devices.</p>
     </fieldset>
+    <dl class="landing-sheet">
+      <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
+      <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
+      <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
+    </dl>
   </div>
 </section>
 

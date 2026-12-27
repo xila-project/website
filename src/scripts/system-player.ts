@@ -181,6 +181,10 @@ function setup(figure: HTMLElement) {
     }
   }
   function start() {
+    // With reduced motion, only the button changes the caption, so a screen
+    // reader can say it.
+    if (reduced.matches) text.setAttribute("aria-live", "polite");
+    else text.removeAttribute("aria-live");
     const active = root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
     // The lists are long, so the reader opens them. The player hides them from
@@ -210,10 +214,14 @@ function setup(figure: HTMLElement) {
   pause.addEventListener("click", () => {
     forget();
     if (reduced.matches) {
-      // The next step of the same sequence, then its first step again.
+      // The next step of the same sequence that has a text, then its first step
+      // again.
       const { act, step } = locate(ACTS, position);
-      const { length } = ACTS[act].steps;
-      position = stepCount(ACTS.slice(0, act)) + ((step + 1) % length);
+      const { steps } = ACTS[act];
+      let next = step;
+      do next = (next + 1) % steps.length;
+      while (!steps[next].text);
+      position = stepCount(ACTS.slice(0, act)) + next;
       draw();
       return;
     }
