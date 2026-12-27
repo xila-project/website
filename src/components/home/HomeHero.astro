@@ -58,7 +58,7 @@ const facts = [
     `${registry.packageCount} signed packages${registry.totalSize ? `, ${formatBinarySize(registry.totalSize)}` : ""}`,
     "/packages/",
   ],
-  ["ESP32 panel board code", `${crateLines} to ${BOARD_CRATE.linesOfPlus} lines of Rust`, "/hardware/#add-your-board"],
+  ["ESP32 panel board code", `${crateLines} to ${BOARD_CRATE.linesOfPlus} lines of Rust`, "/explanation/integration-work/#add-your-board"],
 ].filter((fact): fact is string[] => Boolean(fact));
 ---
 

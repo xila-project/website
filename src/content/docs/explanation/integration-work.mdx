@@ -6,6 +6,7 @@ description: "Five tests for your team, what Xila gives, what you build, and wha
 
 import CodeReference from "@/components/CodeReference.astro";
 import IntegrationSummary from "@/components/IntegrationSummary.astro";
+import AddYourBoard from "@/components/hardware/AddYourBoard.astro";
 import { CONTACT, EVALUATION_MAIL } from "@/data/contact";
 
 Your team needs a software developer, because you write each screen in Rust or C. Xila has no visual screen editor. It also has no stable release: a change between two development releases can break an application or a stored file. For a question about your device, [write to the project](#ask-about-your-device).
@@ -68,7 +69,7 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 | Nordic, STMicroelectronics or Raspberry Pi | The board crate and the firmware, on the driver crate of the vendor    | The board of the vendor in [Platforms](https://github.com/xila-project/platforms/tree/main/examples)                                                                                                                    |
 | Another vendor                             | The board crate, the firmware and the driver crate                     | No example                                                                                                                                                                                                              |
 
-[Your board is one crate](/hardware/#add-your-board) shows the size of a board crate, and which panels and touch controllers have a driver.
+<AddYourBoard />
 
 The firmware and the drivers are Rust, on `esp-hal` for Espressif chips. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface.
 

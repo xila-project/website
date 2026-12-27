@@ -1,0 +1,81 @@
+---
+/*
+ * The size of an Espressif board crate and the panel parts with drivers,
+ * shown on the evaluation guide under "The hardware port" (decision record
+ * 0069). Values come from src/data/hardware.ts and Platforms documentation.
+ */
+import Arrow from "../home/Arrow.astro";
+import { listBoards } from "../../../scripts/board-targets.mjs";
+import { CONTACT } from "../../data/contact";
+import { BOARD_CRATE } from "../../data/hardware";
+
+const boards = listBoards();
+const parts = [
+  ["Display bus", "8080 with 8 data lines on the ESP32-S3, SPI on the ESP32", "SPI on the ESP32-S3, parallel RGB, MIPI DSI, quad SPI"],
+  ["Panel controller", "ST7796, 480 × 320", "Each other controller or resolution. The mipidsi library has a model for many controllers"],
+  ["Touch controller", "FT6336U. The GT911 has a driver without a hardware test, and no board uses it yet", "CST816, XPT2046"],
+  ["PSRAM of the ESP32-S3", "Quad SPI", "Octal SPI"],
+] as const;
+const crateLines = BOARD_CRATE.files.reduce((sum, file) => sum + file.lines, 0);
+const crateSource = `https://github.com/xila-project/platforms/tree/${BOARD_CRATE.commit}/${BOARD_CRATE.path}`;
+const portGuide = "https://github.com/xila-project/platforms/blob/main/documentation/add-a-board-with-a-screen.md";
+---
+
+<div class="add-your-board not-content">
+  <h4 id="add-your-board">Your board is one crate</h4>
+  <p class="lead">A board crate sets up the pins and the drivers, then starts the Espressif firmware that both WT32 panels share. Copy the WT32-SC01 Plus for an ESP32-S3 with an 8080 panel: its crate has {BOARD_CRATE.linesOfPlus} lines of Rust, with a boot benchmark. Another chip vendor needs its own firmware crate and drivers.</p>
+  <div class="port">
+    <figure class="crate">
+      <figcaption><a href={crateSource}>{BOARD_CRATE.path}</a></figcaption>
+      <ul role="list">
+        {BOARD_CRATE.files.map(({ name, lines, purpose }) => (
+          <li style={`--share:${(lines / BOARD_CRATE.files[0].lines) * 100}%`}><code>{name}</code><b>{lines}</b><span>{purpose}</span></li>
+        ))}
+      </ul>
+      <p><strong>{crateLines} lines of Rust,</strong> plus the settings and the partition layout.</p>
+    </figure>
+    <div class="driver-table">
+      <table>
+        <thead><tr><th scope="col">Part</th><th scope="col">Has a driver</th><th scope="col">You write it</th></tr></thead>
+        <tbody>{parts.map(([part, supported, missing]) => <tr><th scope="row">{part}</th><td>{supported}</td><td>{missing}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+  <p class="limit"><strong>When to take another system:</strong> your board must run soon and it is not on the <a href="/reference/supported-hardware/">supported hardware page</a>. Zephyr <a href="https://docs.zephyrproject.org/latest/boards/index.html">lists more than 1,500 boards and shields</a>. Xila lists {boards.length}.</p>
+  <p class="actions">
+    <a class="xila-button secondary" href={portGuide}>Read the port guide <Arrow /></a>
+    <a class="port-link" href={`mailto:${CONTACT}`}>Propose your board <Arrow /></a>
+  </p>
+</div>
+
+<style>
+  .add-your-board { margin-block: 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); color: var(--foreground); }
+  h4 { margin: 0 0 .75rem; scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.025em; }
+  p { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.55; }
+  p a:not(.xila-button, .port-link) { color: var(--foreground); text-underline-offset: .25em; }
+  strong { color: var(--foreground); font-weight: 600; }
+  .port { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+  figure { min-width: 0; margin: 0; }
+  figcaption { margin: 0 0 .75rem; font: 400 .8125rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
+  figcaption a { color: var(--foreground); text-underline-offset: .25em; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding-block: 9px 12px; background: linear-gradient(var(--xila-signal), var(--xila-signal)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--border), var(--border)) 0 100% / 100% 3px no-repeat; }
+  li code { padding: 0; background: none; color: var(--foreground); font-size: .875rem; }
+  li b { grid-row: span 2; align-self: center; color: var(--foreground); font: 400 1.25rem/1 var(--sl-font-mono); }
+  li span { color: var(--muted-foreground); font-size: .8125rem; }
+  .crate p { margin-top: 1rem; font-size: .875rem; }
+  .driver-table { overflow-x: auto; }
+  table { display: table; width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; font-size: .875rem; line-height: 1.5; }
+  th, td { padding: 10px 12px 10px 0; border: 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  thead th { padding-top: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  tbody th { color: var(--foreground); font-weight: 600; }
+  td { color: var(--foreground); }
+  td:last-child { color: var(--muted-foreground); }
+  .limit { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .875rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.25rem; }
+  .port-link { display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; color: var(--foreground); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+  .port-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .port-link :global(svg) { color: var(--xila-signal-text); }
+  @media (min-width: 50rem) { .port { grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); align-items: start; gap: 2rem; } }
+  @media (max-width: 30rem) { .add-your-board { padding: 1rem; } table { font-size: .8125rem; } th, td { padding-right: 8px; } thead th { font-size: .75rem; } }
+</style>
