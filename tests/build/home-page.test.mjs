@@ -135,7 +135,10 @@ test("the home page links to the schematic", () => {
 
 // Decision record 0059: an evaluation starts with the size of a port.
 test("the first screen gives the size of the board code", () => {
-  const link = select('.home-hero a[href="/hardware/#add-your-board"]', home);
+  const link = select(
+    '.home-hero a[href="/explanation/integration-work/#add-your-board"]',
+    home,
+  );
   assert.match(toString(link), /^\d+ to \d+ lines of Rust$/);
 });
 
