@@ -70,5 +70,10 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
     tbody .file { font-size: 1rem; }
     td[data-label]::before { content: attr(data-label) ": "; color: var(--foreground); }
   }
+  /* On a medium window, the longest name needs a wider first column. */
+  @media (min-width: 768px) and (max-width: 63.99rem) {
+    th:first-child { width: 18%; }
+    thead th, tbody :is(th, td) { padding-right: 14px; }
+  }
   @media (min-width: 64rem) { .words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
