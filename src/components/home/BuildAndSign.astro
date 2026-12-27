@@ -11,7 +11,7 @@ const template = "https://github.com/xila-project/wasm_application_template";
 const hosts = [
   { name: "In the browser", engine: "Wasmi", text: "Nothing to install.", href: "/tutorials/first-application/#run-your-application-in-the-browser", link: "Run your file" },
   { name: "On a computer", engine: "Wasmi", text: "Test in a window on Linux.", href: "/tutorials/native/", link: "Run Xila on Linux" },
-  { name: "On a board", engine: "WAMR", text: "See which boards receive packages.", tag: "Board test pending", href: "/reference/supported-hardware/", link: "Compare boards" },
+  { name: "On a board", engine: "WAMR", text: "Both touch panels run WebAssembly with it.", more: "See which boards receive packages", href: "/reference/supported-hardware/", link: "Compare boards" },
 ];
 const chain = [
   ["Root key", "Pinned in the device. Signs the list of repository keys."],
@@ -38,11 +38,11 @@ const chain = [
         </div>
         <a class="home-line" href="/tutorials/first-application/">Build your first application <Arrow /></a>
         <ul role="list" class="hosts">
-          {hosts.map(({ name, engine, text, tag, href, link }) => (
+          {hosts.map(({ name, engine, text, more, href, link }) => (
             <li>
               <h4>{name}</h4>
               <a class="home-line" href={href}>{link} <Arrow /></a>
-              <p><code>{engine}.</code> {text}{tag && <>{" "}<a href="/reference/supported-hardware/#hardware-test-record">{tag}.</a></>}</p>
+              <p><code>{engine}.</code> {text}{more && <>{" "}<a href="/reference/supported-hardware/#compare-boards">{more}.</a></>}</p>
             </li>
           ))}
         </ul>

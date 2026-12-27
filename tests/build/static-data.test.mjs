@@ -330,6 +330,6 @@ test("the home page counts the packages of the catalog, not the captures", () =>
   else
     assert.match(
       heading.trim(),
-      new RegExp(`^${index.packages.length} applications\\b`),
+      new RegExp(`^Start with ${index.packages.length} ready applications$`),
     );
 });

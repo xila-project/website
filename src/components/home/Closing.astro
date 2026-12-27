@@ -22,7 +22,7 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
     </div>
     <div class="open">
       <ReleaseStatus />
-      <p><strong>Not there yet:</strong> a recorded package upgrade on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a>, <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a> and an external security audit.</p>
+      <p><strong>Not there yet:</strong> a recorded package upgrade on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a>, <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a>, an external security audit and a service that updates many devices. A user with <code>sudo</code> rights starts each upgrade on each device.</p>
     </div>
   </div>
 </section>
@@ -39,6 +39,7 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
   .open > p, .open :global(.release-status) { max-width: 60ch; margin: 0; font-size: .9375rem; line-height: 1.5; }
   strong { color: var(--foreground); font-weight: 600; }
   p a { color: var(--foreground); text-underline-offset: .25em; }
+  code { font: 400 .92em/1.5 var(--sl-font-mono); }
   a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   @media (min-width: 64rem) { .open { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .start { width: 100%; } }

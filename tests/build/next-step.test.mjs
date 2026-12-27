@@ -50,10 +50,8 @@ test("the pages state the limits of an upgrade, the firmware and the screens", (
   assert.match(not, /ESP-IDF component does not work there without a port/);
   assert.match(not, /no image widget/);
   assert.match(
-    toString(
-      select("#updates", fromHtml(readFileSync("dist/index.html", "utf8"))),
-    ),
-    /the upgrade runs on the serial console/,
+    toString(read("explanation/integration-work")),
+    /To upgrade the application[^.]+serial console, with a cable/,
   );
   assert.match(
     toString(select("#parts", read("reference/supported-hardware"))),

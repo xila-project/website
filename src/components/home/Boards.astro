@@ -29,8 +29,8 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
 <section id="platforms" class="home-section home-paper not-content" aria-labelledby="processors">
   <div class="home-wrap">
     <div class="home-head">
-      <h2 id="processors">Tested on {tested.length} boards</h2>
-      <p>Two have a touch screen. The third has 256&nbsp;KiB of RAM, no screen and a serial shell.</p>
+      <h2 id="processors">From 256&nbsp;KiB of RAM to a touch panel</h2>
+      <p>Two of these boards have a touch screen. The third has 256&nbsp;KiB of RAM, no screen and a serial shell.</p>
     </div>
     <ul role="list" class="tested">
       {tested.map(({ identifier, name, chip: processor, record }) => (
@@ -45,7 +45,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
       ))}
     </ul>
     <div class="others">
-      <p>Builds for {others} more boards, {emulated} of them tested in an emulator. No RISC-V board test yet. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
+      <p>Builds for {others} more boards, {emulated} of them tested in an emulator. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
       <a class="home-line" href="/reference/supported-hardware/">Compare all boards <Arrow /></a>
     </div>
   </div>
