@@ -1,7 +1,7 @@
 /*
  * The boards that a maintainer tested on hardware, their stress test results
  * and the serial log excerpt of the WT32-SC01 Plus (decision record 0029).
- * The board profiles supply the overview and the reference table.
+ * The board profiles supply Supported hardware.
  */
 
 import { findBoard, listBoards } from "../../scripts/board-targets.mjs";
@@ -20,7 +20,7 @@ export interface TestedBoard {
   ram?: string;
   /**
    * ISO 8601 date of the newest hardware result of the board in the hardware
-   * test record of Supported hardware. The hardware page links the record with
+   * test record of Supported hardware. Supported hardware links the record with
    * this date. tests/board-targets.test.mjs checks that the record shows it.
    */
   testDate: string;
@@ -226,7 +226,7 @@ export const SERIAL_EXCERPT = {
 
 /**
  * The Rust files of the board crate of the WT32-SC01, with their number of
- * lines (`wc -l`, 23 December 2026). The hardware page shows them as the size
+ * lines (`wc -l`, 23 December 2026). The integration guide shows them as the size
  * of a port on the shared Espressif firmware.
  */
 export const BOARD_CRATE = {
@@ -367,7 +367,7 @@ export const BOARD_FEATURES: Record<string, BoardFeatures> = {
 };
 
 /**
- * What a card of the hardware page (decision record 0039) says about a board.
+ * What a card of Supported hardware (decision record 0039) says about a board.
  * The values come from the Platforms board READMEs and Supported hardware.
  * BOARD_FEATURES holds the features of the default build. `status` distinguishes
  * hardware tests, emulator runs and builds. `comingSoon` lists capabilities that
@@ -524,8 +524,8 @@ export function applicationLimit(identifier: string): string | undefined {
 }
 
 /**
- * The features of the default build of a board, as the names of the hardware
- * page. An image that holds no application and cannot receive one has a
+ * The features of the default build of a board, as shown on Supported
+ * hardware. An image that holds no application and cannot receive one has a
  * WebAssembly engine, not WebAssembly applications.
  */
 export function boardFeatureNames(identifier: string): string[] {
@@ -550,7 +550,7 @@ export function boardFeatureNames(identifier: string): string[] {
   ].filter((name): name is string => Boolean(name));
 }
 
-/** The boards of the proof table of the hardware page, in column order. */
+/** The boards of the proof table of Supported hardware, in column order. */
 export const PROOF_BOARDS = [WT32_SC01_PLUS, WT32_SC01, NANO_33_BLE];
 
 export interface ProofCell {

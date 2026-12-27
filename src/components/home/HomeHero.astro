@@ -52,7 +52,7 @@ const texts = PRODUCT_START
       running: "When the login screen shows, create an account with any name and password, choose Skip, then open Clock. By default, a reload deletes the account.",
     };
 const facts = [
-  ["Tested touch panel", `${WT32_SC01_PLUS.processor}, 2 MiB of PSRAM`, `/hardware/#board-${findBoard("wt32-sc01-plus")!.identifier}`],
+  ["Tested touch panel", `${WT32_SC01_PLUS.processor}, 2 MiB of PSRAM`, `/reference/supported-hardware/#board-${findBoard("wt32-sc01-plus")!.identifier}`],
   registry && [
     "Applications",
     `${registry.packageCount} signed packages${registry.totalSize ? `, ${formatBinarySize(registry.totalSize)}` : ""}`,

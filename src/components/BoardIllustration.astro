@@ -1,6 +1,6 @@
 ---
 /*
- * An original top view of a board for the hardware page (decision record
+ * An original top view of a board for Supported hardware (decision record
  * 0039). The repositories hold no photograph of a board that the project can
  * publish, so each drawing shows the real layout in simple shapes: the
  * connectors, the modules, the pin headers and, on a board with a display, the
@@ -15,11 +15,9 @@
  */
 interface Props {
   board: string;
-  /** Tells two drawings of one board on one page apart. */
-  place?: string;
 }
-const { board, place = "card" } = Astro.props;
-const gradient = `graphite-${board}-${place}`;
+const { board } = Astro.props;
+const gradient = `graphite-${board}`;
 const graphite = `url(#${gradient})`;
 /** The shape of the connector, from the documents of each manufacturer. */
 const connectors: Record<string, string> = {

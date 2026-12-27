@@ -3,7 +3,6 @@
  * What a maintainer proved on each tested board, side by side. The cells and
  * the stress tests come from src/data/hardware.ts.
  */
-import Arrow from "./home/Arrow.astro";
 import {
   INSTALLATION_RESULT,
   MEASURED_INSTALLATION,
@@ -13,13 +12,7 @@ import {
 } from "../data/hardware";
 ---
 
-<section
-  id="proof"
-  class="landing-section not-content"
-  aria-labelledby="proof-title"
->
-  <div class="landing-wrap">
-    <h2 id="proof-title">What passed, and what nobody ran</h2>
+<div id="proof" class="proof-block not-content">
     <p class="introduction">
       {
         STRESS_TESTS.map(({ board, starts, keptRunning, reboots }, index) => (
@@ -29,9 +22,7 @@ import {
             reboots, and {keptRunning === starts ? "all" : keptRunning} ran until the reboot.
           </>
         ))
-      } Each test took about ten minutes<span class="landing-pitch"
-        >: a coffee break, not a field test</span
-      >.
+      } Each test took about ten minutes.
     </p>
     <p class="key">
       <span data-state="passed">A passed test on the board</span>{" "}
@@ -41,9 +32,9 @@ import {
       class="proof-scroll"
       role="group"
       tabindex="0"
-      aria-labelledby="proof-title"
+      aria-label="Test results of the three tested boards"
     >
-      <table role="table" aria-labelledby="proof-title">
+      <table role="table" aria-label="Test results of the three tested boards">
         <colgroup>
           <col class="capability" />
           {PROOF_BOARDS.map(() => <col />)}
@@ -77,27 +68,30 @@ import {
         <span class="sr-only">(external site)</span>
       </a>.
     </p>
-    <a
-      class="landing-line"
-      href="/reference/supported-hardware/#hardware-test-record"
-    >
-      Read the hardware test record <Arrow />
-    </a>
-  </div>
-</section>
+</div>
 
 <style>
+  .proof-block {
+    margin-block: 1rem 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-large);
+    background: var(--background);
+    color: var(--foreground);
+  }
   .introduction {
-    margin-top: 20px;
-    font-size: clamp(1rem, 1.25vw, 1.125rem);
-    line-height: 1.6;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
   .key {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 24px;
     max-width: none;
-    margin-top: 28px;
+    margin: 1rem 0 0;
+    color: var(--muted-foreground);
     font-size: var(--xila-text-small);
     line-height: 1.5;
   }
@@ -160,22 +154,21 @@ import {
     border-color: var(--xila-passed);
     background: var(--xila-passed);
   }
-  .landing-wrap > .proof-note {
-    margin-block: 16px 0;
+  .proof-note {
+    margin: 1rem 0 0;
+    color: var(--muted-foreground);
     font-size: var(--xila-text-small);
+    line-height: 1.55;
   }
   .proof-note a {
     color: var(--foreground);
     text-underline-offset: 0.2em;
     text-decoration-line: underline;
   }
-  .landing-line {
-    margin-top: 8px;
-  }
-  /* On a phone, the capability is above its three cells, so the text of each
-     cell has a third of the width. The roles keep the table for assistive
-     technology when its display changes. */
   @media (max-width: 599px) {
+    .proof-block {
+      padding: 1rem;
+    }
     table,
     thead,
     tbody {

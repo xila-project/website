@@ -1,0 +1,15 @@
+---
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+
+const target = "/reference/supported-hardware/";
+// Redirect requested on 2026-12-27 (decision record 0069). Other fragments
+// such as #board-<identifier>, #choose-a-board, #boards and #parts keep their
+// names on the destination page.
+const fragments: Record<string, string> = {
+  "add-your-board": "/explanation/integration-work/#add-your-board",
+  proof: `${target}#hardware-test-record`,
+  evaluate: "/explanation/integration-work/",
+};
+---
+
+<LegacyRedirect target={target} fragments={fragments} noindex={false} />

@@ -1,6 +1,6 @@
 # 0064. Lead Packages, Hardware and the documentation to the evaluation
 
-- Status: Proposed. Changes the card action, the package page and the last tile of 0037, the marks of 0039 and the cards of 0048.
+- Status: Proposed. Changes the card action, the package page and the last tile of 0037, the marks of 0039 and the cards of 0048. 0069 supersedes the separate `/hardware/` page, removes the evaluation section from Hardware in item 1, and moves item 4 to `/reference/supported-hardware/#parts`.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

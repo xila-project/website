@@ -5,6 +5,5 @@
  */
 export const HEADER_LINKS = [
   { label: "Why Xila", href: "/why-xila/" },
-  { label: "Hardware", href: "/hardware/" },
   { label: "Packages", href: "/packages/" },
 ];

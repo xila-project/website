@@ -298,7 +298,7 @@ The runtime imports the seed only when the live disk does not exist. The new pat
 :::note[Optional installation on a board]
 This tutorial uses the native runtime. The following transfer procedure has not been tested on physical hardware.
 
-The application opens a window, so it needs a board with a screen. It does not start on a board without a screen. The [hardware page](/hardware/) shows the boards that have a screen. For a board without a screen, [build a console application](https://github.com/xila-project/wasm_application_template#build-a-console-application).
+The application opens a window, so it needs a board with a screen. It does not start on a board without a screen. [Supported hardware](/reference/supported-hardware/) shows the boards that have a screen. For a board without a screen, [build a console application](https://github.com/xila-project/wasm_application_template#build-a-console-application).
 
 The template keeps the linear memory of the application at 64 KiB or less. A default Rust build starts with more than 1 MiB, and a board with little RAM refuses it. See [guest memory limits](/reference/wasm-runtime/#guest-memory-limits).
 

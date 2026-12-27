@@ -12,7 +12,7 @@ import { boardFeatureNames, hardwareResult } from "../../data/hardware";
 
 const { board, image, longDate, sourceOf } = Astro.props;
 const { identifier, profile, record } = board;
-const TEST_RECORD = "/reference/supported-hardware/#hardware-test-record";
+const TEST_RECORD = "#hardware-test-record";
 const FIRMWARE_SIZE = "/reference/firmware-size/#measured-builds";
 const pull = (number: number) => `https://github.com/xila-project/platforms/pull/${number}`;
 
@@ -68,14 +68,14 @@ const Disclosure = record ? "details" : Fragment;
   ))}
 </ul>
 {image && record ? (
-  <a class="landing-line" href={FIRMWARE_SIZE}>Firmware size <Arrow /></a>
+  <a class="board-link" href={FIRMWARE_SIZE}>Firmware size <Arrow /></a>
 ) : image ? (
   <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser</a></p>
 ) : (
   <p class="next">
     <span>Browser flashing coming soon</span>
-    <a class="landing-line" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash <Arrow /></a>
-    {board.instructions && <a class="landing-line" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"} <Arrow /></a>}
+    <a class="board-link" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash <Arrow /></a>
+    {board.instructions && <a class="board-link" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"} <Arrow /></a>}
   </p>
 )}
 </Disclosure>
@@ -88,8 +88,8 @@ const Disclosure = record ? "details" : Fragment;
   .hardware-evidence { gap: 10px; }
   code { padding: 0; background: none; font-size: .8125rem; }
   .identifier { white-space: nowrap; }
-  /* At a large browser font size, a value goes below its label and an identifier can break. */
-  @container (max-width: 13em) { .specifications div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+  /* At a large browser font size or in a narrow card, a value goes below its label and an identifier can break. */
+  @container (max-width: 16em) { .specifications div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
   @container (max-width: 18em) { .identifier { white-space: normal; } }
   .features { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .875rem; line-height: 1.5; }
   li { position: relative; padding-left: 18px; }
@@ -103,6 +103,11 @@ const Disclosure = record ? "details" : Fragment;
   details .hardware-evidence { margin-top: 4px; }
   details .features { margin-block: 8px; }
   .key { margin-top: 16px; font-size: .8125rem; line-height: 1.5; }
-  .next { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 0 20px; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 0 20px; margin: 0; }
   .next span { color: var(--muted-foreground); font-size: .875rem; }
+  .board-link { display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; color: var(--foreground); font-size: .875rem; font-weight: 600; line-height: 1.32; text-decoration: none; }
+  .board-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .board-link :global(svg) { flex: none; color: var(--xila-signal-text); transition: transform var(--xila-duration) var(--xila-ease); }
+  .board-link:hover :global(svg) { transform: translateX(3px); }
+  .next .xila-button { width: 100%; padding-inline: .75rem; font-size: .875rem; }
 </style>

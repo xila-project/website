@@ -11,15 +11,13 @@ const EVALUATION = 'a[href^="/explanation/integration-work/"]';
 
 const tests = (section) => selectAll("ol li", section).map(toString);
 
-// Decision record 0064.
-test("Packages and Hardware end with the evaluation", () => {
-  for (const name of ["packages", "hardware"]) {
-    const last = selectAll("section.landing-section", read(name)).at(-1);
-    assert.equal(last.properties.id, "evaluate", name);
-    assert.ok(select(EVALUATION, last), name);
-    assert.ok(select('a[href^="mailto:"]', last), name);
-    assert.deepEqual(tests(last), tests(select("#evaluate", read("why-xila"))));
-  }
+// Decision record 0064 and 0069.
+test("Packages ends with the evaluation", () => {
+  const last = selectAll("section.landing-section", read("packages")).at(-1);
+  assert.equal(last.properties.id, "evaluate", "packages");
+  assert.ok(select(EVALUATION, last), "packages");
+  assert.ok(select('a[href^="mailto:"]', last), "packages");
+  assert.deepEqual(tests(last), tests(select("#evaluate", read("why-xila"))));
 });
 
 test("the documentation start page names the evaluation before the paths", () => {
@@ -28,7 +26,7 @@ test("the documentation start page names the evaluation before the paths", () =>
 });
 
 test("each part of a board is on or off, and each cost has a source", () => {
-  const parts = select("#parts", read("hardware"));
+  const parts = select("#parts", read("reference/supported-hardware"));
   for (const cell of selectAll("tbody tr:not(.image) td", parts))
     assert.match(toString(cell), /^(On|Off)$/);
   const costs = selectAll(".costs:last-of-type dl > div", parts);
@@ -37,7 +35,10 @@ test("each part of a board is on or off, and each cost has a source", () => {
 });
 
 test("the mark of a passed test always has its word", () => {
-  const cells = selectAll('#proof td[data-state="passed"]', read("hardware"));
+  const cells = selectAll(
+    '#proof td[data-state="passed"]',
+    read("reference/supported-hardware"),
+  );
   assert.ok(cells.length);
   for (const cell of cells) assert.equal(toString(cell), "Passed");
 });
@@ -55,5 +56,8 @@ test("the pages state the limits of an upgrade, the firmware and the screens", (
     ),
     /the upgrade runs on the serial console/,
   );
-  assert.match(toString(select("#parts", read("hardware"))), /Not measured/);
+  assert.match(
+    toString(select("#parts", read("reference/supported-hardware"))),
+    /Not measured/,
+  );
 });

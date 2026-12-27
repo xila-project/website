@@ -21,7 +21,7 @@ const site = new URL(index.documentation[0].url).origin;
 const SEARCH_PAGES = [
   "/",
   "/why-xila/",
-  "/hardware/",
+  "/reference/supported-hardware/",
   "/tutorials/browser/",
   "/packages/",
 ];
@@ -104,7 +104,6 @@ test("each landing page has one visible title", () => {
   for (const [page, title] of [
     ["index.html", /^A complete operating system/],
     ["why-xila/index.html", /^Change a screen\./],
-    ["hardware/index.html", /^Start on this panel\./],
     ["packages/index.html", /^Ship one application at a time/],
   ]) {
     const titles = selectAll("h1", fromHtml(read(page)));
@@ -254,19 +253,14 @@ test("the catalog and the home page give one size for the firmware", () => {
   assert.ok(toString(updates).includes(size), size);
 });
 
-test("the overview, home page and reference share the board targets", () => {
-  const overview = fromHtml(read("hardware/index.html"));
-  const home = fromHtml(read("index.html"));
+test("the hardware page and home page share the board targets", () => {
   const reference = fromHtml(read("reference/supported-hardware/index.html"));
+  const home = fromHtml(read("index.html"));
   // The home page shows the tested boards as cards, then counts the others.
   const tested = selectAll("#platforms .tested h3 a", home).map(toString);
   const others = toString(select("#platforms .others p", home));
-  const rows = selectAll("tbody tr", select("table", reference)).map((row) =>
-    selectAll("th, td", row).map((cell) => toString(cell).trim()),
-  );
-  assert.equal(rows.length, listBoards().length);
   assert.deepEqual(
-    selectAll(".hardware-card", select(".hardware-cards", overview)).map(
+    selectAll(".hardware-card", select(".hardware-cards", reference)).map(
       (card) => toString(select(".hardware-status", card)).trim(),
     ),
     TESTED_BOARDS.map(() => "Tested on hardware"),
@@ -289,7 +283,7 @@ test("the overview, home page and reference share the board targets", () => {
       profile.status === "Tested on hardware",
       board.name,
     );
-    const card = select(`#board-${board.identifier}`, overview);
+    const card = select(`#board-${board.identifier}`, reference);
     assert.ok(toString(card).includes(board.name), board.name);
     assert.equal(
       toString(select(".hardware-status", card)).trim(),
@@ -301,15 +295,8 @@ test("the overview, home page and reference share the board targets", () => {
       toString(card).includes("Last hardware result"),
       profile.status === "Tested on hardware",
     );
-
-    const row = rows.find(([name]) => name === board.name);
-    assert.deepEqual(row, [
-      board.name,
-      chip,
-      profile.flash,
-      profile.memory ?? "Unknown",
-      profile.status,
-    ]);
+    assert.ok(toString(card).includes(chip), board.name);
+    assert.ok(toString(card).includes(profile.flash), board.name);
     const record = TESTED_BOARDS.find((entry) => entry.name === board.name);
     const expectedMarks = record
       ? boardFeatureNames(board.identifier).filter(
@@ -331,7 +318,7 @@ test("the overview, home page and reference share the board targets", () => {
         board.name,
       );
       assert.equal(chip, record.processor);
-      if (record.ram) assert.ok(row[3].includes(record.ram));
+      if (record.ram) assert.ok(profile.memory.includes(record.ram));
     }
   }
 });

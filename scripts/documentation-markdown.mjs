@@ -7,13 +7,7 @@ import { gfmTableToMarkdown } from "mdast-util-gfm-table";
 import { toMarkdown } from "mdast-util-to-markdown";
 
 const sections = {
-  "About Xila": [
-    "/why-xila/",
-    "/about/",
-    "/hardware/",
-    "/packages/",
-    "/demonstration/",
-  ],
+  "About Xila": ["/why-xila/", "/about/", "/packages/", "/demonstration/"],
   "Get started": [
     "/documentation/",
     "/tutorials/browser/",

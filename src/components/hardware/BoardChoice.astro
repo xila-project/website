@@ -1,0 +1,33 @@
+---
+/*
+ * Scenario-based board chooser for Supported hardware (decision record 0069).
+ */
+import { listBoards } from "../../../scripts/board-targets.mjs";
+import { receivesPackages } from "../../data/hardware";
+
+const genericCannotReceive = listBoards()
+  .filter((board) => board.generic)
+  .every((board) => !receivesPackages(board.identifier));
+---
+
+<div class="board-choice not-content">
+  <p class="note">You supply the enclosure and the power. Use the IP address of your server, because Xila does not find <code>.local</code> names.</p>
+  <dl class="rows">
+    <div><dt>A panel with a network</dt><dd><a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a>. The other panel has no Wi-Fi in its firmware.</dd></div>
+    <div><dt>A panel without a network</dt><dd>The same board, or the <a href="#board-wt32-sc01">WT32-SC01</a>.{!receivesPackages("wt32-sc01") && " You cannot add applications to its image yet."}</dd></div>
+    <div><dt>A shell and GPIO in 256 KiB of RAM</dt><dd><a href="#board-nano-33-ble">Arduino Nano 33 BLE</a>. It runs no WebAssembly applications.</dd></div>
+    <div><dt>A development board without a screen</dt><dd>The generic image of its Espressif chip, not yet run on a real board.{genericCannotReceive && " It has a shell only, and you cannot add applications."}</dd></div>
+  </dl>
+</div>
+
+<style>
+  .board-choice { margin-block: 1rem 1.5rem; }
+  .note { margin: 0 0 1rem; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.55; }
+  .rows { margin: 0; border-top: 1px solid var(--border); }
+  .rows div { display: grid; gap: 4px 24px; padding-block: 14px; border-bottom: 1px solid var(--border); }
+  dt { color: var(--foreground); font-size: .9375rem; font-weight: 600; line-height: 1.45; }
+  dd { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
+  .board-choice a { color: var(--foreground); text-underline-offset: .25em; }
+  .board-choice code { padding: 0; background: none; font-size: .9em; }
+  @media (min-width: 40rem) { .rows div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
+</style>
