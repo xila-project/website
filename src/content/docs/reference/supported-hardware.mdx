@@ -103,8 +103,10 @@ QEMU targets emulate 4 MiB of flash with no PSRAM and do not cover physical boar
 - **WT32-SC01 Plus:** screen dimming and shut-off (Settings, Appearance) have no board test, Wi-Fi has no traffic test, and the firmware exposes plain HTTP at `/devices/network/http_client`.
 - **WT32-SC01 Plus:** pin 11 is reserved for PWM; `can` and `one_wire` reserve extra pins ([build options](/how-to/install-on-a-board/#build-options)).
 - **WT32-SC01:** no Wi-Fi in the default build because it overflows flash and shrinks the main stack below 40 KiB ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
+- **WT32-SC01 and WT32-SC01 Plus:** there is no UART, I2C or RS-485 device for your application.
 - **WT32-SC01 and WT32-SC01 Plus:** the shell has no GPIO configuration command (applications use device control commands); on the WT32-SC01, the firmware withholds every pin that has no GPIO device so no GPIO device can change the display, touch panel, console, flash or memory.
 - **Generic Espressif boards:** the 4 MiB layout leaves extra flash unused; octal flash modules (for example ESP32-S3-WROOM-2) are unsupported; on ESP32-S3 and ESP32-C3, `wifi connect` needs a root shell, absent in the current release ([Platforms pull request 646](https://github.com/xila-project/platforms/pull/646) corrects it in a later release).
+- **RISC-V boards:** no RISC-V board has a recorded hardware test.
 - **Arduino Nano 33 BLE:** clock resets to the build date on every power-up; `native-dev` does not fit in flash.
 - **ESP32-P4X-Function-EV-Board:** `analog-input` prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545); [build options](/how-to/install-on-a-board/#build-options)).
 - **STM32F746G-DISCO:** Xila does not drive the screen yet ([Platforms issue 464](https://github.com/xila-project/platforms/issues/464)), and no erase procedure is documented for QSPI flash after boot stops.
