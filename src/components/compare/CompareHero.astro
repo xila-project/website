@@ -1,6 +1,6 @@
 ---
 /*
- * The first screen of Why Xila (decision record 0058): the thesis, and the
+ * The first screen of the comparison page (decision record 0058): the thesis, and the
  * parts that one change rebuilds with a linked image and with Xila.
  */
 import LandingBar from "../LandingBar.astro";
@@ -21,7 +21,7 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
 
 <section class="landing-hero landing-section landing-ink not-content" aria-labelledby="_top">
   <div class="landing-wrap layout">
-    <h1 id="_top" class="landing-headline" data-page-title><span>Change a screen.</span> <span>Keep the firmware.</span></h1>
+    <h1 id="_top" class="landing-headline" data-page-title><span>Compare Xila</span> <span>with ESP-IDF and Zephyr</span></h1>
     <div class="words">
       <p class="landing-introduction">Xila is an operating system for microcontroller touch panels. A usual <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/build-system.html">ESP-IDF</a> or <a href="https://docs.zephyrproject.org/latest/develop/application/index.html">Zephyr</a> project builds your screens and the system into one program. Xila installs each application as a signed package.</p>
       <p class="landing-actions landing-hero-actions">
@@ -29,11 +29,6 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
         <a class="landing-line" href="#comparison">Compare the update methods <Arrow /></a>
       </p>
     </div>
-    <dl class="landing-sheet">
-      <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
-      <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
-      <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
-    </dl>
     <fieldset class="landing-figure">
       <legend>What changes?</legend>
       <div class="choices">
@@ -62,12 +57,20 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
       </div>
       <p class="who">A user with <code>sudo</code> rights starts each upgrade on each device. Xila has no service that updates many devices.</p>
     </fieldset>
+    <dl class="landing-sheet">
+      <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
+      <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
+      <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
+    </dl>
   </div>
 </section>
 
 <LandingBar><a href="#not">When not to choose Xila</a></LandingBar>
 
 <style>
+  /* The headline has two lines, so the second line must fit its column. */
+  .landing-section .landing-headline { font-size: min(var(--xila-text-display), 8.2cqi); }
+  @media (min-width: 64rem) { .landing-section .landing-headline { font-size: min(var(--xila-text-display), 3.9cqi); } }
 
   fieldset { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
   legend, .stack .name { padding: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }

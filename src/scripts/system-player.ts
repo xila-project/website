@@ -181,6 +181,7 @@ function setup(figure: HTMLElement) {
     }
   }
   function start() {
+    text.removeAttribute("aria-live");
     const active = root.dataset.datasheet !== "on";
     figure.toggleAttribute("data-player", active);
     // The lists are long, so the reader opens them. The player hides them from
@@ -192,6 +193,9 @@ function setup(figure: HTMLElement) {
     shown = "";
     draw();
     update();
+    // With reduced motion, the caption changes only after an action of the
+    // reader, so a screen reader can say it. The first caption stays silent.
+    if (reduced.matches) text.setAttribute("aria-live", "polite");
   }
 
   // The map plays by itself until the reader uses it. Then it plays only what
@@ -210,10 +214,14 @@ function setup(figure: HTMLElement) {
   pause.addEventListener("click", () => {
     forget();
     if (reduced.matches) {
-      // The next step of the same sequence, then its first step again.
+      // The next step of the same sequence that has a text, then its first step
+      // again.
       const { act, step } = locate(ACTS, position);
-      const { length } = ACTS[act].steps;
-      position = stepCount(ACTS.slice(0, act)) + ((step + 1) % length);
+      const { steps } = ACTS[act];
+      let next = step;
+      do next = (next + 1) % steps.length;
+      while (!steps[next].text);
+      position = stepCount(ACTS.slice(0, act)) + next;
       draw();
       return;
     }

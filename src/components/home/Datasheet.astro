@@ -145,7 +145,8 @@ const glance = [
 const run = `https://github.com/xila-project/platforms/actions/runs/${measurements.run}`;
 ---
 
-<section id="datasheet" class="home-section home-technical not-content" aria-labelledby="datasheet-heading">
+{/* The section is hidden by default, so a search result must not lead to it. */}
+<section id="datasheet" class="home-section home-technical not-content" aria-labelledby="datasheet-heading" data-pagefind-ignore="all">
   <div class="home-wrap">
     <h2 id="datasheet-heading">Datasheet</h2>
     <p class="note">Before version 1.0. Facts read on {DATASHEET_FACTS_CHECKED}.</p>

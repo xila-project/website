@@ -1,9 +1,9 @@
 /*
- * The application of the crash test (decision record 0058). Why Xila shows its
+ * The application of the crash test (decision record 0058). The home page shows its
  * text, and the demonstration page shows the steps to run it.
  */
 
-/** The text on Why Xila, translated with `wasm-tools parse`. */
+/** The text on the home page, translated with `wasm-tools parse`. */
 const MODULE =
   "AGFzbQEAAAABBAFgAAADAgEABQMBAAEHEwIGbWVtb3J5AgAGX3N0YXJ0AAAKDQELAEGAgARBAToAAAs=";
 

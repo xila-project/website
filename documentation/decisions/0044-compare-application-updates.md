@@ -1,6 +1,6 @@
 # 0044. Compare application updates for device makers
 
-- Status: Proposed, with the page parts superseded by 0058
+- Status: Proposed, with the page parts superseded by 0058. 0070 supersedes the name and the address of the page, and moves its two product screens to the home page.
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/309)
 - Crates: none

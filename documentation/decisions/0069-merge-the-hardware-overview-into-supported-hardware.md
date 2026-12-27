@@ -1,6 +1,6 @@
 # 0069. Merge the hardware overview into Supported hardware
 
-- Status: Proposed. Supersedes the separate `/hardware/` page in 0039 and 0064, removes the Hardware link of item 1 and supersedes item 15 of 0059, and removes the evaluation section from Hardware in item 1 of 0064.
+- Status: Proposed. Supersedes the separate `/hardware/` page in 0039 and 0064, removes the Hardware link of item 1 and supersedes item 15 of 0059, and removes the evaluation section from Hardware in item 1 of 0064. 0070 removes the Why Xila link that the consequences name.
 - Date: 2026-12-27
 - Source: Maintainer decision on 2026-12-27 ([website#508](https://github.com/xila-project/website/issues/508))
 - Crates: none

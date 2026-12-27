@@ -46,7 +46,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0040   | Share navigation and page previews                                          | Proposed, with the header entries superseded by 0059      | 2026-12-20 |
 | 0042   | Publish static documentation and data for tools                             | Proposed                                                  | 2026-12-20 |
 | 0043   | Identify commands and file edits in code blocks                             | Proposed                                                  | 2026-12-20 |
-| 0044   | Compare application updates for device makers                               | Proposed, with the page parts superseded by 0058          | 2026-12-20 |
+| 0044   | Compare application updates for device makers                               | Proposed, with the page parts superseded by 0058 and 0070 | 2026-12-20 |
 | 0045   | Pick the flasher board with a searchable combobox                           | Accepted                                                  | 2026-12-20 |
 | 0046   | Offer a generic board for each Espressif chip in the flasher                | Accepted                                                  | 2026-12-21 |
 | 0047   | Publish firmware size from one measured build                               | Proposed                                                  | 2026-12-21 |
@@ -59,15 +59,17 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0054   | Show the demonstration as a 480 by 320 panel                                | Proposed, with the panel size superseded by 0063          | 2026-12-23 |
 | 0055   | Shorten the home page and state what stops an evaluation                    | Proposed, with the home page items superseded by 0057     | 2026-12-23 |
 | 0056   | Show the complete system as an animated map on the home page                | Proposed                                                  | 2026-12-23 |
-| 0057   | Start the real system in the first screen and give each argument a figure   | Proposed, with parts superseded by 0059                   | 2026-12-23 |
-| 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed, with parts superseded by 0059                   | 2026-12-23 |
-| 0059   | Order the site for a company that builds devices                            | Proposed                                                  | 2026-12-24 |
+| 0057   | Start the real system in the first screen and give each argument a figure   | Proposed, with parts superseded by 0059 and 0070          | 2026-12-23 |
+| 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed, with parts superseded by 0059 and 0070          | 2026-12-23 |
+| 0059   | Order the site for a company that builds devices                            | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0060   | Use one style for the actions and the first screens of the site             | Proposed                                                  | 2026-12-24 |
-| 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed                                                  | 2026-12-24 |
+| 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0062   | State the cost of an exit on Why Xila                                       | Proposed                                                  | 2026-12-24 |
 | 0063   | Put a guide beside the demonstration panel                                  | Proposed                                                  | 2026-12-24 |
 | 0064   | Lead Packages, Hardware and the documentation to the evaluation             | Proposed                                                  | 2026-12-24 |
-| 0065   | State the limits that an engineer finds on the first day                    | Proposed                                                  | 2026-12-24 |
-| 0066   | Shorten the home page and say how a key changes                             | Proposed                                                  | 2026-12-24 |
+| 0065   | State the limits that an engineer finds on the first day                    | Proposed, with parts superseded by 0070                   | 2026-12-24 |
+| 0066   | Shorten the home page and say how a key changes                             | Proposed, with parts superseded by 0070                   | 2026-12-24 |
 | 0067   | Correct the visual faults of the landing pages and of the demonstration     | Proposed                                                  | 2026-12-24 |
 | 0068   | Speak two console protocol versions in the package panel                    | Proposed                                                  | 2026-12-24 |
+| 0069   | Merge the hardware overview into Supported hardware                         | Proposed                                                  | 2026-12-27 |
+| 0070   | Move two arguments to the home page and compare on one page                 | Proposed                                                  | 2026-12-27 |

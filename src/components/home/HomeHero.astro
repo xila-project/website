@@ -66,7 +66,7 @@ const facts = [
   <div class="home-wrap layout">
     <h1 id="_top" data-page-title>A complete operating system, <span>on a microcontroller.</span></h1>
     <div class="words">
-      <p class="introduction">Xila boots a touch panel into one product screen, or into a desktop with user accounts. Each application is a signed package that you update without the firmware.</p>
+      <p class="introduction">Xila boots a touch panel into one product screen, or into a desktop with user accounts. Your applications are signed packages that you update without the firmware.</p>
       <div class="actions">
         <div class="run">
           <a class="xila-button start" href={page} aria-describedby="start-note" data-start>
@@ -88,10 +88,10 @@ const facts = [
           </picture>
         </div>
       </div>
-      <a class="leave" href="#start-note" data-leave hidden>Leave the panel</a>
+      <a class="leave" href="#start-note" data-leave data-pagefind-ignore hidden>Leave the panel</a>
       <div class="state">
         <p role="status" data-state>{texts.idle}<span class="here"> in this frame</span>{PRODUCT_START ? " " : ". "}{texts.after}</p>
-        <p data-controls hidden>
+        <p data-controls data-pagefind-ignore hidden>
           <a href={page}>Open the full page</a>
           <button type="button" data-stop>Turn off</button>
         </p>

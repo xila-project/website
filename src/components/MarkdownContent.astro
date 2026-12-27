@@ -1,6 +1,6 @@
 ---
 /*
- * The sections of the home page and of Why Xila come from their .mdx files
+ * The sections of the home page and of the comparison page come from their .mdx files
  * (decision records 0057 and 0058), so that no other page loads their styles.
  * They are before the Markdown content, not in it, because the documentation
  * styles apply to all of it.
@@ -8,7 +8,7 @@
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 
 const { id } = Astro.locals.starlightRoute.entry;
-const isLandingPage = Astro.url.pathname === "/" || id === "why-xila";
+const isLandingPage = Astro.url.pathname === "/" || id === "compare";
 ---
 
 {isLandingPage && <slot />}

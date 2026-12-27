@@ -17,7 +17,7 @@ test("Packages ends with the evaluation", () => {
   assert.equal(last.properties.id, "evaluate", "packages");
   assert.ok(select(EVALUATION, last), "packages");
   assert.ok(select('a[href^="mailto:"]', last), "packages");
-  assert.deepEqual(tests(last), tests(select("#evaluate", read("why-xila"))));
+  assert.deepEqual(tests(last), tests(select("#evaluate", read("compare"))));
 });
 
 test("the documentation start page names the evaluation before the paths", () => {
@@ -45,11 +45,10 @@ test("the mark of a passed test always has its word", () => {
 
 // Decision record 0065: each limit is next to the claim that it limits.
 test("the pages state the limits of an upgrade, the firmware and the screens", () => {
-  const why = read("why-xila");
-  const not = toString(select("#not", why));
+  const compare = read("compare");
+  const not = toString(select("#not", compare));
   assert.match(not, /ESP-IDF component does not work there without a port/);
   assert.match(not, /no image widget/);
-  assert.match(toString(select("#crash", why)), /No board test records it/);
   assert.match(
     toString(
       select("#updates", fromHtml(readFileSync("dist/index.html", "utf8"))),

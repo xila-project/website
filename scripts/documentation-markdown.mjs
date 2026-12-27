@@ -7,7 +7,7 @@ import { gfmTableToMarkdown } from "mdast-util-gfm-table";
 import { toMarkdown } from "mdast-util-to-markdown";
 
 const sections = {
-  "About Xila": ["/why-xila/", "/about/", "/packages/", "/demonstration/"],
+  "About Xila": ["/compare/", "/about/", "/packages/", "/demonstration/"],
   "Get started": [
     "/documentation/",
     "/tutorials/browser/",
@@ -130,7 +130,7 @@ export function articleMarkdown(html, page) {
   const root = fromHtml(html);
   const article = select(".sl-markdown-content", root);
   if (!article) throw new Error(`Missing article in ${page.url}`);
-  // The sections of the home page and of Why Xila are before the article.
+  // The sections of the home page and of the comparison page are before the article.
   const inside = new Set(selectAll("section", article));
   article.children.unshift(
     ...selectAll("section:is(.home-section, .landing-section)", root).filter(

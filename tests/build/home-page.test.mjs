@@ -7,15 +7,29 @@ import { toString } from "hast-util-to-string";
 
 const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 
-// Decision record 0059: the update comes first, then applications, before the internals.
-test("the home page starts with the update and the applications", () => {
+// Decision records 0059 and 0070: the update comes first, then the crash and the
+// products, before the internals.
+test("the home page starts with the update and the two arguments", () => {
   // The datasheet is not a section of the normal page (decision record 0028).
   const sections = selectAll("section.home-section:not(.home-technical)", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
     sections.slice(1).map((section) => section.properties.id),
-    ["updates", "applications", "system", "tools", "platforms", "browser"],
+    [
+      "updates",
+      "crash",
+      "variants",
+      "applications",
+      "tools",
+      "platforms",
+      "browser",
+    ],
   );
+});
+
+test("the search skips the datasheet, which the normal page hides", () => {
+  const datasheet = select("#datasheet", home);
+  assert.equal(datasheet.properties.dataPagefindIgnore, "all");
 });
 
 test("the trial states its requirement and the life of the account", () => {
@@ -26,29 +40,32 @@ test("the trial states its requirement and the life of the account", () => {
   assert.match(toString(select("#browser", home)), /a reload deletes it/);
 });
 
-test("the home page and Why Xila state that no stable release exists", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
+test("the home page and the comparison page state that no stable release exists", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
   assert.match(
     toString(select("#browser .release-status", home)),
     /no stable release/,
   );
-  assert.match(toString(select(".bar", why)), /Before version 1\.0/);
+  assert.match(toString(select(".bar", compare)), /Before version 1\.0/);
   assert.match(
-    toString(select("#evaluate .release-status", why)),
+    toString(select("#evaluate .release-status", compare)),
     /no stable release/,
   );
   // The page says when another system is the better answer.
-  assert.ok(select('.bar a[href="#not"]', why));
+  assert.ok(select('.bar a[href="#not"]', compare));
   // The end of the first screen says it too, and links to the statement.
   assert.match(toString(select(".bar", home)), /Before version 1\.0/);
   assert.ok(select('.bar a[href="#browser"]', home));
 });
 
-// Decision record 0066: the comparison is on Why Xila only, and the update links to it.
-test("the update section links to the comparison of Why Xila", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  assert.ok(select('#updates a[href="/why-xila/#comparison"]', home));
-  assert.ok(select("#comparison table", why));
+// Decision record 0066: the comparison is on the comparison page only, and the update links to it.
+test("the update section links to the comparison page", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  assert.ok(select('#updates a[href="/compare/#comparison"]', home));
+  // Decision record 0070: the crash and the last section link to the page too.
+  assert.ok(select('#crash a[href="/compare/"]', home));
+  assert.ok(select('#browser a[href="/compare/"]', home));
+  assert.ok(select("#comparison table", compare));
   // The normal page has no table: each one belongs to the datasheet.
   assert.equal(
     selectAll("table", home).length,
@@ -69,41 +86,107 @@ test("the datasheet is hidden outside Datasheet mode", () => {
   );
 });
 
-// Decision record 0066: the first screen shows Dashboard, so no card repeats it.
-test("each capture of the home page shows another application", () => {
-  const cards = selectAll('#applications img[src^="/screens/"]', home).map(
-    ({ properties }) => properties.src,
-  );
-  assert.equal(new Set(cards).size, cards.length);
-  assert.ok(cards.every((source) => !source.includes("dashboard")));
+// Decision record 0070: no card repeats a capture of the first screen or of the
+// three products.
+test("no card repeats a capture of the home page", () => {
+  const sources = (selector) =>
+    selectAll(selector, home).map(({ properties }) => properties.src);
+  const all = sources('#applications img, #variants img[src^="/screens/"]');
+  assert.equal(new Set(all).size, all.length);
+  for (const card of sources("#applications img"))
+    assert.doesNotMatch(card, /dashboard|home-assistant/);
 });
 
-// Decision record 0066: a key change has its limit next to it.
-test("the home page says how a key changes and what a lost key costs", () => {
-  const trust = toString(select("#how-it-works", home));
+// Decision records 0066 and 0070: a key change links to its limits.
+test("the home page says how a key changes and links to the limits", () => {
+  const trust = select("#how-it-works", home);
   assert.match(
-    trust,
+    toString(trust),
     /replace a repository key or a package key without a firmware update/,
   );
-  assert.match(trust, /a device of the current release keeps its root key/);
-  assert.match(trust, /if you lose a package key, the installer cannot/);
-  assert.match(trust, /No key change on a board is recorded yet/);
+  assert.match(toString(trust), /keys are interim until version 1\.0/);
+  assert.ok(
+    select(
+      'a[href="/explanation/integration-work/#your-keys-and-your-registry"]',
+      trust,
+    ),
+  );
+  const guide = toString(
+    select(
+      "main",
+      fromHtml(
+        readFileSync("dist/explanation/integration-work/index.html", "utf8"),
+      ),
+    ),
+  );
+  assert.match(guide, /no development release does/);
+  assert.match(guide, /The installed copies of the package get no upgrade/);
+  assert.match(guide, /No key change on a board is recorded/);
+});
+
+// Decision record 0070: the map is a part of the build section.
+test("the build section holds the map of the system", () => {
+  assert.ok(select("#tools #system.home-ink [data-system]", home));
+  assert.equal(selectAll("[data-system]", home).length, 1);
 });
 
 // Decision record 0066: the switch works without a script.
-test("Why Xila shows the three products in one switch", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  const choices = selectAll('#variants input[type="radio"]', why);
+test("the home page shows the three products in one switch", () => {
+  const choices = selectAll('#variants input[type="radio"]', home);
   assert.equal(choices.length, 3);
   assert.equal(
     choices.filter(({ properties }) => properties.checked).length,
     1,
   );
   assert.deepEqual(
-    selectAll("#variants [data-product]", why).map(
+    selectAll("#variants [data-product]", home).map(
       ({ properties }) => properties.dataProduct,
     ),
     choices.map(({ properties }) => properties.value),
+  );
+});
+
+// Decision record 0070: the two arguments exist one time, on the home page.
+test("the moved sections are only on the home page", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  for (const id of ["variants", "crash"]) {
+    assert.ok(select(`#${id}`, home), id);
+    assert.equal(select(`#${id}`, compare), undefined, id);
+  }
+  const redirect = readFileSync("dist/why-xila/index.html", "utf8");
+  assert.match(redirect, /"variants":"\/#variants"/);
+  assert.match(redirect, /"crash":"\/#crash"/);
+});
+
+// Decision record 0070: the limits that left the two sections have a new place.
+test("the documentation has the limits of the two moved sections", () => {
+  const read = (path) =>
+    toString(
+      select("main", fromHtml(readFileSync(`dist/${path}/index.html`, "utf8"))),
+    );
+  const guide = read("explanation/integration-work");
+  assert.match(guide, /Each panel model needs its own firmware image/);
+  assert.match(guide, /each language needs its own image and packages/);
+  assert.match(
+    guide,
+    /board images do not contain Dashboard and Home Assistant/,
+  );
+  assert.match(guide, /no test of these applications with it is recorded/);
+  const security = read("explanation/security");
+  // A line break in the source must not stay as the two characters \n.
+  assert.doesNotMatch(guide, /\\n/);
+  assert.doesNotMatch(security, /\\n/);
+  assert.match(security, /a native application has no sandbox/);
+  assert.match(security, /No crash test of an application on a board/);
+  assert.match(security, /No board test records this restart/);
+  assert.match(
+    toString(
+      select(
+        "#comparison",
+        fromHtml(readFileSync("dist/compare/index.html", "utf8")),
+      ),
+    ),
+    /Zephyr does not define for the ESP32-S3/,
   );
 });
 
@@ -171,14 +254,38 @@ test("the first screen says what Dashboard shows after the start", () => {
 });
 
 // Decision record 0062: a buyer reads the exit before the cases against Xila.
-test("Why Xila gives the cost of an exit and says who starts an update", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  const sections = selectAll("section.landing-section", why).map(
+test("the comparison page gives the cost of an exit and says who starts an update", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  const sections = selectAll("section.landing-section", compare).map(
     ({ properties }) => properties.id,
   );
   assert.equal(sections.indexOf("exit") + 1, sections.indexOf("not"));
-  for (const row of selectAll("#exit tbody tr", why))
+  for (const row of selectAll("#exit tbody tr", compare))
     assert.ok(select("a", row), `${toString(row)} has no source`);
-  assert.match(toString(select("#exit", why)), /BSD-3-Clause/);
-  assert.match(toString(select(".landing-hero", why)), /sudo rights starts/);
+  assert.match(toString(select("#exit", compare)), /BSD-3-Clause/);
+  assert.match(
+    toString(select(".landing-hero", compare)),
+    /sudo rights starts/,
+  );
+});
+
+// Decision record 0070: three header entries, in one order for both menus, and
+// the old address is not in the sitemap.
+test("the header has three entries and the sitemap has no old address", () => {
+  const labels = (selector) =>
+    selectAll(selector, home).map((element) => toString(element).trim());
+  assert.deepEqual(labels(".header-nav > a"), ["Packages"]);
+  assert.deepEqual(labels(".header-nav .header-menu > summary"), [
+    "Documentation",
+    "Try Xila",
+  ]);
+  assert.deepEqual(labels("#site-menu h2"), [
+    "Xila",
+    "Learn",
+    "Try Xila",
+    "Community",
+  ]);
+  const sitemap = readFileSync("dist/sitemap-0.xml", "utf8");
+  assert.match(sitemap, /\/compare\/</);
+  assert.doesNotMatch(sitemap, /why-xila/);
 });

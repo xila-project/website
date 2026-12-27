@@ -10,7 +10,7 @@ import { FEATURED_APPLICATIONS } from "../../data/featured-applications";
 import { registryCardFacts, registrySummary } from "../../data/registry-summary";
 
 const registry = await registrySummary();
-/** The applications without a card, by name. The first screen shows Dashboard. */
+/** The applications without a card, by name. */
 const others = Object.keys(await registryCardFacts())
   .filter((name) => !FEATURED_APPLICATIONS.some(({ id }) => name === `dev.xila.${id}`))
   .map((name) => ({ name, title: packageTitle(name) }))
@@ -50,8 +50,7 @@ const FLOPPY_DISK = 1_474_560;
 
 <style>
   ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin: clamp(24px, 2.6vw, 36px) 0 0; padding: 0; list-style: none; }
-  ul > :global(.large), .others { grid-column: 1 / -1; }
-  .others { align-self: end; }
+  .others { grid-column: 1 / -1; }
   h3 { margin: 0; color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
   .others p { display: flex; flex-wrap: wrap; gap: 0 20px; max-width: none; font-size: .9375rem; line-height: 1.5; }
   .others a { padding-block: 4px; color: var(--muted-foreground); text-underline-offset: .25em; }
@@ -64,11 +63,6 @@ const FLOPPY_DISK = 1_474_560;
   /* A thumb needs a larger target than a mouse. */
   @media (max-width: 63.99rem) { .others a { padding-block: 11px; } }
   @media (min-width: 40rem) { ul { gap: 24px; } }
-  /* The large card is 480 pixels with its bezel, beside two cards and the other names. */
-  @media (min-width: 64rem) {
-    ul { grid-template-columns: minmax(0, 508fr) repeat(2, minmax(0, 354fr)); }
-    ul > :global(.large) { grid-column: 1; grid-row: span 2; }
-    .others { grid-column: 2 / -1; }
-  }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   :global(:root[data-datasheet="on"]) ul { gap: 16px 24px; margin-top: 24px; }
 </style>

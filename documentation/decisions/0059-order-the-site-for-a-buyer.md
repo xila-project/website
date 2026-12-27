@@ -1,6 +1,6 @@
 # 0059. Order the site for a company that builds devices
 
-- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057, the regulation and comparison sections of Why Xila of 0058, the first screen and the board rows of 0039 and the cards of the catalog of 0037. 0069 removes the Hardware link of item 1 and supersedes item 15.
+- Status: Proposed. Changes the header entries of 0040, parts of the home page of 0057, the regulation and comparison sections of Why Xila of 0058, the first screen and the board rows of 0039 and the cards of the catalog of 0037. 0069 removes the Hardware link of item 1 and supersedes item 15. 0070 removes the Why Xila link of item 1 and changes the order of item 4.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

@@ -10,14 +10,14 @@ import { CONTACT } from "../data/contact";
 
 const isLandingPage =
   Astro.url.pathname === "/" ||
-  ["why-xila", "packages"].includes(Astro.locals.starlightRoute.entry.id);
+  ["compare", "packages"].includes(Astro.locals.starlightRoute.entry.id);
 
 const directory = [
   {
     title: "Run Xila",
     links: [
       { label: "Get started", href: "/documentation/" },
-      { label: "Why Xila", href: "/why-xila/" },
+      { label: "Compare", href: "/compare/" },
       { label: "Packages", href: "/packages/" },
       { label: "Browser demonstration", href: DEMONSTRATION_PAGE },
       { label: "Board flasher", href: BOARD_FLASHER_PAGE },
@@ -71,7 +71,7 @@ const directory = [
         <img src="/images/favicon.svg" width="36" height="36" alt="" /> Xila
       </a>
       {!isLandingPage && (
-        <a class="about" href="/why-xila/">
+        <a class="about" href="/about/">
           An operating system for microcontrollers
         </a>
       )}

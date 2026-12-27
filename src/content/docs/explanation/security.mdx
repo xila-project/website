@@ -31,7 +31,11 @@ The WebAssembly runner compares an installed executable with the size and the SH
 
 ### Application isolation
 
-Each WebAssembly guest has its own linear memory. Guests share the executor, the allocator and the devices that they can open. The [limits](#limits) say which rights and resources a guest gets. Native code shares the address space of the kernel. See [Memory protection](/explanation/architecture/#memory-protection).
+Each WebAssembly guest has its own linear memory. Guests share the executor, the allocator and the devices that they can open. The [limits](#limits) say which rights and resources a guest gets. Native code shares the address space of the kernel, so a native application has no sandbox. See [Memory protection](/explanation/architecture/#memory-protection).
+
+The WT32 boards run WebAssembly with the WAMR classic interpreter. The browser version uses Wasmi. No crash test of an application on a board is recorded.
+
+When the [startup application](https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md) of a device ends, Xila starts it again. After a run of 10 seconds or more, this is immediate. After a shorter run, Xila waits up to one minute. No board test records this restart.
 
 ### Local login
 
