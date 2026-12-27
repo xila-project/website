@@ -68,6 +68,9 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
 <LandingBar><a href="#not">When not to choose Xila</a></LandingBar>
 
 <style>
+  /* The headline has two lines, so the second line must fit its column. */
+  .landing-section .landing-headline { font-size: min(var(--xila-text-display), 8.2cqi); }
+  @media (min-width: 64rem) { .landing-section .landing-headline { font-size: min(var(--xila-text-display), 3.9cqi); } }
 
   fieldset { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
   legend, .stack .name { padding: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
