@@ -1,9 +1,5 @@
 /*
- * The pages that the header links directly, in the order of an evaluation:
- * the argument, the hardware, the applications. The mobile menu starts with
- * the same list.
+ * The pages that the header links directly, before its two menus. The mobile
+ * menu starts with the same list.
  */
-export const HEADER_LINKS = [
-  { label: "Why Xila", href: "/why-xila/" },
-  { label: "Packages", href: "/packages/" },
-];
+export const HEADER_LINKS = [{ label: "Packages", href: "/packages/" }];

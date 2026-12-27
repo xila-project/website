@@ -1,0 +1,9 @@
+---
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+
+const target = "/compare/";
+// "Why Xila" became "Compare". The fragments keep their names.
+const fragments: Record<string, string> = {};
+---
+
+<LegacyRedirect target={target} fragments={fragments} noindex={false} />

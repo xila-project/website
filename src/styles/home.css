@@ -102,7 +102,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   scroll-margin-top: 4rem;
 }
 
-/* Why Xila has its own spaces. */
+/* The other landing pages have their own spaces (landing.css). */
 :where(main:has(.home-hero.home-ink)) .home-section {
   padding-block: clamp(36px, 4.2vw, 64px);
 }

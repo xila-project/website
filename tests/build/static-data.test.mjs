@@ -20,7 +20,7 @@ const site = new URL(index.documentation[0].url).origin;
 // Pages that replace the title of the browser tab and of search results.
 const SEARCH_PAGES = [
   "/",
-  "/why-xila/",
+  "/compare/",
   "/reference/supported-hardware/",
   "/tutorials/browser/",
   "/packages/",
@@ -94,7 +94,7 @@ test("the footer of a documentation page says what Xila is", () => {
   const document = fromHtml(read("reference/firmware-size/index.html"));
   assert.equal(
     select(".xila-closing .about", document)?.properties.href,
-    "/why-xila/",
+    "/about/",
   );
   assert.equal(select(".about-xila", document), undefined);
 });
@@ -103,7 +103,7 @@ test("the footer of a documentation page says what Xila is", () => {
 test("each landing page has one visible title", () => {
   for (const [page, title] of [
     ["index.html", /^A complete operating system/],
-    ["why-xila/index.html", /^Change a screen\./],
+    ["compare/index.html", /^Compare Xila/],
     ["packages/index.html", /^Ship one application at a time/],
   ]) {
     const titles = selectAll("h1", fromHtml(read(page)));

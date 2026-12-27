@@ -24,7 +24,7 @@ test("each part of the guide has a tab and a visible step", () => {
   assert.ok(select('.next a[href="/explanation/integration-work/"]', page));
 });
 
-// Why Xila and the menu link to the steps of the crash test.
+// The comparison page and the menu link to the steps of the crash test.
 test("the address of the crash test is a part of the guide", () => {
   assert.ok(select("#crash-test[data-guide-panel] a[download]", page));
 });

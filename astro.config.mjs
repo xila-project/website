@@ -39,6 +39,7 @@ const movedDocumentation = [
   "/explanation/architecture/executables/weather",
   "/docs",
   "/hardware",
+  "/why-xila",
 ];
 
 export default defineConfig({

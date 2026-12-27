@@ -26,29 +26,29 @@ test("the trial states its requirement and the life of the account", () => {
   assert.match(toString(select("#browser", home)), /a reload deletes it/);
 });
 
-test("the home page and Why Xila state that no stable release exists", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
+test("the home page and the comparison page state that no stable release exists", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
   assert.match(
     toString(select("#browser .release-status", home)),
     /no stable release/,
   );
-  assert.match(toString(select(".bar", why)), /Before version 1\.0/);
+  assert.match(toString(select(".bar", compare)), /Before version 1\.0/);
   assert.match(
-    toString(select("#evaluate .release-status", why)),
+    toString(select("#evaluate .release-status", compare)),
     /no stable release/,
   );
   // The page says when another system is the better answer.
-  assert.ok(select('.bar a[href="#not"]', why));
+  assert.ok(select('.bar a[href="#not"]', compare));
   // The end of the first screen says it too, and links to the statement.
   assert.match(toString(select(".bar", home)), /Before version 1\.0/);
   assert.ok(select('.bar a[href="#browser"]', home));
 });
 
-// Decision record 0066: the comparison is on Why Xila only, and the update links to it.
-test("the update section links to the comparison of Why Xila", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  assert.ok(select('#updates a[href="/why-xila/#comparison"]', home));
-  assert.ok(select("#comparison table", why));
+// Decision record 0066: the comparison is on the comparison page only, and the update links to it.
+test("the update section links to the comparison page", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  assert.ok(select('#updates a[href="/compare/#comparison"]', home));
+  assert.ok(select("#comparison table", compare));
   // The normal page has no table: each one belongs to the datasheet.
   assert.equal(
     selectAll("table", home).length,
@@ -91,16 +91,16 @@ test("the home page says how a key changes and what a lost key costs", () => {
 });
 
 // Decision record 0066: the switch works without a script.
-test("Why Xila shows the three products in one switch", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  const choices = selectAll('#variants input[type="radio"]', why);
+test("the comparison page shows the three products in one switch", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  const choices = selectAll('#variants input[type="radio"]', compare);
   assert.equal(choices.length, 3);
   assert.equal(
     choices.filter(({ properties }) => properties.checked).length,
     1,
   );
   assert.deepEqual(
-    selectAll("#variants [data-product]", why).map(
+    selectAll("#variants [data-product]", compare).map(
       ({ properties }) => properties.dataProduct,
     ),
     choices.map(({ properties }) => properties.value),
@@ -171,14 +171,17 @@ test("the first screen says what Dashboard shows after the start", () => {
 });
 
 // Decision record 0062: a buyer reads the exit before the cases against Xila.
-test("Why Xila gives the cost of an exit and says who starts an update", () => {
-  const why = fromHtml(readFileSync("dist/why-xila/index.html", "utf8"));
-  const sections = selectAll("section.landing-section", why).map(
+test("the comparison page gives the cost of an exit and says who starts an update", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  const sections = selectAll("section.landing-section", compare).map(
     ({ properties }) => properties.id,
   );
   assert.equal(sections.indexOf("exit") + 1, sections.indexOf("not"));
-  for (const row of selectAll("#exit tbody tr", why))
+  for (const row of selectAll("#exit tbody tr", compare))
     assert.ok(select("a", row), `${toString(row)} has no source`);
-  assert.match(toString(select("#exit", why)), /BSD-3-Clause/);
-  assert.match(toString(select(".landing-hero", why)), /sudo rights starts/);
+  assert.match(toString(select("#exit", compare)), /BSD-3-Clause/);
+  assert.match(
+    toString(select(".landing-hero", compare)),
+    /sudo rights starts/,
+  );
 });
