@@ -7,26 +7,17 @@
 export interface FeaturedApplication {
   /** The last part of the package name, and the name of the capture. */
   id: string;
-  /** The product screen, in a card that shows each pixel of its capture. */
-  large?: true;
   title: string;
   description: string;
   sampleData?: true;
 }
 
 /**
- * One product screen comes first and is large. Dashboard is not here, because
- * the first screen of the page shows it (decision record 0066).
+ * Four sides of the system: pins, a neural network, sound and the network.
+ * Dashboard and Home Assistant are not here, because the first screen and the
+ * three products show them (decision record 0070).
  */
 export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
-  {
-    id: "home-assistant",
-    large: true,
-    title: "Home Assistant",
-    description:
-      "Controls the heating, lights, blinds and media players of a Home Assistant server.",
-    sampleData: true,
-  },
   {
     id: "hardware-lab",
     title: "Hardware Lab",
@@ -36,5 +27,16 @@ export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
     id: "digits",
     title: "Digits",
     description: "Reads a digit with a neural network.",
+  },
+  {
+    id: "synth",
+    title: "Synth",
+    description: "Plays notes from a keyboard on the screen.",
+  },
+  {
+    id: "weather",
+    title: "Weather",
+    description: "Shows the forecast for a location.",
+    sampleData: true,
   },
 ];

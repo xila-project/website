@@ -5,6 +5,8 @@
  */
 import { INSTALLATION_RESULT } from "../../data/hardware";
 import { UPDATE_METHODS } from "../../data/update-methods";
+
+const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360f2059e88e2d2542eac74b53c87";
 ---
 
 <section id="comparison" class="landing-section landing-paper not-content" aria-labelledby="comparison-heading">
@@ -27,7 +29,10 @@ import { UPDATE_METHODS } from "../../data/update-methods";
       </tbody>
     </table>
     <div class="words">
-      <p><strong>A signature is not the difference:</strong> ESP-IDF and FreeRTOS can verify one too. One file is not the difference: Zephyr and NuttX also load one, in the Executable and Linkable Format (ELF). Xila adds the signed package, the installer that keeps user data, and the registry.</p>
+      <div>
+        <p><strong>A signature is not the difference:</strong> ESP-IDF and FreeRTOS can verify one too. One file is not the difference: Zephyr and NuttX also load one, in the Executable and Linkable Format (ELF). Xila adds the signed package, the installer that keeps user data, and the registry.</p>
+        <p><strong>Isolation:</strong> <a href="https://docs.zephyrproject.org/latest/kernel/usermode/overview.html">Zephyr user mode</a> isolates threads, but <a href={`${zephyr}/arch/Kconfig#L199`}>on Xtensa it needs</a> a memory unit that Zephyr does not define for the <a href={`${zephyr}/soc/espressif/esp32s3/Kconfig#L4-L17`}>ESP32-S3</a>.</p>
+      </div>
       <div>
         <p>Each row is one documented method, and a system can have others. <a href="https://tockos.org/">Tock</a> isolates applications. <a href="https://toit.io/">Toit</a> runs them in containers and updates them separately.</p>
         <p>{INSTALLATION_RESULT} No upgrade on a board is recorded yet. An administrator can <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">allow an unsigned archive</a>.</p>

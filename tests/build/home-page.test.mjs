@@ -7,14 +7,24 @@ import { toString } from "hast-util-to-string";
 
 const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 
-// Decision record 0059: the update comes first, then applications, before the internals.
+// Decision records 0059 and 0070: the update comes first, then the applications,
+// before the internals.
 test("the home page starts with the update and the applications", () => {
   // The datasheet is not a section of the normal page (decision record 0028).
   const sections = selectAll("section.home-section:not(.home-technical)", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
     sections.slice(1).map((section) => section.properties.id),
-    ["updates", "applications", "system", "tools", "platforms", "browser"],
+    [
+      "updates",
+      "applications",
+      "variants",
+      "crash",
+      "system",
+      "tools",
+      "platforms",
+      "browser",
+    ],
   );
 });
 
@@ -69,13 +79,15 @@ test("the datasheet is hidden outside Datasheet mode", () => {
   );
 });
 
-// Decision record 0066: the first screen shows Dashboard, so no card repeats it.
-test("each capture of the home page shows another application", () => {
-  const cards = selectAll('#applications img[src^="/screens/"]', home).map(
-    ({ properties }) => properties.src,
-  );
-  assert.equal(new Set(cards).size, cards.length);
-  assert.ok(cards.every((source) => !source.includes("dashboard")));
+// Decision record 0070: no card repeats a capture of the first screen or of the
+// three products.
+test("no card repeats a capture of the home page", () => {
+  const sources = (selector) =>
+    selectAll(selector, home).map(({ properties }) => properties.src);
+  const all = sources('#applications img, #variants img[src^="/screens/"]');
+  assert.equal(new Set(all).size, all.length);
+  for (const card of sources("#applications img"))
+    assert.doesNotMatch(card, /dashboard|home-assistant/);
 });
 
 // Decision record 0066: a key change has its limit next to it.
@@ -91,19 +103,56 @@ test("the home page says how a key changes and what a lost key costs", () => {
 });
 
 // Decision record 0066: the switch works without a script.
-test("the comparison page shows the three products in one switch", () => {
-  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
-  const choices = selectAll('#variants input[type="radio"]', compare);
+test("the home page shows the three products in one switch", () => {
+  const choices = selectAll('#variants input[type="radio"]', home);
   assert.equal(choices.length, 3);
   assert.equal(
     choices.filter(({ properties }) => properties.checked).length,
     1,
   );
   assert.deepEqual(
-    selectAll("#variants [data-product]", compare).map(
+    selectAll("#variants [data-product]", home).map(
       ({ properties }) => properties.dataProduct,
     ),
     choices.map(({ properties }) => properties.value),
+  );
+});
+
+// Decision record 0070: the two arguments exist one time, on the home page.
+test("the moved sections are only on the home page", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  for (const id of ["variants", "crash"]) {
+    assert.ok(select(`#${id}`, home), id);
+    assert.equal(select(`#${id}`, compare), undefined, id);
+  }
+  const redirect = readFileSync("dist/why-xila/index.html", "utf8");
+  assert.match(redirect, /"variants":"\/#variants"/);
+  assert.match(redirect, /"crash":"\/#crash"/);
+});
+
+// Decision record 0070: the limits that left the two sections have a new place.
+test("the documentation has the limits of the two moved sections", () => {
+  const read = (path) =>
+    toString(
+      select("main", fromHtml(readFileSync(`dist/${path}/index.html`, "utf8"))),
+    );
+  const guide = read("explanation/integration-work");
+  assert.match(guide, /Each panel model needs its own firmware image/);
+  assert.match(guide, /each language needs its own image and packages/);
+  assert.match(guide, /are not in the board image/);
+  assert.match(guide, /without a recorded test there/);
+  const security = read("explanation/security");
+  assert.match(security, /a native application has no sandbox/);
+  assert.match(security, /No crash test of an application on a board/);
+  assert.match(security, /No board test records this restart/);
+  assert.match(
+    toString(
+      select(
+        "#comparison",
+        fromHtml(readFileSync("dist/compare/index.html", "utf8")),
+      ),
+    ),
+    /Zephyr does not define for the ESP32-S3/,
   );
 });
 

@@ -40,7 +40,7 @@ The link opens a mail with these questions:
 
 - **The operating system.** Tasks, memory, users, a virtual file system, a shell and a graphical shell. A device can also start one application, without the graphical shell.
 - **Firmware for some boards.** The WT32-SC01 Plus, the WT32-SC01 and the Arduino Nano 33 BLE passed [hardware tests](/reference/supported-hardware/#hardware-test-record). No other board has a recorded hardware test.
-- **Applications.** The [package catalog](/packages/) lists them. Dashboard shows values from Grafana. Home Assistant controls entities of a Home Assistant server.
+- **Applications.** The [package catalog](/packages/) lists them. Dashboard shows values from Grafana. Home Assistant controls entities of a Home Assistant server. Dashboard and Home Assistant are not in the board image, so install them first. They need the network of the WT32-SC01 Plus, without a recorded test there.\n- **Interface languages.** The [language is a build setting](/explanation/architecture/libraries/internationalization/), so each language needs its own image and packages.
 - **Signed packages.** The `xila-package` tool builds and signs application packages, and generates their registry entries. The device verifies them. See [Package management](/explanation/package-management/).
 - **Tools.** The `xila` command line builds file system images. The <CodeReference repo="platforms" path="tools/fs_image/README.md">image documentation</CodeReference> describes their contents.
 
@@ -71,7 +71,7 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 
 <AddYourBoard />
 
-The firmware and the drivers are Rust, on `esp-hal` for Espressif chips. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface.
+Each panel model needs its own firmware image, with its own display driver. The firmware and the drivers are Rust, on `esp-hal` for Espressif chips. An ESP-IDF component does not work in them without a port. For the C driver of a supplier, you write the Rust interface.
 
 A board crate is a folder of the Platforms repository. A build from another repository is not supported ([Platforms issue 659](https://github.com/xila-project/platforms/issues/659)). Keep a fork, or send your board to the project.
 

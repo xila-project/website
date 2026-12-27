@@ -31,7 +31,7 @@ test("the serial log excerpt holds no personal data", () => {
   );
 });
 
-// The large card draws the pixels of its capture (decision records 0025 and 0066).
+// A card shows a capture at the display size of the boards (decision record 0025).
 test("each application has a distinct lossless capture at its display size", () => {
   const seen = new Set();
   for (const { id: file } of FEATURED_APPLICATIONS) {
@@ -45,12 +45,4 @@ test("each application has a distinct lossless capture at its display size", () 
     assert.ok(!seen.has(file), file);
     seen.add(file);
   }
-});
-
-// Decision record 0066: one product screen comes first.
-test("the large capture comes before the small ones", () => {
-  assert.deepEqual(
-    FEATURED_APPLICATIONS.map(({ large }) => Boolean(large)),
-    [true, false, false],
-  );
 });

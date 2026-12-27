@@ -49,7 +49,6 @@ test("the pages state the limits of an upgrade, the firmware and the screens", (
   const not = toString(select("#not", compare));
   assert.match(not, /ESP-IDF component does not work there without a port/);
   assert.match(not, /no image widget/);
-  assert.match(toString(select("#crash", compare)), /No board test records it/);
   assert.match(
     toString(
       select("#updates", fromHtml(readFileSync("dist/index.html", "utf8"))),

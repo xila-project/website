@@ -2,8 +2,12 @@
 import LegacyRedirect from "@/components/LegacyRedirect.astro";
 
 const target = "/compare/";
-// "Why Xila" became "Compare". The fragments keep their names.
-const fragments: Record<string, string> = {};
+// "Why Xila" became "Compare". Two of its sections moved to the home page, so
+// their fragments lead there. The other fragments keep their names.
+const fragments: Record<string, string> = {
+  variants: "/#variants",
+  crash: "/#crash",
+};
 ---
 
 <LegacyRedirect target={target} fragments={fragments} noindex={false} />

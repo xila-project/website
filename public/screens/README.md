@@ -25,7 +25,7 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `digits.webp`                 | Digits after a handwritten 3                                                    |
 | `file-manager.webp`           | File manager in the root directory                                              |
 | `home-assistant.webp`         | Home Assistant with sample data                                                 |
-| `dashboard-greenhouse.webp`   | Dashboard with sample data of a greenhouse, for Why Xila                        |
+| `dashboard-greenhouse.webp`   | Dashboard with sample data of a greenhouse, for the home page                   |
 | `dashboard-line-720x496.webp` | Dashboard with the simulated packaging line, for the home page and the catalog  |
 | `dashboard-line-600x496.webp` | The same dashboard at 600 x 496 pixels                                          |
 | `dashboard-line-480x496.webp` | The same dashboard at 480 x 496 pixels                                          |

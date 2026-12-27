@@ -5,11 +5,11 @@ import type { FeaturedApplication } from "../../data/featured-applications";
 import { registryCardFacts } from "../../data/registry-summary";
 
 type Props = FeaturedApplication;
-const { id, large, title, description, sampleData } = Astro.props;
+const { id, title, description, sampleData } = Astro.props;
 const size = (await registryCardFacts())[`dev.xila.${id}`]?.size;
 ---
 
-<li class:list={{ large }}>
+<li>
   <div class="device home-pitch">
     <img src={`/screens/${id}.webp`} alt={`${title} in the browser version`} width="480" height="320" loading="lazy" decoding="async" />
   </div>
@@ -20,12 +20,9 @@ const size = (await registryCardFacts())[`dev.xila.${id}`]?.size;
 <style>
   li { position: relative; min-width: 0; container-type: inline-size; }
   .device { padding: 2.4cqi; border-radius: clamp(10px, 3.4cqi, 18px); background: linear-gradient(160deg, #2b2d30, #0c0d0e 30%, #0a0a0c 70%, #1d1f21); box-shadow: inset 0 0 0 1px #ffffff24, 0 18px 36px -20px #0009; transition: transform .35s var(--xila-ease); }
-  /* In a wide window, the large capture has its own pixels. */
-  .large .device { padding: clamp(9px, (100cqi - 480px) / 2, 14px); }
   li:hover .device { transform: translateY(-4px); }
   img { display: block; width: 100%; height: auto; border-radius: clamp(4px, 1.6cqi, 8px); }
   h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 14px 0 0; color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
-  .large h3 { font-size: 1.25rem; }
   h3 a { color: inherit; text-decoration: none; }
   h3 a::after { content: ""; position: absolute; inset: 0; }
   li:hover h3 a { text-decoration: underline; text-underline-offset: .25em; }
@@ -33,10 +30,9 @@ const size = (await registryCardFacts())[`dev.xila.${id}`]?.size;
   li:has(:focus-visible) { border-radius: 12px; outline: 3px solid var(--xila-signal-text); outline-offset: 6px; }
   h3 span { flex: none; color: var(--xila-signal-text); font: 400 .8125rem/1.5 var(--sl-font-mono); letter-spacing: 0; }
   p { max-width: none; margin-top: 2px; font-size: .9375rem; line-height: 1.5; }
-  @media (min-width: 1440px) and (min-resolution: 2dppx) { .large img { image-rendering: pixelated; } }
   @media (max-width: 599px) {
-    li:not(.large) h3 { margin-top: 10px; font-size: 1rem; }
-    li:not(.large) h3 span { flex: 1 0 100%; }
-    li:not(.large) p { font-size: .875rem; }
+    h3 { margin-top: 10px; font-size: 1rem; }
+    h3 span { flex: 1 0 100%; }
+    p { font-size: .875rem; }
   }
 </style>

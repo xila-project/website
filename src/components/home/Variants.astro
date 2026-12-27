@@ -2,23 +2,23 @@
 /*
  * Three products from one firmware image: the startup file selects the
  * application. The radio buttons switch the capture without a script, and the
- * captures share one cell, so nothing moves (decision record 0066).
+ * captures share one cell, so nothing moves (decision records 0066 and 0070).
+ * The living room comes first, because the first screen shows Dashboard.
  */
 import CodeReference from "../CodeReference.astro";
-import { DEMONSTRATION_LOCALES } from "../../data/demonstration-locales";
 
 const products = [
-  { id: "dashboard-greenhouse", name: "A greenhouse", alt: "Dashboard shows tank levels and temperatures.", startup: "dev.xila.dashboard/main" },
   { id: "home-assistant", name: "A living room", alt: "Home Assistant shows switches, a temperature and media controls.", startup: "dev.xila.home-assistant/main" },
+  { id: "dashboard-greenhouse", name: "A greenhouse", alt: "Dashboard shows tank levels and temperatures.", startup: "dev.xila.dashboard/main" },
   { id: "desk", name: "A shared workshop", alt: "The Xila desktop shows twelve application shortcuts." },
 ];
 ---
 
-<section id="variants" class="landing-section not-content" aria-labelledby="variants-heading">
-  <div class="landing-wrap">
-    <div class="landing-head">
+<section id="variants" class="home-section home-paper not-content" aria-labelledby="variants-heading">
+  <div class="home-wrap">
+    <div class="home-head">
       <h2 id="variants-heading">Three products, one firmware image</h2>
-      <p>Each customer wants another screen on the same panel. One file selects the application that opens at boot. Without this file, the panel opens the desktop and each person logs in.</p>
+      <p>Each customer wants another screen on the same panel. Install the application, and one file opens it at boot.</p>
     </div>
     <fieldset>
       <legend class="sr-only">The product that the panel shows</legend>
@@ -31,16 +31,11 @@ const products = [
           </label>
         ))}
       </div>
-      <div class="device landing-pitch">
+      <div class="device home-pitch">
         {products.map(({ id, alt }) => <img data-product={id} src={`/screens/${id}.webp`} {alt} width="480" height="320" loading="lazy" decoding="async" />)}
       </div>
     </fieldset>
-    <div class="shared">
-      <p><strong>One firmware image.</strong> Another panel model needs its own image, with its own display driver.</p>
-      <p><strong>A separate owner for each screen.</strong> A customer or a partner can maintain and sign its own startup screen. It does not need your firmware source.</p>
-      <p><strong>{DEMONSTRATION_LOCALES.length} interface languages.</strong> The <a href="/explanation/architecture/libraries/internationalization/">language is a build setting</a>, so each language needs its own image and packages.</p>
-    </div>
-    <p class="source"><span class="landing-pitch">Captures of the browser version, with sample data. </span>Dashboard and Home Assistant are not in the board image, so install them first. They need the network of the WT32-SC01 Plus, without a recorded test there. The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>.</p>
+    <p class="source"><span class="home-pitch">Captures of the browser version, with sample data. </span>The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>. <a href="/explanation/integration-work/#what-xila-gives">Read what these applications need</a></p>
   </div>
 </section>
 
@@ -65,13 +60,7 @@ const products = [
   /* Datasheet mode has no capture, so nothing remains to select. */
   :global(:root[data-datasheet="on"]) label { background: none; box-shadow: none; cursor: auto; }
   :global(:root[data-datasheet="on"]) input { visibility: hidden; }
-  /* The bar below the three products is the part that they share. */
-  .shared { display: grid; gap: 12px clamp(24px, 4vw, 56px); margin-top: 24px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); background: var(--muted); }
-  .shared p { font-size: .9375rem; line-height: 1.5; }
-  strong { display: block; color: var(--foreground); font-weight: 600; }
-  .source { max-width: 100ch; margin-top: 12px; font-size: .875rem; }
-  @media (max-width: 767px) {
-    .shared { padding: 14px 16px; }
-  }
-  @media (min-width: 48rem) { .shared { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .source { max-width: none; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
+  .source a { color: var(--foreground); text-underline-offset: .25em; }
+  .source a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
 </style>
