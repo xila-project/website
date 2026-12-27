@@ -43,7 +43,7 @@ Each limit that leaves a moved or merged section stays on the site:
 ## Impact on the design priorities
 
 - RAM, flash memory, CPU time, security and stability: no effect on devices.
-- Page weight: the home page is 202.8 KiB of the 256 KiB budget of [record 0032](0032-limit-the-page-weight-to-256-kibibytes.md).
+- Page weight: the home page is 203.0 KiB of the 256 KiB budget of [record 0032](0032-limit-the-page-weight-to-256-kibibytes.md).
 - Page length: at a width of 1440 pixels, the home page grows from 6,112 to 7,143 pixels. At 390 pixels, it grows from 9,399 to 10,945 pixels. The second value is above the limit of about 9,500 pixels of [record 0057](0057-start-the-real-system-in-the-first-screen.md), and this change accepts it. The merged build section is also higher than a window of 900 pixels.
 - Maintainability: each argument has one place, and one redirect page keeps `/why-xila/` working.
 
