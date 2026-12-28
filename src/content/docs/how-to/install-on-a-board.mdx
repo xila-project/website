@@ -150,7 +150,7 @@ If you built that firmware yourself, build the same commit again and write only 
 - Free disk space for the Rust toolchain and the build. The first build for a WT32 board downloads the Espressif Rust toolchain.
 
 :::caution
-The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The firmware formats only blank storage. The storage format changed: a build of this release or a newer build does not mount storage that the development build of 22 December 2026, or an older build, wrote. On an Arduino Nano 33 BLE with such a build, the storage also moved: the new firmware formats it at its first start and deletes the files. If you need the files of an older build, keep that build. If such storage, or a partition layout change, prevents the firmware from mounting storage, erase the storage partition before you boot. The firmware then formats the blank storage. Where this guide describes a full board flash erase, you can erase the whole flash instead.
+The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The firmware formats only blank storage. The storage format changed: a build of this release or a newer build does not mount storage that the development build of 22 December 2026, or an older build, wrote. On an Arduino Nano 33 BLE with such a build, the storage also moved: the new firmware formats it at its first start and deletes the files. If you need the files of an older build, keep that build. Such storage, or a partition layout change, can prevent the firmware from mounting storage. To keep the files, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Without the files, erase the storage partition before you boot. The firmware then formats the blank storage. Where this guide describes a full board flash erase, you can erase the whole flash instead.
 :::
 
 The requirements of your board:
@@ -285,7 +285,7 @@ The firmware builds from the Platforms repository root.
     | Serial device `/dev/ttyACM0` does not appear | Firmware halted or USB disconnected       | Double-tap the physical reset button to force the Arduino bootloader mode (`2341:005a` in `lsusb`).                                     |
     | Flashing fails with missing objcopy          | ARM binary utilities not installed        | Install `cargo-binutils` (for `rust-objcopy`) or LLVM, as the error message from `flash.sh` says.                                       |
     | Board continuously resets                    | Panic loop during startup                 | Build with `crash-report` and read the message on a serial terminal. After three consecutive crashes, the board halts in the bootloader. |
-    | The console repeats `Cannot mount the storage (...)` | The storage is damaged, or a build with this layout and another storage format wrote it. A build with the older layout does not cause this message: the new firmware formats the storage | Run `mise run flash:nano-33-ble-erase-storage`. It deletes all files. |
+    | The console repeats `Cannot mount the storage (...)` | The storage is damaged, or a build with this layout and another storage format wrote it. A build with the older layout does not cause this message: the new firmware formats the storage | After a change to an older firmware, writing the newer firmware again can keep the files. Without the files, run `mise run flash:nano-33-ble-erase-storage`. It deletes all files. |
 
   </TabItem>
   <TabItem label="WT32-SC01">
@@ -407,7 +407,7 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01
        ```
 
-       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It does not write the `storage` partition, so an update keeps the storage contents. If a changed partition layout, or storage from an older build, prevents the firmware from mounting storage, boot stops. Erase the storage partition before you boot. To delete all stored files on purpose, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
+       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It does not write the `storage` partition, so an update keeps the storage contents. If a changed partition layout, or storage from an older build, prevents the firmware from mounting storage, boot stops. To keep the files, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Without the files, erase the storage partition before you boot. To delete all stored files on purpose, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
