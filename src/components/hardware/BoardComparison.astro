@@ -31,8 +31,9 @@ const engineOf = (identifier: string) => {
 };
 
 const screenOf = (identifier: string) => {
-  if (BOARD_PROFILES[identifier].console.includes("touch screen")) {
-    return "480 × 320 touch";
+  const { console } = BOARD_PROFILES[identifier];
+  if (console.includes("touch screen")) {
+    return `${console.match(/\d+ × \d+/)![0]} touch`;
   }
   if (BOARD_PROFILES[identifier].comingSoon.some((item) => item.name === "Display")) {
     return "Not driven";
