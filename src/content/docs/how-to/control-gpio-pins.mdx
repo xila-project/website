@@ -6,7 +6,7 @@ description: "List the GPIO pins of a board and configure, read or write them th
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`. This guide shows how to list the pins of your board, and how a program reads and writes them. No board image has a shell command that configures a pin. Thus `cat` and `echo` cannot read or set one, however politely you ask. The shell of Applications has an optional `gpio` command, behind the `gpio-command` Cargo feature, which no board enables. [Install Xila on a board](/how-to/install-on-a-board/) first, then log in on the serial console. For the features of each board, see [Supported hardware](/reference/supported-hardware/).
+Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`. This guide shows how to list the pins of your board, and how a program reads and writes them. No board image has a shell command that configures a pin. Thus `cat` and `echo` cannot read or set one, however politely you ask. [Install Xila on a board](/how-to/install-on-a-board/) first, then log in on the serial console. For the features of each board, see [Supported hardware](/reference/supported-hardware/).
 
 ## Before you begin
 
@@ -20,16 +20,16 @@ Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`
 
 The `gpio` Cargo feature is off by default on the Arduino Nano 33 BLE, because no program of the default firmware can configure a line. The [board flasher](/board-flasher/) installs the default firmware. Skip this section on a WT32 board.
 
-In a Platforms checkout that is [ready to build the firmware](/how-to/install-on-a-board/), build the firmware, export the image and write it. `--skip-deps` stops the last two tasks from building the default firmware over yours. Set `FLASH_PORT` to the port of the board.
+In a Platforms checkout that is [ready to build the firmware](/how-to/install-on-a-board/), build the firmware, export the image and write it. `--skip-deps` stops the last two tasks from building the default firmware over yours. Set `FLASH_PORT` to the `/dev/serial/by-id/` path of the board.
 
 :::caution
-These tasks write the partition layout and storage format of the present firmware. A board with a build of 22 December 2026, or an older build, loses access to its files. Read [Before you build the firmware](/how-to/install-on-a-board/#before-you-build-the-firmware) first.
+These tasks write the present firmware. The first start then deletes the files of a board with a build of 22 December 2026, or an older build. Read [Before you build the firmware](/how-to/install-on-a-board/#before-you-build-the-firmware) first.
 :::
 
 ```sh title="Host shell, in the Platforms checkout"
 mise run build:nano-33-ble -- --features gpio
 mise run --skip-deps release:nano-33-ble-image
-FLASH_PORT=/dev/ttyACM0 mise run --skip-deps flash:nano-33-ble
+FLASH_PORT=/dev/serial/by-id/BOARD-NAME mise run --skip-deps flash:nano-33-ble
 ```
 
 ### List the GPIO devices of your board
@@ -112,7 +112,7 @@ A program does these operations with control commands of kind `b'g'` and file op
 
 The RGB LEDs of the Nano 33 BLE are active-low: `0` turns an LED on. For the structures of the commands, see [GPIO controls](/explanation/architecture/libraries/device/#gpio-controls).
 
-On a WT32 board, an application can do these operations. The Nano 33 BLE runs no WebAssembly application, and its shell cannot do them. Only native code that you add to its firmware can use a pin.
+On a WT32 board, an application can do these operations. The Nano 33 BLE runs no WebAssembly application, and its shell cannot do them. The shell of Applications has an optional `gpio` command, behind the `gpio-command` Cargo feature, which no board enables. Only native code that you add to its firmware can use a pin.
 
 ## Verify the result
 
