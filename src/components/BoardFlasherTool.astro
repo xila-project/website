@@ -45,6 +45,10 @@ const targets = tree
     {release?.development && release.tag !== LOCAL_TAG && (
       <p class="flasher-release-note">This page installs development builds. Xila has no stable release. Use these builds to evaluate, not in products in the field.</p>
     )}
+    <p class="flasher-release-note">
+      New board: select it, then choose <strong>Install</strong>. You can also install or update Xila with the <a href="https://board.xila.dev/#firmware">Xila board manager</a>.
+      Before an update, read the cautions of your board below.
+    </p>
     <BoardPicker tree={tree} selected={selected} />
     <div class="flasher-main">
       {

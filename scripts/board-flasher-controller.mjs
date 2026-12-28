@@ -91,7 +91,7 @@ export function createFlasherController({
         board: mismatch.board,
       },
       confirm: state.confirm && {
-        text: `Install on the ${nameOf(state.confirm.board)} permanently deletes the user accounts, configurations, applications and files of the board.`,
+        text: `Install on the ${nameOf(state.confirm.board)} permanently deletes the accounts, applications, files and settings of the board.`,
       },
       targetsEnabled: !state.busy,
       connectEnabled: supported && !state.busy && files,

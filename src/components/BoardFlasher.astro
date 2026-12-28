@@ -208,8 +208,8 @@ const titleId = `flasher-target-${board}`;
         that the development build of 22 December 2026, or an older build,
         wrote.{movedLayout && " The partition layout of this board changed too."}{" "}
         On such a board, use <strong>Install</strong>, not{" "}
-        <strong>Update firmware</strong>. Install deletes the accounts and
-        files.
+        <strong>Update firmware</strong>. Install deletes the accounts, applications,
+        files and settings.
       </p>
       <p>
         You cannot move the files with a copy of the flash. If you need them,
@@ -253,12 +253,18 @@ const titleId = `flasher-target-${board}`;
                 {board === "nano-33-ble"
                   ? "on this board, Update firmware also deletes the accounts and files."
                   : "Xila does not start."}
+                {board.startsWith("wt32-") && (
+                  <>
+                    {" "}The build date is in <strong>Settings</strong>, then{" "}
+                    <strong>About</strong>. If you do not know it, do not update.
+                  </>
+                )}
               </Aside>
             )}
             {option.variant === "install" && (
               <Aside type="caution">
-                Install permanently deletes the user accounts, configurations,
-                applications and files of the board.
+                Install permanently deletes the accounts, applications, files and
+                settings of the board.
               </Aside>
             )}
             <button
@@ -294,7 +300,7 @@ const titleId = `flasher-target-${board}`;
           <strong>The screen stays black or the board does not start after an update:</strong> follow the{" "}
           <a href={`${guide}${afterUpdate}`}>recovery steps of the installation guide</a>{" "}
           first. Choose <strong>Install</strong> only as the last step: it
-          deletes the accounts and files of the board.
+          deletes the accounts, applications, files and settings of the board.
         </li>
         <li>
           <strong>The power or the cable failed while the page was writing:</strong>{" "}

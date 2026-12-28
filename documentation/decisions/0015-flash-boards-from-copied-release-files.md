@@ -97,3 +97,5 @@ The pin moved to `development-2026-12-28-1fca2bf7b8`. Two changes make **Update 
 - The storage format changed on every board ([Core decision 0438](https://github.com/xila-project/core/blob/e57837d1edd31b0a1460ba92ec219312336a1bdb/documentation/decisions/0438-version-the-stored-records.md)). The new build does not mount storage that the older build wrote. The Arduino Nano 33 BLE is different: its storage moved, so the new firmware finds no file system at the new offset. It formats that region and the files are lost.
 
 A change of the storage format needs the same text on the panel as a changed layout. Every panel now has this text, and a caution under **Update firmware**. When the pin moves, compare the storage format of the old Core revision and the new one too. Read the text of the warning and the list of boards with a changed layout in `src/components/BoardFlasher.astro` again.
+
+The installation guide also names the first build that an update can keep. Read this date again when the pin of the website or of the board manager moves.

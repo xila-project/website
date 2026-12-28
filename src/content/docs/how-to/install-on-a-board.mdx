@@ -12,14 +12,18 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 
 ## Flash from the browser
 
-Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware.
+Use the [board flasher](/board-flasher/) or the [Xila board manager](https://board.xila.dev/#firmware) to install or update Xila from your browser without building the firmware.
+
+- **New board:** choose **Install** in the board flasher, or **Erase and install** in the board manager. An installation deletes the accounts, applications, files and settings of a board.
+- **Board with Xila:** an update keeps them only if the build on the board is from 28 December 2026 or later. An update writes the published build, also over a newer build. On a WT32 board, the build date is in **Settings**, then **About**. On a board without a screen, use the date in the name of the release that you installed. If the build is older, or you do not know its date, do not update. If you need the files, keep the Xila that is on the board.
+- **Arduino Nano 33 BLE:** the board manager cannot update this board. Use the board flasher.
 
 :::caution
-New board: choose **Install**. The rest of this caution is for a board that already runs Xila. The current build of the flasher stores files in a new format. A board with the development build of 22 December 2026, or an older build, needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. The partition layout also changed on the Arduino Nano 33 BLE and on the generic boards. If you need the files, keep the older build: that is a valid choice. A copy of the flash does not move them to the new format.
+This caution is for a board that already runs Xila. The current development build stores files in a new format. A board with the development build of 22 December 2026, or an older build, needs an installation, not an update. An installation deletes the accounts, applications, files and settings. The partition layout also changed on the Arduino Nano 33 BLE and on the generic boards. If you need the files, keep the older build: that is a valid choice. A copy of the flash does not move them to the new format.
 :::
 
 :::caution[Arduino Nano 33 BLE and layout revision 1]
-On an Arduino Nano 33 BLE with an older build, **Update firmware** also deletes the accounts and files. On a WT32-SC01 Plus with layout revision 1, [back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
+On an Arduino Nano 33 BLE with an older build, **Update firmware** in the board flasher also deletes the accounts and files. On a WT32-SC01 Plus with layout revision 1, [back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
 :::
 
 A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
@@ -770,7 +774,7 @@ A WT32 board also shows the bootsplash and the graphical login on its screen. On
 
 ### Forgotten password
 
-A development build has one account and no password reset. If you forgot the password, choose **Install** in the [board flasher](/board-flasher/). Install deletes all accounts and files.
+A development build has one account and no password reset. If you forgot the password, choose **Install** in the [board flasher](/board-flasher/). An installation deletes the accounts, applications, files and settings.
 
 ## Verify the result
 
