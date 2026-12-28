@@ -37,7 +37,10 @@ import { getSourceHref } from "../../scripts/source-reference.mjs";
         ))}
     </section>
   ))}
-  <p>Checked against the main branches on {model.checked.date}.</p>
+  <p>
+    Checked against the main branches on {model.checked.date}, and the registry on{" "}
+    {model.checked.registryDate}.
+  </p>
 </details>
 <script>
   import "../scripts/flow-player";

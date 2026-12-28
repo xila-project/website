@@ -2,6 +2,7 @@
 import model from "../data/architecture.json";
 import FlowDrawing from "./FlowDrawing.astro";
 import { getSourceHref } from "../../scripts/source-reference.mjs";
+import { registryCardFacts } from "../data/registry-summary";
 
 const { id = "architecture" } = Astro.props;
 function source(identifier: string) {
@@ -10,17 +11,33 @@ function source(identifier: string) {
     ? getSourceHref(block.repository, block.path)
     : block.documentation;
 }
+
+// The version and the size of Dashboard come from the registry at build time,
+// so nobody types them. Without them, the steps name the package only.
+const dashboard = (await registryCardFacts())["dev.xila.dashboard"];
+const flows = model.flows.map((flow) => ({
+  ...flow,
+  steps: flow.steps.map((step) => {
+    if (!dashboard || !("registryFact" in step)) return step;
+    return step.registryFact === "version"
+      ? { ...step, detail: `${step.detail} ${dashboard.version}` }
+      : {
+          ...step,
+          text: `${step.text} For Dashboard ${dashboard.version}, it expects ${dashboard.size.toLocaleString("en-US")} bytes.`,
+        };
+  }),
+}));
 ---
 
 <figure class="home-ink not-content" data-flow-stage aria-label="Xila architecture">
   <div class="selector" role="group" aria-label="Operation">
-    {model.flows.map((flow) => (
+    {flows.map((flow) => (
       <button type="button" data-choice>
         {flow.label}
       </button>
     ))}
   </div>
-  {model.flows.map((flow) => (
+  {flows.map((flow) => (
     <section data-operation aria-label={flow.label}>
       <div class="canvas">
         <header>
