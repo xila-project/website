@@ -125,15 +125,24 @@ test("promises package installation only for an image that can receive a package
       identifier,
     );
     assert.equal(applicationLimit(identifier) === undefined, receives);
-    // Each installer that no package can reach names its tracking issue.
+    // Each published image with an installer that no package can reach names
+    // its tracking issue. A board without release files is built by its owner,
+    // who can add a Cargo feature that receives a package.
     assert.equal(
       BOARD_PROFILES[identifier].comingSoon.some(
         (entry) => entry.name === "Package transfer",
       ),
-      BOARD_FEATURES[identifier].packageInstaller && !receives,
+      BOARD_FEATURES[identifier].packageInstaller &&
+        !receives &&
+        findBoard(identifier).release !== undefined,
       `${identifier}: Package transfer in comingSoon`,
     );
   }
+  // A board with a screen is not a shell only.
+  assert.match(
+    applicationLimit("esp32-2432s028r"),
+    /^This image has no WebAssembly application\./,
+  );
   for (const board of GENERIC_BOARDS) {
     assert.match(applicationLimit(board), /^This image has a shell only\./);
     assert.ok(!boardFeatureNames(board).includes("WebAssembly applications"));
@@ -207,21 +216,36 @@ test("agrees with the Rust targets of Platforms", (t) => {
     const chip = CHIPS.find((entry) => entry.identifier === board.chip);
     const where = `Platforms ${chip.source}, board ${board.identifier}`;
     if (chip.source === ESPRESSIF) {
-      // The case arm of the board sets the chip and the target.
+      // The case arm of the board sets the chip and the target. A board
+      // without an arm keeps these settings in its own image.sh.
       const arm = new RegExp(
         `^\\s*(?:[\\w-]+\\|)*${escape(board.identifier)}(?:\\|[\\w-]+)*\\)([\\s\\S]*?);;`,
         "m",
       ).exec(espressif);
-      assert.ok(arm, `${where}: expected a case arm "${board.identifier})"`);
+      const own = path.join(
+        platforms,
+        BOARD_DIRECTORY,
+        board.identifier,
+        "image.sh",
+      );
+      const settings =
+        arm?.[1] ??
+        (fs.existsSync(own)
+          ? read(`${BOARD_DIRECTORY}/${board.identifier}/image.sh`)
+          : undefined);
+      assert.ok(
+        settings,
+        `${where}: expected a case arm "${board.identifier})" or an image.sh`,
+      );
       const chipLine = `chip=${chip.identifier.replace("-", "")}`;
       const targetLine = `target=${chip.rustTarget}`;
       assert.match(
-        arm[1],
+        settings,
         new RegExp(`\\b${escape(chipLine)}\\b`),
         `${where}: expected the line "${chipLine}"`,
       );
       assert.match(
-        arm[1],
+        settings,
         new RegExp(`\\b${escape(targetLine)}\\b`),
         `${where}: expected the line "${targetLine}"`,
       );
@@ -456,7 +480,8 @@ test("names the touch screen of each board whose crate drives a touch panel", (t
     );
     const touch =
       fs.existsSync(screen) &&
-      /\btouch_data\b/.test(fs.readFileSync(screen, "utf8"));
+      // The data line of an I2C controller, or of an SPI controller.
+      /\btouch_data(_in)?\b/.test(fs.readFileSync(screen, "utf8"));
     assert.equal(
       /touch/.test(BOARD_PROFILES[identifier].console),
       touch,

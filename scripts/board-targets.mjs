@@ -5,7 +5,8 @@
 //
 // Platforms is the source of every value. `rustTarget` is the target that
 // Platforms builds the board with: the `target=` line of the board in
-// tools/dev/build_espressif_image.sh, or the `--target` option of the
+// tools/dev/build_espressif_image.sh or in the `image.sh` of its board
+// directory, or the `--target` option of the
 // `cargo build -p <package>` command in mise.toml. `chip` is the chip name
 // of the board manifests and of nanoflash. A board has `release` when the
 // development release workflow of Platforms
@@ -18,6 +19,8 @@
 // matrix of Platforms, but the pinned tag was published before that matrix
 // entry. It has no `release` settings until a pinned tag holds its files,
 // because the build stages the files of every board with `release`.
+// A board with `flasher: false` stays out of the board flasher until a person
+// has tested it (Platforms decision 0114). The hardware page still lists it.
 // A board with `generic` is a headless image for any development board of its
 // chip. The flasher gives its own connection and first boot text to it.
 // The flasher selects the board with `recommended` first (decision record
@@ -48,6 +51,15 @@ export const CHIPS = [
         name: "WT32-SC01",
         package: "xila-board-wt32-sc01",
         release: { bootloader: true },
+      },
+      {
+        identifier: "esp32-2432s028r",
+        name: "ESP32-2432S028R",
+        package: "xila-board-esp32-2432s028r",
+        reference: true,
+        flasher: false,
+        instructions: "examples/boards/esp32-2432s028r/README.md",
+        buildSteps: "examples/boards/esp32-2432s028r/README.md#build-and-flash",
       },
       {
         identifier: "esp32-generic",

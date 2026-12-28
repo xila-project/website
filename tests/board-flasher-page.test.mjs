@@ -67,6 +67,11 @@ const targetsOf = (html) =>
     ),
   ].map((match) => match[1]);
 
+/** The boards that the flasher lists (Platforms decision 0114). */
+function flasherBoards() {
+  return listBoards().filter((board) => board.flasher !== false);
+}
+
 test("the built page shows the board picker, the actions and the caution", (t) => {
   const artifact = createDirectory(t, "xila-flasher-artifact-");
   for (const [name, bytes] of releaseFixture())
@@ -123,11 +128,11 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     assert.ok(Array.isArray(data.devices[board]), board);
   }
 
-  // Every target is in the tree, in the order of the target list, and each
-  // chip shows its Rust target.
+  // Every target of the flasher is in the tree, in the order of the target
+  // list, and each chip shows its Rust target.
   assert.deepEqual(
     targetsOf(html),
-    listBoards().map((board) => board.identifier),
+    flasherBoards().map((board) => board.identifier),
   );
   for (const chip of CHIPS)
     assert.ok(html.includes(`>${chip.rustTarget}</code>`), chip.identifier);
@@ -136,7 +141,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
   // and disabled, without a panel.
   assert.equal(
     [...html.matchAll(/flasher-unavailable[^>]*>Coming soon</g)].length,
-    listBoards().length - Object.keys(BOARDS).length,
+    flasherBoards().length - Object.keys(BOARDS).length,
   );
   assert.equal(
     [
@@ -144,7 +149,7 @@ test("the built page shows the board picker, the actions and the caution", (t) =
         /<input type="radio" name="flasher-target"[^>]*disabled/g,
       ),
     ].length,
-    listBoards().length - Object.keys(BOARDS).length,
+    flasherBoards().length - Object.keys(BOARDS).length,
   );
   assert.equal(
     [...html.matchAll(/<section class="flasher-target"/g)].length,
@@ -298,10 +303,10 @@ test("without a pinned tag the built page shows the picker without actions", (t)
     JSON.stringify({ repository: "xila-project/platforms", tag: null }),
   );
   const html = buildPage({ XILA_BOARD_RELEASE_PIN: pin });
-  assert.equal(targetsOf(html).length, listBoards().length);
+  assert.equal(targetsOf(html).length, flasherBoards().length);
   assert.equal(
     [...html.matchAll(/flasher-unavailable[^>]*>Coming soon</g)].length,
-    listBoards().length,
+    flasherBoards().length,
   );
   // Without a release the note keeps a route to the build steps.
   assert.match(
@@ -343,6 +348,6 @@ test("without a pinned tag the built page shows the picker without actions", (t)
   }
   assert.equal(
     [...hardware.matchAll(/Browser flashing coming soon/g)].length,
-    listBoards().length,
+    flasherBoards().length,
   );
 });

@@ -39,3 +39,7 @@ The change adds no device code. The script adds no library. The page is smaller 
 ## Consequences
 
 A new board needs no change in the picker. The picker reads the target tree. A board with a long name wraps in the list.
+
+## Update on 28 December 2026
+
+A board with `flasher: false` in `scripts/board-targets.mjs` is not in the list. Platforms decision 0114 keeps the ESP32-2432S028R out of the flasher until a person has tested it. The hardware page still lists such a board.

@@ -333,6 +333,12 @@ export const BOARD_FEATURES: Record<string, BoardFeatures> = {
     audio: true,
   },
   "nano-33-ble": NO_FEATURES,
+  "esp32-2432s028r": {
+    ...NO_FEATURES,
+    graphicalShell: true,
+    webAssembly: true,
+    packageInstaller: true,
+  },
   "esp32-generic": {
     ...NO_FEATURES,
     webAssembly: true,
@@ -413,6 +419,14 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "1 MiB",
     memory: `${NANO_33_BLE.ram} RAM`,
     console: "USB console",
+    extras: ["Serial console and shell", "GPIO"],
+    comingSoon: [],
+  },
+  "esp32-2432s028r": {
+    status: "Build only",
+    flash: "4 MiB",
+    memory: "Internal RAM only, no PSRAM",
+    console: "2.8-inch, 320 × 240 touch screen",
     extras: ["Serial console and shell", "GPIO"],
     comingSoon: [],
   },
@@ -596,6 +610,18 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
       "UART0 (GPIO16 transmit, GPIO17 receive); first login creates the first account",
     hardware: "for example ESP32-C6-DevKitC-1, no board wiring",
   },
+  "esp32-2432s028r": {
+    display:
+      "320 × 240 ILI9341; the revision with a USB-C port has an ST7789 and needs the panel-st7789 Cargo feature",
+    touch: "XPT2046, resistive",
+    wifi: "No (the firmware leaves it out)",
+    storage: "1,472 KiB",
+    microSd: "No (the firmware does not mount the slot)",
+    gpio: "GPIO 22 and 27, GPIO 35 (input only) and the RGB light",
+    wasm: "WAMR classic (package installer; at most 64 KiB of linear memory; no WebAssembly application in the image)",
+    shell: "UART0 (GPIO1 transmit, GPIO3 receive) through the USB bridge",
+    hardware: "ESP32-2432S028R, also sold as the Cheap Yellow Display",
+  },
   "esp32-p4-function-ev-board": {
     display: "No",
     wifi: "No (chip has no radio)",
@@ -642,8 +668,11 @@ export function receivesPackages(identifier: string): boolean {
 
 /** True when the storage image of the flasher holds applications. */
 export function shipsApplications(identifier: string): boolean {
+  const board = findBoard(identifier);
   return (
-    BOARD_FEATURES[identifier].webAssembly && !findBoard(identifier)?.generic
+    BOARD_FEATURES[identifier].webAssembly &&
+    board?.release !== undefined &&
+    !board.generic
   );
 }
 
@@ -655,8 +684,11 @@ export function applicationLimit(identifier: string): string | undefined {
   if (receivesPackages(identifier)) return undefined;
   if (!BOARD_FEATURES[identifier].webAssembly)
     return "This image has a shell only. It has no WebAssembly engine, so you cannot add applications to it.";
-  return shipsApplications(identifier)
-    ? "This image includes applications. You cannot add other applications to it yet: it has no network, no console file transfer and no microSD card."
+  if (shipsApplications(identifier))
+    return "This image includes applications. You cannot add other applications to it yet: it has no network, no console file transfer and no microSD card.";
+  // A board with a screen starts its native applications without a release.
+  return BOARD_FEATURES[identifier].graphicalShell
+    ? "This image has no WebAssembly application. You cannot add applications to it yet."
     : "This image has a shell only. You cannot add applications to it yet.";
 }
 
