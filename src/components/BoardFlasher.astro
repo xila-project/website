@@ -254,8 +254,7 @@ const titleId = `flasher-target-${board}`;
             {option.variant === "install" && (
               <Aside type="caution">
                 Install permanently deletes the user accounts, configurations,
-                applications and files of the board. Back up files you want
-                to keep before you install.
+                applications and files of the board.
               </Aside>
             )}
             <button
@@ -416,6 +415,11 @@ const titleId = `flasher-target-${board}`;
   .flasher-option > :global(.starlight-aside) {
     margin: 0;
     padding-inline: min(1rem, max(16px, 3vw));
+  }
+
+  /* The same space as between the paragraphs of a flasher note. */
+  .flasher-actions > :global(.starlight-aside p + p) {
+    margin-top: 0.5rem;
   }
 
   /* The button sits at the bottom of each option, at the same height. Update
