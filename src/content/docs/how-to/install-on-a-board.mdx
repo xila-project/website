@@ -66,7 +66,7 @@ After an update, the screen can stay black. The reason shows only on the serial 
 Do not use **Install** or **Erase and install**, a file with `install` in its name, or the option `--erase-all`. Each of them erases your files. Use only the files with the name of your board. nanoflash cannot tell a WT32-SC01 from an ESP32 generic board, and the firmware of the other board can delete your files.
 :::
 
-These commands ran on a WT32-SC01. The WT32-SC01 Plus and the ESP32 generic board use the same commands, but they were not tested. Do not use these steps in these cases:
+These commands ran on a WT32-SC01. On a WT32-SC01 Plus, only the console command ran. No command ran on an ESP32 generic board. Do not use these steps in these cases:
 
 - An Arduino Nano 33 BLE: the new firmware formats the storage at another place, and the release that wrote the files does not bring them back.
 - A WT32-SC01 Plus with a release of 15 December 2026 or earlier: follow [Move from layout revision 1](#move-from-layout-revision-1-wt32-sc01-plus).
@@ -89,13 +89,33 @@ These commands ran on a WT32-SC01. The WT32-SC01 Plus and the ESP32 generic boar
 3. [Install nanoflash](https://alixanneraud.github.io/nanoflash/how-to/install.html). Close the page that you used for the update and each other program that uses the port of the board. Disconnect other boards.
 4. Look at the console. This command restarts the board:
 
-   ```sh
-   nanoflash monitor --raw --reset
-   ```
+<Tabs syncKey="board">
+  <TabItem label="WT32-SC01">
 
-   If nanoflash finds several serial ports, add `--port` and the port of your board to each command: `--port /dev/ttyUSB0` on Linux, or `--port COM5` on Windows. To find the port, see the steps for the [WT32-SC01](#find-the-serial-port-wt32-sc01) or the [WT32-SC01 Plus](#find-the-serial-port-wt32-sc01-plus).
+  ```sh
+  nanoflash monitor --raw --reset --board wt32-sc01-update.json
+  ```
 
-   The board repeats its message every 10 seconds. Continue only if the message starts with `Cannot mount the storage`. If it tells you to remove the power, do that first, and continue only if the message stays. Press Ctrl+C to stop.
+  </TabItem>
+  <TabItem label="WT32-SC01 Plus">
+
+  ```sh
+  nanoflash monitor --raw --reset --board wt32-sc01-plus-update.json
+  ```
+
+  </TabItem>
+  <TabItem label="ESP32 generic board">
+
+  ```sh
+  nanoflash monitor --raw --reset --board esp32-generic-update.json
+  ```
+
+  </TabItem>
+</Tabs>
+
+If nanoflash finds several serial ports, add `--port` and the port of your board to each command: `--port /dev/ttyUSB0` on Linux, or `--port COM5` on Windows. To find the port, see the steps for the [WT32-SC01](#find-the-serial-port-wt32-sc01) or the [WT32-SC01 Plus](#find-the-serial-port-wt32-sc01-plus).
+
+The board repeats its message every 10 seconds. Continue only if the message starts with `Cannot mount the storage`. If it tells you to remove the power, do that first, and continue only if the message stays. Press Ctrl+C to stop.
 
 5. Copy the storage of the board to your computer:
 
@@ -155,11 +175,31 @@ The last line is `verified`. This takes about 75 seconds on a WT32-SC01.
 
 7. Open the console again:
 
-   ```sh
-   nanoflash monitor --raw --reset
-   ```
+<Tabs syncKey="board">
+  <TabItem label="WT32-SC01">
 
-   This command restarts the board and shows its console. Log in when `User name:` appears. The password does not show while you type it. To leave, type `exit`, then press Ctrl+C.
+  ```sh
+  nanoflash monitor --raw --reset --board wt32-sc01-update.json
+  ```
+
+  </TabItem>
+  <TabItem label="WT32-SC01 Plus">
+
+  ```sh
+  nanoflash monitor --raw --reset --board wt32-sc01-plus-update.json
+  ```
+
+  </TabItem>
+  <TabItem label="ESP32 generic board">
+
+  ```sh
+  nanoflash monitor --raw --reset --board esp32-generic-update.json
+  ```
+
+  </TabItem>
+</Tabs>
+
+This command restarts the board and shows its console. Log in when `User name:` appears. The password does not show while you type it. To leave, type `exit`, then press Ctrl+C.
 
 After the recovery, do not start the same update again: Xila stops with the same message. If you built that firmware yourself, build the same commit again and write only the firmware.
 
