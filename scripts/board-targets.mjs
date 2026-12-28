@@ -19,6 +19,8 @@
 // matrix of Platforms, but the pinned tag was published before that matrix
 // entry. It has no `release` settings until a pinned tag holds its files,
 // because the build stages the files of every board with `release`.
+// A board with `flasher: false` stays out of the board flasher until a person
+// has tested it (Platforms decision 0114). The hardware page still lists it.
 // A board with `generic` is a headless image for any development board of its
 // chip. The flasher gives its own connection and first boot text to it.
 // The flasher selects the board with `recommended` first (decision record
@@ -55,6 +57,7 @@ export const CHIPS = [
         name: "ESP32-2432S028R",
         package: "xila-board-esp32-2432s028r",
         reference: true,
+        flasher: false,
         instructions: "examples/boards/esp32-2432s028r/README.md",
         buildSteps: "examples/boards/esp32-2432s028r/README.md#build-and-flash",
       },

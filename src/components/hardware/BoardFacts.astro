@@ -104,7 +104,7 @@ const Disclosure = record ? "details" : Fragment;
   <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>
 ) : (
   <p class="next">
-    <span>Browser flashing coming soon</span>
+    {board.flasher !== false && <span>Browser flashing coming soon</span>}
     <a class="board-link" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash <Arrow /></a>
     {board.instructions && <a class="board-link" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"} <Arrow /></a>}
   </p>

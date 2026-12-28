@@ -3,14 +3,23 @@ import BoardFlasher from "./BoardFlasher.astro";
 import BoardPicker from "./BoardPicker.astro";
 import FlasherDevice from "./FlasherDevice.astro";
 import { LOCAL_TAG, readStagedRelease } from "../../scripts/board-release.mjs";
-import { defaultBoard, targetTree } from "../../scripts/board-targets.mjs";
+import { defaultBoard, findBoard, targetTree } from "../../scripts/board-targets.mjs";
 
 // The board flasher as a device tool (decision record 0045): a searchable
 // picker of the targets, then the card and the actions of the selected
-// target. Every target of scripts/board-targets.mjs is in the picker. Only
-// the boards with staged release files can be selected and have a panel.
+// target. Every target of scripts/board-targets.mjs is in the picker, except
+// a target with `flasher: false`. Only the boards with staged release files
+// can be selected and have a panel.
 const release = readStagedRelease();
-const tree = targetTree(release?.boards ?? []);
+const tree = targetTree(release?.boards ?? []).map((architecture) => ({
+  ...architecture,
+  chips: architecture.chips.map((chip) => ({
+    ...chip,
+    boards: chip.boards.filter(
+      (board) => findBoard(board.identifier)?.flasher !== false,
+    ),
+  })),
+}));
 const selected = defaultBoard(tree);
 const targets = tree
   .flatMap((architecture) => architecture.chips.flatMap((chip) => chip.boards))
