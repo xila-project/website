@@ -142,7 +142,7 @@ const station = (state: string) => [
 
 const DHCP_LISTENER = row(
   "DHCP client, UDP port 68",
-  "On. Off while a static address that you set in Settings is in use.",
+  "On.",
   platforms(`${WIFI}/mod.rs`, "L93-L101"),
   core("subsystems/network/src/manager/stack.rs", "L372-L386"),
 );
@@ -159,7 +159,7 @@ const NO_TCP = row(
 
 const DHCP_REQUEST = row(
   "DHCP requests, UDP port 67, broadcast",
-  "After the station joins a network. Not while a static address is in use.",
+  "After the station joins a network.",
   platforms(`${WIFI}/mod.rs`, "L93-L101"),
 );
 const TIME = [
@@ -170,7 +170,7 @@ const TIME = [
     core("subsystems/network/src/sntp/configuration.rs", "L29-L52"),
   ),
   row(
-    "DNS queries to the server of the DHCP lease or of the profile",
+    "DNS queries to the server of the DHCP lease",
     "Before network time requests, to resolve the server name.",
     core("subsystems/network/src/sntp/service.rs", "L255-L275"),
   ),
