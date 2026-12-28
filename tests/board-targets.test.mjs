@@ -143,10 +143,17 @@ test("promises package installation only for an image that can receive a package
     applicationLimit("esp32-2432s028r"),
     /^This image has no WebAssembly application\./,
   );
-  for (const board of GENERIC_BOARDS) {
-    assert.match(applicationLimit(board), /^This image has a shell only\./);
-    assert.ok(!boardFeatureNames(board).includes("WebAssembly applications"));
-  }
+  // The ESP32-C3 image has no package installer. The other generic images
+  // receive a package over the console file transfer.
+  for (const board of GENERIC_BOARDS)
+    assert.equal(receivesPackages(board), board !== "esp32-c3-generic", board);
+  assert.match(
+    applicationLimit("esp32-c3-generic"),
+    /^This image has a shell only\./,
+  );
+  assert.ok(
+    !boardFeatureNames("esp32-c3-generic").includes("WebAssembly applications"),
+  );
 });
 
 test("takes the boards with release files from the target list", () => {
@@ -552,13 +559,13 @@ test("dates each tested board as the hardware test record does", () => {
   }
 });
 
-test("promises no Wi-Fi connection for an image that can only scan", () => {
-  for (const board of ["esp32-s3-generic", "esp32-c3-generic"]) {
-    const names = boardFeatureNames(board);
-    assert.ok(names.includes("Wi-Fi scan"), board);
-    assert.ok(!names.includes("Wi-Fi"), board);
-  }
-  assert.ok(boardFeatureNames("wt32-sc01-plus").includes("Wi-Fi"));
+test("names Wi-Fi for each image that can join a network", () => {
+  for (const board of [
+    "esp32-s3-generic",
+    "esp32-c3-generic",
+    "wt32-sc01-plus",
+  ])
+    assert.ok(boardFeatureNames(board).includes("Wi-Fi"), board);
 });
 
 test("marks only the capabilities with a passed result in the test record", () => {
@@ -613,7 +620,7 @@ test("the proof table says only what the test record and the images support", ()
   );
   // Columns: WT32-SC01 Plus, WT32-SC01, Arduino Nano 33 BLE.
   assert.deepEqual(table["Package installation"], [
-    "Not tested",
+    "Earlier build only",
     "Test firmware only",
     "Not available",
   ]);
@@ -622,5 +629,9 @@ test("the proof table says only what the test record and the images support", ()
     "Not available",
     "Not available",
   ]);
-  assert.deepEqual(table.GPIO, ["Devices listed", "Not tested", "Passed"]);
+  assert.deepEqual(table.GPIO, [
+    "Devices listed",
+    "Not tested",
+    "Not available",
+  ]);
 });

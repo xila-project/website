@@ -15,14 +15,18 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware.
 
 :::caution
-The current build of the flasher uses partition layout revision 2 on the WT32-SC01 Plus. A Plus with revision 1 needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. [Back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
+New board: choose **Install**. The rest of this caution is for a board that already runs Xila. The current build of the flasher stores files in a new format. A board with the development build of 22 December 2026, or an older build, needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. The partition layout also changed on the Arduino Nano 33 BLE and on the generic boards. If you need the files, keep the older build: that is a valid choice. A copy of the flash does not move them to the new format.
+:::
+
+:::caution[Arduino Nano 33 BLE and layout revision 1]
+On an Arduino Nano 33 BLE with an older build, **Update firmware** also deletes the accounts and files. On a WT32-SC01 Plus with layout revision 1, [back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
 :::
 
 A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
 ## Install on a generic development board
 
-A generic development board has an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6 chip and only a serial console, for example the ESP32-DevKitC or the ESP32-S3-DevKitC-1. Platforms builds one headless image for each chip. The image needs no board wiring. [Supported hardware](/reference/supported-hardware/) lists the features of each image. No generic image has run on a board yet.
+A generic development board has an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6 chip and only a serial console, for example the ESP32-DevKitC or the ESP32-S3-DevKitC-1. Platforms builds one headless image for each chip. The image needs no board wiring. [Supported hardware](/reference/supported-hardware/) lists the features of each image. No published generic image has run on a board yet.
 
 The [board flasher](/board-flasher/) installs and updates these images in the browser. To use it, connect the UART port of the board and select your generic board. To build and flash an image from the command line, follow the steps below. The work happens in the root of the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>.
 
@@ -33,7 +37,7 @@ The [board flasher](/board-flasher/) installs and updates these images in the br
    mise run build:CHIP-generic
    ```
 
-3. Name the serial port of the board and flash the image. The task writes the bootloader, the partition table and the firmware. It keeps the storage partition when the layout does not change:
+3. Name the serial port of the board and flash the image. The task writes the bootloader, the partition table and the firmware. It keeps the storage partition. [Storage from an older build](#before-you-build-the-firmware) does not mount:
 
    ```sh
    export FLASH_PORT=/dev/serial/by-id/BOARD-NAME
@@ -46,12 +50,13 @@ The ESP32 image needs chip revision v1.0 or later. The ESP32-C3 image needs chip
 
 <h3 id="troubleshooting-generic">Troubleshooting for generic boards</h3>
 
-| Symptom                                            | Cause                                                                            | Fix                                                                                                                                            |
-| -------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| The flasher reports that the board did not answer  | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET** (**EN** on some boards), release **BOOT**, then try again. |
-| The serial terminal shows nothing                  | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                                        |
-| The console repeats `chip revision check failed`   | The chip is older than the image supports                                        | Use a board with a newer chip. The ESP32-C3 needs v0.3, the ESP32 needs v1.0.                                                                  |
-| The board does not start after **Update firmware** | The board did not have the partition layout of this build                        | Choose **Install**. It deletes the accounts and files.                                                                                         |
+| Symptom                                              | Cause                                                                            | Fix                                                                                                                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The flasher reports that the board did not answer    | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET** (**EN** on some boards), release **BOOT**, then try again.                                       |
+| The serial terminal shows nothing                    | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                                                                              |
+| The console repeats `chip revision check failed`     | The chip is older than the image supports                                        | Use a board with a newer chip. The ESP32-C3 needs v0.3, the ESP32 needs v1.0.                                                                                                        |
+| The board does not start after **Update firmware**   | An older storage format, another partition layout, or a stopped update           | Read the console. For `Cannot mount the storage`, see the row for that message below. Repeat a stopped update. If you do not need the files, choose **Install**, which deletes them. |
+| The console repeats `Cannot mount the storage (...)` | An older build wrote the storage, or the storage is damaged                      | If an older build wrote it, the files are still in the flash and that build can read them. An erase deletes them. To use this build, choose **Install**.                             |
 
 ## Before you build the firmware
 
@@ -61,7 +66,7 @@ The ESP32 image needs chip revision v1.0 or later. The ESP32-C3 image needs chip
 - Free disk space for the Rust toolchain and the build. The first build for a WT32 board downloads the Espressif Rust toolchain.
 
 :::caution
-The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The firmware formats only blank storage. If a partition layout change prevents the firmware from mounting storage, erase the storage partition before you boot. The firmware then formats the blank storage. Where this guide describes a full board flash erase, you can erase the whole flash instead.
+The storage steps of this guide permanently delete the saved user accounts, configurations, applications, and files of the board. Back up the files that you want to keep before you start. The firmware formats only blank storage. The storage format changed: a build of this release or a newer build does not mount storage that the development build of 22 December 2026, or an older build, wrote. On an Arduino Nano 33 BLE with such a build, the storage also moved: the new firmware formats it at its first start and deletes the files. If you need the files of an older build, keep that build. If such storage, or a partition layout change, prevents the firmware from mounting storage, erase the storage partition before you boot. The firmware then formats the blank storage. Where this guide describes a full board flash erase, you can erase the whole flash instead.
 :::
 
 The requirements of your board:
@@ -102,8 +107,8 @@ The firmware builds from the Platforms repository root.
     | Region      | Flash address range | Size    | Description                                        |
     | ----------- | ------------------- | ------- | -------------------------------------------------- |
     | Bootloader  | `0x00000`-`0x0FFFF` | 64 KiB  | Arduino USB bootloader (never overwritten by Xila) |
-    | Firmware    | `0x10000`-`0x7FFFF` | 448 KiB | Xila embedded runtime binary                       |
-    | File system | `0x80000`-`0xFFFFF` | 512 KiB | LittleFS root file system (4 KiB page size)        |
+    | Firmware    | `0x10000`-`0x8FFFF` | 512 KiB | Xila embedded runtime binary                       |
+    | File system | `0x90000`-`0xFFFFF` | 448 KiB | LittleFS root file system (4 KiB page size)        |
 
     RAM is organized from `0x20000000` into static data, the dynamic heap, a 32 KiB stack, and a dedicated 256-byte uninitialized crash record at the top of memory (`0x2003FF00`-`0x2003FFFF`).
 
@@ -124,7 +129,7 @@ The firmware builds from the Platforms repository root.
     ```
 
     :::caution
-    Flashing writes only to the firmware flash region (`0x10000`-`0x80000`) and preserves the file system. Erasing the storage flash pages (`0x80000`-`0x100000`) permanently deletes all saved user accounts, configurations, and data.
+    Flashing writes only to the firmware flash region (`0x10000`-`0x90000`). It keeps a file system that has this layout and storage format. A board with the older layout, with the file system at `0x80000`, loses its files. Erasing the storage flash pages (`0x90000`-`0x100000`) permanently deletes all saved user accounts, configurations, and data.
     :::
 
     <h3 id="flash-through-the-bootloader-nano-33-ble">Flash through the bootloader</h3>
@@ -196,7 +201,7 @@ The firmware builds from the Platforms repository root.
     | Serial device `/dev/ttyACM0` does not appear | Firmware halted or USB disconnected       | Double-tap the physical reset button to force the Arduino bootloader mode (`2341:005a` in `lsusb`).                                     |
     | Flashing fails with missing objcopy          | ARM binary utilities not installed        | Install `cargo-binutils` (for `rust-objcopy`) or LLVM, as the error message from `flash.sh` says.                                       |
     | Board continuously resets                    | Panic loop during startup                 | Build with `crash-report` and read the message on a serial terminal. After three consecutive crashes, the board halts in the bootloader. |
-    | LittleFS fails to mount                      | Flash corruption in the storage partition | Erase the storage partition (`0x80000`-`0x100000`) through the bootloader or reflash with a full chip erase.                            |
+    | The console repeats `Cannot mount the storage (...)` | The storage is damaged, or a build with this layout and another storage format wrote it. A build with the older layout does not cause this message: the new firmware formats the storage | Run `mise run flash:nano-33-ble-erase-storage`. It deletes all files. |
 
   </TabItem>
   <TabItem label="WT32-SC01">
@@ -292,7 +297,7 @@ The firmware builds from the Platforms repository root.
        mise run image:wt32-sc01
        ```
 
-       The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The seeded image fits the 851,968-byte `storage` partition. The <CodeReference repo="platforms" path="examples/boards/README.md">Platforms board documentation</CodeReference> records 44 free blocks of 4096 bytes in it.
+       The task ends with a line that starts with `Verified raw LittleFS (4096-byte blocks)`. The seeded image fits the 851,968-byte `storage` partition.
 
     2. Write the image and firmware with the destructive task:
 
@@ -318,7 +323,7 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01
        ```
 
-       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It does not write the `storage` partition, so an update keeps the storage contents. If a changed partition layout prevents the firmware from mounting storage, boot stops. Erase the storage partition before you boot. To delete all stored files on purpose, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
+       The task writes the patched espflash 4.7.0 second-stage bootloader, the generated partition table and the firmware. It does not write the `storage` partition, so an update keeps the storage contents. If a changed partition layout, or storage from an older build, prevents the firmware from mounting storage, boot stops. Erase the storage partition before you boot. To delete all stored files on purpose, run `mise run flash:wt32-sc01-erase-storage` after building the storage image.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
@@ -349,10 +354,10 @@ The firmware builds from the Platforms repository root.
 
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | The board does not start after **Update firmware** | Another partition layout, or a stopped update | Repeat a stopped update. If this does not help, choose **Install**, which deletes all files. |
+    | The board does not start after **Update firmware** | An older storage format, another partition layout, or a stopped update | Read the console. For `Cannot mount the storage`, see the row for that message below. Repeat a stopped update. If you do not need the files, choose **Install**, which deletes them. |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. After a changed partition table the boot stops until you erase the storage, which deletes the stored data. See the next row.                   |
-    | The console shows `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` | Storage is not blank, but the firmware cannot mount its LittleFS. A changed partition size can cause this. | Erase the storage partition, or erase the whole board flash, then boot again. The firmware formats blank storage. |
+    | The console shows `Cannot mount the storage (...). The boot stops and does not change the storage. It is damaged, or a different firmware version wrote it. Erase it to use this firmware: all its data is lost` | Storage is not blank, but the firmware cannot mount its LittleFS. Storage from an older build or a changed partition size can cause this. | If an older build wrote the storage, the files are still in the flash and that build can read them. An erase deletes them. To use this firmware, erase the storage partition or the whole board flash, then boot again. The firmware formats blank storage. |
     | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. Write only the firmware at `0x10000`, as in "Update only the firmware".   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The update or an erase removed the stored files                                                                                             | Restore the files from a backup or write a storage image.                                                                                                       |
@@ -435,7 +440,7 @@ The firmware builds from the Platforms repository root.
        od -A n -t x1 -N 2 table.bin
        ```
 
-       `aa 50` is revision 2: use **Update firmware**, and stop here. `e9` as the first value is revision 1. Any other value means a layout that this guide does not know: stop here, keep the backup, and do not use **Update firmware**.
+       `aa 50` is revision 2: the rest of this section does not apply. If the board does not start, see [Troubleshooting](#troubleshooting-wt32-sc01-plus). `e9` as the first value is revision 1. Any other value means a layout that this guide does not know: stop here, keep the backup, and do not use **Update firmware**.
 
     2. Read the whole flash into a file:
 
@@ -486,7 +491,7 @@ The firmware builds from the Platforms repository root.
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
     :::
 
-    Write the storage image only for a first installation or to replace the storage. To keep the storage on a revision 2 board, [flash the firmware](#flash-the-firmware-wt32-sc01-plus).
+    Write the storage image only for a first installation or to replace the storage. To keep the storage on a revision 2 board, [flash the firmware](#flash-the-firmware-wt32-sc01-plus). Storage from an older build does not mount.
 
     1. In the Platforms repository root, build the storage image of the board. The Plus image contains the released Wasm application packages and needs a network connection.
 
@@ -522,7 +527,7 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01-plus
        ```
 
-       The task writes the ESP-IDF v6.1.1 bootloader, the partition table and the firmware in `firmware-a`. It erases `update-state` to select `firmware-a`. It keeps the storage on a revision 2 board.
+       The task writes the ESP-IDF v6.1.1 bootloader, the partition table and the firmware in `firmware-a`. It erases `update-state` to select `firmware-a`. It keeps the storage on a revision 2 board, but a board does not mount storage from an older build.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
@@ -546,10 +551,10 @@ The firmware builds from the Platforms repository root.
 
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | The board does not start after **Update firmware** | Another partition layout, or a stopped update | Repeat a stopped update. If this does not help, [save the files of revision 1](#move-from-layout-revision-1-wt32-sc01-plus), then choose **Install**. |
+    | The board does not start after **Update firmware** | An older storage format, another partition layout, or a stopped update | Read the console. For `Cannot mount the storage`, see the row for that message below. Repeat a stopped update. For layout revision 1, follow [Move from layout revision 1](#move-from-layout-revision-1-wt32-sc01-plus). Do not choose **Install** if you need the files. |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The flash task reports a different partition table | The board uses another layout | Back up the storage. For revision 1, follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. |
-    | The console shows `Cannot mount the storage (...). The boot stops. Only blank storage is formatted; erase it to format it` | Storage is not blank, but the firmware cannot mount its LittleFS. A changed partition size can cause this. | Erase the storage partition, or erase the whole board flash, then boot again. The firmware formats blank storage. |
+    | The console shows `Cannot mount the storage (...). The boot stops and does not change the storage. It is damaged, or a different firmware version wrote it. Erase it to use this firmware: all its data is lost` | Storage is not blank, but the firmware cannot mount its LittleFS. Storage from an older build or a changed partition size can cause this. | If an older build wrote the storage, the files are still in the flash and that build can read them. An erase deletes them. To use this firmware, erase the storage partition or the whole board flash, then boot again. The firmware formats blank storage. |
     | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. On a revision 2 board, run `mise run flash:wt32-sc01-plus` to keep the storage.   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The update or an erase removed the stored files                                                         | Restore the files from a backup or write a storage image.                                                                                                       |
@@ -634,7 +639,7 @@ A development build has one account and no password reset. If you forgot the pas
 
 2. Log in with the account you created at the first login. The shell shows its prompt (`user@host:directory$`).
 3. Restart the board. The login prompt returns, and your files and the account remain.
-4. To verify a GPIO output, see [Control GPIO pins](/how-to/control-gpio-pins/).
+4. To list the GPIO devices of the board, see [Control GPIO pins](/how-to/control-gpio-pins/).
 
 On a board with a screen:
 
@@ -662,7 +667,7 @@ The following Cargo features and build variables change application support, wir
 
 - **`native-dev` (developer only, no sandbox):** loads a separate native executable from the file system. The ESP32-S3 and ESP32-C6 QEMU builds enable it. The ESP32-P4X-Function-EV-Board, the WT32-SC01 Plus and the Arduino Nano 33 BLE offer it as an option. The native Linux runtime offers it on Linux x86-64 and AArch64. The Arduino Nano 33 BLE firmware does not fit in its flash with `native-dev` enabled.
 - **`wasm-engine-wamr` and `wasm-engine-wasmi`:** the default builds of the WT32-SC01, the WT32-SC01 Plus and the ESP32-S3 QEMU target run WebAssembly applications with the WAMR classic interpreter ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). WAMR saves 696,064 bytes of flash on the WT32-SC01 and 658,448 bytes on the WT32-SC01 Plus compared with Wasmi (espflash application image, 2026-12-13). Wasmi remains available through `wasm-engine-wasmi`. The generic development boards arrived later ([Platforms pull request 601](https://github.com/xila-project/platforms/pull/601), merged 2026-12-21): the ESP32 and ESP32-S3 generic boards use WAMR classic by default, and the ESP32-C6 generic board uses Wasmi by default. The ESP32-C6 QEMU and ESP32-P4 builds offer Wasmi because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)).
-- **`transport_layer_security` (WT32-SC01 Plus):** enables verified HTTPS at `/devices/network/https_client`. Set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time and `XILA_TRUST_ANCHORS_DIRECTORY` to the signed anchor directory when building the storage image. The build fits in either 6 MiB firmware slot. See the [verified HTTPS instructions](https://github.com/xila-project/platforms/blob/55a8ca2d6371dc3a1cc4ec25dc0e0f495c5c1dad/examples/boards/wt32-sc01-plus/README.md#verified-https).
+- **`transport_layer_security` (WT32-SC01 Plus):** enables verified HTTPS at `/devices/network/https_client`. Set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time and `XILA_TRUST_ANCHORS_DIRECTORY` to the signed anchor directory when building the storage image. The build fits in either 6 MiB firmware slot. See the [verified HTTPS instructions](https://github.com/xila-project/platforms/blob/1fca2bf7b86866825052d92a4c12f4d262b26a5a/examples/boards/wt32-sc01-plus/README.md#verified-https).
 - **`analog-input` (ESP32-P4X-Function-EV-Board):** assigns ADC1 to GPIO 20 instead of entropy, which prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545)).
 - **`can` and `one_wire` (WT32-SC01 Plus):** `can` reserves pins 14 and 21, and `one_wire` reserves pin 13 (<CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/src/firmware/gpio.rs" />).
 - **`wifi` (ESP32 generic and WT32-SC01):** on the ESP32 generic board, Wi-Fi is an opt-in build that leaves out WebAssembly. On the WT32-SC01, Wi-Fi does not link with the default features; the Wi-Fi-only check build disables all default features ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).

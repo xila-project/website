@@ -224,11 +224,12 @@ test("the built page shows the board picker, the actions and the caution", (t) =
             : `#troubleshooting-${board}`,
       ),
     );
-    // A generic board needs its UART port, and has no test on a board.
+    // A generic board needs its UART port.
     assert.equal(panel.includes("UART port"), Boolean(generic), board);
+    // No board has run the image of a generic board or of the Nano.
     assert.equal(
       panel.includes("Nobody has run this image on a real board yet."),
-      Boolean(generic),
+      Boolean(generic) || board === "nano-33-ble",
       board,
     );
     // The limits of the image come before its Install button.
@@ -249,6 +250,27 @@ test("the built page shows the board picker, the actions and the caution", (t) =
       Boolean(generic),
       board,
     );
+    // Every board has a new storage format in this release, so every panel
+    // asks for Install before its buttons (decision record 0015).
+    const warning = panel.indexOf("A board with an older build needs Install");
+    assert.ok(
+      warning > 0 && warning < panel.indexOf('data-action="install"'),
+      board,
+    );
+    // Update firmware is not safe on a board with an older build. On the Nano
+    // it starts and deletes the files.
+    const update = panel.slice(
+      panel.indexOf('data-variant="update"'),
+      panel.indexOf('data-action="update"'),
+    );
+    assert.match(update, /partition layout or the storage format/, board);
+    assert.equal(
+      update.includes("also deletes the accounts and files"),
+      board === "nano-33-ble",
+      board,
+    );
+    // The staying choice, and no method that no board test proved.
+    assert.match(panel, /keep the older build/, board);
     // The layout change of the Plus is named before its Install button.
     assert.equal(
       panel.includes("Partition layout revision 2"),

@@ -29,7 +29,7 @@ Set it in **Set up your device**, which opens after you create the account. Afte
 
 ## Back up
 
-Read the complete flash, as in step 2 of [Move from layout revision 1](/how-to/install-on-a-board/#move-from-layout-revision-1-wt32-sc01-plus). The file holds the password hashes and the Wi-Fi password, so keep it private. Restore was not tested on a board.
+Read the complete flash, as in step 2 of [Move from layout revision 1](/how-to/install-on-a-board/#move-from-layout-revision-1-wt32-sc01-plus). The file holds the password hashes and the Wi-Fi password, so keep it private. Restore was not tested on a board. The copy is useful only with the build that the panel had. A build with another storage format cannot read the files in it, for example this release after the build of 22 December 2026.
 
 ## Give a panel away
 
@@ -58,6 +58,7 @@ Do these steps on each panel. Xila has no service that manages several devices: 
 ## What not to do
 
 - Do not choose **Install** if you need the files and have no backup.
-- Do not use **Update firmware** on a panel with partition layout revision 1.
+- Do not use **Update firmware** on a panel with the development build of 22 December 2026 or an older build. The new build cannot read its storage.
+- Do not use a microSD card to move files from such a build. This release cannot read the files of a card that an older build wrote.
 - Do not remove the cable before the flasher shows **Done**.
 - Do not lose the password of the account.

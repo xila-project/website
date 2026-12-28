@@ -34,14 +34,14 @@ export const NOT_MEASURED = [
 export const PUBLISHED_IMAGE = {
   board: "wt32-sc01-plus",
   release: RELEASE,
-  bytes: 3_819_680,
+  bytes: 3_596_368,
 };
 
 /** Read in the code. No network capture confirms it. */
 export const NETWORK = {
   "wt32-sc01": { wifi: "None", protocols: "None" },
   "wt32-sc01-plus": {
-    wifi: "2.4 GHz station. Radio start tested, no connection test recorded",
+    wifi: "2.4 GHz station. One installation from the registry on 27 December 2026, with an earlier build",
     protocols:
       "DHCP, DNS, SNTP, multicast DNS, HTTPS in the published image. No network capture",
   },

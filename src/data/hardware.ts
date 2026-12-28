@@ -5,7 +5,7 @@
  */
 
 import { findBoard, listBoards } from "../../scripts/board-targets.mjs";
-import { BOARD_EXPOSURE, WIFI_SCAN_ONLY } from "./network-exposure.ts";
+import { BOARD_EXPOSURE } from "./network-exposure.ts";
 
 export interface TestedBoard {
   name: string;
@@ -40,6 +40,11 @@ export interface TestedBoard {
   gpioListed?: string;
   radioStart?: string;
   testFirmwarePackages?: true;
+  /**
+   * The board installed a package from the registry with a build from before
+   * the release of the flasher. No row of the test record holds the result.
+   */
+  registryInstallBeforeRelease?: true;
   /** Short result of the newest row, for a board without a stress test. */
   result?: string;
 }
@@ -63,9 +68,8 @@ export const NANO_33_BLE: TestedBoard = {
   mergeDate: true,
   recordedFeatures: {
     "Serial console and shell": "Boot, shell, GPIO, recovery",
-    GPIO: "Boot, shell, GPIO, recovery",
   },
-  result: "Passed: boot, login, file system, GPIO and recovery",
+  result: "Passed: boot, login, file system and recovery",
 };
 
 export const WT32_SC01: TestedBoard = {
@@ -95,6 +99,7 @@ export const WT32_SC01_PLUS: TestedBoard = {
   displayAndTouch: "Display, touch, graphical login",
   gpioListed: "GPIO devices",
   radioStart: "Wi-Fi",
+  registryInstallBeforeRelease: true,
 };
 
 export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
@@ -398,7 +403,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "8 MiB PSRAM, 4 MiB usable",
     console: "3.5-inch, 480 × 320 touch screen",
     extras: ["Serial console and shell", "GPIO"],
-    comingSoon: [{ name: "Package transfer", issue: 656 }],
+    comingSoon: [],
   },
   "wt32-sc01-plus": {
     status: "Tested on hardware",
@@ -410,7 +415,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
       {
         name: "Verified HTTPS",
         issue: 186,
-        state: "in the development build, hardware test pending",
+        state: "in the development build, registry update not tested",
       },
     ],
   },
@@ -419,7 +424,8 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     flash: "1 MiB",
     memory: `${NANO_33_BLE.ram} RAM`,
     console: "USB console",
-    extras: ["Serial console and shell", "GPIO"],
+    // The GPIO devices are behind a Cargo feature, off in the board image.
+    extras: ["Serial console and shell"],
     comingSoon: [],
   },
   "esp32-2432s028r": {
@@ -436,7 +442,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "Internal RAM only, PSRAM unused",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Package transfer", issue: 656 }],
+    comingSoon: [],
   },
   "esp32-s3-generic": {
     status: "Build only",
@@ -444,7 +450,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "Internal RAM only, PSRAM unused",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Package transfer", issue: 656 }],
+    comingSoon: [],
   },
   "esp32-c3-generic": {
     status: "Build only",
@@ -460,7 +466,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
     memory: "No PSRAM interface",
     console: "UART0 through the USB-to-UART bridge",
     extras: ["Serial console and shell"],
-    comingSoon: [{ name: "Package transfer", issue: 656 }],
+    comingSoon: [],
   },
   "esp32-p4-function-ev-board": {
     status: "Build only",
@@ -526,9 +532,9 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
     microSd: "LittleFS only, 1-bit native SD mode",
     gpio: "5 pins: pin10, pin12 to pin14, pin21",
     wasm: {
-      text: "WAMR classic by default (Tile Merge 0.1.1 fixes the start failure of 0.1.0, not yet tested on the board, ",
-      linkLabel: "Applications issue 502",
-      href: "https://github.com/xila-project/applications/issues/502",
+      text: "WAMR classic by default. On 27 December 2026, all 15 applications of an earlier build with the release settings opened and stopped (",
+      linkLabel: "Platforms issue 186",
+      href: "https://github.com/xila-project/platforms/issues/186",
       after: ")",
     },
     native: "Activity, File manager, Settings, Terminal",
@@ -549,9 +555,9 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
   "nano-33-ble": {
     display: "No",
     wifi: "No",
-    storage: "512 KiB",
+    storage: "448 KiB",
     microSd: "No",
-    gpio: "d2 to d4, d6 to d9, a1 to a3, a6, a7, three RGB LED lines",
+    gpio: "Optional gpio Cargo feature, off by default and not tested on a board: d2 to d4, d6 to d9, a1 to a3, a6, a7, three RGB LED lines",
     shell: "USB console",
   },
   "esp32-generic": {
@@ -560,7 +566,7 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
     storage: "1.94 MiB",
     microSd: "No",
     gpio: "No",
-    wasm: "WAMR classic (engine only; package installer, cannot receive a package yet)",
+    wasm: "WAMR classic (package installer; no application in the image)",
     shell:
       "UART0 (GPIO1 transmit, GPIO3 receive); first login creates the first account",
     hardware:
@@ -568,28 +574,18 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
   },
   "esp32-s3-generic": {
     display: "No",
-    wifi: {
-      text: "wifi command (scan, status, connect, forget); connect needs a root shell, absent in the current release (",
-      linkLabel: "Platforms pull request 646",
-      href: "https://github.com/xila-project/platforms/pull/646",
-      after: " corrects it later)",
-    },
+    wifi: "wifi command (scan, status, connect, forget); connect needs a root shell",
     storage: "960 KiB",
     microSd: "No",
     gpio: "No",
-    wasm: "WAMR classic (engine only; package installer, cannot receive a package yet)",
+    wasm: "WAMR classic (package installer; no application in the image)",
     shell:
       "UART0 (GPIO43 transmit, GPIO44 receive); first login creates the first account",
     hardware: "for example ESP32-S3-DevKitC-1, no board wiring",
   },
   "esp32-c3-generic": {
     display: "No",
-    wifi: {
-      text: "wifi command (scan, status, connect, forget); connect needs a root shell, absent in the current release (",
-      linkLabel: "Platforms pull request 646",
-      href: "https://github.com/xila-project/platforms/pull/646",
-      after: " corrects it later)",
-    },
+    wifi: "wifi command (scan, status, connect, forget); connect needs a root shell",
     storage: "1.94 MiB",
     microSd: "No",
     gpio: "No",
@@ -605,7 +601,7 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
     storage: "1.44 MiB",
     microSd: "No",
     gpio: "No",
-    wasm: "Wasmi (engine only; package installer, cannot receive a package yet)",
+    wasm: "Wasmi (package installer; no application in the image)",
     shell:
       "UART0 (GPIO16 transmit, GPIO17 receive); first login creates the first account",
     hardware: "for example ESP32-C6-DevKitC-1, no board wiring",
@@ -711,8 +707,7 @@ export function boardFeatureNames(identifier: string): string[] {
         ? "WebAssembly applications"
         : "WebAssembly engine"),
     features.packageInstaller && packages && "Offline package install",
-    features.wifi &&
-      (WIFI_SCAN_ONLY.includes(identifier) ? "Wi-Fi scan" : "Wi-Fi"),
+    features.wifi && "Wi-Fi",
     features.neuralNetwork && "Neural network device",
     features.audio && "Audio playback",
     ...extras.filter((name) => name !== shell),
@@ -793,10 +788,11 @@ export function proofRows(): { capability: string; cells: ProofCell[] }[] {
       "Package installation",
       (entry) => {
         if (!entry.features.packageInstaller) return UNAVAILABLE;
-        if (receivesPackages(entry.identifier)) return UNTESTED;
-        return entry.board.testFirmwarePackages
-          ? { state: "partial", text: "Test firmware only" }
-          : UNAVAILABLE;
+        if (entry.board.registryInstallBeforeRelease)
+          return { state: "partial", text: "Earlier build only" };
+        if (entry.board.testFirmwarePackages)
+          return { state: "partial", text: "Test firmware only" };
+        return receivesPackages(entry.identifier) ? UNTESTED : UNAVAILABLE;
       },
     ],
   ];

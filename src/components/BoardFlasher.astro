@@ -33,7 +33,22 @@ const bootloader = BOARDS[board]?.bootloader;
 
 // What the reader must know about the image before Install.
 const limit = applicationLimit(board);
-const untested = BOARD_PROFILES[board].status !== "Tested on hardware";
+// The test record of the Nano is for an older flash layout. No board has run
+// the pinned image (platforms#186). Remove the Nano when a test is recorded.
+const untested =
+  BOARD_PROFILES[board].status !== "Tested on hardware" ||
+  board === "nano-33-ble";
+
+// The release of 28 December 2026 has a new storage format, so every board
+// with an older build needs Install. On these boards it also changed the
+// partition layout. Read both again when the pin moves (decision record 0015).
+const movedLayout = [
+  "nano-33-ble",
+  "esp32-generic",
+  "esp32-s3-generic",
+  "esp32-c3-generic",
+  "esp32-c6-generic",
+].includes(board);
 
 // These boards connect through a USB-to-UART chip, which can need a driver.
 const bridge = description.generic || board === "wt32-sc01";
@@ -61,9 +76,8 @@ for (const block of partitions.split("[[partition]]").slice(1)) {
 
 // What the update keeps, then what it erases. A board whose update erases a
 // partition does not keep the words "the firmware only".
-const keeps = bootloader
-  ? "Keeps the accounts and files when the board already has the partition layout of this release."
-  : "Keeps the accounts and files.";
+const keeps =
+  "Keeps the accounts and files when the board already has the partition layout and the storage format of this release.";
 const erasures = (update.erase ?? []).map((entry) => {
   const partition =
     entry.offset === undefined ? undefined : partitionAt.get(entry.offset);
@@ -175,19 +189,41 @@ const titleId = `flasher-target-${board}`;
     )}
     {board === "wt32-sc01-plus" && (
       <p class="flasher-note">
-        The storage image includes ten WebAssembly applications. It does not
+        The storage image includes eleven WebAssembly applications. It does not
         include <a href="/packages/?package=dev.xila.home-assistant">Home
         Assistant</a> or <a href="/packages/?package=dev.xila.dashboard">Dashboard</a>.
       </p>
     )}
+    <Aside type="caution" title="A board with an older build needs Install">
+      <p>
+        New board: choose <strong>Install</strong>. This warning is for a board
+        that already runs Xila.
+      </p>
+      <p>
+        This release stores files in a new format. It cannot read the storage
+        that the development build of 22 December 2026, or an older build,
+        wrote.{movedLayout && " The partition layout of this board changed too."}{" "}
+        On such a board, use <strong>Install</strong>, not{" "}
+        <strong>Update firmware</strong>. Install deletes the accounts and
+        files.
+      </p>
+      <p>
+        You cannot move the files with a copy of the flash. If you need them,
+        keep the older build: that is a valid choice.
+      </p>
+      {board === "wt32-sc01-plus" && (
+        <p>
+          This release also cannot read the files of a microSD card that an
+          older build wrote. Do not use a card to move files to this release.
+        </p>
+      )}
+    </Aside>
     {board === "wt32-sc01-plus" && (
       <Aside type="caution" title="Partition layout revision 2">
-        A board with layout revision 1 needs <strong>Install</strong>. Builds
-        from before 20 December 2026 use revision 1, for example the
-        development build of 15 December 2026. Do not use{" "}
-        <strong>Update firmware</strong> on such a board: it will not start.
-        Your files are still there until you choose Install.{" "}
-        <a href={`${guide}move-from-layout-revision-1-${board}`}>Back up the flash first</a>.
+        Builds from before 20 December 2026 use layout revision 1, for example
+        the development build of 15 December 2026. Before you install on such a
+        board,{" "}
+        <a href={`${guide}move-from-layout-revision-1-${board}`}>back up the flash</a>.
         Install can leave old password hashes and the Wi-Fi password of such a
         board in the flash. Before you give it away,{" "}
         <a href="/how-to/look-after-a-panel/#give-a-panel-away">erase the complete flash</a>, then
@@ -205,18 +241,20 @@ const titleId = `flasher-target-${board}`;
           >
             <h4 id={optionId}>{option.label}</h4>
             <p>{option.summary}</p>
-            {option.variant === "update" && bootloader && (
+            {option.variant === "update" && (
               <Aside type="caution">
-                Update does not check how the memory of your board is divided.
-                If it is different, for example after a release that changed
-                it, the board does not start: use Install instead.
+                Update does not check the partition layout or the storage format
+                of your board. Do not use it on a board with the development
+                build of 22 December 2026 or an older build:{" "}
+                {board === "nano-33-ble"
+                  ? "on this board, Update firmware also deletes the accounts and files."
+                  : "Xila does not start."}
               </Aside>
             )}
             {option.variant === "install" && (
               <Aside type="caution">
                 Install permanently deletes the user accounts, configurations,
-                applications and files of the board. Back up files you want
-                to keep before you install.
+                applications and files of the board.
               </Aside>
             )}
             <button
@@ -377,6 +415,11 @@ const titleId = `flasher-target-${board}`;
   .flasher-option > :global(.starlight-aside) {
     margin: 0;
     padding-inline: min(1rem, max(16px, 3vw));
+  }
+
+  /* The same space as between the paragraphs of a flasher note. */
+  .flasher-actions > :global(.starlight-aside p + p) {
+    margin-top: 0.5rem;
   }
 
   /* The button sits at the bottom of each option, at the same height. Update

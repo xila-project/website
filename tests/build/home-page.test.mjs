@@ -119,7 +119,7 @@ test("the home page says how a key changes and links to the limits", () => {
       ),
     ),
   );
-  assert.match(guide, /no development release does/);
+  assert.match(guide, /follows a new root key, and older builds do not/);
   assert.match(guide, /The installed copies of the package get no upgrade/);
   assert.match(guide, /No key change on a board is recorded/);
 });
