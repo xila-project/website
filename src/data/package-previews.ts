@@ -54,6 +54,7 @@ export const previews: Record<string, Preview> = {
     needs: "a Grafana server, a token and a network",
     limits: [
       "It reads data through a Grafana server and sends PromQL queries. The data source must be Prometheus or a compatible one.",
+      "An address that starts with http:// sends the token without encryption. Use it only on a network that you trust.",
     ],
     setup: [
       "In Grafana, create a service account with the Viewer role and add a token to it.",
@@ -83,13 +84,13 @@ export const previews: Record<string, Preview> = {
       "It controls lights, switches, input booleans, scenes, scripts, media players, thermostats (climate) and covers. Another entity shows its value only.",
       "It has no control for the mode or the presets of a thermostat, or for the position or the tilt of a cover.",
       "It shows at most 24 entities.",
-      "The settings have no lock. A person at the screen can change the entities and delete the token. A saved token does not show.",
+      "The settings have no lock. A person at the screen can change the entities and delete the token. A saved token does not show. A separate Home Assistant user for the device limits the damage.",
       "The sign-in works only for the users of Home Assistant itself. For another login provider, use a long-lived access token.",
       "An address that starts with http:// sends the password and the tokens without encryption. Use it only on a network that you trust.",
     ],
     setup: [
       "Install the package.",
-      "On the settings screen, enter the server address, then sign in with a Home Assistant user name and password. A long-lived access token can replace the sign-in. Use the IP address of the server, not a .local name.",
+      "On the settings screen, enter the server address, then sign in with a Home Assistant user name and password. If Home Assistant asks for the code of the second factor, enter it and sign in again. A long-lived access token can replace the sign-in. Use the IP address of the server, not a .local name.",
       "Add the entities and save. To select them from a list in the application, use an administrator account.",
       startAtBoot,
     ],
@@ -113,7 +114,7 @@ export const previews: Record<string, Preview> = {
     ],
     version: "0.6.0",
     needs:
-      "firmware that acts as a USB or Bluetooth keyboard, and root or a member of the sudo group",
+      "firmware that acts as a USB or Bluetooth keyboard, and a user who is root or in the sudo group",
   },
   "dev.xila.story-writer": {
     screen: "story-writer",
