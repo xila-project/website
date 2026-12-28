@@ -57,7 +57,7 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 - **Wired Ethernet.** No board has an Ethernet driver.
 - **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. The Espressif firmware can mount it with the optional feature `mqtt`. No published image has this feature.
 - **A service for many devices.** No server that lists devices, starts updates, copies settings or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
-- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The current release has no component list (SBOM). The release workflow writes one for each board since 22 December 2026.
+- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The development build of 28 December 2026 has a component list (SBOM) for each board.
 - **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
 
 ## What your team builds
@@ -105,14 +105,14 @@ A WebAssembly application uses the [Guest API](/reference/guest/). You can updat
 
 You can publish in the official registry, or operate your own. The official registry uses [development keys](https://github.com/xila-project/registry/blob/main/documentation/decisions/0011-registry-format-5-cutover.md) until Xila 1.0. Your own registry is a set of signed files on a web server with HTTPS. It needs these keys:
 
-| Key                                  | What it signs                     | How you replace it                                                                      | If you lose it                                     |
-| ------------------------------------ | --------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Root key, kept offline with a backup | The list of repository keys       | Two new versions of `root.json`. The current development release refuses the second one | You add a new registry on each device              |
-| Repository key                       | The index and each registry entry | A new `root.json`                                                                       | You replace it with the root key                   |
-| Package key                          | The files of one package          | A record that the old key signs                                                         | The installed copies of the package get no upgrade |
-| Trust store key                      | The root certificates for HTTPS   | New firmware on each device                                                             | New firmware on each device                        |
+| Key                                  | What it signs                     | How you replace it                                                                           | If you lose it                                     |
+| ------------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Root key, kept offline with a backup | The list of repository keys       | Two new versions of `root.json`. A build from before 28 December 2026 refuses the second one | You add a new registry on each device              |
+| Repository key                       | The index and each registry entry | A new `root.json`                                                                            | You replace it with the root key                   |
+| Package key                          | The files of one package          | A record that the old key signs                                                              | The installed copies of the package get no upgrade |
+| Trust store key                      | The root certificates for HTTPS   | New firmware on each device                                                                  | New firmware on each device                        |
 
-A device follows a new repository key at its next installation or upgrade, and a new package key when it upgrades that package. It needs no new firmware for this. Only firmware from the present `main` follows a new root key: no development release does. Tests on a computer cover these changes. No key change on a board is recorded.
+A device follows a new repository key at its next installation or upgrade, and a new package key when it upgrades that package. It needs no new firmware for this. The development build of 28 December 2026 follows a new root key, and older builds do not. Tests on a computer cover these changes. No key change on a board is recorded.
 
 The device must trust the root certificate of each server that holds your registry files and your packages. If the development release does not hold that certificate, build the firmware with your own trust store key and your own certificates. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that it holds.
 
