@@ -69,7 +69,7 @@ export const NANO_33_BLE: TestedBoard = {
   recordedFeatures: {
     "Serial console and shell": "Boot, shell, GPIO, recovery",
   },
-  result: "Passed: boot, login, file system, GPIO and recovery",
+  result: "Passed: boot, login, file system and recovery",
 };
 
 export const WT32_SC01: TestedBoard = {
