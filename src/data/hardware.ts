@@ -531,7 +531,12 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
     storage: "3.88 MiB",
     microSd: "LittleFS only, 1-bit native SD mode",
     gpio: "5 pins: pin10, pin12 to pin14, pin21",
-    wasm: "WAMR classic by default. On 27 December 2026, all 15 bundled and installed applications started, with a build from before the release of 28 December",
+    wasm: {
+      text: "WAMR classic by default. On 27 December 2026, all 15 applications of an earlier build with the release settings opened and stopped (",
+      linkLabel: "Platforms issue 186",
+      href: "https://github.com/xila-project/platforms/issues/186",
+      after: ")",
+    },
     native: "Activity, File manager, Settings, Terminal",
     shell: "USB console and Terminal application",
   },
