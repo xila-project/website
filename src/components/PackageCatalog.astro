@@ -9,6 +9,8 @@ import PackagesHero from "./PackagesHero.astro";
 // The list reads the catalog summary in the browser (decision record 0014).
 // The build adds the latest entry facts missing from the catalog summary.
 const cardFacts = await registryCardFacts();
+// The version in the command example. Without it, the page shows no example.
+const exampleVersion = cardFacts["dev.xila.home-assistant"]?.version;
 const buildDate = new Date().toISOString().slice(0, 10);
 ---
 
@@ -166,14 +168,17 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   <p class="sr-only" aria-live="polite" data-copy-status></p>
   {/* The command and its answer come from the published browser version, on
-      23 December 2026. The two lines about the password are left out. */}
+      28 December 2026. The version comes from the registry at build time. The
+      two lines about the password are left out. */}
   <template data-own-package>
     <article class="own-package">
-      <figure>
-        <pre>{`$ sudo package install dev.xila.home-assistant
-Installed dev.xila.home-assistant 0.4.2 from xila (verified from its root key: entry, publisher, signature and hashes).`}</pre>
-        <figcaption>An installation in the browser version</figcaption>
-      </figure>
+      {exampleVersion && (
+        <figure>
+          <pre>{`$ sudo package install dev.xila.home-assistant
+Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its root key: entry, publisher, signature and hashes).`}</pre>
+          <figcaption>An installation in the browser version</figcaption>
+        </figure>
+      )}
       <div>
         <h3>Your application</h3>
         <p>Build it in Rust or C and sign it with your own key.</p>

@@ -6,8 +6,9 @@
       "applications": "1fef4485",
       "platforms": "d4973f0e",
       "package_manager": "6d2b383",
-      "registry": "dd09146"
-    }
+      "registry": "cae85bd"
+    },
+    "registryDate": "2026-12-28"
   },
   "sources": [
     "core/Cargo.toml",
@@ -601,7 +602,8 @@
         {
           "node": "release-archives",
           "title": "Download",
-          "detail": "Dashboard 0.5.1",
+          "detail": "Dashboard",
+          "registryFact": "version",
           "icon": "download",
           "external": true,
           "signal": "archive URL",
@@ -613,7 +615,8 @@
           "detail": "SHA-256 and size",
           "icon": "archive",
           "signal": "archive bytes",
-          "text": "The installer compares the archive size and SHA-256 hash with the signed entry while it downloads. For Dashboard 0.5.1, it expects 208,384 bytes.",
+          "text": "The installer compares the archive size and SHA-256 hash with the signed entry while it downloads.",
+          "registryFact": "size",
           "verified": true
         },
         {
