@@ -45,6 +45,11 @@ const targets = tree
     {release?.development && release.tag !== LOCAL_TAG && (
       <p class="flasher-release-note">This page installs development builds. Xila has no stable release. Use these builds to evaluate, not in products in the field.</p>
     )}
+    <p class="flasher-release-note">
+      Use this flasher to install Xila, or to update a board and keep its files.
+      Use the <a href="https://board.xila.dev">Xila board manager</a> for a new
+      installation only: it erases the board, then installs Xila.
+    </p>
     <BoardPicker tree={tree} selected={selected} />
     <div class="flasher-main">
       {
