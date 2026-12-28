@@ -12,7 +12,7 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 
 ## Flash from the browser
 
-Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware. Use the [Xila board manager](https://board.xila.dev) for a new installation only: it erases the board, then installs Xila.
+Use the [board flasher](/board-flasher/) to install or update Xila from your browser without building the firmware. Use the [Xila board manager](https://board.xila.dev) for a new installation only. An installation with either tool deletes the accounts and files.
 
 :::caution
 New board: choose **Install**. The rest of this caution is for a board that already runs Xila. The current build of the flasher stores files in a new format. A board with the development build of 22 December 2026, or an older build, needs **Install**, not **Update firmware**. Install permanently deletes the accounts and files. The partition layout also changed on the Arduino Nano 33 BLE and on the generic boards. If you need the files, keep the older build: that is a valid choice. A copy of the flash does not move them to the new format.
