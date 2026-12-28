@@ -205,7 +205,15 @@ test("the built page shows the board picker, the actions and the caution", (t) =
     assert.ok(recovery[1].includes(`id="${recoveryId}"`), board);
     assert.match(recovery[1], />If something goes wrong</);
     assert.match(recovery[1], /No port appears/);
-    assert.match(recovery[1], /The board does not start after an update/);
+    assert.match(
+      recovery[1],
+      /The screen stays black or the board does not start after an update/,
+    );
+    assert.equal(
+      recovery[1].includes("#xila-does-not-start-after-an-update"),
+      ["wt32-sc01", "wt32-sc01-plus", "esp32-generic"].includes(board),
+      board,
+    );
 
     const { generic } = findBoard(board);
     assert.ok(

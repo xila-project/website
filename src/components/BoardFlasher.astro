@@ -25,6 +25,10 @@ if (!description) throw new Error(`BoardFlasher: unknown board "${board}"`);
 const recovery = description.generic
   ? "troubleshooting-generic"
   : `${board === "nano-33-ble" ? "recover-the-board" : "troubleshooting"}-${board}`;
+// The installation guide can recover the files of these boards after an update.
+const afterUpdate = ["wt32-sc01", "wt32-sc01-plus", "esp32-generic"].includes(board)
+  ? "xila-does-not-start-after-an-update"
+  : recovery;
 const commandLine = description.generic
   ? "install-on-a-generic-development-board"
   : `build-the-firmware-${board}`;
@@ -287,8 +291,8 @@ const titleId = `flasher-target-${board}`;
           )}
         </li>
         <li>
-          <strong>The board does not start after an update:</strong> follow the{" "}
-          <a href={`${guide}${recovery}`}>recovery steps of the installation guide</a>{" "}
+          <strong>The screen stays black or the board does not start after an update:</strong> follow the{" "}
+          <a href={`${guide}${afterUpdate}`}>recovery steps of the installation guide</a>{" "}
           first. Choose <strong>Install</strong> only as the last step: it
           deletes the accounts and files of the board.
         </li>
