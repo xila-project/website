@@ -12,7 +12,7 @@ import {
   receivesPackages,
   shipsApplications,
 } from "../../data/hardware";
-import { BOARD_EXPOSURE, WIFI_SCAN_ONLY } from "../../data/network-exposure";
+import { BOARD_EXPOSURE } from "../../data/network-exposure";
 
 const allBoards = listBoards();
 const ordered = [
@@ -43,7 +43,6 @@ const screenOf = (identifier: string) => {
 
 const networkOf = (identifier: string) => {
   if (BOARD_FEATURES[identifier].wifi) {
-    if (WIFI_SCAN_ONLY.includes(identifier)) return "Wi-Fi scan*";
     return identifier === "wt32-sc01-plus" ? "Wi-Fi†" : "Wi-Fi";
   }
   if (BOARD_PROFILES[identifier].comingSoon.some((item) => item.name === "Wi-Fi")) {
@@ -97,10 +96,10 @@ const packagesOf = (identifier: string) => {
 </div>
 
 <p class="comparison-note">
-  *Verified HTTPS is in the WT32-SC01 Plus development build only (hardware test
-  pending). On ESP32-S3 and ESP32-C3 generic boards, <code>wifi connect</code>{" "}
-  needs a root shell (see <a href="#limits">Limits</a>).<br />
-  †The WT32-SC01 Plus Wi-Fi has only a radio start test. The table shows what a
+  *Verified HTTPS is in the WT32-SC01 Plus development build only. One
+  installation from the registry is tested, and no update.<br />
+  †The WT32-SC01 Plus Wi-Fi has a radio start test in the hardware test record,
+  and one registry installation on 27 December 2026. The table shows what a
   build contains, not what a test proved. Open a board card or row above for
   pins, buses and shell details, or see{" "}
   <a href="/how-to/install-on-a-board/#build-options">Build options</a>.

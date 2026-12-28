@@ -35,6 +35,17 @@ const bootloader = BOARDS[board]?.bootloader;
 const limit = applicationLimit(board);
 const untested = BOARD_PROFILES[board].status !== "Tested on hardware";
 
+// The release of 28 December 2026 has a new storage format, so every board
+// with an older build needs Install. On these boards it also changed the
+// partition layout. Read both again when the pin moves (decision record 0015).
+const movedLayout = [
+  "nano-33-ble",
+  "esp32-generic",
+  "esp32-s3-generic",
+  "esp32-c3-generic",
+  "esp32-c6-generic",
+].includes(board);
+
 // These boards connect through a USB-to-UART chip, which can need a driver.
 const bridge = description.generic || board === "wt32-sc01";
 const DRIVERS =
@@ -61,9 +72,8 @@ for (const block of partitions.split("[[partition]]").slice(1)) {
 
 // What the update keeps, then what it erases. A board whose update erases a
 // partition does not keep the words "the firmware only".
-const keeps = bootloader
-  ? "Keeps the accounts and files when the board already has the partition layout of this release."
-  : "Keeps the accounts and files.";
+const keeps =
+  "Keeps the accounts and files when the board already has the partition layout and the storage format of this release.";
 const erasures = (update.erase ?? []).map((entry) => {
   const partition =
     entry.offset === undefined ? undefined : partitionAt.get(entry.offset);
@@ -175,19 +185,25 @@ const titleId = `flasher-target-${board}`;
     )}
     {board === "wt32-sc01-plus" && (
       <p class="flasher-note">
-        The storage image includes ten WebAssembly applications. It does not
+        The storage image includes eleven WebAssembly applications. It does not
         include <a href="/packages/?package=dev.xila.home-assistant">Home
         Assistant</a> or <a href="/packages/?package=dev.xila.dashboard">Dashboard</a>.
       </p>
     )}
+    <Aside type="caution" title="A board with an older build needs Install">
+      This release stores files in a new format. It cannot read the storage
+      that the development build of 22 December 2026, or an older build,
+      wrote.{movedLayout && " The partition layout of this board changed too."}{" "}
+      On such a board, use <strong>Install</strong>, not{" "}
+      <strong>Update firmware</strong>. Install deletes the accounts and files.
+      A copy of the old storage partition does not work with this release.
+    </Aside>
     {board === "wt32-sc01-plus" && (
       <Aside type="caution" title="Partition layout revision 2">
-        A board with layout revision 1 needs <strong>Install</strong>. Builds
-        from before 20 December 2026 use revision 1, for example the
-        development build of 15 December 2026. Do not use{" "}
-        <strong>Update firmware</strong> on such a board: it will not start.
-        Your files are still there until you choose Install.{" "}
-        <a href={`${guide}move-from-layout-revision-1-${board}`}>Back up the flash first</a>.
+        Builds from before 20 December 2026 use layout revision 1, for example
+        the development build of 15 December 2026. Before you install on such a
+        board,{" "}
+        <a href={`${guide}move-from-layout-revision-1-${board}`}>back up the flash</a>.
         Install can leave old password hashes and the Wi-Fi password of such a
         board in the flash. Before you give it away,{" "}
         <a href="/how-to/look-after-a-panel/#give-a-panel-away">erase the complete flash</a>, then

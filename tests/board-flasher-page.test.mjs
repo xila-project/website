@@ -249,6 +249,13 @@ test("the built page shows the board picker, the actions and the caution", (t) =
       Boolean(generic),
       board,
     );
+    // Every board has a new storage format in this release, so every panel
+    // asks for Install before its buttons (decision record 0015).
+    const warning = panel.indexOf("A board with an older build needs Install");
+    assert.ok(
+      warning > 0 && warning < panel.indexOf('data-action="install"'),
+      board,
+    );
     // The layout change of the Plus is named before its Install button.
     assert.equal(
       panel.includes("Partition layout revision 2"),

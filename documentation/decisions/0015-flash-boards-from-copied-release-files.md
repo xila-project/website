@@ -88,3 +88,12 @@ Show the staged partition file verbatim. The current Platforms layout can differ
 The release files of the seven boards are 23 MiB. A browser downloads only the files of the board that it flashes.
 
 When the pin moves, compare the layout files of the old tag and the new tag. A board with a changed layout needs a text on its panel, before the buttons, that says to use Install and that Install deletes the accounts and files. The WT32-SC01 Plus moved from layout revision 1 to revision 2 with the tag `development-2026-12-22-55a8ca2d63`.
+
+## Update on 28 December 2026
+
+The pin moved to `development-2026-12-28-1fca2bf7b8`. Two changes make **Update firmware** unsafe on a board with an older build:
+
+- The partition layout changed on the Arduino Nano 33 BLE and on the generic ESP32, ESP32-S3, ESP32-C3 and ESP32-C6 boards. The layouts of the two WT32 boards did not change.
+- The storage format changed on every board ([Core decision 0438](https://github.com/xila-project/core/blob/e57837d1edd31b0a1460ba92ec219312336a1bdb/documentation/decisions/0438-version-the-stored-records.md)). The new build does not mount storage that the older build wrote.
+
+A change of the storage format needs the same text on the panel as a changed layout. Every panel now has this text. When the pin moves, compare the storage format of the old Core revision and the new one too. Read the text of the warning and the list of boards with a changed layout in `src/components/BoardFlasher.astro` again.
