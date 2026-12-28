@@ -684,8 +684,11 @@ export function applicationLimit(identifier: string): string | undefined {
   if (receivesPackages(identifier)) return undefined;
   if (!BOARD_FEATURES[identifier].webAssembly)
     return "This image has a shell only. It has no WebAssembly engine, so you cannot add applications to it.";
-  return shipsApplications(identifier)
-    ? "This image includes applications. You cannot add other applications to it yet: it has no network, no console file transfer and no microSD card."
+  if (shipsApplications(identifier))
+    return "This image includes applications. You cannot add other applications to it yet: it has no network, no console file transfer and no microSD card.";
+  // A board with a screen starts its native applications without a release.
+  return BOARD_FEATURES[identifier].graphicalShell
+    ? "This image has no WebAssembly application. You cannot add applications to it yet."
     : "This image has a shell only. You cannot add applications to it yet.";
 }
 

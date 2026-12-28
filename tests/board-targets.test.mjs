@@ -138,6 +138,11 @@ test("promises package installation only for an image that can receive a package
       `${identifier}: Package transfer in comingSoon`,
     );
   }
+  // A board with a screen is not a shell only.
+  assert.match(
+    applicationLimit("esp32-2432s028r"),
+    /^This image has no WebAssembly application\./,
+  );
   for (const board of GENERIC_BOARDS) {
     assert.match(applicationLimit(board), /^This image has a shell only\./);
     assert.ok(!boardFeatureNames(board).includes("WebAssembly applications"));
