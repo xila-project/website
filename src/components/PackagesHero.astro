@@ -54,7 +54,7 @@ const start = (title: string) =>
           <a class="xila-button" href={DEMONSTRATION_PAGE}>Try Xila in the browser <Arrow /></a>
           <a class="landing-line" href="/compare/#release">See what an installation checks <Arrow /></a>
         </p>
-        {installed > 0 && <p class="contents">The browser version starts with {installed} applications. {new Intl.ListFormat("en-GB").format(installable)} install from its Terminal.</p>}
+        {installed > 0 && <p class="contents">The browser version starts with {installed} applications. {installable.length > 0 && `${new Intl.ListFormat("en-GB").format(installable)} ${installable.length > 1 ? "install" : "installs"} from its Terminal.`}</p>}
       </div>
       <dl class="landing-sheet">
         <div><dt>Signature</dt><dd><a href="/explanation/package-management/">Ed25519 and SLH-DSA</a></dd></div>

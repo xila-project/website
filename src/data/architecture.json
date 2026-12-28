@@ -68,7 +68,7 @@
     "platforms/examples/boards/wt32-sc01-plus/README.md",
     "platforms/examples/boards/wt32-sc01-plus/src/firmware.rs",
     "platforms/tools/fs_image/profiles/bundles.lock.json",
-    "registry/packages/dev/xila/dashboard/0.4.1.json",
+    "registry/packages/dev/xila/dashboard/0.5.1.json",
     "applications/executables/dashboard/shortcuts/main.json"
   ],
   "layers": [
@@ -601,7 +601,7 @@
         {
           "node": "release-archives",
           "title": "Download",
-          "detail": "Dashboard 0.4.1",
+          "detail": "Dashboard 0.5.1",
           "icon": "download",
           "external": true,
           "signal": "archive URL",
@@ -613,7 +613,7 @@
           "detail": "SHA-256 and size",
           "icon": "archive",
           "signal": "archive bytes",
-          "text": "The installer compares the archive size and SHA-256 hash with the signed entry while it downloads. For Dashboard 0.4.1, it expects 198,656 bytes.",
+          "text": "The installer compares the archive size and SHA-256 hash with the signed entry while it downloads. For Dashboard 0.5.1, it expects 208,384 bytes.",
           "verified": true
         },
         {
