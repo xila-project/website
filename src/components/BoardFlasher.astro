@@ -33,7 +33,11 @@ const bootloader = BOARDS[board]?.bootloader;
 
 // What the reader must know about the image before Install.
 const limit = applicationLimit(board);
-const untested = BOARD_PROFILES[board].status !== "Tested on hardware";
+// The test record of the Nano is for an older flash layout. No board has run
+// the pinned image (platforms#186). Remove the Nano when a test is recorded.
+const untested =
+  BOARD_PROFILES[board].status !== "Tested on hardware" ||
+  board === "nano-33-ble";
 
 // The release of 28 December 2026 has a new storage format, so every board
 // with an older build needs Install. On these boards it also changed the
@@ -191,12 +195,28 @@ const titleId = `flasher-target-${board}`;
       </p>
     )}
     <Aside type="caution" title="A board with an older build needs Install">
-      This release stores files in a new format. It cannot read the storage
-      that the development build of 22 December 2026, or an older build,
-      wrote.{movedLayout && " The partition layout of this board changed too."}{" "}
-      On such a board, use <strong>Install</strong>, not{" "}
-      <strong>Update firmware</strong>. Install deletes the accounts and files.
-      A copy of the old storage partition does not work with this release.
+      <p>
+        New board: choose <strong>Install</strong>. This warning is for a board
+        that already runs Xila.
+      </p>
+      <p>
+        This release stores files in a new format. It cannot read the storage
+        that the development build of 22 December 2026, or an older build,
+        wrote.{movedLayout && " The partition layout of this board changed too."}{" "}
+        On such a board, use <strong>Install</strong>, not{" "}
+        <strong>Update firmware</strong>. Install deletes the accounts and
+        files.
+      </p>
+      <p>
+        You cannot move the files with a copy of the flash. If you need them,
+        keep the older build: that is a valid choice.
+      </p>
+      {board === "wt32-sc01-plus" && (
+        <p>
+          This release also cannot read the files of a microSD card that an
+          older build wrote. Do not use a card to move files to this release.
+        </p>
+      )}
     </Aside>
     {board === "wt32-sc01-plus" && (
       <Aside type="caution" title="Partition layout revision 2">
@@ -221,11 +241,14 @@ const titleId = `flasher-target-${board}`;
           >
             <h4 id={optionId}>{option.label}</h4>
             <p>{option.summary}</p>
-            {option.variant === "update" && bootloader && (
+            {option.variant === "update" && (
               <Aside type="caution">
-                Update does not check how the memory of your board is divided.
-                If it is different, for example after a release that changed
-                it, the board does not start: use Install instead.
+                Update does not check the partition layout or the storage format
+                of your board. Do not use it on a board with the development
+                build of 22 December 2026 or an older build:{" "}
+                {board === "nano-33-ble"
+                  ? "on this board, Update firmware also deletes the accounts and files."
+                  : "Xila does not start."}
               </Aside>
             )}
             {option.variant === "install" && (
