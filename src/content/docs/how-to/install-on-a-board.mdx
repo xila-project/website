@@ -90,7 +90,7 @@ These commands ran on a WT32-SC01. The WT32-SC01 Plus and the ESP32 generic boar
 4. Look at the console. This command restarts the board:
 
    ```sh
-   nanoflash monitor --raw
+   nanoflash monitor --raw --reset
    ```
 
    If nanoflash finds several serial ports, add `--port` and the port of your board to each command: `--port /dev/ttyUSB0` on Linux, or `--port COM5` on Windows. To find the port, see the steps for the [WT32-SC01](#find-the-serial-port-wt32-sc01) or the [WT32-SC01 Plus](#find-the-serial-port-wt32-sc01-plus).
@@ -156,7 +156,7 @@ The last line is `verified`. This takes about 75 seconds on a WT32-SC01.
 7. Open the console again:
 
    ```sh
-   nanoflash monitor --raw
+   nanoflash monitor --raw --reset
    ```
 
    This command restarts the board and shows its console. Log in when `User name:` appears. The password does not show while you type it. To leave, type `exit`, then press Ctrl+C.
