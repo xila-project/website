@@ -157,11 +157,14 @@ export default defineConfig({
           tag: "link",
           attrs: { rel: "stylesheet", href: "/styles/api-colors.css" },
         },
+        // The website runs only scripts that it serves itself. This is the
+        // released Umami script; the events go to the analytics server.
         {
           tag: "script",
           attrs: {
             async: true,
-            src: "https://s.anneraud.fr/script.js",
+            src: "/scripts/umami.js",
+            "data-host-url": "https://s.anneraud.fr",
             "data-website-id": "6fc0fbb0-ef68-4fd0-bf13-6a48ef2b68e6",
           },
         },

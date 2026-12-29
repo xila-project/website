@@ -6,3 +6,5 @@ target/
 # Verbatim copies of registry entry files; the registry writes them without a
 # trailing newline and Prettier would rewrite them.
 tests/fixtures/
+# The released Umami script, byte for byte.
+public/scripts/umami.js

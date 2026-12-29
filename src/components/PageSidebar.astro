@@ -36,7 +36,10 @@ const thumb =
 )}
 
 <script>
-  type Umami = { track: (event: string, data?: object) => void };
+  type Umami = {
+    track: (event: string, data?: object) => Promise<void>;
+    getSession: () => { cache?: string };
+  };
 
   for (const feedback of document.querySelectorAll<HTMLElement>(
     ".page-actions .feedback",
@@ -46,21 +49,20 @@ const thumb =
     for (const button of feedback.querySelectorAll<HTMLButtonElement>(
       "button[data-helpful]",
     )) {
-      button.addEventListener("click", () => {
+      button.addEventListener("click", async () => {
         const umami = (window as Window & { umami?: Umami }).umami;
         if (!status || !buttons) return;
-        if (umami) {
-          umami.track("Page feedback", {
-            page: feedback.dataset.page,
-            helpful: button.dataset.helpful,
-          });
-          status.textContent = "Thanks for your feedback.";
-        } else {
-          // Analytics blocked or unavailable: say so rather than pretend.
-          status.textContent =
-            "Feedback could not be sent. Report an issue instead.";
-        }
         buttons.hidden = true;
+        await umami?.track("Page feedback", {
+          page: feedback.dataset.page,
+          helpful: button.dataset.helpful,
+        });
+        // The script hides a failed request. The server answers an accepted
+        // request with a session token. Without one, the analytics server is
+        // blocked or unavailable: say so rather than pretend.
+        status.textContent = umami?.getSession().cache
+          ? "Thanks for your feedback."
+          : "Feedback could not be sent. Report an issue instead.";
         status.hidden = false;
       });
     }

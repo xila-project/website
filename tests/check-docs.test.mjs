@@ -62,6 +62,83 @@ test("reports metadata and rendered-route failures", (t) => {
   assert.match(result.errors.join("\n"), /missing link \/missing\/#absent/);
 });
 
+const OTHER = "https://scripts.example/a.js";
+
+for (const [name, file, content] of [
+  ["a script file", "index.html", `<script src="${OTHER}"></script>`],
+  [
+    "an address without a scheme",
+    "index.html",
+    '<script src="//scripts.example/a.js"></script>',
+  ],
+  ["a slash after the name", "index.html", `<script/src="${OTHER}"></script>`],
+  [
+    "a > in an earlier attribute",
+    "index.html",
+    `<script data-label="a>b" src="${OTHER}"></script>`,
+  ],
+  [
+    "a script after <!-->",
+    "index.html",
+    `<!--><script src="${OTHER}"></script>`,
+  ],
+  [
+    "an import in an inline module",
+    "index.html",
+    `<script type="module">import "${OTHER}";</script>`,
+  ],
+  [
+    "import() in an inline module",
+    "index.html",
+    `<script type="module">await import("${OTHER}");</script>`,
+  ],
+  [
+    "import() in an inline script",
+    "index.html",
+    `<script>import('${OTHER}')</script>`,
+  ],
+  [
+    "a script in SVG",
+    "index.html",
+    `<svg><script href="${OTHER}"></script></svg>`,
+  ],
+  ["a rustdoc page", "api/host/item.html", `<script src="${OTHER}"></script>`],
+  ["an import in a module file", "a.js", `export * from "${OTHER}";`],
+  ["import() in a module file", "a.mjs", `const a=()=>import(\`${OTHER}\`)`],
+])
+  test(`rejects a script from another host: ${name}`, (t) => {
+    const { root, source, output } = createSite(t);
+    writeFile(path.join(output, ...file.split("/")), content);
+
+    const { errors } = validateDocs({
+      root,
+      source,
+      output,
+      environment: {},
+    });
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.ok(
+      errors[0].startsWith(`${file}: script from another host `),
+      errors[0],
+    );
+    assert.ok(errors[0].endsWith("//scripts.example/a.js"), errors[0]);
+  });
+
+test("accepts the scripts of the website and text that runs nothing", (t) => {
+  const { root, source, output } = createSite(t);
+  writeFile(
+    path.join(output, "index.html"),
+    `<script src="/a.js"></script><script src="https://www.xila.dev/b.js"></script>
+<!-- <script src="${OTHER}"></script> -->
+<script type="application/ld+json">{"text":"import('${OTHER}')"}</script>
+<pre>&lt;script src="${OTHER}"&gt;</pre>
+<script type="module">import("./c.js");</script>`,
+  );
+
+  const result = validateDocs({ root, source, output, environment: {} });
+  assert.deepEqual(result.errors, []);
+});
+
 test("strict source checkout mode fails while optional mode reports a skip", (t) => {
   const { root, source, output } = createSite(t);
   writeFile(
