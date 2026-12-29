@@ -16,9 +16,10 @@ The website had its own board flasher. The board manager at `board.xila.dev` ins
 2. **A frame, not a component.** `/board-flasher/` shows the board manager in a frame with `allow="serial https://board.xila.dev"`. The board manager stays a separate application with its own origin and its own content security policy. The page around the frame has the common look of record 0072. This ends the exception of that record for `/board-flasher/`.
 3. **The frame shows only when it can.** The frame is invisible until its first height message. Without a height after 3 seconds, the page hides the frame and links to the full page and to the command line guide.
 4. **One place for warnings.** The board manager states its warnings and its steps. The website does not repeat them. The website keeps the steps of "Start Xila", and the board manager links to them.
-5. **Two messages.** The frame sends its height, from 640 to 20000 pixels, and the website sends its theme. Each side checks the exact origin and the source of a message. No message starts an operation. [The board manager documents the format](https://github.com/xila-project/board_manager/blob/main/documentation/embedding.md).
-6. **The release facts.** `src/data/board-release.json` names the release that the other pages describe. The board manager pins its own copy. Move both pins together.
-7. **Update rule.** The installation guide names the first build that an update can keep. Read this date again when a release changes the storage format or the partition layout.
+5. **Three messages.** The frame sends its height, from 640 to 20000 pixels, and the result of an installation or an update. The website sends its theme. Each side checks the exact origin and the source of a message. No message starts an operation. [The board manager documents the format](https://github.com/xila-project/board_manager/blob/main/documentation/embedding.md).
+6. **Count of installations.** At the end of an installation or an update, the frame sends the action, the board model and the result. The website sends them as the analytics event `Installation`. It accepts only listed values and the boards of its board table, and it sends no other field of the message. The event has the same page data as a page view. The count shows how often an installation works, for each board. The board manager outside the frame sends nothing.
+7. **The release facts.** `src/data/board-release.json` names the release that the other pages describe. The board manager pins its own copy. Move both pins together.
+8. **Update rule.** The installation guide names the first build that an update can keep. Read this date again when a release changes the storage format or the partition layout.
 
 ## The serial port and the website
 

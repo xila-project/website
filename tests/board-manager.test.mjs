@@ -5,6 +5,7 @@ import {
   BOARD_MANAGER_ORIGIN,
   boardOfFragment,
   heightOfMessage,
+  installationOfMessage,
   managerAddress,
   themeMessage,
 } from "../scripts/board-manager.mjs";
@@ -61,4 +62,45 @@ test("sends only a light or a dark theme", () => {
     theme: "dark",
   });
   assert.equal(themeMessage(undefined).theme, "light");
+});
+
+const result = (data, change) => ({
+  origin: BOARD_MANAGER_ORIGIN,
+  source: FRAME,
+  data: {
+    type: "xila-board-manager-result",
+    action: "install",
+    board: "wt32-sc01-plus",
+    result: "success",
+    ...data,
+  },
+  ...change,
+});
+
+test("counts the result of an installation with only the three values", () => {
+  assert.deepEqual(
+    installationOfMessage(result({ port: "secret" }), FRAME, BOARDS),
+    { action: "install", board: "wt32-sc01-plus", result: "success" },
+  );
+  for (const [action, outcome] of [
+    ["update", "failure"],
+    ["install", "cancelled"],
+  ])
+    assert.ok(
+      installationOfMessage(result({ action, result: outcome }), FRAME, BOARDS),
+    );
+});
+
+test("counts no other message", () => {
+  for (const event of [
+    result({}, { origin: "https://www.xila.dev" }),
+    result({}, { source: {} }),
+    result({ type: "xila-board-manager-height" }),
+    result({ action: "erase" }),
+    result({ board: "raspberry-pi-pico-2-w" }),
+    result({ board: undefined }),
+    result({ result: "other" }),
+    { origin: BOARD_MANAGER_ORIGIN, source: FRAME, data: null },
+  ])
+    assert.equal(installationOfMessage(event, FRAME, BOARDS), undefined);
 });
