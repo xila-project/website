@@ -257,13 +257,15 @@ test("agrees with the Rust targets of Platforms", (t) => {
         `${where}: expected the line "${targetLine}"`,
       );
     } else {
-      const command = `cargo build ... -p ${board.package} --target ${chip.rustTarget}`;
-      assert.match(
-        mise,
-        new RegExp(
-          `cargo build[^\\n]*?-p ${escape(board.package)}(?:\\s|\\\\)+--target ${escape(chip.rustTarget)}\\b`,
+      // The build task gives the directory of the board crate and the target.
+      const directories = [
+        ...mise.matchAll(/build_cortex_m\.sh (\S+) (\S+)/g),
+      ].filter(([, , target]) => target === chip.rustTarget);
+      assert.ok(
+        directories.some(([, directory]) =>
+          read(`${directory}/Cargo.toml`).includes(`name = "${board.package}"`),
         ),
-        `${where}: expected the command "${command}"`,
+        `${where}: expected "build_cortex_m.sh <directory of ${board.package}> ${chip.rustTarget}"`,
       );
     }
   }
