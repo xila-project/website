@@ -2,8 +2,7 @@
   "scripts": {
     "build": "npm run docs:build",
     "docs:dev": "astro dev",
-    "docs:boards": "node scripts/board-release.mjs",
-    "docs:build": "node scripts/board-release.mjs && astro build",
+    "docs:build": "astro build",
     "docs:rustdoc": "node scripts/build-rustdoc.mjs",
     "docs:api-index": "node scripts/download-api-index.mjs",
     "docs:preview": "astro preview",
@@ -35,7 +34,6 @@
     "@expressive-code/plugin-line-numbers": "^0.44.3",
     "astro": "^7.5.3",
     "astro-d2": "0.15.0",
-    "nanoflash": "0.3.3",
     "pagefind": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

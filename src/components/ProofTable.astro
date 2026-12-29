@@ -3,7 +3,7 @@
  * What a maintainer proved on each tested board, side by side. The cells and
  * the stress tests come from src/data/hardware.ts.
  */
-import { dateOfTag, readStagedRelease } from "../../scripts/board-release.mjs";
+import { BOARD_RELEASE } from "../../scripts/board-release.mjs";
 import {
   INSTALLATION_RESULT,
   MEASURED_INSTALLATION,
@@ -22,8 +22,7 @@ const longDate = (date: string) =>
     timeZone: "UTC",
   });
 const latestTestDate = TESTED_BOARDS.map((board) => board.testDate).sort().at(-1)!;
-const release = readStagedRelease();
-const releaseDate = release ? dateOfTag(release.tag) : null;
+const releaseDate = BOARD_RELEASE.date;
 const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.pullRequest}`;
 ---
 
@@ -42,7 +41,7 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
     </p>
     <p class="release-note">
       These results come from builds of {longDate(latestTestDate)} or earlier
-      {releaseDate ? `; the browser flasher installs the build of ${longDate(releaseDate)}.` : "."}
+      {releaseDate ? `; the board manager installs the build of ${longDate(releaseDate)}.` : "."}
     </p>
     <p class="key">
       <span data-state="passed">A passed test on the board</span>{" "}

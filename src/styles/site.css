@@ -284,12 +284,3 @@ body {
 .reference-link[data-api-kind="mod"] {
   color: var(--xila-api-module);
 }
-
-/* The names of the look before decision record 0072. Only the board flasher uses them. */
-:root {
-  --xila-button-border: color-mix(in oklab, currentColor 38%, transparent);
-  --xila-radius-small: 4px;
-  --xila-text-section: clamp(1.875rem, 1.72vw + 1.45625rem, 3rem);
-  --xila-text-title: 1.5rem;
-  --xila-tracking-display: -0.042em;
-}

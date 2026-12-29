@@ -115,14 +115,14 @@ body:has(.demonstration, .api-frame) {
 }
 
 :root:not([data-has-sidebar])
-  main:not(:has(.page-section, .demonstration, .api-frame, [data-flasher-tool]))
+  main:not(:has(.page-section, .demonstration, .api-frame))
   :is(.page-head, .sl-markdown-content) {
   padding-inline: var(--xila-edge);
 }
 
 /* Its footer is below the text, not at its last line. */
 :root:not([data-has-sidebar])
-  main:not(:has(.page-section, .demonstration, .api-frame, [data-flasher-tool]))
+  main:not(:has(.page-section, .demonstration, .api-frame))
   .sl-markdown-content {
   padding-bottom: var(--section);
 }

@@ -1,5 +1,6 @@
 /* The two ways to try Xila: in the browser and on a board. */
-export const BOARD_FLASHER_PAGE = "/board-flasher/";
+/* The page of the site that holds the board manager (decision record 0073). */
+export const BOARD_MANAGER_PAGE = "/board-flasher/";
 
 /*
  * True since 24 December 2026: platforms.xila.dev has the version of

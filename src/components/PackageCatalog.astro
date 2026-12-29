@@ -569,7 +569,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     const compatibilityLabel = (entry: CatalogEntry) =>
       compatibility(entry.xilaVersion);
 
-    // The detail row states the rule in words and links the board flasher,
+    // The detail row states the rule in words and links the board manager,
     // which writes a Xila image to a board.
     const compatibilityRow = (entry: CatalogEntry) => {
       const [major = "0", minor = "0"] = entry.xilaVersion.split(".");

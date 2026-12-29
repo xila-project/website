@@ -9,7 +9,7 @@ This page is for a WT32-SC01 Plus that runs a development build. The Settings st
 ## Check the version
 
 1. Open **Settings**, then **About**.
-2. Compare **Commit** with the first characters of the commit on the [board flasher](/board-flasher/#wt32-sc01-plus).
+2. Compare **Commit** with the first characters of the commit in the [board manager](/board-flasher/#wt32-sc01-plus).
 
 ## Change the Wi-Fi network
 
@@ -42,7 +42,7 @@ A new installation alone can leave old data in the flash of a panel that had par
    espflash erase-flash --chip esp32s3 --port "$FLASH_PORT"
    ```
 
-3. Choose **Install** in the [board flasher](/board-flasher/#wt32-sc01-plus).
+3. Choose **Erase and install** in the [board manager](/board-flasher/#wt32-sc01-plus).
 
 ## Several panels
 
@@ -57,8 +57,8 @@ Do these steps on each panel. Xila has no service that manages several devices: 
 
 ## What not to do
 
-- Do not choose **Install** if you need the files and have no backup.
-- Do not use **Update firmware** on a panel with the development build of 22 December 2026 or an older build. The new build cannot read its storage.
+- Do not choose **Erase and install** if you need the files and have no backup.
+- Do not use **Update the firmware** on a panel with the development build of 22 December 2026 or an older build. The new build cannot read its storage.
 - Do not use a microSD card to move files from such a build. This release cannot read the files of a card that an older build wrote.
-- Do not remove the cable before the flasher shows **Done**.
+- Do not remove the cable before the board manager says that the installation or the update is complete.
 - Do not lose the password of the account.

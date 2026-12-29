@@ -12,18 +12,17 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 
 ## Flash from the browser
 
-Use the [board flasher](/board-flasher/) or the [Xila board manager](https://board.xila.dev/#firmware) to install or update Xila from your browser without building the firmware.
+Use the [board manager](/board-flasher/) to install or update Xila from your browser without building the firmware.
 
-- **New board:** choose **Install** in the board flasher, or **Erase and install** in the board manager. An installation deletes the accounts, applications, files and settings of a board.
-- **Board with Xila:** an update keeps them only if the build on the board is from 28 December 2026 or later. An update writes the published build, also over a newer build. On a WT32 board, the build date is in **Settings**, then **About**. On a board without a screen, use the date in the name of the release that you installed. If the build is older, or you do not know its date, do not update. If you need the files, keep the Xila that is on the board.
-- **Arduino Nano 33 BLE:** the board manager cannot update this board. Use the board flasher.
+- **New board:** choose **Erase and install**. An installation deletes the accounts, applications, files and settings of a board.
+- **Board with Xila:** **Update the firmware** keeps them only if the build on the board is from 28 December 2026 or later. An update writes the published build, also over a newer build. On a WT32 board, the build date is in **Settings**, then **About**. On a board without a screen, use the date in the name of the release that you installed. If the build is older, or you do not know its date, do not update. If you need the files, keep the Xila that is on the board.
 
 :::caution
 This caution is for a board that already runs Xila. The current development build stores files in a new format. A board with the development build of 22 December 2026, or an older build, needs an installation, not an update. An installation deletes the accounts, applications, files and settings. The partition layout also changed on the Arduino Nano 33 BLE and on the generic boards. If you need the files, keep the older build: that is a valid choice. A copy of the flash does not move them to the new format.
 :::
 
 :::caution[Arduino Nano 33 BLE and layout revision 1]
-On an Arduino Nano 33 BLE with an older build, **Update firmware** in the board flasher also deletes the accounts and files. On a WT32-SC01 Plus with layout revision 1, [back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
+On an Arduino Nano 33 BLE with an older build, an update also deletes the accounts and files. The board manager cannot find this case, because the board has no partition table. On a WT32-SC01 Plus with layout revision 1, [back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
 :::
 
 A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
@@ -32,7 +31,7 @@ A seeded storage image carries the application shortcuts of the graphical shell,
 
 A generic development board has an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6 chip and only a serial console, for example the ESP32-DevKitC or the ESP32-S3-DevKitC-1. Platforms builds one headless image for each chip. The image needs no board wiring. [Supported hardware](/reference/supported-hardware/) lists the features of each image. No published generic image has run on a board yet.
 
-The [board flasher](/board-flasher/) installs and updates these images in the browser. To use it, connect the UART port of the board and select your generic board. To build and flash an image from the command line, follow the steps below. The work happens in the root of the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>.
+The [board manager](/board-flasher/) installs and updates these images in the browser. To use it, connect the UART port of the board and select your generic board. To build and flash an image from the command line, follow the steps below. The work happens in the root of the <CodeReference repo="platforms" path="examples/boards/README.md">Platforms repository</CodeReference>.
 
 1. Connect the UART port of the board, the one behind the USB-to-UART bridge. The native USB port shows no console and cannot reset the board for flashing.
 2. Build the image. Replace `CHIP` with `esp32`, `esp32-s3`, `esp32-c3` or `esp32-c6`:
@@ -54,20 +53,20 @@ The ESP32 image needs chip revision v1.0 or later. The ESP32-C3 image needs chip
 
 <h3 id="troubleshooting-generic">Troubleshooting for generic boards</h3>
 
-| Symptom                                                                      | Cause                                                                            | Fix                                                                                                                                                                                                                                  |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The flasher reports that the board did not answer                            | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET** (**EN** on some boards), release **BOOT**, then try again.                                                                                       |
-| The serial terminal shows nothing                                            | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                                                                                                                              |
-| The console repeats `chip revision check failed`                             | The chip is older than the image supports                                        | Use a board with a newer chip. The ESP32-C3 needs v0.3, the ESP32 needs v1.0.                                                                                                                                                        |
-| The screen stays black or the board does not start after **Update firmware** | An older storage format, another partition layout, or a stopped update           | Read the console. For `Cannot mount the storage`, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Repeat a stopped update. If you do not need the files, choose **Install**, which deletes them. |
-| The console repeats `Cannot mount the storage (...)`                         | A different firmware version wrote the storage, or it is damaged                 | To keep the data, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). To use this build without the data, choose **Install**, which deletes all data.                                                |
+| Symptom                                                            | Cause                                                                            | Fix                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The board manager reports that the board does not answer           | The cable is on the native USB port, or the board did not enter its flash loader | Connect the UART port with a data cable. Hold **BOOT**, press and release **RESET** (**EN** on some boards), release **BOOT**, then try again.                                                                                                 |
+| The serial terminal shows nothing                                  | The terminal is on the native USB port, or uses another speed                    | Connect the UART port. Use 115200 baud.                                                                                                                                                                                                        |
+| The console repeats `chip revision check failed`                   | The chip is older than the image supports                                        | Use a board with a newer chip. The ESP32-C3 needs v0.3, the ESP32 needs v1.0.                                                                                                                                                                  |
+| The screen stays black or the board does not start after an update | An older storage format, another partition layout, or a stopped update           | Read the console. For `Cannot mount the storage`, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Repeat a stopped update. If you do not need the files, choose **Erase and install**, which deletes them. |
+| The console repeats `Cannot mount the storage (...)`               | A different firmware version wrote the storage, or it is damaged                 | To keep the data, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). To use this build without the data, choose **Erase and install**, which deletes all data.                                                |
 
 ## Xila does not start after an update
 
 After an update, the screen can stay black. The reason shows only on the serial console, which uses the same USB cable as the update. An update keeps the accounts, applications, files and settings. If firmware with another storage format wrote them, Xila does not start, and the console repeats a message that starts with `Cannot mount the storage`. Xila does not change the files: do not erase them, even if the message tells you to. To use them again, write the firmware that wrote the storage back to the board, as an update.
 
 :::caution
-Do not use **Install** or **Erase and install**, a file with `install` in its name, or the option `--erase-all`. Each of them erases your files. Use only the files with the name of your board. nanoflash cannot tell a WT32-SC01 from an ESP32 generic board, and the firmware of the other board can delete your files.
+Do not use **Erase and install**, a file with `install` in its name, or the option `--erase-all`. Each of them erases your files. Use only the files with the name of your board. nanoflash cannot tell a WT32-SC01 from an ESP32 generic board, and the firmware of the other board can delete your files.
 :::
 
 These commands ran on a WT32-SC01. On a WT32-SC01 Plus, only the console command ran. No command ran on an ESP32 generic board. Do not use these steps in these cases:
@@ -503,7 +502,7 @@ The firmware builds from the Platforms repository root.
 
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | The screen stays black or the board does not start after **Update firmware** | An older storage format, another partition layout, or a stopped update | Read the console. For `Cannot mount the storage`, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Repeat a stopped update. If you do not need the files, choose **Install**, which deletes them. |
+    | The screen stays black or the board does not start after an update | An older storage format, another partition layout, or a stopped update | Read the console. For `Cannot mount the storage`, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Repeat a stopped update. If you do not need the files, choose **Erase and install**, which deletes them. |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The build stops with `firmware (... bytes) does not fit in the factory partition of ...` | The firmware is larger than the `factory` partition of `layout.toml`                                 | Enlarge the `factory` partition and move the `storage` partition behind it. After a changed partition table the boot stops until you erase the storage, which deletes the stored data. See the next row.                   |
     | The console shows `Cannot mount the storage (...)` | Storage is not blank, but the firmware cannot mount its LittleFS. A different firmware version or a changed partition size can cause this. | To keep the data, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). A full installation or an erase deletes all data. To use this firmware without the data, erase the storage partition or the whole board flash, then boot again. The firmware formats blank storage. |
@@ -589,7 +588,7 @@ The firmware builds from the Platforms repository root.
        od -A n -t x1 -N 2 table.bin
        ```
 
-       `aa 50` is revision 2: the rest of this section does not apply. If the board does not start, see [Troubleshooting](#troubleshooting-wt32-sc01-plus). `e9` as the first value is revision 1. Any other value means a layout that this guide does not know: stop here, keep the backup, and do not use **Update firmware**.
+       `aa 50` is revision 2: the rest of this section does not apply. If the board does not start, see [Troubleshooting](#troubleshooting-wt32-sc01-plus). `e9` as the first value is revision 1. Any other value means a layout that this guide does not know: stop here, keep the backup, and do not update.
 
     2. Read the whole flash into a file:
 
@@ -599,7 +598,7 @@ The firmware builds from the Platforms repository root.
 
        The file size must be 16,777,216 bytes. The file holds the password hashes and the saved Wi-Fi networks of the board. Keep it private.
 
-    3. Install revision 2. Use **Install** in the [board flasher](/board-flasher/#wt32-sc01-plus), or [seed the storage](#seed-the-storage-wt32-sc01-plus) from the command line.
+    3. Install revision 2. Use **Erase and install** in the [board manager](/board-flasher/#wt32-sc01-plus), or [seed the storage](#seed-the-storage-wt32-sc01-plus) from the command line.
 
     The backup is an image of the whole flash, not a set of files. This guide has no step to copy its files to a revision 2 board. To return to the old firmware with its accounts and files, write the backup again. This command replaces everything on the board:
 
@@ -607,7 +606,7 @@ The firmware builds from the Platforms repository root.
     espflash write-bin --chip esp32s3 --port "$FLASH_PORT" 0x0 full.bin
     ```
 
-    If you used **Update firmware** on a revision 1 board, the board does not start, but the update did not write the old storage. Do not choose **Install** yet. Download `wt32-sc01-plus.bin` from the [development build of 15 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-15-05eb248319), the last build with revision 1, and write it at the old offset:
+    If you wrote only the firmware to a revision 1 board, the board does not start, but the old storage is not changed. Do not choose **Erase and install** yet. Download `wt32-sc01-plus.bin` from the [development build of 15 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-15-05eb248319), the last build with revision 1, and write it at the old offset:
 
     ```sh
     espflash write-bin --chip esp32s3 --port "$FLASH_PORT" 0x10000 wt32-sc01-plus.bin
@@ -700,7 +699,7 @@ The firmware builds from the Platforms repository root.
 
     | Symptom                                                                                  | Cause                                                                                                   | Fix                                                                                                                                                               |
     | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | The screen stays black or the board does not start after **Update firmware** | An older storage format, another partition layout, or a stopped update | Read the console. For `Cannot mount the storage`, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Repeat a stopped update. For layout revision 1, follow [Move from layout revision 1](#move-from-layout-revision-1-wt32-sc01-plus). Do not choose **Install** if you need the files. |
+    | The screen stays black or the board does not start after an update | An older storage format, another partition layout, or a stopped update | Read the console. For `Cannot mount the storage`, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). Repeat a stopped update. For layout revision 1, follow [Move from layout revision 1](#move-from-layout-revision-1-wt32-sc01-plus). Do not choose **Erase and install** if you need the files. |
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The flash task reports a different partition table | The board uses another layout | Back up the storage. For revision 1, follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. |
     | The console shows `Cannot mount the storage (...)` | Storage is not blank, but the firmware cannot mount its LittleFS. A different firmware version or a changed partition size can cause this. | To keep the data, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). A full installation or an erase deletes all data. To use this firmware without the data, erase the storage partition or the whole board flash, then boot again. The firmware formats blank storage. |
@@ -774,7 +773,7 @@ A WT32 board also shows the bootsplash and the graphical login on its screen. On
 
 ### Forgotten password
 
-A development build has one account and no password reset. If you forgot the password, choose **Install** in the [board flasher](/board-flasher/). An installation deletes the accounts, applications, files and settings.
+A development build has one account and no password reset. If you forgot the password, choose **Erase and install** in the [board manager](/board-flasher/). An installation deletes the accounts, applications, files and settings.
 
 ## Verify the result
 

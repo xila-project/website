@@ -1,6 +1,6 @@
 # 0046. Offer a generic board for each Espressif chip in the flasher
 
-- Status: Accepted
+- Status: Accepted, with the flasher parts superseded by 0073
 - Date: 2026-12-21
 - Source: Recorded (https://github.com/xila-project/platforms/issues/448)
 - Crates: none

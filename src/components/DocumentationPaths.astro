@@ -7,7 +7,7 @@
  * linked page. The evaluation of a product comes first (decision record 0064).
  */
 import { Icon } from "@astrojs/starlight/components";
-import { BOARD_FLASHER_PAGE } from "@/data/demonstration-entries";
+import { BOARD_MANAGER_PAGE } from "@/data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "@/data/demonstration-locales";
 
 interface Path {
@@ -40,10 +40,10 @@ const paths: Path[] = [
     symbol: "board",
     title: "Put Xila on a board",
     reader: "For engineers with a supported board.",
-    needs: "A USB data cable and Chrome, Edge, Opera or Zen.",
-    action: { label: "Open board flasher", href: BOARD_FLASHER_PAGE },
+    needs: "A USB data cable and Chrome, Edge, Opera, Zen or a current Firefox.",
+    action: { label: "Open board manager", href: BOARD_MANAGER_PAGE },
     links: [
-      ["Start Xila after flashing", `${BOARD_FLASHER_PAGE}#start-xila`],
+      ["Start Xila after flashing", `${BOARD_MANAGER_PAGE}#start-xila`],
       [
         "Build and flash from the command line",
         "/how-to/install-on-a-board/#before-you-build-the-firmware",

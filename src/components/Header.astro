@@ -8,7 +8,7 @@ import Search from "virtual:starlight/components/Search";
 import { SiteHeader } from "xila-web-interface/parts/header";
 import { ThemeButton } from "xila-web-interface/parts/theme_button";
 import { CONTACT } from "../data/contact";
-import { BOARD_FLASHER_PAGE } from "../data/demonstration-entries";
+import { BOARD_MANAGER_PAGE } from "../data/demonstration-entries";
 import { navigationState } from "../data/navigation-state";
 import { GITHUB, HEADER, MATRIX } from "../data/site";
 import MobileLinks from "./MobileLinks.astro";
@@ -50,7 +50,7 @@ const themes = { light: "Use the light theme", dark: "Use the dark theme" };
         ))
       )}
     </div>
-    <a class="xila-menu-item" href={BOARD_FLASHER_PAGE}>Flash a board</a>
+    <a class="xila-menu-item" href={BOARD_MANAGER_PAGE}>Flash a board</a>
     <a class="xila-menu-item" href={`mailto:${CONTACT}`}>Contact</a>
     <a class="xila-menu-item" href={GITHUB}><Icon name="github" /> GitHub</a>
     <a class="xila-menu-item" href={MATRIX}><Icon name="matrix" /> Matrix</a>

@@ -1,6 +1,6 @@
 # 0052. Put Connect a board before the port and the chip in the flasher
 
-- Status: Accepted
+- Status: Superseded by 0073
 - Date: 2026-12-22
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

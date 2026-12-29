@@ -1,6 +1,6 @@
 ---
 /*
- * The steps after the flasher wrote a board: create the first account, open
+ * The steps after an installation on a board: create the first account, open
  * a shell, install more applications. The captures come from the browser
  * version (public/screens/README.md), so each one says so.
  */
@@ -42,9 +42,9 @@ const local = names.format(
 
 <!-- The wrapper keeps the list out of the 72ch prose width of record 0021. -->
 <div class="not-content">
-<ol class="flasher-next" role="list">
-  <li class="flasher-next-step">
-    <h3>Create the first account</h3>
+<ol class="start-step-list" role="list">
+  <li class="start-step">
+    <h3 class="page-heading">Create the first account</h3>
     <p>
       On a board with a screen, enter a user name and password, confirm the
       password and choose <strong>Create account</strong>. After an update, log
@@ -72,8 +72,8 @@ const local = names.format(
       Browser demonstration, 480 × 320 pixels.
     </Screen>
   </li>
-  <li class="flasher-next-step">
-    <h3>Open a shell</h3>
+  <li class="start-step">
+    <h3 class="page-heading">Open a shell</h3>
     <p>
       On a board with a screen, on the desktop, select{" "}
       <strong>Terminal</strong>. On a board without a screen, the serial
@@ -93,8 +93,8 @@ const local = names.format(
       Browser demonstration, 480 × 320 pixels.
     </Screen>
   </li>
-  <li class="flasher-next-step">
-    <h3>Install more applications</h3>
+  <li class="start-step">
+    <h3 class="page-heading">Install more applications</h3>
     <p>
       Open a package in the <a href="/packages/">package catalog</a>. It shows
       the commands that install the package. Among board images, only the
@@ -121,15 +121,15 @@ const local = names.format(
       )
     }
     <p>
-      Install from the browser on a connected board{" "}
-      <span class="flasher-status">Coming soon</span>
+      Connect the board in the board manager above to add, update or remove
+      applications.
     </p>
   </li>
 </ol>
 </div>
 
 <style>
-  .flasher-next {
+  .start-step-list {
     display: grid;
     gap: 1rem;
     margin: 1.25rem 0 0;
@@ -137,7 +137,7 @@ const local = names.format(
     list-style: none;
   }
 
-  .flasher-next-step {
+  .start-step {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -147,40 +147,14 @@ const local = names.format(
     border-radius: var(--xila-radius-large);
   }
 
-  .flasher-next-step h3 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    color: var(--foreground);
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-
-  .flasher-next-step p {
+  .start-step p {
     margin: 0;
     color: var(--muted-foreground);
     line-height: 1.55;
   }
 
-  .flasher-next-step a {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .flasher-next-step :global(.screen) {
+  .start-step :global(.screen) {
     margin-top: 0.5rem;
-  }
-
-  .flasher-status {
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
-    background: var(--muted);
-    color: var(--foreground);
-    font: 400 0.75rem / 1.5 var(--sl-font-mono);
   }
 
   /*
@@ -189,7 +163,7 @@ const local = names.format(
    * (decision record 0025).
    */
   @media (min-width: 64rem) {
-    .flasher-next-step {
+    .start-step {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       row-gap: 0.75rem;
@@ -197,13 +171,13 @@ const local = names.format(
       column-gap: 2rem;
     }
 
-    .flasher-next-step > :not(:global(.screen)) {
+    .start-step > :not(:global(.screen)) {
       grid-column: 1;
     }
 
     /* The capture and the frame chrome of the Screen component: a fixed
        column, because the component measures its own width. */
-    .flasher-next-step :global(.screen) {
+    .start-step :global(.screen) {
       grid-column: 2;
       grid-row: 1 / span 5;
       width: calc(480px + 28px);

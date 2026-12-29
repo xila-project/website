@@ -1,6 +1,6 @@
 # 0053. Select the WT32-SC01 Plus first and state the limits of each image
 
-- Status: Proposed
+- Status: Proposed, with the flasher parts superseded by 0073
 - Date: 2026-12-22
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none
