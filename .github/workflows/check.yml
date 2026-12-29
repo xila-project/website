@@ -131,9 +131,9 @@ jobs:
           persist-credentials: false
 
       - name: "Setup | Rust toolchain and build cache"
-        uses: xila-project/workspace/.github/actions/setup-rust@0adf14f42ce3bb004b2fe6e7e66be813abda9666
+        uses: xila-project/workspace/.github/actions/setup-rust@2f2b246e4e8ab4a06c83d989418d038904986dce
         with:
-          toolchain-task: ci:rustdoc-toolchain
+          toolchain-directory: .reference-checkouts/core
           cache-mode: objects
           cache-generation: v1-website-rustdoc
           working-directory: .reference-checkouts/core

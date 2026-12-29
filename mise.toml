@@ -12,11 +12,6 @@ run = "npm run check"
 description = "Build host and WebAssembly guest Rustdoc with Core's and Applications' tasks and stage it into public/api for the API frame of the site"
 run = "npm run docs:rustdoc"
 
-[tasks."ci:rustdoc-toolchain"]
-description = "Prepare Core's pinned Rust toolchain and report its cache key"
-dir = "{{ env.XILA_CORE_PATH | default(value='.reference-checkouts/core') }}"
-run = "mise run ci:toolchain"
-
 [tasks."ci:rustdoc-packages"]
 description = "Install Core's native host packages needed to document its graphics stack"
 dir = "{{ env.XILA_CORE_PATH | default(value='.reference-checkouts/core') }}"

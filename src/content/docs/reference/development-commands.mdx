@@ -30,7 +30,6 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | `firmware:test`            | Core       | Test bounded firmware transactions                                                      |
 | `firmware:integration`     | Core       | Test firmware VFS permissions                                                           |
 | `ci:packages-linker`       | Core       | Install CI linker packages only when a build task needs them                            |
-| `ci:toolchain`             | Core       | Prepare the pinned stable compiler and report its cache key                             |
 | `ci:toolchain-nightly`     | Core       | Prepare the pinned nightly compiler and report its cache key                            |
 | `ci:packages-host`         | Core       | Install CI native GUI and linker packages                                               |
 | `ci:packages-benchmark`    | Core       | Install benchmark packages before timed commands                                        |
@@ -84,7 +83,6 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | `build:profiling`                   | Platforms  | Build the native profiling runtime                                                                           |
 | `ci:format-rust`                    | Platforms  | Runs `cargo fmt --all -- --check`                                                                            |
 | `ci:format-toml`                    | Platforms  | Runs `taplo format --check`                                                                                  |
-| `ci:toolchain`                      | Platforms  | Report the pinned Rust toolchain version for CI.                                                             |
 | `ci:build-applications`             | Platforms  | Build the Applications guests for the WASI target.                                                           |
 | `ci:bundle-applications`            | Platforms  | Package the built Applications guests as unsigned bundles with their own manifests and shortcuts             |
 | `ci:runtime-smoke`                  | Platforms  | Runs `rustc --edition=2021 --target wasm32-wasip1 -O tests/container/runtime_smoke.rs -o runtime-smoke.wasm` |
@@ -118,7 +116,6 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | `docs:host`          | Applications | Build host application and runtime documentation                       |
 | `ci:format-rust`     | Applications | Runs `cargo fmt --all -- --check`                                      |
 | `ci:format-toml`     | Applications | Runs `taplo format --check`                                            |
-| `ci:toolchain`       | Applications | Report the pinned Rust toolchain version for CI.                       |
 | `ci:clippy-guest`    | Applications | Run Clippy with warnings denied on the WebAssembly guest applications. |
 | `ci:clippy-host`     | Applications | Run Clippy on host applications with warnings treated as errors.       |
 | `ci:localization`    | Applications | Check guest localization for the configured locales.                   |
@@ -145,7 +142,6 @@ These tasks come from each repository's mise configuration. Run `mise run <task>
 | `coverage`      | package manager | Run Rust workspace tests with LLVM coverage instrumentation                                           |
 | `coverage:lcov` | package manager | Generate an LCOV report for Codecov                                                                   |
 | `doc:check`     | package manager | Build Rustdoc for all workspace crates and treat warnings as errors                                   |
-| `ci:toolchain`  | package manager | Install and report the mise-pinned Rust toolchain for shared CI setup                                 |
 | `fuzz:setup`    | package manager | Install the pinned nightly toolchain and cargo-fuzz used only by the fuzzing jobs                     |
 | `fuzz:run`      | package manager | Run every fuzz target for `FUZZ_SECONDS` seconds each (default 120); `FUZZ_TARGET` selects one target |
 
@@ -169,7 +165,6 @@ CI runs the same tasks in the `Fuzz` workflow: briefly (120 seconds per target) 
 | --------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `documentation:check`       | website    | Validate references, formatting and build the Astro and Starlight documentation                                                  |
 | `documentation:rustdoc`     | website    | Build host and WebAssembly guest Rustdoc with Core's and Applications' tasks and stage it into public/api, published under /api/ |
-| `ci:rustdoc-toolchain`      | website    | Prepare Core's pinned Rust toolchain and report its cache key                                                                    |
 | `ci:rustdoc-packages`       | website    | Install Core's native host packages needed to document its graphics stack                                                        |
 | `documentation:development` | website    | Start the Astro local development server                                                                                         |
 
