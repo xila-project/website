@@ -5,6 +5,7 @@ description: "Understand how Xila packages are published and verified before ins
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
+import { UPGRADE_RESULT } from "@/data/hardware";
 
 Package management connects signed application files to registry metadata and installation. The [package manager repository](https://github.com/xila-project/package_manager) owns the formats and tools. Applications owns the on-device installer.
 
@@ -89,7 +90,7 @@ Update your devices before the first withdrawal. An older installer refuses the 
 
 ## Limits
 
-No application upgrade on a board is recorded yet. The [hardware test record](/reference/supported-hardware/#hardware-test-record) has one installation from a file, with a test firmware and test keys.
+{UPGRADE_RESULT} No upgrade over HTTPS is recorded. The [hardware test record](/reference/supported-hardware/#hardware-test-record) has the details.
 
 A build from before 28 December 2026 does not refuse a withdrawn version. A device does not report by itself that a newer version exists. A firmware with the `package-updates` feature, which the development build of 28 December 2026 has on the WT32-SC01 Plus and the ESP32-S3 generic board, lists the newer versions when a user asks.
 

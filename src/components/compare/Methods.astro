@@ -3,7 +3,7 @@
  * The comparison of record 0044, with the checks, the device action and the
  * source of each method. The home page links to it (decision record 0066).
  */
-import { INSTALLATION_RESULT } from "../../data/hardware";
+import { INSTALLATION_RESULT, UPGRADE_RESULT } from "../../data/hardware";
 import { UPDATE_METHODS } from "../../data/update-methods";
 
 const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360f2059e88e2d2542eac74b53c87";
@@ -35,7 +35,7 @@ const zephyr = "https://github.com/zephyrproject-rtos/zephyr/blob/5a8ad247450360
       </div>
       <div>
         <p>Each row is one documented method, and a system can have others. <a href="https://tockos.org/">Tock</a> isolates applications. <a href="https://toit.io/">Toit</a> runs them in containers and updates them separately.</p>
-        <p>{INSTALLATION_RESULT} No upgrade on a board is recorded yet. An administrator can <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">allow an unsigned archive</a>.</p>
+        <p>{INSTALLATION_RESULT} {UPGRADE_RESULT} An administrator can <a href="https://github.com/xila-project/applications/blob/main/executables/package/README.md#trust">allow an unsigned archive</a>.</p>
       </div>
     </div>
 </section>

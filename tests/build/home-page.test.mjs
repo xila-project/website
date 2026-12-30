@@ -188,7 +188,7 @@ test("the first screen gives the size of the board code", () => {
 test("the home page and the comparison page link to the limits of an update", () => {
   const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
   for (const end of [select("#browser", home), select("#evaluate", compare)]) {
-    assert.match(toString(end), /a package upgrade recorded on a board/);
+    assert.match(toString(end), /Open work: firmware updates over the network/);
     assert.ok(
       select(
         'a[href="/explanation/integration-work/#updates-in-the-field"]',
@@ -218,7 +218,7 @@ test("the home page and the comparison page link to the limits of an update", ()
       home,
     ),
   );
-  assert.match(guide, /has no Wi-Fi traffic, no package update/);
+  assert.match(guide, /has no Wi-Fi traffic, no package update over HTTPS/);
   assert.ok(
     select('#tools .lvgl a[href="/reference/graphics-bindings/"]', home),
   );

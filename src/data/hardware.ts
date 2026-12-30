@@ -13,8 +13,9 @@ export interface TestedBoard {
   ram?: string;
   /**
    * ISO 8601 date of the newest hardware result of the board in the hardware
-   * test record of Supported hardware. Supported hardware links the record with
-   * this date. tests/board-targets.test.mjs checks that the record shows it.
+   * test record of Supported hardware, without the rows "Package upgrade" and
+   * "Start without the desktop": their test did not look at the screen.
+   * Supported hardware links the record with this date. tests/board-targets.test.mjs checks that the record shows it.
    */
   testDate: string;
   /** Platforms pull request that records the newest hardware result. */
@@ -107,7 +108,7 @@ export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
 /**
  * The only installation of a package on a board with measurements: Dashboard
  * 0.4.0, signed with test keys, from a local file, with a test firmware. The
- * times are the mean of two runs. The upgrade of a package has no result.
+ * times are the mean of two runs.
  * tests/board-targets.test.mjs compares the values with the test record.
  */
 export const MEASURED_INSTALLATION = {
@@ -128,6 +129,10 @@ export const INSTALLATION_RESULT = `On ${new Date(
   year: "numeric",
   timeZone: "UTC",
 })}, a ${MEASURED_INSTALLATION.board.name} verified and installed Dashboard in ${MEASURED_INSTALLATION.seconds.toFixed(1)} seconds, with a test firmware and test keys.`;
+
+/** The upgrade of a package on a board, for the pages that claim it. */
+export const UPGRADE_RESULT =
+  "On 30 December 2026, a WT32-SC01 Plus upgraded a signed package from a file, copied over USB, in 12.8 seconds, without a change of the firmware and without a restart.";
 
 /**
  * A logged-in stress test with repeated reboots. Each cycle logs in, starts
@@ -773,7 +778,7 @@ export function proofRows(): { capability: string; cells: ProofCell[] }[] {
       (entry) => {
         if (!entry.features.packageInstaller) return UNAVAILABLE;
         if (entry.board.registryInstallBeforeRelease)
-          return { state: "partial", text: "Earlier build only" };
+          return { state: "partial", text: "Other builds only" };
         if (entry.board.testFirmwarePackages)
           return { state: "partial", text: "Test firmware only" };
         return receivesPackages(entry.identifier) ? UNTESTED : UNAVAILABLE;

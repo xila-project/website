@@ -12,6 +12,7 @@
 import { formatBinarySize, packageTitle } from "../../scripts/package-registry.mjs";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 import measurements from "../data/firmware-measurements.json";
+import { UPGRADE_RESULT } from "../data/hardware";
 import { byUse, previews } from "../data/package-previews";
 import { registryCardFacts, registrySummary } from "../data/registry-summary";
 
@@ -61,7 +62,7 @@ const installable = packages.filter(({ name }) => previews[name]?.installsInDemo
             <div><dt><span class="xila-square" aria-hidden="true"></span>{dashboard.title}: a change of its screens ships this</dt><dd>{formatBinarySize(dashboard.size)}</dd></div>
           </dl>
           <figcaption class="page-label">
-            {keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} On 27 December 2026, a WT32-SC01 Plus installed Serpent from the registry over verified HTTPS, with an earlier build.
+            {keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} On 27 December 2026, a WT32-SC01 Plus installed Serpent from the registry over verified HTTPS, with an earlier build. {UPGRADE_RESULT}
           </figcaption>
         </figure>
       )}
