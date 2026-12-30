@@ -18,7 +18,7 @@ A person who puts Xila in a product must know which interfaces each image starts
 - the data lists the same boards as the board release of the website;
 - each board has a section on the page and at least one row with a source in each group;
 - each source link uses one of the recorded revisions, or names a Platforms issue;
-- the Wi-Fi, multicast DNS, HTTPS client, package installer and console transfer features match the release build of Platforms. The test reads the release commit from the Platforms checkout with `git`. It skips this check when the checkout does not hold that commit.
+- the Wi-Fi, multicast DNS, HTTPS client, SSH server, package installer and console transfer features match the release build of Platforms. The test reads the release commit from the Platforms checkout with `git`. It skips this check when the checkout does not hold that commit.
 
 The test does not fail when `src/data/board-release.json` moves to a newer release. The page then shows both releases. A failing test was rejected: it would stop the automatic release update until a person reads the code again.
 
