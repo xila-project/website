@@ -39,6 +39,6 @@
     "pagefind": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "xila-web-interface": "github:xila-project/web_interface#69be81d8de2d1203b1f027b4a879744d45b580ec"
+    "xila-web-interface": "github:xila-project/web_interface#b0ab9988853a816de9a6ea2770730309978e2eb6"
   }
 }
