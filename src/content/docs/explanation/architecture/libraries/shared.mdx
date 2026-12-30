@@ -39,10 +39,9 @@ The <Api path="shared::PlainData" /> trait marks a type for which every bit patt
 
 The library provides several focused utility modules:
 
-- Measurement units: The <Api path="shared::unit::Unit" /> struct formats quantities with power-of-ten prefixes. `BYTES_SUFFIX` is the suffix for byte quantities.
+- Measurement units: The <Api path="shared::unit::IntegerUnit" /> struct formats an unsigned integer with an SI prefix and a unit suffix. `BYTES_SUFFIX` is the suffix for byte quantities.
 - Calendar and time: Functions such as <Api path="shared::decompose_unix_timestamp" /> convert Unix timestamps into calendar dates and times. They account for leap years and for the number of days in each month.
 - Slice operations: <Api path="shared::slice::align_slice_to" /> reinterprets a byte slice as a slice of `T` when its address and length fit the alignment and size of `T`.
-- UTF-8 handling: `utf8::utf8_chunks` provides safe iteration over segmented UTF-8 byte streams.
 
 The following diagram shows how `AnyByLayout` bridges typed application control payloads and device drivers across the virtual file system:
 
@@ -82,7 +81,8 @@ The caller wraps a typed payload in an `AnyByLayout`. The virtual file system pa
 - <Api path="shared::AnyByLayout" />: layout-based type erasure container.
 - <Api path="shared::PlainData" />: contract for payloads that accept every bit
   pattern.
-- <Api path="shared::unit::Unit" />: unit and prefix conversion abstraction.
+- <Api path="shared::unit::IntegerUnit" />: integer with an SI prefix and a unit
+  suffix.
 - <Api path="shared::slice::align_slice_to" />: byte slice alignment utility.
 - <Api path="shared::decompose_unix_timestamp" />: Unix timestamp to calendar
   date and time conversion.
