@@ -181,4 +181,8 @@ Help me understand how to use it. Be ready to explain concepts, give examples, o
   .list a:hover {
     background: var(--muted);
   }
+  /* Without a script, nothing copies the page. */
+  :global(:root:not([data-xila-script])) .copy-page-action {
+    display: none;
+  }
 </style>

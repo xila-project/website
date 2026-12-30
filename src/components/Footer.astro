@@ -5,6 +5,7 @@
  * site (decision record 0072).
  */
 import { SiteFooter } from "xila-web-interface/parts/footer";
+import { CONTACT } from "../data/contact";
 import { DIRECTORY, GITHUB, MATRIX } from "../data/site";
 
 const { entry, editUrl, hasSidebar, lastUpdated, pagination } =
@@ -57,18 +58,16 @@ const directory = {
     <span>
       © {new Date().getFullYear()} <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
     </span>
-    {hasSidebar ? (
+    <span>
+      Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
+    </span>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>
+    {hasSidebar && (
       <>
         <a href="/about/">About Xila</a>
         <a href={GITHUB}>Source on GitHub</a>
         <a href={MATRIX}>Matrix</a>
-      </>
-    ) : (
-      <>
-        <span>
-          Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
-        </span>
-        <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>
+        <a href={`mailto:${CONTACT}`}>Contact</a>
       </>
     )}
     <a href="/legal-notice/">Legal notice</a>

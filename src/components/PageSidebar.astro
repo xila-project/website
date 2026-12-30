@@ -14,7 +14,6 @@ const thumb =
 <Default />
 {toc && (
   <div class="right-sidebar-panel sl-hidden lg:sl-block">
-    <div class="page-actions">
       <div class="feedback" data-page={Astro.url.pathname}>
         <p class="label">Was this helpful?</p>
         <div class="buttons">
@@ -31,7 +30,6 @@ const thumb =
         </div>
         <p class="status" role="status" hidden />
       </div>
-    </div>
   </div>
 )}
 
@@ -42,7 +40,7 @@ const thumb =
   };
 
   for (const feedback of document.querySelectorAll<HTMLElement>(
-    ".page-actions .feedback",
+    ".feedback",
   )) {
     const buttons = feedback.querySelector<HTMLElement>(".buttons");
     const status = feedback.querySelector<HTMLElement>(".status");
@@ -70,14 +68,15 @@ const thumb =
 </script>
 
 <style>
-  .page-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  .feedback {
     margin-top: 0.5rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--border);
     font-size: var(--xila-text-label);
+  }
+  /* Without a script, the buttons send nothing. */
+  :global(:root:not([data-xila-script])) .feedback {
+    display: none;
   }
   .label {
     margin: 0 0 0.625rem;
