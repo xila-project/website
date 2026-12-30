@@ -80,6 +80,29 @@ To run the executable, use a Xila runtime built with the developer-only `native-
 
 To change the greeting, edit the application code. Run `mise run build` and `mise run check` again in the same directory.
 
+## Open a window
+
+A native program can open a window in C, C++ or Zig with the header `xila/graphics.h`. Start from a template:
+
+- **C and C++.** The [C template](https://github.com/xila-project/native_c_application_template#open-a-window) contains the program `src/window.c`. In `CMakeLists.txt`, change `set(XILA_APP_PROGRAM main)` to `set(XILA_APP_PROGRAM window)`. In `shortcuts/main.json`, change `"terminal": true` to `"terminal": false`, so that the launcher opens no terminal beside the window. For C++, rename the file to `src/window.cpp`.
+- **Zig.** The [Zig template](https://github.com/xila-project/native_zig_application_template) opens a window.
+
+The SDK also contains one example for each language: a button that counts its clicks. The C++ program has no exceptions, no run-time type information and no C++ library.
+
+In the directory of the template, after `mise run sdk:build`, the SDK is in `target/sdk/<target>/current`. Build the three executables for x86-64 Linux:
+
+```sh
+SDK="$PWD/target/sdk/x86_64-unknown-linux-gnu/current"
+cmake -S "$SDK/share/xila/example/window" -B build-window \
+  -DCMAKE_TOOLCHAIN_FILE="$SDK/cmake/xila-toolchain.cmake" -DCMAKE_BUILD_TYPE=MinSizeRel
+cmake --build build-window
+cmake --build build-window --target window_zig
+```
+
+The last command needs Zig 0.16 or later. The executables are `window_c.elf`, `window_cpp.elf` and `window_zig.elf` in `build-window`. For an Arm or RISC-V target, Zig also needs the option `ZIG_TARGET` ([values](https://github.com/xila-project/core/blob/main/libraries/abi/application/sdk/README.md#graphics)). Zig does not support the ESP32-S3.
+
+The tests of Core run the three programs on x86-64 Linux. They were not checked on a board.
+
 ## Related
 
 - [How the native loader starts an executable](/explanation/architecture/libraries/abi/#loading-native-executables)

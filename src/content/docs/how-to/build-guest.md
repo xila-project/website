@@ -104,7 +104,7 @@ target/wasm32-wasip1/release-wasm/calculator.wasm: WebAssembly (wasm) binary mod
 ## Related
 
 - [Run a guest application](/how-to/run-guest/)
-- [Build a guest application in C](/how-to/build-c-guest/)
+- [Build a guest application in C, C++ or Zig](/how-to/build-c-guest/)
 - [Add a launcher shortcut](/how-to/add-shortcut/)
 - [Guest API](/reference/guest/)
 - [Wasm runtime](/reference/wasm-runtime/)

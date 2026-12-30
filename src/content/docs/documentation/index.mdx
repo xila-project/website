@@ -53,9 +53,9 @@ For your first graphical application, use **Rust and WebAssembly**. The [first a
 - [Add a launcher shortcut](/how-to/add-shortcut/)
 - [Publish a package](/how-to/publish-package/)
 
-For a **C WebAssembly guest**, see the [C bindings](/reference/guest/#cargo-features). The `c_bindings` feature of `xila-wasm` exports C functions and generates the `xila_graphics.h` header. Xila has no TypeScript guest workflow.
+For a **C, C++ or Zig WebAssembly guest**, start from the [WebAssembly C template](https://github.com/xila-project/wasm_c_application_template) or the [WebAssembly Zig template](https://github.com/xila-project/wasm_zig_application_template). [The guide](/how-to/build-c-guest/) explains the build. The header `xila/graphics.h` has the same graphics functions as the Rust crate. Automatic tests run the window examples in the three languages on a Linux computer. No C, C++ or Zig guest was checked on a board. Xila has no TypeScript guest workflow.
 
-For a **native application**, use the [native Rust template](https://github.com/xila-project/native_rust_application_template) or the [native C template](https://github.com/xila-project/native_c_application_template). Native code shares memory with Xila. To launch a native executable from a file, use a compatible Xila build that registers the [native loader](/explanation/architecture/libraries/abi/#loading-native-executables) with Core's `native-dev` feature. Follow [Build a native application](/how-to/build-native/) to build the file and check it against the loader.
+For a **native application**, use the [native Rust template](https://github.com/xila-project/native_rust_application_template), the [native C and C++ template](https://github.com/xila-project/native_c_application_template) or the [native Zig template](https://github.com/xila-project/native_zig_application_template). Zig cannot build native applications for the ESP32-S3. Native code shares memory with Xila. To launch a native executable from a file, use a compatible Xila build that registers the [native loader](/explanation/architecture/libraries/abi/#loading-native-executables) with Core's `native-dev` feature. Follow [Build a native application](/how-to/build-native/) to build the file and check it against the loader.
 
 ## Develop Xila
 
