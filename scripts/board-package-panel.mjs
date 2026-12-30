@@ -139,7 +139,7 @@ export function createBoardPanel(entry, serial = navigator.serial) {
   const password = input("Password", "password", "off");
   const install = element(
     "button",
-    "catalog-button-primary",
+    "xila-action",
     `Install or update to ${entry.version}`,
   );
   install.type = "submit";

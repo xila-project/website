@@ -342,3 +342,18 @@ test("the home page counts the packages of the catalog, not the captures", () =>
       new RegExp(`^Start with ${index.packages.length} signed applications$`),
     );
 });
+
+// MDX puts a text on its own line in a paragraph, which can split a link in two.
+test("each link has a name", () => {
+  for (const page of globSync("dist/**/*.html", { exclude: ["dist/api/**"] })) {
+    const document = fromHtml(readFileSync(page, "utf8"));
+    for (const link of selectAll("a[href]", document))
+      assert.ok(
+        toString(link).trim() ||
+          link.properties.ariaLabel ||
+          select("img[alt]:not([alt=''])", link),
+        `${page}: ${link.properties.href}`,
+      );
+    assert.equal(select("a p", document), undefined, page);
+  }
+});

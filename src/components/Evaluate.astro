@@ -6,14 +6,14 @@
 import { CONTACT, EVALUATION_MAIL } from "../data/contact";
 import { EVALUATION_TESTS } from "../data/evaluation";
 
-const { title, ground } = Astro.props;
+const { title, ground, heading = "evaluate-title" } = Astro.props;
 ---
 
-<section id="evaluate" class="page-section not-content" data-ground={ground} aria-labelledby="evaluate-title">
+<section id="evaluate" class="page-section not-content" data-ground={ground} aria-labelledby={heading}>
   <div class="page-width">
     <div class="page-grid">
       <div class="words">
-        <h2 id="evaluate-title" class="page-headline">{title}</h2>
+        <h2 id={heading} class="page-headline">{title}</h2>
         <p class="page-quiet"><slot /></p>
         <p class="page-actions">
           <a class="xila-action" href="/explanation/integration-work/#your-tests">Read the evaluation steps</a>

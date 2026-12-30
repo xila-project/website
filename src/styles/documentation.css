@@ -398,6 +398,11 @@ mobile-starlight-toc .toggle {
   margin-top: 1.5rem;
 }
 
+/* The shared part has its own arrow. */
+.sl-markdown-content .xila-details > summary::before {
+  content: none;
+}
+
 .sl-markdown-content .starlight-aside {
   background: none;
 }

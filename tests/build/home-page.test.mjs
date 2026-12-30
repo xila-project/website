@@ -208,6 +208,16 @@ test("the home page and the comparison page link to the limits of an update", ()
   assert.match(guide, /uses its serial console, with a cable/);
   assert.match(guide, /A service for many devices/);
   assert.match(guide, /An external security audit/);
+  assert.match(
+    guide,
+    /No board test records this start on a device without a screen/,
+  );
+  assert.ok(
+    select(
+      '#without-screen a[href="/explanation/integration-work/#what-xila-gives"]',
+      home,
+    ),
+  );
   assert.match(guide, /has no Wi-Fi traffic, no package update/);
   assert.ok(
     select('#tools .lvgl a[href="/reference/graphics-bindings/"]', home),
