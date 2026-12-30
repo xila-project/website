@@ -164,7 +164,7 @@ test("a node status is coming soon, and a flow status links to its test record",
   }
   for (const flow of model.flows) {
     if (flow.status === undefined) continue;
-    assert.equal(flow.status, "registry update not tested", flow.id);
+    assert.equal(flow.status, "hardware test passed", flow.id);
     assert.ok(flow.statusSubject && flow.statusHref, flow.id);
   }
 });

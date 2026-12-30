@@ -35,7 +35,7 @@ const tested = named("Tested on hardware").map(({ identifier, name, chip }) => {
     result: result(record),
     date: record.testDate,
     merged: Boolean(record.mergeDate),
-    registry: record.registryInstallBeforeRelease,
+    registry: record.registryUpgrade,
   };
 }).sort((left, right) => right.share - left.share);
 const largest = tested[0].share;
@@ -57,7 +57,7 @@ const others = named("Renode emulator").length + named("Build only").length;
           <td><a href={`/reference/supported-hardware/#board-${identifier}`}>{name}</a> <span class="page-label">{chip}</span></td>
           <td class="memory" data-label="Memory"><span class="xila-bar" aria-hidden="true"><span data-tone="strong" style={`flex-grow:${share}`}></span><span style={`flex-grow:${largest - share}`}></span></span>{memory}</td>
           <td data-label="Screen">{screen}</td>
-          <td data-label="Passed">{result}<br /><span class="page-label">{merged ? "Recorded" : "Tested"} {date(day)}</span>{registry && <><br />Installed an application from the official registry over verified HTTPS<br /><span class="page-label">27 December 2026, with an earlier build</span></>}</td>
+          <td data-label="Passed">{result}<br /><span class="page-label">{merged ? "Recorded" : "Tested"} {date(day)}</span>{registry && <><br />Upgraded an application from the official registry over verified HTTPS<br /><span class="page-label">Tested 30 December 2026</span></>}</td>
         </tr>
       ))}
     </tbody>

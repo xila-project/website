@@ -359,6 +359,20 @@ mobile-starlight-toc .toggle {
   color: var(--muted-foreground);
 }
 
+/* Without a pointer that hovers, the icon is always visible, so it is quieter. */
+@media (hover: none) {
+  .sl-markdown-content .sl-heading-wrapper {
+    --sl-anchor-icon-size: 0.6em;
+  }
+
+  .sl-anchor-link {
+    justify-content: center;
+    min-width: 1.5rem;
+    margin-inline-end: -0.5rem;
+    color: var(--xila-input);
+  }
+}
+
 .sl-markdown-content :not(pre) > code:not(.not-content *) {
   margin: 0;
   padding: 0.125em 0.3em;

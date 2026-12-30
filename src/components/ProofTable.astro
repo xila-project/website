@@ -3,7 +3,6 @@
  * What a maintainer proved on each tested board, side by side. The cells and
  * the stress tests come from src/data/hardware.ts.
  */
-import { BOARD_RELEASE } from "../../scripts/board-release.mjs";
 import {
   INSTALLATION_RESULT,
   MEASURED_INSTALLATION,
@@ -11,6 +10,7 @@ import {
   STRESS_TESTS,
   TESTED_BOARDS,
   TESTED_FIRMWARE,
+  UPGRADE_RESULT,
   proofRows,
 } from "../data/hardware";
 
@@ -22,7 +22,6 @@ const longDate = (date: string) =>
     timeZone: "UTC",
   });
 const latestTestDate = TESTED_BOARDS.map((board) => board.testDate).sort().at(-1)!;
-const releaseDate = BOARD_RELEASE.date;
 const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.pullRequest}`;
 ---
 
@@ -40,8 +39,9 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
       }{" "}Each test took about ten minutes (<a href={pr443}>Platforms pull request {TESTED_FIRMWARE.pullRequest}</a>).
     </p>
     <p class="release-note">
-      These results come from builds of {longDate(latestTestDate)} or earlier
-      {releaseDate ? `; the board manager installs the build of ${longDate(releaseDate)}.` : "."}
+      The results for packages and Wi-Fi come from the development release of
+      30 December 2026. The other results come from builds of{" "}
+      {longDate(latestTestDate)} or earlier.
     </p>
     <p class="key">
       <span data-state="passed">A passed test on the board</span>{" "}
@@ -85,8 +85,7 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
       <a class="external-reference-link" href={MEASURED_INSTALLATION.source}>
         package_manager issue 123
         <span class="sr-only">(external site)</span>
-      </a>. On 27 December 2026, a WT32-SC01 Plus installed Serpent from the
-      registry with a build from before the release of 28 December.
+      </a>. {UPGRADE_RESULT}
     </p>
 </div>
 

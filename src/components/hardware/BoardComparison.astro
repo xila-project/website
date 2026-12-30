@@ -57,7 +57,6 @@ const packagesOf = (identifier: string) => {
       ? "Offline, HTTPS*"
       : "Offline";
   }
-  if (identifier === "wt32-sc01") return "Test firmware only";
   if (BOARD_FEATURES[identifier].packageInstaller) return "Installer, no transport";
   return "No";
 };
@@ -89,11 +88,12 @@ const packagesOf = (identifier: string) => {
   </table>
 
 <p class="comparison-note">
-  *Verified HTTPS is in the WT32-SC01 Plus development build only. One
-  installation from the registry is tested, and no update.<br />
-  †The WT32-SC01 Plus Wi-Fi has a radio start test in the hardware test record,
-  and one registry installation with an earlier build on 27 December 2026. The table shows what a
-  build contains, not what a test proved. Open a board card or row above for
+  *Verified HTTPS is in the WT32-SC01 Plus development build only. It installed
+  and upgraded a package from the registry on 30 December 2026.<br />
+  †In the{" "}
+  <a href="/reference/supported-hardware/#registry-installation-on-boards">recording of this test</a>,
+  the Wi-Fi of the WT32-SC01 Plus carries only these downloads and the network
+  time. The table shows what a build contains, not what a test proved. Open a board card or row above for
   pins, buses and shell details, or see{" "}
   <a href="/how-to/install-on-a-board/#build-options">Build options</a>.
 </p>
