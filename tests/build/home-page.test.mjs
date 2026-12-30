@@ -10,16 +10,16 @@ const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 // Decision records 0059 and 0070: the update comes first, then the crash and the
 // products, before the internals.
 test("the home page starts with the update and the two arguments", () => {
-  const sections = selectAll("section.home-section", home);
-  assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
-    sections.slice(1).map((section) => section.properties.id),
+    selectAll("main section", home).map(({ properties }) => properties.id),
     [
+      undefined,
       "updates",
       "crash",
       "variants",
       "applications",
       "tools",
+      "system",
       "platforms",
       "browser",
     ],
@@ -27,8 +27,8 @@ test("the home page starts with the update and the two arguments", () => {
 });
 
 test("the trial states its requirement and the life of the account", () => {
-  const trial = select('.home-hero a[href^="/demonstration/"]', home);
-  assert.ok(trial.properties.className.includes("xila-button"));
+  const trial = select('.hero a[href^="/demonstration/"]', home);
+  assert.ok(trial.properties.className.includes("xila-action"));
   const note = select(`#${trial.properties.ariaDescribedBy}`, home);
   assert.match(toString(note), /needs no board/);
   assert.match(toString(select("#browser", home)), /a reload deletes it/);
@@ -48,8 +48,8 @@ test("the home page and the comparison page state that no stable release exists"
   // The page says when another system is the better answer.
   assert.ok(select('.bar a[href="#not"]', compare));
   // The end of the first screen says it too, and links to the statement.
-  assert.match(toString(select(".bar", home)), /Before version 1\.0/);
-  assert.ok(select('.bar a[href="#browser"]', home));
+  assert.match(toString(select(".hero", home)), /Before version 1\.0/);
+  assert.ok(select('.hero a[href="#browser"]', home));
 });
 
 // Decision record 0066: the comparison is on the comparison page only, and the update links to it.
@@ -100,26 +100,16 @@ test("the home page says how a key changes and links to the limits", () => {
   assert.match(guide, /No key change on a board is recorded/);
 });
 
-// Decision record 0070: the map is a part of the build section.
-test("the build section holds the map of the system", () => {
-  assert.ok(select("#tools #system.home-ink [data-system]", home));
+// Decision record 0072: the map has its own section.
+test("the home page has one map of the system", () => {
+  assert.ok(select("#system [data-system]", home));
   assert.equal(selectAll("[data-system]", home).length, 1);
 });
 
-// Decision record 0066: the switch works without a script.
-test("the home page shows the three products in one switch", () => {
-  const choices = selectAll('#variants input[type="radio"]', home);
-  assert.equal(choices.length, 3);
-  assert.equal(
-    choices.filter(({ properties }) => properties.checked).length,
-    1,
-  );
-  assert.deepEqual(
-    selectAll("#variants [data-product]", home).map(
-      ({ properties }) => properties.dataProduct,
-    ),
-    choices.map(({ properties }) => properties.value),
-  );
+// Decision record 0072: the three products are three screens.
+test("the home page shows the three products", () => {
+  assert.equal(selectAll("#variants li img", home).length, 3);
+  assert.equal(selectAll("#variants li code", home).length, 2);
 });
 
 // Decision record 0070: the two arguments exist one time, on the home page.
@@ -169,14 +159,14 @@ test("the documentation has the limits of the two moved sections", () => {
 // Decision record 0057: only the action of the reader loads the system.
 test("the home page loads no demonstration before the start", () => {
   assert.equal(select("iframe", home), undefined);
-  assert.ok(select(".home-hero [data-start][href^='/demonstration/']", home));
+  assert.ok(select(".hero [data-start][href^='/demonstration/']", home));
 });
 
 // Decision record 0059: the page has one walkthrough of the system, and the
 // guide of the schematic holds the other one.
 test("the home page links to the schematic", () => {
   const guide = "/explanation/architecture/schematic/";
-  assert.ok(select(`#tools a[href="${guide}"]`, home));
+  assert.ok(select(`#system a[href="${guide}"]`, home));
   assert.equal(select("[data-flow-stage]", home), undefined);
   const page = fromHtml(readFileSync(`dist${guide}index.html`, "utf8"));
   assert.ok(select("main [data-flow-stage]", page));
@@ -185,19 +175,10 @@ test("the home page links to the schematic", () => {
 // Decision record 0059: an evaluation starts with the size of a port.
 test("the first screen gives the size of the board code", () => {
   const link = select(
-    '.home-hero a[href="/explanation/integration-work/#add-your-board"]',
+    '.hero a[href="/explanation/integration-work/#add-your-board"]',
     home,
   );
   assert.match(toString(link), /^\d+ to \d+ lines of Rust$/);
-});
-
-// Decision record 0061: only the first screen and the last section are dark.
-test("the sections between the first screen and the end have one ground", () => {
-  const dark = selectAll("section.home-section.home-ink", home);
-  assert.deepEqual(
-    dark.map(({ properties }) => properties.ariaLabelledBy.join(" ")),
-    ["_top", "try"],
-  );
 });
 
 // Decision record 0071: the last section alone states what Xila lacks.
@@ -212,7 +193,7 @@ test("the home page says who starts an update and which LVGL calls exist", () =>
 
 // PRODUCT_START in src/data/demonstration-entries.ts selects one of the two texts.
 test("the first screen says what Dashboard shows after the start", () => {
-  const panel = select(".home-hero [data-panel]", home);
+  const panel = select(".hero [data-panel]", home);
   const text = toString(select("[data-state]", panel));
   assert.match(text, /^Dashboard for Grafana, with simulated data/);
   if (panel.properties.dataAddress.endsWith("?start=dashboard"))

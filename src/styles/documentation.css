@@ -41,6 +41,21 @@
   --sl-main-pad: 0;
 }
 
+/* A page of sections has no Markdown content, and its footer follows directly. */
+.sl-container:has(> .page-section) > .sl-markdown-content,
+main:has(.page-section) .content-panel > .sl-container > footer.sl-flex {
+  display: none;
+}
+
+.sl-container > .page-section,
+main:has(.page-section) .end {
+  margin-top: 0;
+}
+
+main:has(.page-section) {
+  padding-bottom: 0;
+}
+
 /* The header has its own ground, line and space. */
 :root header.header {
   padding: 0;
@@ -66,7 +81,7 @@
 }
 
 :root:not([data-has-sidebar])
-  main:not(:has(.landing-hero, [data-flasher-tool]))
+  main:not(:has(.landing-hero, .page-section, [data-flasher-tool]))
   :is(.page-head, .sl-markdown-content) {
   padding-inline: var(--xila-edge);
 }

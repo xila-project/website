@@ -13,7 +13,7 @@ export interface FeaturedApplication {
 }
 
 /**
- * Four sides of the system: pins, a neural network, sound and the network.
+ * Six sides of the system: pins, neural networks, sound, the network and text.
  * Dashboard and Home Assistant are not here, because the first screen and the
  * three products show them (decision record 0070).
  */
@@ -38,5 +38,15 @@ export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
     title: "Weather",
     description: "Shows the forecast for a location.",
     sampleData: true,
+  },
+  {
+    id: "story-writer",
+    title: "Story Writer",
+    description: "Writes a bedtime story with a small language model.",
+  },
+  {
+    id: "text-editor",
+    title: "Text Editor",
+    description: "Edits the files of the user.",
   },
 ];

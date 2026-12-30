@@ -1,45 +1,55 @@
 ---
 /*
- * The last section of the home page: the first action, the maturity of Xila and what does not exist yet (decision record 0057).
+ * The last section of the home page: the first action, the maturity of Xila and
+ * what does not exist yet (decision records 0057 and 0071).
  */
 import ReleaseStatus from "../ReleaseStatus.astro";
-import Arrow from "./Arrow.astro";
 import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 ---
 
-<section id="browser" class="home-section home-ink not-content" aria-labelledby="try">
-  <div class="home-wrap">
-    <h2 id="try"><span>Do not believe a web page.</span> <span>Boot it.</span></h2>
-    <p class="how">Create an account with a made-up name. By default, a reload deletes it.</p>
-    <div class="actions">
-      <a class="xila-button start" href={DEMONSTRATION_PAGE}>Run Xila in your browser <Arrow /></a>
-      <a class="home-line" href={BOARD_FLASHER_PAGE}>Flash a board <Arrow /></a>
-      <a class="home-line" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
-      <a class="home-line" href="/compare/">Compare with other systems <Arrow /></a>
-      <a class="home-line" href={`mailto:${CONTACT}`}>Write to {CONTACT} <Arrow /></a>
+<section id="browser" class="page-section not-content" data-ground="paper" aria-labelledby="try">
+  <div class="page-width">
+    <h2 id="try" class="page-display">Do not believe a web page. <span>Boot it.</span></h2>
+    <div class="page-grid start">
+      <p class="page-lead">Create an account with a made-up name. By default, a reload deletes it.</p>
+      <div class="actions">
+        <a class="xila-action" href={DEMONSTRATION_PAGE}><span class="xila-square" aria-hidden="true"></span>Run Xila in your browser</a>
+        <a class="xila-action" data-variant="second" href={BOARD_FLASHER_PAGE}>Flash a board</a>
+      </div>
     </div>
-    <div class="open">
-      <ReleaseStatus />
-      <p><strong>Not there yet:</strong> a recorded package upgrade on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a>, <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a>, an external security audit and a service that updates many devices. A user with <code>sudo</code> rights starts each application update on each device. A device that shows only one application needs a cable for it.</p>
+    <div class="page-grid state">
+      <div class="page-text page-small page-quiet">
+        <ReleaseStatus />
+        <p><strong>Not there yet:</strong> a recorded package upgrade on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a>, <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a>, an external security audit and a service that updates many devices. A user with <code>sudo</code> rights starts each application update on each device. A device that shows only one application needs a cable for it.</p>
+      </div>
+      <p class="links">
+        <a class="xila-go" href="/explanation/integration-work/">Evaluate Xila for your device</a>
+        <a class="xila-go" href="/compare/">Compare with other systems</a>
+        <a class="xila-go" href={`mailto:${CONTACT}`}>Write to {CONTACT}</a>
+      </p>
     </div>
   </div>
 </section>
 
 <style>
-  :global(:root) .home-section { padding-block: clamp(48px, 5.6vw, 88px) clamp(16px, 3vw, 40px); }
-  :global(:root) h2 { max-width: none; font-size: min(var(--xila-text-display), 11.4vw); line-height: 1.02; letter-spacing: -.055em; }
+  p { margin: 0; }
   h2 span { display: block; }
-  .how { max-width: none; margin-top: 24px; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin-top: 28px; }
-  @media (max-width: 599px) { .actions { row-gap: 0; } }
-  .open { display: grid; gap: 16px clamp(32px, 4.6vw, 64px); margin-top: clamp(36px, 3.6vw, 52px); padding-top: 24px; border-top: 1px solid var(--border); }
-  .open > p, .open :global(.release-status) { max-width: 60ch; margin: 0; font-size: .9375rem; line-height: 1.5; }
+  .page-grid { row-gap: 1.5rem; }
+  .start { align-items: center; margin-top: 2.5rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .state { align-items: start; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .state :global(.release-status) { max-width: none; margin: 0 0 0.875rem; font-size: inherit; line-height: inherit; }
+  .links { display: grid; justify-items: start; }
   strong { color: var(--foreground); font-weight: 600; }
-  p a { color: var(--foreground); text-underline-offset: .25em; }
-  code { font: 400 .92em/1.5 var(--sl-font-mono); }
-  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  @media (min-width: 64rem) { .open { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .start { width: 100%; } }
+  code { color: var(--foreground); font-family: var(--xila-font-mono); font-size: 0.92em; }
+  @media (max-width: 47.99rem) { .actions { display: grid; } }
+  @media (max-width: 63.99rem) { .page-grid > * { grid-column: 1 / -1; } }
+  @media (min-width: 64rem) {
+    .page-lead { grid-column: 1 / 6; }
+    .actions { grid-column: 7 / 13; }
+    .state > div { grid-column: 1 / 7; }
+    .links { grid-column: 9 / 13; margin-top: -0.625rem; }
+  }
 </style>

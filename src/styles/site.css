@@ -37,9 +37,37 @@ body {
   column-gap: var(--xila-gap);
 }
 
+/* The head of a section: the headline, and what it says in one sentence. */
+.page-intro {
+  display: grid;
+  gap: 1.25rem var(--xila-gap);
+  align-items: end;
+  margin-bottom: clamp(2.25rem, 4.5vw, 4rem);
+}
+
+.page-intro > p {
+  max-width: 60ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  .page-intro {
+    grid-template-columns: 7fr 1fr 4fr;
+  }
+
+  .page-intro > p {
+    grid-column: 3;
+  }
+}
+
 .page-section {
   padding-block: var(--section);
   scroll-margin-top: var(--xila-header-height);
+}
+
+.page-section:not([data-ground]) + .page-section:not([data-ground]) {
+  padding-top: 0;
 }
 
 .page-section[data-ground="paper"] {
@@ -52,6 +80,7 @@ body {
 }
 
 .page-display {
+  text-wrap: balance;
   font-size: var(--size-display);
   font-weight: 500;
   line-height: 1.02;

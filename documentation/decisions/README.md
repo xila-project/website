@@ -68,7 +68,7 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0063   | Put a guide beside the demonstration panel                                  | Proposed                                                  | 2026-12-24 |
 | 0064   | Lead Packages, Hardware and the documentation to the evaluation             | Proposed                                                  | 2026-12-24 |
 | 0065   | State the limits that an engineer finds on the first day                    | Proposed, with parts superseded by 0070 and 0071          | 2026-12-24 |
-| 0066   | Shorten the home page and say how a key changes                             | Proposed, with parts superseded by 0070                   | 2026-12-24 |
+| 0066   | Shorten the home page and say how a key changes                             | Proposed, with parts superseded by 0070 and 0072          | 2026-12-24 |
 | 0067   | Correct the visual faults of the landing pages and of the demonstration     | Proposed                                                  | 2026-12-24 |
 | 0068   | Speak two console protocol versions in the package panel                    | Proposed                                                  | 2026-12-24 |
 | 0069   | Merge the hardware overview into Supported hardware                         | Proposed                                                  | 2026-12-27 |

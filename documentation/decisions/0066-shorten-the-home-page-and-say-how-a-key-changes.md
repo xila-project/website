@@ -1,6 +1,6 @@
 # 0066. Shorten the home page and say how a key changes
 
-- Status: Proposed. Changes the order of the home page, the applications, the file, the trust and the short comparison of 0057, 0059 and 0061, and the three products of 0058. 0070 supersedes the large applications card of item 3 and the place of the three products of item 5, and changes items 2, 4 and 7.
+- Status: Proposed. Changes the order of the home page, the applications, the file, the trust and the short comparison of 0057, 0059 and 0061, and the three products of 0058. 0070 supersedes the large applications card of item 3 and the place of the three products of item 5, and changes items 2, 4 and 7. 0072 supersedes the switch of the products.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

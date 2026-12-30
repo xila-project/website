@@ -1,6 +1,6 @@
 # 0072. Give every page the common look of the Xila web pages
 
-- Status: Proposed. Supersedes 0023, 0024, 0028 and 0031, the button and first screen styles of 0060, and the ground and the figures of 0061.
+- Status: Proposed. Supersedes 0023, 0024, 0028 and 0031, the button and first screen styles of 0060, the ground and the figures of 0061, and the switch of the products of 0066.
 - Date: 2026-12-30
 - Source: Maintainer decision on 2026-12-30, after a trial of the look with pictures
 - Crates: none
@@ -24,7 +24,8 @@ The repository [`web_interface`](https://github.com/xila-project/web_interface) 
 8. **Notes have one line on the left.** The weight of the line and an icon say how important the note is, not a colour.
 9. **No Datasheet mode.** The site has one version of each page. The home page has no text that hides a fact.
 10. **No icons in the side list.** The words are sufficient, and the icons cost one style sheet of generated images.
-11. **No script of React in the pages.** The shared parts are React components, and the build writes them as plain HTML. The header, the menu and the theme button use one small script of the package.
+11. **The home page shows screens of real applications.** The three products are three screens, not a switch. Six applications have a screen, and a phone shows the screen of the first three. The tested boards are a table with a bar that compares their memory. The sections are on white or on paper. The map of the system has its own section.
+12. **No script of React in the pages.** The shared parts are React components, and the build writes them as plain HTML. The header, the menu and the theme button use one small script of the package.
 
 ## Impact on the design priorities
 

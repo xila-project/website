@@ -129,7 +129,7 @@ test("the integration guide opens with the tests and a mail with questions", () 
     toString(select("h1", document)).trim(),
     toString(
       select(
-        '.home-hero a[href="/explanation/integration-work/"]',
+        '.hero a[href="/explanation/integration-work/"]',
         fromHtml(read("index.html")),
       ),
     ).trim(),
@@ -264,9 +264,9 @@ test("the catalog and the home page give one size for the firmware", () => {
 test("the hardware page and home page share the board targets", () => {
   const reference = fromHtml(read("reference/supported-hardware/index.html"));
   const home = fromHtml(read("index.html"));
-  // The home page shows the tested boards as cards, then counts the others.
-  const tested = selectAll("#platforms .tested h3 a", home).map(toString);
-  const others = toString(select("#platforms .others p", home));
+  // The home page shows the tested boards in a table and counts the others.
+  const tested = selectAll("#platforms tbody a", home).map(toString);
+  const others = toString(select("#platforms .page-intro p", home));
   assert.deepEqual(
     selectAll(".hardware-card", select(".hardware-cards", reference)).map(
       (card) => toString(select(".hardware-status", card)).trim(),
