@@ -44,6 +44,7 @@ const yes = (value: boolean) => (value ? "Yes" : "No");
         <th scope="col">Wi-Fi</th>
         <th scope="col">Multicast DNS</th>
         <th scope="col">HTTPS client</th>
+        <th scope="col">SSH server</th>
         <th scope="col">Console file transfer</th>
       </tr>
     </thead>
@@ -61,6 +62,7 @@ const yes = (value: boolean) => (value ? "Yes" : "No");
               <td>{yes(features.wifi)}</td>
               <td>{yes(features.multicastDns)}</td>
               <td>{yes(features.verifiedHttps)}</td>
+              <td>{features.secureShellServer ? "Built, off" : "No"}</td>
               <td>{features.consoleTransfer ? "Built, off" : "No"}</td>
             </tr>
           );

@@ -58,7 +58,7 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 - **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. The Espressif firmware can mount it with the optional feature `mqtt`. No published image has this feature.
 - **A service for many devices.** No server that lists devices, starts updates, copies settings or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
 - **An external security audit.** No external party has audited the security of Xila.
-- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The development build of 28 December 2026 has a component list (SBOM) for each board.
+- **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The development build of 30 December 2026 has a component list (SBOM) for each board.
 - **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
 
 ## What your team builds
@@ -113,7 +113,7 @@ You can publish in the official registry, or operate your own. The official regi
 | Package key                          | The files of one package          | A record that the old key signs                                                              | The installed copies of the package get no upgrade |
 | Trust store key                      | The root certificates for HTTPS   | New firmware on each device                                                                  | New firmware on each device                        |
 
-A device follows a new repository key at its next installation or upgrade, and a new package key when it upgrades that package. It needs no new firmware for this. The development build of 28 December 2026 follows a new root key, and older builds do not. Tests on a computer cover these changes. No key change on a board is recorded.
+A device follows a new repository key at its next installation or upgrade, and a new package key when it upgrades that package. It needs no new firmware for this. A development build from 28 December 2026 or later follows a new root key, and older builds do not. Tests on a computer cover these changes. No key change on a board is recorded.
 
 The device must trust the root certificate of each server that holds your registry files and your packages. If the development release does not hold that certificate, build the firmware with your own trust store key and your own certificates. The <CodeReference repo="platforms" path="trust/README.md">trust store documentation</CodeReference> lists the certificates that it holds.
 

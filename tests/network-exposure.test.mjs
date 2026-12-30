@@ -124,8 +124,9 @@ test("agrees with the features of the release builds of Platforms", (t) => {
         wifi: has("wifi|wifi-command"),
         multicastDns: has("multicast-dns"),
         verifiedHttps: has("transport_layer_security"),
+        secureShellServer: has("secure-shell-server"),
         packageInstaller: has("package-installer"),
-        consoleTransfer: has("development_transfer"),
+        consoleTransfer: has("console_management"),
       },
       `${identifier}: update src/data/network-exposure.ts`,
     );

@@ -9,24 +9,24 @@
  * release boards of the website, and `features` with a Platforms checkout.
  */
 
-export const RELEASE = "development-2026-12-28-1fca2bf7b8";
+export const RELEASE = "development-2026-12-30-f8cd411f24";
 
 /**
  * The WT32-SC01 Plus image that the release publishes. It holds verified
- * HTTPS, so it is larger than the measured build. The firmware size page reads
+ * HTTPS and the SSH server, so it is larger than the measured build. The firmware size page reads
  * this value.
  */
 export const PUBLISHED_IMAGE = {
   board: "wt32-sc01-plus",
   release: RELEASE,
-  bytes: 3_596_368,
+  bytes: 3_786_928,
 };
 
 // The commit of the release tag, and the commits that its Cargo.lock holds.
 export const REVISIONS = {
-  platforms: "1fca2bf7b86866825052d92a4c12f4d262b26a5a",
-  core: "e57837d1edd31b0a1460ba92ec219312336a1bdb",
-  applications: "9d03b8423424c5620364e71b6482d3243300935a",
+  platforms: "f8cd411f2477a2559a020a5072870c2e26fd1bf1",
+  core: "a7a2e5d5fbf5896ecff4f42d234bb89acf660c09",
+  applications: "408cc6ded421ad59d3e853715866a5b8289907e2",
 } as const;
 
 export const GROUPS = [
@@ -56,6 +56,7 @@ export interface Features {
   wifi: boolean;
   multicastDns: boolean;
   verifiedHttps: boolean;
+  secureShellServer: boolean;
   packageInstaller: boolean;
   consoleTransfer: boolean;
 }
@@ -103,7 +104,7 @@ const boardFirmware = (board: string, lines: string) =>
   platforms(`examples/boards/${board}/src/firmware.rs`, lines);
 const login = applications(
   "executables/shell/command_line/src/commands/authentication.rs",
-  "L194-L216",
+  "L235-L258",
 );
 const LOGIN =
   "The shell asks for a login. On a system without accounts, the first login creates the first account.";
@@ -120,7 +121,7 @@ function offline(sourceOfFeatures: Source) {
       row(
         "Bluetooth",
         NONE,
-        platforms("drivers/espressif/Cargo.toml", "L51-L54"),
+        platforms("drivers/espressif/Cargo.toml", "L52-L55"),
       ),
     ],
     listeners: [
@@ -147,7 +148,7 @@ const station = (state: string) => [
   row(
     "Bluetooth",
     `${NONE} The radio library is built with its Wi-Fi feature only.`,
-    platforms("drivers/espressif/Cargo.toml", "L51-L54"),
+    platforms("drivers/espressif/Cargo.toml", "L52-L55"),
   ),
 ];
 
@@ -155,7 +156,7 @@ const DHCP_LISTENER = row(
   "DHCP client, UDP port 68",
   "On.",
   platforms(`${WIFI}/mod.rs`, "L93-L101"),
-  core("subsystems/network/src/manager/stack.rs", "L372-L386"),
+  core("subsystems/network/src/manager/stack.rs", "L397-L411"),
 );
 const ECHO = row(
   "ICMP echo (ping) reply",
@@ -165,7 +166,7 @@ const ECHO = row(
 const NO_TCP = row(
   "TCP",
   `${NONE} No program in the image opens a listening TCP socket.`,
-  platforms("firmware/espressif/src/applications.rs", "L38-L143"),
+  platforms("firmware/espressif/src/applications.rs", "L34-L150"),
 );
 
 const DHCP_REQUEST = row(
@@ -177,7 +178,7 @@ const TIME = [
   row(
     "Network time (SNTP): `pool.ntp.org`, UDP port 123",
     "After the interface has an address, then every hour. `/configuration/system/sntp.json` sets other servers.",
-    platforms(FIRMWARE, "L1064-L1078"),
+    platforms(FIRMWARE, "L994-L1008"),
     core("subsystems/network/src/sntp/configuration.rs", "L29-L52"),
   ),
   row(
@@ -189,18 +190,18 @@ const TIME = [
 const REGISTRY_IDLE = row(
   "Package registry, update checks and telemetry",
   `${NONE} No boot step sends a request to them.`,
-  platforms(FIRMWARE, "L961-L1094"),
+  platforms(FIRMWARE, "L891-L1024"),
 );
 
 const SHELL_COMMANDS = "`web_request`, `ping` and `dns_resolve` shell commands";
 const shellCommandSource = applications(
   "executables/shell/command_line/src/commands/mod.rs",
-  "L341-L354",
+  "L291-L306",
 );
 const NO_HTTPS = row(
   "HTTPS, including `package` downloads",
   "Not possible. The image has no HTTPS client.",
-  platforms(FIRMWARE, "L1015-L1040"),
+  platforms(FIRMWARE, "L942-L970"),
   platforms("firmware/espressif/build.rs"),
 );
 const wifiCommand = row(
@@ -208,14 +209,14 @@ const wifiCommand = row(
   "Scans for access points. Only root can join a network: first open a root shell with `sudo /applications/executables/command_line_shell`.",
   applications(
     "executables/shell/command_line/src/commands/mod.rs",
-    "L389-L390",
+    "L352-L355",
   ),
   platforms(`${WIFI}/controller.rs`, "L630-L646"),
   applications(
     "executables/shell/command_line/src/commands/wifi.rs",
-    "L232-L262",
+    "L226-L252",
   ),
-  platforms("firmware/espressif/src/applications.rs", "L45-L53"),
+  platforms("firmware/espressif/src/applications.rs", "L40-L48"),
 );
 
 const uart = (board: string, pins: string, line: string) =>
@@ -242,9 +243,9 @@ const noTransfer = (from: Source) =>
 const transfer = (lines: string, decision: string) =>
   row(
     "Console file transfer (`transfer`, used by `xila device`)",
-    "Built, but off until root runs `sudo transfer enable`. A session needs a login. Writes, removals and runs need root or a `sudo` group member. Screen capture and input injection are not built.",
+    "Built, but off until an account of the `sudo` group enables it, with `sudo transfer enable` or from the connected computer after a sign-in. Without a sign-in, a session only gives facts about the board and its firmware, and can create the first account when none exists. Writes, removals and runs need root or a `sudo` group member. Screen capture and input injection are not built.",
     platforms("mise.ci.toml", lines),
-    applications("executables/transfer/README.md", "L9-L24"),
+    applications("executables/transfer/README.md", "L8-L82"),
     platforms(`documentation/decisions/${decision}.md`),
   );
 const WITHOUT_NETWORK_PATH =
@@ -262,16 +263,17 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: false,
       multicastDns: false,
       verifiedHttps: false,
+      secureShellServer: false,
       packageInstaller: true,
       consoleTransfer: true,
     },
     rows: {
       ...offline(manifest("esp32-generic", "L24-L40")),
       diagnostic: [
-        uart("esp32-generic", "TX GPIO1, RX GPIO3", "L64"),
+        uart("esp32-generic", "TX GPIO1, RX GPIO3", "L58"),
         downloadMode("esp32-generic", "On."),
-        transfer("L283-L290", WITHOUT_NETWORK_PATH),
-        noDebug(boardFirmware("esp32-generic", "L39-L120")),
+        transfer("L264-L271", WITHOUT_NETWORK_PATH),
+        noDebug(boardFirmware("esp32-generic", "L33-L99")),
       ],
     },
   },
@@ -280,6 +282,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: true,
       multicastDns: false,
       verifiedHttps: false,
+      secureShellServer: false,
       packageInstaller: true,
       consoleTransfer: true,
     },
@@ -297,17 +300,17 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         row(
           "Applications that you install",
           "A WebAssembly application can send HTTP requests to any host through `/devices/network/http_client`. The image ships no application.",
-          platforms(FIRMWARE, "L987-L1003"),
-          applications("executables/dashboard/src/net.rs", "L41-L47"),
-          platforms("mise.toml", "L510-L531"),
+          platforms(FIRMWARE, "L917-L933"),
+          applications("libraries/guest_interface/src/endpoint.rs", "L14-L47"),
+          platforms("mise.toml", "L471-L483"),
         ),
         NO_HTTPS,
       ],
       diagnostic: [
-        uart("esp32-s3-generic", "TX GPIO43, RX GPIO44", "L74"),
+        uart("esp32-s3-generic", "TX GPIO43, RX GPIO44", "L68"),
         downloadMode("esp32-s3-generic", "On."),
-        transfer("L292-L299", WITHOUT_NETWORK_PATH),
-        noDebug(boardFirmware("esp32-s3-generic", "L34-L167")),
+        transfer("L273-L280", WITHOUT_NETWORK_PATH),
+        noDebug(boardFirmware("esp32-s3-generic", "L28-L141")),
       ],
     },
   },
@@ -316,6 +319,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: true,
       multicastDns: false,
       verifiedHttps: false,
+      secureShellServer: false,
       packageInstaller: false,
       consoleTransfer: false,
     },
@@ -333,10 +337,10 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         NO_HTTPS,
       ],
       diagnostic: [
-        uart("esp32-c3-generic", "TX GPIO21, RX GPIO20", "L34"),
+        uart("esp32-c3-generic", "TX GPIO21, RX GPIO20", "L28"),
         downloadMode("esp32-c3-generic", "On."),
-        noTransfer(platforms("mise.ci.toml", "L301-L305")),
-        noDebug(boardFirmware("esp32-c3-generic", "L24-L77")),
+        noTransfer(platforms("mise.ci.toml", "L282-L286")),
+        noDebug(boardFirmware("esp32-c3-generic", "L18-L65")),
       ],
     },
   },
@@ -345,16 +349,17 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: false,
       multicastDns: false,
       verifiedHttps: false,
+      secureShellServer: false,
       packageInstaller: true,
       consoleTransfer: true,
     },
     rows: {
       ...offline(manifest("esp32-c6-generic", "L24-L38")),
       diagnostic: [
-        uart("esp32-c6-generic", "TX GPIO16, RX GPIO17", "L34"),
+        uart("esp32-c6-generic", "TX GPIO16, RX GPIO17", "L28"),
         downloadMode("esp32-c6-generic", "On."),
-        transfer("L307-L314", WITHOUT_NETWORK_PATH),
-        noDebug(boardFirmware("esp32-c6-generic", "L24-L72")),
+        transfer("L288-L295", WITHOUT_NETWORK_PATH),
+        noDebug(boardFirmware("esp32-c6-generic", "L18-L63")),
       ],
     },
   },
@@ -363,22 +368,23 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: false,
       multicastDns: false,
       verifiedHttps: false,
+      secureShellServer: false,
       packageInstaller: true,
       consoleTransfer: true,
     },
     rows: {
-      ...offline(manifest("wt32-sc01", "L59-L72")),
+      ...offline(manifest("wt32-sc01", "L55-L77")),
       diagnostic: [
         row(
           "Serial console: UART0",
           `On. ${LOGIN}`,
-          boardFirmware("wt32-sc01", "L81"),
+          boardFirmware("wt32-sc01", "L76"),
           platforms("examples/boards/wt32-sc01/README.md", "L121-L122"),
           login,
         ),
         downloadMode("wt32-sc01", "On."),
-        transfer("L261-L270", WITHOUT_NETWORK_PATH),
-        noDebug(boardFirmware("wt32-sc01", "L57-L239")),
+        transfer("L242-L251", WITHOUT_NETWORK_PATH),
+        noDebug(boardFirmware("wt32-sc01", "L52-L218")),
       ],
     },
   },
@@ -387,6 +393,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: true,
       multicastDns: true,
       verifiedHttps: true,
+      secureShellServer: true,
       packageInstaller: true,
       consoleTransfer: true,
     },
@@ -398,7 +405,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         row(
           "Multicast DNS responder, UDP port 5353 (Cargo feature `multicast-dns`)",
           'On. `"enabled": false` in `/configuration/system/multicast_dns.json` stops it.',
-          manifest("wt32-sc01-plus", "L65-L91"),
+          manifest("wt32-sc01-plus", "L65-L103"),
           core("subsystems/network/src/multicast_dns/service.rs", "L410-L418"),
           core(
             "subsystems/network/src/multicast_dns/configuration.rs",
@@ -407,7 +414,22 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         ),
         DHCP_LISTENER,
         ECHO,
-        NO_TCP,
+        row(
+          "SSH server, TCP port 22 (Cargo feature `secure-shell-server`)",
+          "Built, but off: no port is open. An account of the `sudo` group starts it with `sudo secure_shell enable`, and the setting stays after a restart. It then accepts keys only, until `sudo secure_shell enable passwords`.",
+          manifest("wt32-sc01-plus", "L65-L103"),
+          platforms(FIRMWARE, "L1173-L1183"),
+          applications("executables/secure_shell_server/README.md", "L7-L20"),
+          applications(
+            "executables/secure_shell_server/src/server.rs",
+            "L82-L128",
+          ),
+        ),
+        row(
+          "Other TCP ports",
+          `${NONE} No other program in the image opens a listening TCP socket.`,
+          platforms("firmware/espressif/src/applications.rs", "L34-L150"),
+        ),
       ],
       automatic: [
         DHCP_REQUEST,
@@ -415,7 +437,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
         row(
           "Multicast DNS probes and announcements of `<host name>.local` to 224.0.0.251, UDP port 5353",
           "After the interface has an address.",
-          platforms(FIRMWARE, "L1080-L1093"),
+          platforms(FIRMWARE, "L1010-L1023"),
           core("subsystems/network/src/multicast_dns/service.rs", "L436-L466"),
         ),
         REGISTRY_IDLE,
@@ -425,7 +447,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
           "`package search`, `info`, `install` and `upgrade`: `registry.xila.dev`, HTTPS",
           "The image configures this registry. You can add others.",
           platforms("tools/fs_image/repositories/xila.json"),
-          applications("executables/package/README.md", "L46-L53"),
+          applications("executables/package/README.md", "L47-L55"),
         ),
         row(
           "Package archives: `xila-project.github.io`, `github.com` and `release-assets.githubusercontent.com`, HTTPS",
@@ -445,38 +467,38 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
           applications("executables/settings/src/first_boot.rs", "L147-L158"),
           applications(
             "executables/settings/src/tabs/network/wifi.rs",
-            "L127-L134",
+            "L130-L137",
           ),
         ),
         row(
           "Applications that you install, for example Dashboard and Home Assistant",
-          "The server that you configure, again at each refresh period. An `http://` address sends the requests and the access token without encryption.",
+          "The server that you configure, again at each refresh period. An `http://` address sends the requests, the access token and the password of a sign-in without encryption.",
           applications("executables/dashboard/README.md", "L78-L82"),
           applications("executables/dashboard/README.md", "L185"),
-          applications("executables/home_assistant/README.md", "L101-L134"),
-          applications("executables/home_assistant/README.md", "L189-L190"),
+          applications("executables/home_assistant/README.md", "L103-L162"),
+          applications("executables/home_assistant/README.md", "L240-L242"),
         ),
       ],
       diagnostic: [
         row(
           "Serial console over the chip's USB Serial/JTAG controller (`303a:1001`), USB-C port",
           `On. ${LOGIN}`,
-          platforms("examples/boards/wt32-sc01-plus/README.md", "L210-L212"),
-          boardFirmware("wt32-sc01-plus", "L155-L163"),
+          platforms("examples/boards/wt32-sc01-plus/README.md", "L223-L225"),
+          boardFirmware("wt32-sc01-plus", "L146-L154"),
           login,
         ),
         downloadMode("wt32-sc01-plus", "On. espflash can start it over USB."),
-        transfer("L272-L281", "0061-console-file-transfer-in-plus-images"),
+        transfer("L253-L262", "0061-console-file-transfer-in-plus-images"),
         row(
           "microSD card, mounted at `/media/sd_card`",
           "On when a card with LittleFS is in the slot at boot.",
           platforms("firmware/espressif/src/sd_card.rs", "L1-L19"),
-          boardFirmware("wt32-sc01-plus", "L321-L327"),
+          boardFirmware("wt32-sc01-plus", "L298-L304"),
         ),
         row(
           "Debug interface (JTAG) of the USB Serial/JTAG controller",
           "The firmware uses the controller for the console. The code does not disable its debug function.",
-          boardFirmware("wt32-sc01-plus", "L155-L163"),
+          boardFirmware("wt32-sc01-plus", "L146-L154"),
         ),
       ],
     },
@@ -486,6 +508,7 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
       wifi: false,
       multicastDns: false,
       verifiedHttps: false,
+      secureShellServer: false,
       packageInstaller: false,
       consoleTransfer: false,
     },
@@ -508,20 +531,20 @@ export const BOARD_EXPOSURE: Record<string, BoardExposure> = {
           row(
             "Serial console over USB CDC-ACM (`1209:0001`)",
             `On. ${LOGIN}`,
-            platforms("examples/nano_33_ble/src/firmware.rs", "L153-L168"),
+            platforms("examples/nano_33_ble/src/firmware.rs", "L138-L153"),
             login,
           ),
           row(
             "Arduino bootloader over the same USB port",
             "On. Opening the port at 1200 baud, or a double press of reset, starts it. No Xila login applies. A computer on this port can write new firmware.",
             platforms("examples/nano_33_ble/src/board.rs", "L84-L90"),
-            platforms("examples/nano_33_ble/README.md", "L93-L99"),
+            platforms("examples/nano_33_ble/README.md", "L94-L100"),
           ),
           noTransfer(platforms("examples/nano_33_ble/Cargo.toml", "L25-L52")),
           row(
             "Debug interface (SWD)",
             "The firmware leaves the debug port as it is. It does not write `UICR.APPROTECT`.",
-            platforms("examples/nano_33_ble/src/firmware.rs", "L88-L89"),
+            platforms("examples/nano_33_ble/src/firmware.rs", "L73-L74"),
           ),
         ],
       };
