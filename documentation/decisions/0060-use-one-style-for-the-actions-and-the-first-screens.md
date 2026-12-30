@@ -1,6 +1,6 @@
 # 0060. Use one style for the actions and the first screens of the site
 
-- Status: Proposed. Changes the button styles of item 9 of 0058.
+- Status: Proposed. Changes the button styles of item 9 of 0058. 0072 supersedes the styles of the buttons and of the first screens.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

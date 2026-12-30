@@ -42,7 +42,7 @@ const CALLABLE_ANCHORS = /^(method|tymethod)\./;
  * `label` is the default link text: the path as written, with `()` after
  * functions and methods and `!` after macros. `kind` is the item kind of the
  * index entry ("struct", "fn", "macro", "mod", ...), which the style sheet
- * uses to colour the link (src/styles/xila.css).
+ * uses to colour the link (src/styles/site.css).
  */
 export function resolveApiLink(target, index = loadIndex()) {
   const { path: written } = parseApiTarget(target);

@@ -141,11 +141,7 @@ main:has(.landing-end) {
 }
 
 /* A dark section in both themes. */
-:root .landing-ink,
-:root:not([data-header-ground="page"]):has(
-    .landing-hero.landing-ink
-  )
-  header.header {
+:root .landing-ink {
   --background: #151617;
   --foreground: #f7f7f5;
   --muted: #252628;
@@ -156,41 +152,12 @@ main:has(.landing-end) {
   color-scheme: dark;
 }
 
-:root[data-theme="dark"] .landing-ink,
-:root[data-theme="dark"]:not(
-    [data-header-ground="page"]
-  ):has(.landing-hero.landing-ink)
-  header.header {
+:root[data-theme="dark"] .landing-ink {
   --background: #08090a;
 }
 
 :root .landing-paper {
   background: var(--muted);
-}
-
-/* The header takes the ground below it (src/scripts/header-ground.ts). */
-:root:has(.landing-hero.landing-ink) header.header {
-  border-color: transparent;
-  background: var(--background);
-  color: var(--foreground);
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-:root:not([data-header-ground="page"]):has(
-    .landing-hero.landing-ink
-  )
-  header.header
-  .site-title {
-  /* The dark ground needs the white logo in both themes. */
-  img {
-    display: none;
-  }
-
-  img:first-of-type {
-    display: block;
-  }
 }
 
 /* The first screen of each landing page has the same headline size, the same
@@ -322,7 +289,7 @@ main:has(.landing-end) {
   }
 }
 
-/* A text link with an arrow. The buttons are in xila.css. */
+/* A text link with an arrow. The buttons are in site.css. */
 .landing-line {
   display: inline-flex;
   align-items: center;

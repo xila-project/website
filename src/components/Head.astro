@@ -1,10 +1,7 @@
 ---
 /*
- * Starlight's head, in place of the theme's override. The theme adds preload
- * links for Geist Sans and Geist Mono from a font provider. The site does not
- * use Geist Sans, and it serves Geist Mono and Montserrat from
- * public/fonts/ (decision record 0023): astro.config.mjs adds their style
- * sheet and preload links to the head of every page.
+ * The head of Starlight, with the icons, the preview picture and the address of
+ * the Markdown file.
  */
 import Default from "@astrojs/starlight/components/Head.astro";
 const { id, data } = Astro.locals.starlightRoute.entry;
@@ -30,7 +27,6 @@ const markdownUrl = new URL(id ? `/${id}/index.md` : "/index.md", Astro.site);
 <Default />
 <script>
   import "../scripts/diagram-hint";
-  import "../scripts/menu-focus";
 </script>
 <link rel="icon" href="/icons/32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="/icons/180.png" sizes="180x180" />

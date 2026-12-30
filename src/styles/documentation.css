@@ -1,0 +1,606 @@
+/*
+ * The documentation (decision record 0072). Starlight owns the layout, the side
+ * list, the search and the table of contents. Its rules are in cascade layers,
+ * so each rule here wins. A part of the content that has its own look is in
+ * `not-content`.
+ */
+:root {
+  --sl-font: var(--xila-font);
+  --sl-font-mono: var(--xila-font-mono);
+
+  --sl-color-white: var(--foreground);
+  --sl-color-black: var(--background);
+  --sl-color-gray-1: var(--foreground);
+  --sl-color-gray-2: var(--foreground);
+  --sl-color-gray-3: var(--muted-foreground);
+  --sl-color-gray-4: var(--xila-input);
+  --sl-color-gray-5: var(--border);
+  --sl-color-gray-6: var(--muted);
+  --sl-color-gray-7: var(--muted);
+  --sl-color-text: var(--foreground);
+  --sl-color-text-accent: var(--foreground);
+  --sl-color-text-invert: var(--background);
+  --sl-color-accent: var(--foreground);
+  --sl-color-accent-low: var(--muted);
+  --sl-color-accent-high: var(--foreground);
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: var(--background);
+  --sl-color-bg-sidebar: var(--background);
+  --sl-color-bg-inline-code: var(--muted);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline-shade: transparent;
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+
+  --sl-nav-height: var(--xila-header-height);
+  --sl-content-width: 45rem;
+  --sl-sidebar-width: 16rem;
+  --sl-content-pad-x: 0rem;
+  --sl-sidebar-pad-x: 0rem;
+  --sl-main-pad: 0;
+}
+
+/* The header has its own ground, line and space. */
+:root header.header {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/*
+ * The side list, the text and the table of contents stand on the grid of the
+ * header. A page without a side list uses the complete width.
+ */
+.content-panel {
+  padding: 0;
+  border: 0;
+}
+
+.main-pane .sl-container {
+  margin-inline: 0;
+}
+
+:root:not([data-has-sidebar]) .main-pane .sl-container {
+  max-width: none;
+}
+
+:root:not([data-has-sidebar])
+  main:not(:has(.landing-hero, [data-flasher-tool]))
+  :is(.page-head, .sl-markdown-content) {
+  padding-inline: var(--xila-edge);
+}
+
+:root[data-has-sidebar] .main-frame {
+  padding-inline: var(--xila-edge);
+}
+
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    /* The square of the present page is left of the text. */
+    inset-inline-start: calc(var(--xila-edge) - 6px);
+    padding: 1.25rem 0 2rem 6px;
+    scrollbar-width: none;
+  }
+
+  :root[data-has-sidebar] .main-frame {
+    padding-inline-start: calc(
+      var(--xila-edge) + var(--sl-sidebar-width) + clamp(2rem, 5vw, 5rem)
+    );
+  }
+}
+
+/* On a phone, the menu of the header has the side list. */
+@media (max-width: 49.99rem) {
+  nav.sidebar {
+    display: none;
+  }
+}
+
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    flex: none;
+    width: 13rem;
+    margin-inline-start: 4rem;
+  }
+
+  .right-sidebar {
+    position: sticky;
+    top: var(--xila-header-height);
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--xila-header-height));
+    padding-top: 2.5rem;
+    border: 0;
+  }
+
+  :root[data-has-sidebar][data-has-toc] .main-pane {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* The side list: words only. A square marks the present page. */
+.sidebar-content {
+  display: block;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.sidebar-content ul ul li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sidebar-content .top-level > li + li {
+  margin-top: 1.25rem;
+}
+
+.sidebar-content :is(summary, a) {
+  padding: 0.3125rem 0;
+  border-radius: 0;
+  line-height: 1.45;
+}
+
+.sidebar-content .large {
+  font-size: 0.875rem;
+}
+
+.sidebar-content ul ul .large {
+  font-weight: 500;
+}
+
+.sidebar-content ul ul ul {
+  margin: 0.125rem 0 0.625rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+.sidebar-content a {
+  position: relative;
+  color: var(--muted-foreground);
+}
+
+.sidebar-content a:is(:hover, .large),
+.sidebar-content a[aria-current="page"]:is(a, :hover, :focus) {
+  background: none;
+  color: var(--foreground);
+}
+
+:is(
+  .sidebar-content a[aria-current="page"],
+  starlight-toc a[aria-current="true"]
+)::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--xila-signal);
+}
+
+.sidebar-content ul ul ul a[aria-current="page"]::before {
+  left: calc(-0.875rem - 4px);
+}
+
+.sidebar-content li:not(li li li) > a[aria-current="page"] {
+  padding-inline-start: 0.75rem;
+}
+
+.sidebar-content .caret {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+/* The table of contents. */
+.right-sidebar-panel {
+  padding-block: 0 1.25rem;
+}
+
+.right-sidebar-panel .sl-container {
+  width: auto;
+  max-width: none;
+}
+
+.right-sidebar-panel h2 {
+  margin: 0 0 0.625rem;
+  font-size: var(--xila-text-label);
+}
+
+.right-sidebar-panel starlight-toc a {
+  position: relative;
+  padding: 0.25rem 0 0.25rem calc(0.875rem + var(--depth, 0) * 0.75rem);
+  font-size: var(--xila-text-label);
+  line-height: 1.45;
+}
+
+.right-sidebar-panel starlight-toc a[aria-current="true"] {
+  color: var(--foreground);
+}
+
+.right-sidebar-panel a[aria-current="true"]::before {
+  top: 0.5625rem;
+  left: 0;
+}
+
+/* On a phone, it is one line below the header. */
+mobile-starlight-toc nav {
+  border-bottom: 1px solid var(--border);
+}
+
+mobile-starlight-toc summary {
+  padding-inline: var(--xila-gutter);
+  border: 0;
+  font-size: var(--xila-text-label);
+}
+
+mobile-starlight-toc .toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* The text: one width, and a space that says what belongs together. */
+.sl-markdown-content {
+  margin-top: 2.25rem;
+  line-height: 1.7;
+}
+
+.sl-markdown-content > :is(p, ul, ol) {
+  max-width: 68ch;
+}
+
+.sl-markdown-content p {
+  text-wrap: pretty;
+}
+
+.sl-markdown-content .sl-heading-wrapper {
+  margin-block: 2.25rem 0;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  margin-top: 4rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-top: 2.75rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper + .sl-heading-wrapper {
+  margin-top: 1.25rem;
+}
+
+.sl-markdown-content > .sl-heading-wrapper:first-child {
+  margin-top: 0;
+}
+
+.sl-markdown-content :is(h2, h3, h4):not(.not-content *) {
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.sl-markdown-content h2:not(.not-content *) {
+  font-size: clamp(1.5rem, 1.35rem + 0.65vw, 1.875rem);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+
+.sl-markdown-content h3:not(.not-content *) {
+  font-size: 1.1875rem;
+}
+
+.sl-markdown-content h4:not(.not-content *) {
+  font-size: 1rem;
+}
+
+.sl-anchor-link {
+  color: var(--muted-foreground);
+}
+
+.sl-markdown-content :not(pre) > code:not(.not-content *) {
+  margin: 0;
+  padding: 0.125em 0.3em;
+  border-radius: 2px;
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content :is(td, h2, h3, h4) > code:not(.not-content *) {
+  padding: 0;
+  background: none;
+}
+
+.sl-markdown-content ul:not([class], .not-content *) {
+  padding-inline-start: 1.125rem;
+  list-style: square;
+}
+
+.sl-markdown-content ul:not(.not-content *) > li::marker {
+  color: var(--xila-input);
+}
+
+.sl-markdown-content li + li:not(.not-content *) {
+  margin-top: 0.5rem;
+}
+
+.sl-markdown-content .xila-steps {
+  margin-top: 1.25rem;
+}
+
+.sl-markdown-content .xila-steps > li + li {
+  margin-top: 1rem;
+}
+
+/* scripts/rehype-parts.mjs gives the tables, the lists and the notes their part. */
+.sl-markdown-content .xila-table {
+  margin-top: 1.5rem;
+}
+
+.sl-markdown-content .starlight-aside {
+  background: none;
+}
+
+.sl-markdown-content .starlight-aside__content {
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .sl-markdown-content .xila-table {
+    display: table;
+  }
+
+  .sl-markdown-content .xila-table :is(td, th, code) {
+    overflow-wrap: break-word;
+  }
+}
+
+.sl-markdown-content table :is(tbody, tr, th, td) {
+  margin-top: 0;
+}
+
+/* A list of links to other pages: rows, as `xila-rows` of the package. */
+.sl-markdown-content .page-links,
+.sl-markdown-content .card-grid:has(> .sl-link-card) {
+  display: block;
+  max-width: none;
+  padding: 0;
+  border-top: 1px solid var(--foreground);
+  list-style: none;
+}
+
+.sl-markdown-content .page-links > li,
+.sl-markdown-content .sl-link-card {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0.875rem 2.25rem 0.875rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  line-height: 1.5;
+}
+
+.sl-markdown-content .page-links > li > a:first-child,
+.sl-markdown-content .sl-link-card .title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sl-markdown-content .page-links > li:hover > a:first-child,
+.sl-markdown-content .sl-link-card:hover .title {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* The complete row is the link. */
+.sl-markdown-content .page-links > li > a:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.sl-markdown-content .page-links > li::after,
+.sl-markdown-content .sl-link-card::after {
+  content: "";
+  position: absolute;
+  top: 1.0625rem;
+  right: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--arrow) center / contain;
+  transition: translate var(--xila-duration) var(--xila-ease);
+}
+
+.sl-markdown-content .page-links > li:hover::after,
+.sl-markdown-content .sl-link-card:hover::after {
+  translate: 4px 0;
+}
+
+.sl-markdown-content .sl-link-card > svg {
+  display: none;
+}
+
+.sl-markdown-content .sl-link-card .stack {
+  gap: 0;
+}
+
+.sl-markdown-content .sl-link-card .description {
+  font-size: 0.9375rem;
+}
+
+/* Code. What a computer prints is on paper, and what Xila prints is on black. */
+.expressive-code {
+  --code: var(--muted);
+  --code-label: var(--muted-foreground);
+}
+
+.sl-markdown-content .expressive-code {
+  margin-block: 1.5rem;
+}
+
+.expressive-code .frame :is(pre, .header):is(pre, .header) {
+  background: var(--code);
+}
+
+.expressive-code[data-device] {
+  --code: #000000;
+  --code-label: #a6a8ab;
+}
+
+.expressive-code .frame.has-title .header {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 3.25rem 0 1.25rem;
+}
+
+.expressive-code .frame .header:is(.header, :first-child)::before,
+.expressive-code .frame .header:is(.header, :first-child)::after,
+.expressive-code .frame .header .title:is(.title)::after {
+  content: none;
+}
+
+.expressive-code .frame.has-title .header .title:is(.title) {
+  position: static;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--code-label);
+  font: 400 var(--xila-text-label) / 1.5 var(--xila-font);
+  text-align: start;
+}
+
+.expressive-code .frame.has-title pre:is(pre) {
+  border: 0;
+  padding-top: 0;
+}
+
+.expressive-code .frame.has-title pre > code:is(code) {
+  padding-top: 0.25rem;
+}
+
+.expressive-code .frame .copy:is(.copy) {
+  inset-block-start: 0;
+  inset-inline-end: 0.25rem;
+}
+
+.expressive-code .frame .copy button:is(button) {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  opacity: 1;
+}
+
+.expressive-code .frame .copy button:is(button) > div {
+  border: 0;
+  background: none;
+}
+
+.expressive-code .frame .copy button:is(button)::before {
+  content: none;
+}
+
+.expressive-code .frame .copy button:is(button)::after {
+  margin: 0.875rem;
+  background: var(--code-label);
+}
+
+.expressive-code[data-device] .frame {
+  outline: 1px solid var(--border);
+}
+
+.expressive-code[data-device] .ec-line span:is(span, .code) {
+  color: #f7f7f5;
+}
+
+/* Tabs. The square marks the selected one. */
+starlight-tabs .tablist-wrapper {
+  overflow-x: auto;
+  margin-bottom: -4px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+starlight-tabs [role="tablist"] {
+  gap: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+starlight-tabs .tab:is(li, .tab) {
+  margin: 0;
+}
+
+starlight-tabs .tab > [role="tab"] {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0;
+  box-shadow: none;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+starlight-tabs .tab > [role="tab"]:is(:hover, [aria-selected="true"]) {
+  color: var(--foreground);
+}
+
+starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--xila-signal);
+}
+
+starlight-tabs [role="tabpanel"] > .expressive-code:first-child {
+  margin-top: 0;
+}
+
+/* With forced colours, the browser removes each background. */
+@media (forced-colors: active) {
+  :is(
+    .sidebar-content a[aria-current="page"],
+    starlight-toc a[aria-current="true"]
+  )::before,
+  starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
+    background: Highlight;
+  }
+
+  .sl-markdown-content :is(li, .sl-link-card)::after {
+    background: LinkText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content :is(li, .sl-link-card)::after,
+  .sidebar-content .caret {
+    transition: none;
+  }
+}
+
+/* The tables of Supported hardware, which are wider than the text. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll > table:is(table) {
+  display: table;
+  width: 100%;
+  min-width: 34rem;
+}

@@ -1,0 +1,9 @@
+---
+/* Gives the search button of Starlight the class of the shared header. */
+const html = await Astro.slots.render("default");
+const button = html.replace("<button", '<button class="xila-search-button"');
+if (button.split('"xila-search-button"').length !== 2 || !/"xila-search-button"\s+data-open-modal/.test(button))
+  throw new Error("The search button of Starlight changed. Update SearchButton.astro.");
+---
+
+<Fragment set:html={button} />

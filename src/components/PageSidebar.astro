@@ -16,7 +16,7 @@ const thumb =
   <div class="right-sidebar-panel sl-hidden lg:sl-block">
     <div class="page-actions">
       <div class="feedback" data-page={Astro.url.pathname}>
-        <p class="label xila-label">Was this helpful?</p>
+        <p class="label">Was this helpful?</p>
         <div class="buttons">
           <button type="button" data-helpful="yes">
             <Fragment set:html={thumb} />
@@ -77,7 +77,7 @@ const thumb =
     margin-top: 0.5rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--border);
-    font-size: var(--sl-text-xs);
+    font-size: var(--xila-text-label);
   }
   .label {
     margin: 0 0 0.625rem;
@@ -102,7 +102,7 @@ const thumb =
     cursor: pointer;
   }
   button:hover {
-    background-color: var(--xila-hover);
+    background-color: var(--muted);
   }
   .flip {
     display: inline-flex;

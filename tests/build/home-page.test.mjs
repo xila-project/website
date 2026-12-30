@@ -239,19 +239,10 @@ test("the comparison page gives the cost of an exit and says who starts an updat
 // Decision record 0070: three header entries, in one order for both menus, and
 // the old address is not in the sitemap.
 test("the header has three entries and the sitemap has no old address", () => {
-  const labels = (selector) =>
-    selectAll(selector, home).map((element) => toString(element).trim());
-  assert.deepEqual(labels(".header-nav > a"), ["Packages"]);
-  assert.deepEqual(labels(".header-nav .header-menu > summary"), [
-    "Documentation",
-    "Try Xila",
-  ]);
-  assert.deepEqual(labels("#site-menu h2"), [
-    "Xila",
-    "Learn",
-    "Try Xila",
-    "Community",
-  ]);
+  assert.deepEqual(
+    selectAll(".xila-navigation a", home).map((link) => toString(link).trim()),
+    ["Documentation", "Packages", "Try Xila"],
+  );
   const sitemap = readFileSync("dist/sitemap-0.xml", "utf8");
   assert.match(sitemap, /\/compare\/</);
   assert.doesNotMatch(sitemap, /why-xila/);

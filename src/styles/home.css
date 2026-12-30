@@ -183,10 +183,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 
 /* A dark section in both colour themes. */
 :root .home-ink,
-:root:not([data-header-ground="page"]):has(
-    .home-hero.home-ink
-  )
-  header.header {
+:root:not([data-header-ground="page"]):has(.home-hero.home-ink) header.header {
   --background: #151617;
   --foreground: #f7f7f5;
   --muted: #252628;
@@ -198,9 +195,9 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 }
 
 :root[data-theme="dark"] .home-ink,
-:root[data-theme="dark"]:not(
-    [data-header-ground="page"]
-  ):has(.home-hero.home-ink)
+:root[data-theme="dark"]:not([data-header-ground="page"]):has(
+    .home-hero.home-ink
+  )
   header.header {
   --background: #08090a;
 }
@@ -218,9 +215,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
     color 0.25s;
 }
 
-:root:not([data-header-ground="page"]):has(
-    .home-hero.home-ink
-  )
+:root:not([data-header-ground="page"]):has(.home-hero.home-ink)
   header.header
   .site-title
   img {
@@ -228,9 +223,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   display: none;
 }
 
-:root:not([data-header-ground="page"]):has(
-    .home-hero.home-ink
-  )
+:root:not([data-header-ground="page"]):has(.home-hero.home-ink)
   header.header
   .site-title
   img:first-of-type {

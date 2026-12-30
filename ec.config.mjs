@@ -1,7 +1,23 @@
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 
+/** Marks a block whose title starts with "Xila": a device prints it. */
+const deviceBlocks = {
+  name: "Device blocks",
+  hooks: {
+    postprocessRenderedBlockGroup({ renderedGroupContents, renderData }) {
+      if (
+        renderedGroupContents.some(({ codeBlock }) =>
+          codeBlock.props.title?.startsWith("Xila"),
+        )
+      )
+        renderData.groupAst.properties.dataDevice = "";
+    },
+  },
+};
+
 export default {
-  plugins: [pluginLineNumbers()],
+  themes: ["github-dark-default", "github-light-default"],
+  plugins: [pluginLineNumbers(), deviceBlocks],
   defaultProps: {
     frame: "code",
     wrap: true,
@@ -10,27 +26,23 @@ export default {
       "sh,bash,zsh": { frame: "terminal", title: "Host terminal" },
     },
   },
+  // src/styles/documentation.css gives the grounds.
   styleOverrides: {
-    borderRadius: "var(--xila-radius-large)",
+    borderRadius: "var(--xila-radius-control)",
+    borderWidth: "0px",
+    codeFontFamily: "var(--xila-font-mono)",
+    codeFontSize: "0.875rem",
     codeForeground: "var(--foreground)",
+    codeLineHeight: "1.7",
+    codePaddingBlock: "1rem",
+    codePaddingInline: "1.25rem",
     gutterForeground: "var(--muted-foreground)",
-    uiFontFamily: "var(--sl-font-mono)",
+    uiFontFamily: "var(--xila-font)",
     uiFontSize: "var(--xila-text-label)",
-    textMarkers: {
-      backgroundOpacity: "16%",
-      indicatorOpacity: "100%",
-    },
+    textMarkers: { backgroundOpacity: "16%", indicatorOpacity: "100%" },
     frames: {
-      editorActiveTabForeground: "var(--foreground)",
-      editorActiveTabIndicatorBottomColor: "var(--xila-signal)",
-      editorActiveTabIndicatorHeight: "2px",
-      terminalTitlebarBackground: "var(--muted)",
-      terminalTitlebarForeground: "var(--foreground)",
-      terminalTitlebarBorderBottomColor: "var(--border)",
-      terminalIcon: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='m2 3 5 5-5 5m7 0h9' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")`,
-      terminalTitlebarDotsForeground: "var(--xila-signal-text)",
-      terminalTitlebarDotsOpacity: "1",
-      inlineButtonForeground: "var(--muted-foreground)",
+      frameBoxShadowCssValue: "none",
+      terminalTitlebarBorderBottomColor: "transparent",
     },
   },
 };

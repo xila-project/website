@@ -5,8 +5,8 @@
 // address bar and the title of the wrapper in agreement with its own URL, and
 // keeps the rustdoc theme in agreement with the site theme.
 //
-// The site (Starlight) stores "light", "dark" or an empty value (follow the
-// system) in `starlight-theme`. Rustdoc stores `rustdoc-use-system-theme` and
+// The site stores "light", "dark" or an empty value (follow the
+// system) in `theme`. Rustdoc stores `rustdoc-use-system-theme` and
 // `rustdoc-theme`. Rustdoc's storage script reads them synchronously in the
 // page head, so this script runs before it. The site and the frame are on the
 // same origin, so a theme change on the site reaches this page as a storage
@@ -15,7 +15,7 @@
 (function () {
   var API_ROOT = "/api/"; // keep in sync with scripts/api-shell.mjs
   var FRAME_PAGE = "/reference/api/"; // keep in sync with scripts/reference-path.mjs
-  var SITE_KEY = "starlight-theme";
+  var SITE_KEY = "theme";
   var DARK_THEMES = ["dark", "ayu"];
 
   function read(key) {
@@ -169,7 +169,7 @@
     if (event.persisted) siteToRustdoc();
   });
 
-  // The theme toggle of the site header writes `starlight-theme`; this frame
+  // The theme toggle of the site header writes `theme`; this frame
   // receives it as a storage event, because both are on the same origin.
   addEventListener("storage", function (event) {
     if (event.key === null || event.key === SITE_KEY) {

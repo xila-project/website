@@ -1,6 +1,6 @@
 # 0024. Restyle the header after the "Signal paths" concept
 
-- Status: Accepted
+- Status: Superseded by 0072
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: none

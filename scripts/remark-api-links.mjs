@@ -11,7 +11,7 @@ import { resolveApiLink } from "./api-links.mjs";
 // `data-api-error` attribute, which the documentation check reports, or a
 // `data-api-unchecked` attribute when the build has no API index. A resolved
 // link also carries the item kind in `data-api-kind` and a visually hidden
-// "(API reference)" text, so that the link convention of src/styles/xila.css
+// "(API reference)" text, so that the link convention of src/styles/site.css
 // applies to it like to the links of the `Api` component.
 
 const SCHEME = "rust:";

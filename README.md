@@ -35,7 +35,7 @@ the operating system.
 
 ## Documentation stack
 
-- Built with [Astro + Starlight](https://starlight.astro.build/) and the [Starlight Black](https://github.com/adrian-ub/starlight-theme-black) theme, adapted to Xila's black-and-white identity
+- Built with [Astro + Starlight](https://starlight.astro.build/) and the shared parts of [web_interface](https://github.com/xila-project/web_interface)
 - Reader-focused documentation organized with [Diátaxis](https://diataxis.fr/)
 - Local authoring templates informed by [The Good Docs Project](https://github.com/thegooddocsproject/templates)
 - Diagrams written in [D2](https://d2lang.com/) and rendered to static SVG at build time
@@ -77,7 +77,7 @@ src/
     explanation/   # Concepts, architecture, and design choices
     about/         # Project information
   components/      # Reference links, API frame, footer, and card components
-  styles/          # Xila adjustments to the Starlight Black theme
+  styles/          # Layout and type of the pages, and the look of Starlight
 public/            # Static assets (fonts, images, robots.txt)
 docs/templates/    # Authoring templates, excluded from the published site
 astro.config.mjs   # Astro and Starlight configuration, including the sidebar

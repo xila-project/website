@@ -1,6 +1,6 @@
 # 0023. Base the visual design on the "Signal paths" concept with one set of tokens
 
-- Status: Accepted
+- Status: Superseded by 0072
 - Date: 2026-12-15
 - Source: Recorded (https://github.com/xila-project/website/issues/263)
 - Crates: all

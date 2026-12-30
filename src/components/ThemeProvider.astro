@@ -1,0 +1,35 @@
+---
+/*
+ * The theme of the page, before the browser draws it. The script of the shared
+ * parts reads the theme of the last visit from `theme`. The API pages read the
+ * same value. Starlight and the code blocks need the name of the theme on the
+ * page, so a page that follows the system has it too.
+ */
+import pageScript from "xila-web-interface/page.js?raw";
+
+const follow = `{
+  const { dataset } = document.documentElement;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const stored = () => {
+    try {
+      // The name of this value before decision record 0072.
+      const old = localStorage.getItem("starlight-theme");
+      if (old) localStorage.setItem("theme", old);
+      localStorage.removeItem("starlight-theme");
+      return localStorage.getItem("theme");
+    } catch {}
+  };
+  const apply = () => (dataset.theme = stored() || (dark.matches ? "dark" : "light"));
+  apply();
+  dark.addEventListener("change", apply);
+  // The browser gives its own bars the colour of the page.
+  const colour = () => {
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
+      meta.content = dataset.theme === "dark" ? "#101112" : "#ffffff";
+  };
+  new MutationObserver(colour).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  document.addEventListener("DOMContentLoaded", colour);
+}`;
+---
+
+<script is:inline set:html={pageScript + follow} />

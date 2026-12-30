@@ -1,61 +1,43 @@
 ---
 /*
- * Wraps the theme's hero to render its action buttons here, below the hero
- * text. The actions still come from the page's `hero.actions` frontmatter.
- *
- * The theme's hero reads the current route, so it is given a copy of the
- * route entry without actions; the shared content entry is not modified.
- *
- * The landing pages have no hero here: their .mdx files import their sections,
- * so that no other page loads their styles. Their first section has the title.
+ * The start of a page with the `hero` frontmatter: the title, the tagline and
+ * the actions. The sections of a landing page are in its .mdx file, and its first
+ * section has the title, so it has nothing here.
  */
-import { LinkButton } from "starlight-theme-black/components";
-import ThemeHero from "starlight-theme-black/overrides/Hero.astro";
+import { LinkButton } from "@astrojs/starlight/components";
 
-const route = Astro.locals.starlightRoute;
-const hero = route.entry.data.hero;
-const actions = hero?.actions ?? [];
+const { data, id } = Astro.locals.starlightRoute.entry;
 const isLandingPage =
-  Astro.url.pathname === "/" ||
-  ["compare", "packages"].includes(route.entry.id);
-
-if (hero && actions.length > 0) {
-  route.entry = {
-    ...route.entry,
-    data: { ...route.entry.data, hero: { ...hero, actions: [] } },
-  };
-}
+  Astro.url.pathname === "/" || ["compare", "packages"].includes(id);
+const { title = data.title, tagline, actions = [] } = data.hero ?? {};
 ---
 
-{
-  isLandingPage ? null : (
-    <div class="hero-copy">
-      <ThemeHero />
-      {actions.length > 0 && (
-        <div class="hero-actions">
-          {actions.map(({ attrs = {}, icon, link, text, variant }) => (
-            <LinkButton href={link} {variant} icon={icon?.name} {...attrs}>
-              {text}
-              {icon?.html && <Fragment set:html={icon.html} />}
-            </LinkButton>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
+{!isLandingPage && (
+  <div class="hero page-width not-content">
+    <h1 id="_top" class="page-display" set:html={title} />
+    {tagline && <p class="page-lead page-quiet" set:html={tagline} />}
+    {actions.length > 0 && (
+      <div class="hero-actions">
+        {actions.map(({ attrs, link, text, variant }) => (
+          <LinkButton href={link} {variant} {...attrs}>{text}</LinkButton>
+        ))}
+      </div>
+    )}
+  </div>
+)}
 
 <style>
-  .hero-copy {
-    min-width: 0;
-    width: 100%;
+  .hero {
+    padding-top: clamp(3rem, 9vw, 7rem);
   }
-
+  .page-lead {
+    max-width: 52ch;
+    margin-top: 1.25rem;
+  }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-block: 0.5rem 2.5rem;
+    gap: 0.75rem;
+    margin-top: 2rem;
   }
 </style>

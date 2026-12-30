@@ -1,7 +1,5 @@
-// Sidebar of the site, shared by astro.config.mjs and the page-icon check
-// in scripts/page-icons.mjs (which must not import Astro).
+// The side list of the documentation.
 
-const headerLink = { "data-header-link": "" };
 const page = (label, link) => ({ label, link });
 const group = (label, base, entries, collapsed = true) => ({
   label,

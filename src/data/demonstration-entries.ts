@@ -1,6 +1,4 @@
-/* The entries of the "Try Xila" menu. */
-import { DEMONSTRATION_PAGE } from "./demonstration-locales.ts";
-
+/* The two ways to try Xila: in the browser and on a board. */
 export const BOARD_FLASHER_PAGE = "/board-flasher/";
 
 /*
@@ -14,22 +12,3 @@ export const PRODUCT_START: boolean = true;
 
 /** The parameter of the demonstration that opens Dashboard as the product screen. */
 export const PRODUCT_START_QUERY = "?start=dashboard";
-
-export interface DemonstrationEntry {
-  label: string;
-  description: string;
-  href: string;
-}
-
-export const DEMONSTRATION_ENTRIES: DemonstrationEntry[] = [
-  {
-    label: "In the browser",
-    description: "Run Xila without a board or installation.",
-    href: DEMONSTRATION_PAGE,
-  },
-  {
-    label: "On a board",
-    description: "Flash a supported board from your browser.",
-    href: BOARD_FLASHER_PAGE,
-  },
-];

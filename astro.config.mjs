@@ -8,10 +8,10 @@ import {
   xilaApiSitemap,
 } from "./scripts/api-sitemap.mjs";
 import { getPagefindOptions, xilaSearch } from "./scripts/search-index.mjs";
-import { xilaThemeTextSize } from "./scripts/theme-text-size.mjs";
+import { rehypeParts } from "./scripts/rehype-parts.mjs";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-import starlightThemeBlack from "starlight-theme-black";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import astroD2 from "astro-d2";
 import { sidebar } from "./scripts/sidebar.mjs";
@@ -53,9 +53,12 @@ export default defineConfig({
   },
   markdown: {
     remarkPlugins: [remarkD2Preamble, remarkApiLinks],
-    rehypePlugins: [rehypeDiagramSvg, rehypeLinkIcons],
+    rehypePlugins: [rehypeDiagramSvg, rehypeLinkIcons, rehypeParts],
   },
   integrations: [
+    // Writes the shared parts of `xila-web-interface` as plain HTML. No page
+    // loads React (decision record 0072).
+    react(),
     // The sitemap index lists sitemap-api.xml, which xilaApiSitemap() writes
     // from the API index. It must come after sitemap().
     sitemap({
@@ -85,47 +88,15 @@ export default defineConfig({
       description:
         "Xila is an open-source operating system for microcontrollers.",
       favicon: "/images/favicon.svg",
-      // The horizontal lockup of the brand: the symbol and the name in one
-      // reviewed drawing, in place of the symbol and a text title.
-      logo: {
-        light: "./public/images/xila-horizontal-ink.svg",
-        dark: "./public/images/xila-horizontal-white.svg",
-        replacesTitle: true,
-      },
-      plugins: [
-        starlightThemeBlack({
-          // Honour `collapsed` on sidebar groups; without it every nested
-          // Architecture group is always expanded.
-          sidebar: { useDropdowns: true },
-          // Remove two entries of the "Copy page" menu. They are of no use to
-          // a reader of the documentation.
-          docs: {
-            showMarkdownActions: { agents: { v0: false, scira: false } },
-          },
-        }),
-        xilaThemeTextSize(),
-      ],
       customCss: [
-        "./src/styles/xila.css",
-        "./src/styles/page-icons.css",
+        "./src/styles/site.css",
+        "./src/styles/documentation.css",
         "./src/styles/diagrams.css",
       ],
       lastUpdated: true,
       // scripts/search-index.mjs writes the search index of the API items;
       // the search merges it with the index of the pages.
       pagefind: getPagefindOptions(),
-      social: [
-        {
-          icon: "github",
-          label: "GitHub",
-          href: "https://github.com/xila-project",
-        },
-        {
-          icon: "matrix",
-          label: "Matrix",
-          href: "https://matrix.to/#/#xila:anneraud.fr",
-        },
-      ],
       editLink: {
         baseUrl: "https://github.com/xila-project/website/edit/main/",
       },
@@ -137,8 +108,8 @@ export default defineConfig({
           tag: "script",
           content: 'document.documentElement.dataset.xilaScript=""',
         },
-        // The two faces of the site (decision record 0023). The text face and
-        // the code face are needed on every page, so they load first.
+        // The two faces of the site, from src/pages/fonts/. Every page needs
+        // them, so they load first.
         { tag: "link", attrs: { rel: "stylesheet", href: "/fonts/fonts.css" } },
         ...["Montserrat-normal", "GeistMono-normal"].map((name) => ({
           tag: "link",
@@ -185,23 +156,16 @@ export default defineConfig({
         },
       ],
       components: {
-        Banner: "./src/components/Banner.astro",
-        EditLink: "./src/components/EditLink.astro",
         Hero: "./src/components/Hero.astro",
         Footer: "./src/components/Footer.astro",
-        // Starlight's head without the Geist preloads of the theme.
         Head: "./src/components/Head.astro",
         Header: "./src/components/Header.astro",
-        LastUpdated: "./src/components/LastUpdated.astro",
         MarkdownContent: "./src/components/MarkdownContent.astro",
         PageSidebar: "./src/components/PageSidebar.astro",
         PageTitle: "./src/components/PageTitle.astro",
         Search: "./src/components/Search.astro",
         Sidebar: "./src/components/Sidebar.astro",
-        SiteTitle: "./src/components/SiteTitle.astro",
-        // Local replacement for the theme's ThemeSelect override, which calls
-        // the StarlightThemeProvider global that Starlight 0.43 removed.
-        ThemeSelect: "./src/components/ThemeSelect.astro",
+        ThemeProvider: "./src/components/ThemeProvider.astro",
       },
     }),
     xilaSearch(),

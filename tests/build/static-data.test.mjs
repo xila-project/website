@@ -13,6 +13,7 @@ import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { readStagedRelease } from "../../scripts/board-release.mjs";
 import { findChip, listBoards } from "../../scripts/board-targets.mjs";
+import { DIRECTORY, GITHUB, MATRIX } from "../../src/data/site.ts";
 
 const read = (path) => readFileSync(`dist/${path}`, "utf8");
 const index = JSON.parse(read("xila.json"));
@@ -90,13 +91,20 @@ test("the copy button of a page does not hold the source of the page", () => {
 });
 
 // Decision record 0067: only the footer says it, on each screen width.
-test("the footer of a documentation page says what Xila is", () => {
-  const document = fromHtml(read("reference/firmware-size/index.html"));
-  assert.equal(
-    select(".xila-closing .about", document)?.properties.href,
-    "/about/",
-  );
-  assert.equal(select(".about-xila", document), undefined);
+// Decision record 0072: one line below the documentation, the directory below
+// each other page.
+test("each footer has its links", () => {
+  const links = (page) =>
+    selectAll(".xila-footer a", fromHtml(read(page))).map(
+      ({ properties }) => properties.href,
+    );
+  const line = links("reference/firmware-size/index.html");
+  for (const href of ["/about/", "/legal-notice/", GITHUB, MATRIX])
+    assert.ok(line.includes(href), href);
+  const directory = links("index.html");
+  for (const { links } of DIRECTORY)
+    for (const { href } of links) assert.ok(directory.includes(href), href);
+  assert.ok(directory.includes("/legal-notice/"));
 });
 
 // Decision record 0067: the headline is the title, and no other title is hidden.
