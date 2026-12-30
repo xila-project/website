@@ -25,10 +25,9 @@ Guest crates depend on `xila-wasm` with `default-features = false` to omit the h
 
 | Feature         | Default | Effect                                                                |
 | --------------- | ------- | --------------------------------------------------------------------- |
-| `default_guest` | No      | Enables `guest`, `graphics`, `c_bindings`, and `memory_32`            |
+| `default_guest` | No      | Enables `guest`, `graphics` and `memory_32`                           |
 | `guest`         | No      | Enables the guest module, core error types, and `fd_control`          |
 | `graphics`      | No      | Enables generated LVGL guest wrappers and geometry helpers            |
-| `c_bindings`    | No      | Exports `extern "C"` functions and generates `xila_graphics.h`        |
 | `memory_32`     | Yes     | Configures 32-bit guest pointer width (`usize = u32`)                 |
 | `memory_64`     | No      | Configures 64-bit guest pointer width (`usize = u64`)                 |
 | `engine_wasmi`  | Yes     | Compiles the Wasmi engine host. Host only; do not enable it in guests |

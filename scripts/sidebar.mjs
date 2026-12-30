@@ -52,7 +52,10 @@ const sidebar = [
         items: [
           page("Build an application on GitHub", "/how-to/build-on-github/"),
           page("Build a guest application", "/how-to/build-guest/"),
-          page("Build a guest application in C", "/how-to/build-c-guest/"),
+          page(
+            "Build a guest application in C, C++ or Zig",
+            "/how-to/build-c-guest/",
+          ),
           page("Build a native application", "/how-to/build-native/"),
           page("Run a guest application", "/how-to/run-guest/"),
           page("Add a launcher shortcut", "/how-to/add-shortcut/"),

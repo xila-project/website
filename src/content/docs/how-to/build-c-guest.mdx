@@ -1,0 +1,422 @@
+---
+title: "Build a guest application in C, C++ or Zig"
+docType: how-to
+description: "Compile a C, C++ or Zig program to a WebAssembly guest application with a window for Xila. One header file, no Rust."
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+This guide shows how to compile a WebAssembly (Wasm) guest application that opens a window with a button and counts the clicks. The compiled file has 948 bytes in C, 985 bytes in C++ and 2,068 bytes in Zig. It needs one header file and no Rust.
+
+For a program without a window, see [Write a command-line application](#write-a-command-line-application).
+
+## Before you begin
+
+- A Linux computer with curl.
+- [Zig 0.17.1](https://ziglang.org/download/). Its archive contains Clang and the C library of the WebAssembly System Interface (WASI), so it builds the three languages. To use your own Clang, see [Use Clang](#use-clang).
+
+## Steps
+
+1.  Create a project directory.
+
+    ```sh
+    mkdir -p window/include/xila
+    cd window
+    ```
+
+2.  In this directory, download the header.
+
+    ```sh wrap
+    curl -fsSL -o include/xila/graphics.h https://raw.githubusercontent.com/xila-project/applications/main/executables/wasm/include/xila/graphics.h
+    ```
+
+3.  Write the program.
+
+        <Tabs syncKey="guest-language">
+
+      <TabItem label="C">
+
+            ```c title="window.c"
+            /* A window with a button that counts its clicks. */
+            #include <xila/graphics.h>
+
+            /* `snprintf` can do this too, but it adds 17 to 20 KB to a WebAssembly module. */
+            static int32_t show(XilaGraphicsObjectHandle label, unsigned number) {
+                char text[11];
+                char *digit = &text[sizeof(text) - 1];
+                *digit = '\0';
+                do
+                    *--digit = (char)('0' + number % 10);
+                while ((number /= 10) != 0);
+                return xila_graphics_label_set_text(label, digit);
+            }
+
+            int main(void) {
+                XilaGraphicsObjectHandle window, button, caption, count;
+                if (xila_graphics_window_create(&window) != 0 ||
+                    xila_graphics_window_set_caption(window, "Counter", 0) != 0 ||
+                    xila_graphics_object_set_flex_flow(window, XILA_GRAPHICS_FLEX_FLOW_COLUMN) != 0 ||
+                    xila_graphics_button_create(window, &button) != 0 ||
+                    xila_graphics_label_create(button, &caption) != 0 ||
+                    xila_graphics_label_set_text(caption, "Count") != 0 ||
+                    xila_graphics_label_create(window, &count) != 0 || show(count, 0) != 0)
+                    return 1;
+
+                unsigned clicks = 0;
+                for (;;) {
+                    XilaGraphicsEventRecord event;
+                    uint32_t size;
+                    if (xila_graphics_window_wait_event(window, UINT32_MAX) != 0)
+                        return 1;
+                    if (xila_graphics_window_pop_event(window, XilaGraphicsEVENT_RECORD_VERSION,
+                                                       (uint8_t *)&event, sizeof(event), &size) != 0)
+                        return 1;
+                    if (event.kind == XilaGraphicsEVENT_CLOSE_REQUESTED)
+                        return 0;
+                    if (event.kind == XILA_GRAPHICS_EVENT_CODE_CLICKED && event.target == button &&
+                        show(count, ++clicks) != 0)
+                        return 1;
+                }
+            }
+            ```
+
+          </TabItem>
+
+      <TabItem label="C++">
+
+            ```cpp title="window.cpp"
+            // A window with a button that counts its clicks.
+            #include <xila/graphics.h>
+
+            namespace {
+
+            class Counter {
+              public:
+                // Exceptions are off, so `run` reports the failure of a call.
+                int run() {
+                    if (xila_graphics_window_create(&window) != 0 ||
+                        xila_graphics_window_set_caption(window, "Counter", 0) != 0 ||
+                        xila_graphics_object_set_flex_flow(window, XILA_GRAPHICS_FLEX_FLOW_COLUMN) != 0 ||
+                        xila_graphics_button_create(window, &button) != 0 ||
+                        xila_graphics_label_create(button, &caption) != 0 ||
+                        xila_graphics_label_set_text(caption, "Count") != 0 ||
+                        xila_graphics_label_create(window, &count) != 0 || !show())
+                        return 1;
+                    for (;;) {
+                        XilaGraphicsEventRecord event;
+                        uint32_t size;
+                        if (xila_graphics_window_wait_event(window, UINT32_MAX) != 0 ||
+                            xila_graphics_window_pop_event(window, XilaGraphicsEVENT_RECORD_VERSION,
+                                                           reinterpret_cast<uint8_t *>(&event), sizeof(event),
+                                                           &size) != 0)
+                            return 1;
+                        if (event.kind == XilaGraphicsEVENT_CLOSE_REQUESTED)
+                            return 0;
+                        if (event.kind == XILA_GRAPHICS_EVENT_CODE_CLICKED && event.target == button) {
+                            ++clicks;
+                            if (!show())
+                                return 1;
+                        }
+                    }
+                }
+
+              private:
+                // The C++ standard library is not necessary for a number.
+                bool show() {
+                    char text[11] = {};
+                    char *digit = text + sizeof(text) - 1;
+                    unsigned number = clicks;
+                    do
+                        *--digit = static_cast<char>('0' + number % 10);
+                    while ((number /= 10) != 0);
+                    return xila_graphics_label_set_text(count, digit) == 0;
+                }
+
+                XilaGraphicsObjectHandle window = 0, button = 0, caption = 0, count = 0;
+                unsigned clicks = 0;
+            };
+
+            } // namespace
+
+            int main() { return Counter{}.run(); }
+            ```
+
+          </TabItem>
+
+      <TabItem label="Zig">
+
+            ```zig title="window.zig"
+            //! A window with a button that counts its clicks.
+            const std = @import("std");
+            /// `xila/graphics.h`, converted by `zig translate-c`.
+            const xila = @import("xila");
+
+            /// `translate-c` drops the import module of the header, so this file names it.
+            const host = struct {
+                extern "xila_v1" fn graphics_call(u32, usize, usize, usize, usize, usize, usize, usize, u32, ?*anyopaque) i32;
+            };
+
+            export fn xila_graphics_import(function: u32, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize, g: usize, count: u32, result: ?*anyopaque) i32 {
+                return host.graphics_call(function, a, b, c, d, e, f, g, count, result);
+            }
+
+            fn check(status: i32) !void {
+                if (status != 0) return error.GraphicsCallFailed;
+            }
+
+            fn show(label: xila.XilaGraphicsObjectHandle, number: u32) !void {
+                var text: [11]u8 = undefined;
+                try check(xila.xila_graphics_label_set_text(label, try std.fmt.bufPrintSentinel(&text, "{d}", .{number}, 0)));
+            }
+
+            fn run() !void {
+                var window: xila.XilaGraphicsObjectHandle = 0;
+                var button: xila.XilaGraphicsObjectHandle = 0;
+                var caption: xila.XilaGraphicsObjectHandle = 0;
+                var count: xila.XilaGraphicsObjectHandle = 0;
+                try check(xila.xila_graphics_window_create(&window));
+                try check(xila.xila_graphics_window_set_caption(window, "Counter", 0));
+                try check(xila.xila_graphics_object_set_flex_flow(window, xila.XILA_GRAPHICS_FLEX_FLOW_COLUMN));
+                try check(xila.xila_graphics_button_create(window, &button));
+                try check(xila.xila_graphics_label_create(button, &caption));
+                try check(xila.xila_graphics_label_set_text(caption, "Count"));
+                try check(xila.xila_graphics_label_create(window, &count));
+                try show(count, 0);
+
+                var clicks: u32 = 0;
+                while (true) {
+                    var event: xila.XilaGraphicsEventRecord = undefined;
+                    var size: u32 = 0;
+                    try check(xila.xila_graphics_window_wait_event(window, std.math.maxInt(u32)));
+                    try check(xila.xila_graphics_window_pop_event(window, xila.XilaGraphicsEVENT_RECORD_VERSION, @ptrCast(&event), @sizeOf(@TypeOf(event)), &size));
+                    if (event.kind == xila.XilaGraphicsEVENT_CLOSE_REQUESTED) return;
+                    if (event.kind == xila.XILA_GRAPHICS_EVENT_CODE_CLICKED and event.target == button) {
+                        clicks += 1;
+                        try show(count, clicks);
+                    }
+                }
+            }
+
+            /// The WASI C library calls the C `main` by this name. `pub fn main() u8` also works, but its
+            /// startup code reads the arguments: it adds 1.4 KB and needs `--max-memory=262144`.
+            export fn __main_void() c_int {
+                run() catch return 1;
+                return 0;
+            }
+            ```
+
+          </TabItem>
+
+    </Tabs>
+
+4.  Build the application.
+
+        <Tabs syncKey="guest-language">
+
+      <TabItem label="C">
+
+            ```sh
+            zig cc -target wasm32-wasi -I include -Oz -Wall -s \
+              -Wl,-z,stack-size=16384 -o window.wasm window.c
+            ```
+
+          </TabItem>
+
+      <TabItem label="C++">
+
+            ```sh
+            zig cc -target wasm32-wasi -I include -Oz -Wall -s \
+              -fno-exceptions -fno-rtti \
+              -Wl,-z,stack-size=16384 -o window.wasm window.cpp
+            ```
+
+          </TabItem>
+
+      <TabItem label="Zig">
+
+            ```sh
+            zig translate-c -target wasm32-wasi -lc include/xila/graphics.h > xila.zig
+            zig build-exe -target wasm32-wasi -lc -O ReleaseSmall -fstrip \
+              --stack 16384 --dep xila -Mroot=window.zig -Mxila=xila.zig \
+              -femit-bin=window.wasm
+            ```
+
+          </TabItem>
+
+    </Tabs>
+
+## Verify the result
+
+1. Open the [browser demonstration](/demonstration/) and log in.
+2. Open the Xila Help panel. Select **Choose application file**, then select `window.wasm`.
+3. Select **Run in developer mode** and close the panel.
+4. Select **Count** two times. The number below the button changes from `0` to `2`.
+
+Continuous integration of the Applications repository builds the three programs and clicks the button on a Linux computer. No C, C++ or Zig guest was checked on a board.
+
+## Use the graphics functions
+
+Each function returns `0` when it is successful, or a positive [status](/reference/graphics-bindings/#status-codes). Most positive statuses mean that Xila refused the call. The status `10` (`End`) is not a failure: the event queue is empty, or a wait reached its time limit. A function that creates an object writes its handle to the last argument. See [Graphics bindings](/reference/graphics-bindings/) for the widgets and the limits. The C name is `xila_graphics_` and the Rust name.
+
+| Language | Rule                                                                                                                                                                                                                                                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C        | `snprintf` works, but adds 19.6 KB to the file with Zig and 17.5 KB with Clang                                                                                                                                                                                                                                                            |
+| C++      | Disable exceptions and run-time type information, as in step 4. Xila does not enable Wasm exception handling                                                                                                                                                                                                                              |
+| Zig      | `zig translate-c` drops the import module of the header, so the program defines `xila_graphics_import`. Export `__main_void`, which the C library calls. If you export it as `main`, the build succeeds without your program. `pub fn main() u8` adds 1.4 KB and starts only with `--max-memory=262144`. `pub fn main() !void` adds 49 KB |
+
+The identifiers of the functions do not change, so the application also runs on a later Xila version with the same major version of the graphics interface. An older version returns the status `4` (`Unsupported`) for a function that it does not have.
+
+## Use Clang
+
+Clang 22 and LLD 22 build the C and C++ programs with the files of the WASI SDK. LLD 19 cannot link this C library. In the `window` directory, download the files as in step 2 of [Write a command-line application](#write-a-command-line-application). Then run:
+
+```sh
+clang-22 --target=wasm32-wasip1 --sysroot=wasi-sysroot-34.0 -I include -Oz -Wall -s \
+  -nodefaultlibs -Wl,--page-size=1 -Wl,-z,stack-size=16384 -o window.wasm window.c \
+  -lc libclang_rt-34.0/wasm32-unknown-wasip1/libclang_rt.builtins.a
+```
+
+For C++, add `-fno-exceptions -fno-rtti` and use `window.cpp`. The file has 1,201 bytes in C and 1,245 bytes in C++. Its memory starts at about 16.5 KB in place of 64 KiB, because the linker of Zig does not accept `--page-size=1`.
+
+## Write a command-line application
+
+Use the WASI SDK for a program that reads its arguments, not Zig. The memory allocator of Zig takes one page of 64 KiB for each size of block. With `main(int, char **)`, a program from `zig cc` thus stops before `main` with the status 70 and no message. The option `-Wl,--max-memory=196608` corrects this, but that memory is too large for a board with a limit of 96 KiB.
+
+This C program prints its arguments. The compiled file has 27,062 bytes. You need Clang 22, LLD 22, Make, curl and tar, and 600 MB of free disk space for the C library and its archive. You also need a Xila system that runs a raw Wasm file, for example the [Docker image](/how-to/run-xila-with-docker/).
+
+The commands were checked on Debian 13 with Clang and LLD 22.1.8, GNU Make 4.4.1 and the files of [WASI SDK 34](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-34).
+
+1. Create a project directory.
+
+   ```sh
+   mkdir -p hello-c/src
+   cd hello-c
+   ```
+
+2. In this directory, download the C library and the compiler support library. Check and extract the two archives.
+
+   ```sh
+   curl -fsSLO https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sysroot-34.0.tar.gz
+   curl -fsSLO https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/libclang_rt-34.0.tar.gz
+   echo "9d813544eeebe38b7b8f2244ed591de46b6db812c6dd1a257ff9f0d2a905a2be  wasi-sysroot-34.0.tar.gz" | sha256sum --check
+   echo "eee3e634dcf71aa22b1333391623cf5c9965a637dc428a27b1a858c026c587f1  libclang_rt-34.0.tar.gz" | sha256sum --check
+   tar -xzf wasi-sysroot-34.0.tar.gz
+   tar -xzf libclang_rt-34.0.tar.gz
+   ```
+
+3. Write the program.
+
+   ```c title="src/main.c"
+   #include <stdio.h>
+
+   int main(int count, char **arguments) {
+     puts("Hello from C");
+     for (int index = 1; index < count; index++) {
+       printf("Argument %d: %s\n", index, arguments[index]);
+     }
+     return 0;
+   }
+   ```
+
+4. Write the build file. Indent the two command lines with a tab character.
+
+   ```makefile title="Makefile"
+   CC = clang-22
+   SYSROOT = wasi-sysroot-34.0
+   BUILTINS = libclang_rt-34.0/wasm32-unknown-wasip1/libclang_rt.builtins.a
+   CFLAGS = --target=wasm32-wasip1 --sysroot=$(SYSROOT) -Oz -Wall
+   LDFLAGS = -s -nodefaultlibs -Wl,--page-size=1 -Wl,-z,stack-size=16384 -Wl,--max-memory=65536
+
+   target/hello-c.wasm: src/main.c
+   	mkdir -p target
+   	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ src/main.c -lc $(BUILTINS)
+   ```
+
+5. Build the application.
+
+   ```sh
+   make
+   ```
+
+Copy `target/hello-c.wasm` to the Xila file system. With the Docker image, copy it to `fixtures/app.wasm` and [run the guest](/how-to/run-xila-with-docker/#run-an-existing-guest-instead). In a Xila shell that has this file at `/fixtures/app.wasm`, run:
+
+```sh title="Xila shell"
+/applications/executables/wasm --developer-mode /fixtures/app.wasm -- one two
+```
+
+After a line about developer mode, the output is:
+
+```text title="Output"
+Hello from C
+Argument 1: one
+Argument 2: two
+```
+
+This result comes from the headless runtime 0.1.0 for Linux.
+
+## Set the memory and the stack
+
+The linker arguments in `LDFLAGS` set the limits of the application. Increase them when the application needs more. In this table, the sizes are those of the command-line application.
+
+| Argument              | Effect                                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--page-size=1`       | The memory starts at 20,800 bytes. With the default pages of 64 KiB, it starts at 131,072 bytes                            |
+| `-z stack-size=16384` | Sets the C stack to 16 KiB. The default is 64 KiB. An overflow stops the guest with `TrapCode(StackOverflow)`              |
+| `--max-memory=65536`  | Limits the stack, the static data and the heap to 64 KiB in total. In a test, `malloc` supplied 44,000 bytes in this limit |
+
+Each board also has [guest memory limits](/reference/wasm-runtime/#guest-memory-limits). The smallest are 96 KiB of memory and 64 KiB for the module file.
+
+## C library support
+
+The C library is [wasi-libc](https://github.com/WebAssembly/wasi-libc). These functions were called from a C guest in the headless runtime.
+
+| Area    | Works                                                                                                                                              | Does not work                                                                             |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Input   | `fgets` on `stdin`                                                                                                                                 | `poll` on `stdin`. `isatty` always returns 0                                              |
+| Files   | `fopen`, `fprintf`, `fgets`, `fseek`, `stat`, `truncate`, `rename`, `remove`, `mkdir`, `rmdir`, `opendir`, `readdir`, `symlink` to a relative path | `link` and `symlink` to an absolute path return an error. `mkstemp` is not declared       |
+| Time    | `time`, `localtime` (UTC), `strftime`, `clock_gettime`, `sleep`, `nanosleep`                                                                       | No failure found                                                                          |
+| Memory  | `malloc`, `free`                                                                                                                                   | No failure found                                                                          |
+| System  | `getenv`, `getentropy`, `rand`, the exit status of `main`                                                                                          | `pthread_create` returns an error. `fork` is not declared. `system` does not link         |
+| Signals | `signal` and `raise` in the same guest, with `-D_WASI_EMULATED_SIGNAL` and `-lwasi-emulated-signal`                                                | No failure found                                                                          |
+| Jumps   | Nothing                                                                                                                                            | `setjmp.h` does not compile: it needs Wasm exception handling, which Xila does not enable |
+| Network | Nothing                                                                                                                                            | `socket` is not declared                                                                  |
+
+## Package the application
+
+The [package builder](/how-to/publish-package/) runs `make` for a project that has this file beside its `Makefile`:
+
+```json title="xila-package.json"
+{
+  "format_version": 3,
+  "name": "io.github.example.hello-c",
+  "version": "0.1.0",
+  "target": "wasm32-wasip1",
+  "xila_version": "0.1",
+  "capabilities": [],
+  "build": {
+    "artifact": "target/hello-c.wasm"
+  },
+  "metadata": {
+    "summary": "Prints its arguments.",
+    "license": "MIT",
+    "source": "https://github.com/example/hello-c"
+  }
+}
+```
+
+Keep `$(CPPFLAGS)` in the `Makefile`: the builder uses this variable to remove local paths from the executable. To make the key, the package and its verification, follow steps 2 to 4 of [Publish a package](/how-to/publish-package/#steps).
+
+## Troubleshooting
+
+| Symptom                                                | Cause                                 | Fix                                          |
+| ------------------------------------------------------ | ------------------------------------- | -------------------------------------------- |
+| `undefined symbol: __wasm_first_page_end`              | LLD is older than the C library needs | Use Clang 22 and LLD 22                      |
+| `missing separator` from Make                          | The command lines start with spaces   | Start each command line with a tab character |
+| `Error: Wasm(Error { kind: TrapCode(StackOverflow) })` | The C stack is full                   | Increase `stack-size` and `--max-memory`     |
+
+## Related
+
+- [Run a guest application](/how-to/run-guest/)
+- [Build a guest application in Rust](/how-to/build-guest/)
+- [Build a native application](/how-to/build-native/)
+- [Wasm runtime](/reference/wasm-runtime/)

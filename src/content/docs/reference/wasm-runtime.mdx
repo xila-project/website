@@ -45,10 +45,9 @@ The `xila-wasm` package provides the following Cargo features (<CodeReference re
 | `engine_wamr_fast_interpreter` | No      | Compiles the WAMR fast interpreter instead of the classic one; opt-in on boards with PSRAM |
 | `guest`                        | No      | Compiles guest helpers without a host engine                                               |
 | `graphics`                     | No      | Compiles LVGL graphics dispatch and guest bindings                                         |
-| `c_bindings`                   | No      | Compiles C extern wrappers and generates `xila_graphics.h`                                 |
 | `memory_32`                    | Yes     | Configures 32-bit guest word translation (`wasm32`)                                        |
 | `memory_64`                    | No      | Configures 64-bit guest word translation (`wasm64`)                                        |
-| `default_guest`                | No      | Convenience bundle enabling `guest`, `graphics`, `c_bindings`, and `memory_32`             |
+| `default_guest`                | No      | Convenience bundle enabling `guest`, `graphics` and `memory_32`                            |
 
 ## WASI Preview 1 imports
 
