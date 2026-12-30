@@ -8,6 +8,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import zlib from "node:zlib";
 
+import { fromHtml } from "hast-util-from-html";
+
 // 256 KiB, in bytes.
 export const PAGE_WEIGHT_BUDGET = 256 * 1024;
 
@@ -133,6 +135,43 @@ export function scriptImports(source) {
       /(?:^|[;\s}])export\s*[\w$*{}\s,]+from\s*["']([^"']+)["']/g,
     ),
   ].map((match) => match[1]);
+}
+
+/** The static imports and the import() addresses of a script. */
+export function moduleReferences(source) {
+  return [...scriptImports(source), ...dynamicImports(source)];
+}
+
+// import() with an address that is a plain string.
+function dynamicImports(source) {
+  return [
+    ...source.matchAll(
+      /\bimport\s*\(\s*(?:"([^"\n]*)"|'([^'\n]*)'|`([^`$]*)`)/g,
+    ),
+  ].map((match) => match[1] ?? match[2] ?? match[3]);
+}
+
+/**
+ * The addresses of the scripts that a page runs: script files and the
+ * imports of inline scripts. The HTML is parsed as a browser parses it.
+ */
+export function scriptSources(html) {
+  const found = [];
+  const visit = (node) => {
+    if (node.tagName === "script") {
+      const { src, href, xLinkHref, type = "" } = node.properties;
+      const address = src ?? href ?? xLinkHref;
+      const text = () => node.children.map((child) => child.value).join("");
+      if (address !== undefined) found.push(String(address));
+      else if (/^module$/i.test(type)) found.push(...moduleReferences(text()));
+      else if (/^$|javascript|ecmascript/i.test(type))
+        found.push(...dynamicImports(text()));
+    }
+    for (const child of node.children ?? []) visit(child);
+    if (node.content) visit(node.content);
+  };
+  visit(fromHtml(html));
+  return found;
 }
 
 /** Fonts and images that a stylesheet references with url() or @import. */

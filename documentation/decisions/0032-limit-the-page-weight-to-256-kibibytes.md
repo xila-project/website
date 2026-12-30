@@ -31,7 +31,7 @@ The check reads the build output (`dist`). It runs no browser and needs no netwo
   - inline scripts, styles and `data:` URLs, which are part of the HTML;
   - frames (`<iframe>`), which are separate documents;
   - media elements (`<source>`, `<video poster>`, `<audio>`). No page uses them today. The check reads tags with regular expressions, not with an HTML parser, so it can count a tag that is inside an inline script or a malformed comment. These cases can only add to the measure;
-  - files on other origins, which the build does not contain. The check lists them. Today this is the analytics script of `s.anneraud.fr`;
+  - files on other origins, which the build does not contain. The check lists them. Pages load no script from another origin: the build serves a copy of the analytics script, and the documentation check enforces this;
   - files that a script loads only after a user action or when an element scrolls into view: dynamic `import()`, `fetch()` and `new URL()`. This excludes the search interface and its index (loaded when the visitor opens the search), the browser demonstration runtime (loaded in a frame from `platforms.xila.dev`), and the nanoflash modules of the board flasher (loaded when the install panel is on screen).
 
 The measure is an upper bound for the first load of a page, with an empty cache, before any user action. It counts every font and every image of the page, even if the browser does not need them on the first screen.

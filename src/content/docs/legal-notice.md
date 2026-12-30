@@ -20,7 +20,7 @@ The website's static files are hosted and delivered by GitHub Pages, provided by
 
 ## Personal data and cookies
 
-This website does not provide accounts or contact forms and does not use advertising trackers. It uses [Umami](https://umami.is/) analytics, served from `s.anneraud.fr`, to measure page views and aggregate site usage. Umami does not use cookies. Its tracker processes browser and network information to create anonymous analytics; see [Umami's metric definitions](https://docs.umami.is/docs/metric-definitions) for details.
+This website does not provide accounts or contact forms and does not use advertising trackers. It uses [Umami](https://umami.is/) analytics to measure page views and aggregate site usage. The website serves the Umami script itself, and the script sends the data to the analytics server `s.anneraud.fr`. Umami does not use cookies. Its tracker processes browser and network information to create anonymous analytics; see [Umami's metric definitions](https://docs.umami.is/docs/metric-definitions) for details.
 
 The documentation's “Was this helpful?” buttons send a `Page feedback` event to Umami only when clicked. The event contains the page path and the selected yes/no response. The site does not send a name or email address with this event.
 
@@ -28,11 +28,11 @@ The site stores your theme, your Datasheet mode setting, and the board and the d
 
 Pages also load data from other origins. Measured at page load in a fresh browser context, these pages of the site requested the following other origins:
 
-| Service              | What it serves                                                                                                               | Pages that contact it                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `s.anneraud.fr`      | The Umami analytics script `script.js`.                                                                                      | Every page with the site header. The redirect pages and the generated API pages do not load the script. |
-| `registry.xila.dev`  | The package registry: `catalog.json` on `/packages/`, plus the registry entry of the shown package on a package detail page. | `/packages/` and package detail pages, for example `/packages/?package=dev.xila.calculator`.            |
-| `platforms.xila.dev` | The browser demonstration: the WebAssembly application, its assets and its disk image.                                       | `/demonstration/`.                                                                                      |
+| Service              | What it serves                                                                                                               | Pages that contact it                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `s.anneraud.fr`      | The analytics server. It receives the page views and the `Page feedback` events. It serves no file to the website.           | Every page with the site header. The redirect pages and the generated API pages send nothing to it. |
+| `registry.xila.dev`  | The package registry: `catalog.json` on `/packages/`, plus the registry entry of the shown package on a package detail page. | `/packages/` and package detail pages, for example `/packages/?package=dev.xila.calculator`.        |
+| `platforms.xila.dev` | The browser demonstration: the WebAssembly application, its assets and its disk image.                                       | `/demonstration/`.                                                                                  |
 
 Links to the Xila demonstration and other external sites lead to services operated by their respective providers, which have their own privacy practices.
 

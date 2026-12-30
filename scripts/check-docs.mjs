@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { API_INDEX_FILE, checkApiUrl, readApiIndex } from "./api-index.mjs";
+import { moduleReferences, scriptSources } from "./page-weight.mjs";
 import { API_LINK_HIDDEN_TEXT } from "./remark-api-links.mjs";
 import {
   EXTERNAL_LINK_CLASS,
@@ -38,6 +39,9 @@ function decode(value) {
       String.fromCodePoint(Number.parseInt(code, 16)),
     );
 }
+
+// The origin of the published site.
+const SITE = "https://www.xila.dev";
 
 // The entry page of the APIs is a page of the site, not a rustdoc page.
 const API_PAGE = "/api/index.html";
@@ -310,6 +314,23 @@ export function validateDocs({
       } else {
         sourceChecks[repo] += 1;
       }
+    }
+  }
+
+  // The website runs only scripts that it serves itself. This covers every
+  // built page, the rustdoc pages and the redirect pages included.
+  for (const file of [".html", ".js", ".mjs"].flatMap((extension) =>
+    files(output, extension),
+  )) {
+    const content = fs.readFileSync(file, "utf8");
+    const scripts = file.endsWith(".html")
+      ? scriptSources(content)
+      : moduleReferences(content);
+    for (const script of scripts) {
+      if (new URL(script, SITE).origin !== SITE)
+        errors.add(
+          `${path.relative(output, file)}: script from another host ${script}`,
+        );
     }
   }
 
