@@ -6,7 +6,6 @@ const figure = document.querySelector<HTMLElement>("[data-system]");
 if (figure) setup(figure);
 
 function setup(figure: HTMLElement) {
-  const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const choices = [...figure.querySelectorAll<HTMLButtonElement>("[data-act]")];
   const lists = figure.querySelector<HTMLDetailsElement>("[data-sequences]")!;
@@ -182,12 +181,10 @@ function setup(figure: HTMLElement) {
   }
   function start() {
     text.removeAttribute("aria-live");
-    const active = root.dataset.datasheet !== "on";
-    figure.toggleAttribute("data-player", active);
+    figure.setAttribute("data-player", "");
     // The lists are long, so the reader opens them. The player hides them from
     // sight only, so they stay open for it.
-    lists.open = active;
-    if (!active) return;
+    lists.open = true;
     // With reduced motion, nothing plays: the map starts after the boot.
     if (reduced.matches) position = boot.length - 1;
     shown = "";
@@ -271,8 +268,5 @@ function setup(figure: HTMLElement) {
   document.addEventListener("visibilitychange", update);
   reduced.addEventListener("change", start);
   narrow.addEventListener("change", start);
-  new MutationObserver(start).observe(root, {
-    attributeFilter: ["data-datasheet"],
-  });
   start();
 }

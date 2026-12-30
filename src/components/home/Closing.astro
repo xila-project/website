@@ -28,10 +28,9 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 </section>
 
 <style>
-  :global(:root:not([data-datasheet="on"])) .home-section { padding-block: clamp(48px, 5.6vw, 88px) clamp(16px, 3vw, 40px); }
-  :global(:root:not([data-datasheet="on"])) h2 { max-width: none; font-size: min(var(--xila-text-display), 11.4vw); line-height: 1.02; letter-spacing: -.055em; }
+  :global(:root) .home-section { padding-block: clamp(48px, 5.6vw, 88px) clamp(16px, 3vw, 40px); }
+  :global(:root) h2 { max-width: none; font-size: min(var(--xila-text-display), 11.4vw); line-height: 1.02; letter-spacing: -.055em; }
   h2 span { display: block; }
-  :global(:root[data-datasheet="on"]) h2 span { display: inline; }
   .how { max-width: none; margin-top: 24px; color: var(--foreground); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.55; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin-top: 28px; }
   @media (max-width: 599px) { .actions { row-gap: 0; } }

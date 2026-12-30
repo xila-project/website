@@ -3,8 +3,8 @@
  * The first screen of the home page (decision record 0057): the category, one
  * sentence, two actions, the facts and a panel. The panel shows a capture. The
  * first action starts the real system in the panel, and only this action loads
- * it. Without the script, on a narrow screen and in Datasheet mode, the action
- * opens the demonstration page.
+ * it. Without the script and on a narrow screen, the action opens the
+ * demonstration page.
  *
  * The capture shows an application, not the desktop: most devices have one
  * product screen (decision record 0059). The first screen has the geometry of
@@ -16,7 +16,6 @@
  * of three widths, and a capture exists for each one. The height is 496 pixels,
  * where the second row of the simulated board of Dashboard ends.
  */
-import DatasheetSwitch from "../DatasheetSwitch.astro";
 import Arrow from "./Arrow.astro";
 import { findBoard } from "../../../scripts/board-targets.mjs";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
@@ -73,13 +72,13 @@ const facts = [
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v8M6.6 6.8a7.6 7.6 0 1 0 10.8 0" /></svg>
             Start Xila in the browser
           </a>
-          <span class="wire home-pitch" aria-hidden="true"></span>
+          <span class="wire" aria-hidden="true"></span>
         </div>
         <a class="home-line" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
       </div>
       <p id="start-note" class="note">Open source, Apache License 2.0, written in Rust. The start needs no board{download && ` and downloads about ${download}`}.</p>
     </div>
-    <div class="panel home-pitch" data-panel data-address={DEMONSTRATION_ADDRESS + query} data-running={texts.running}>
+    <div class="panel" data-panel data-address={DEMONSTRATION_ADDRESS + query} data-running={texts.running}>
       <div class="device"><div class="body">
         <div class="glass" data-glass>
           <picture>
@@ -107,7 +106,6 @@ const facts = [
 
 <div class="home-section home-ink not-content bar">
   <div class="home-wrap">
-    <DatasheetSwitch />
     <p>Before version 1.0. <a href="#browser">What this means for you</a></p>
   </div>
 </div>
@@ -136,7 +134,7 @@ const facts = [
   }
 
   start.addEventListener("click", (event) => {
-    // A small panel is hard to touch, and Datasheet mode has no panel.
+    // A small panel is hard to touch.
     if (glass.clientWidth < 480) return;
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
@@ -169,8 +167,6 @@ const facts = [
     turnOff();
     start.focus({ preventScroll: true });
   });
-  // Datasheet mode hides the panel, so the system must not continue to run in it.
-  document.querySelector("[data-datasheet-switch]")?.addEventListener("click", () => turnOff());
   leave.addEventListener("click", (event) => {
     event.preventDefault();
     stop.focus();
@@ -179,7 +175,7 @@ const facts = [
 
 <style>
   .home-hero { position: relative; display: grid; align-items: center; overflow: clip; padding-block: clamp(20px, 3.4svh, 40px) clamp(28px, 4svh, 48px); }
-  :global(:root:not([data-datasheet="on"])) .home-hero { min-height: min(100svh - var(--sl-nav-height), 64rem); }
+  :global(:root) .home-hero { min-height: min(100svh - var(--sl-nav-height), 64rem); }
   .layout { container-type: inline-size; --glass: min(100cqi - 14px, 320px); --shape: 480 / 496; }
   h1 { margin: 0; font-size: min(var(--xila-text-display), 10cqi); font-weight: 600; line-height: 1.04; letter-spacing: -.055em; }
   p { font-size: 1rem; line-height: 1.55; }
@@ -244,7 +240,7 @@ const facts = [
     .sheet { order: 4; }
   }
   @media (min-width: 64rem) {
-    :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px); }
+    :global(:root) .home-hero { min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px); }
     .home-hero { align-items: stretch; padding-block: clamp(16px, 17svh - 108px, 56px) clamp(12px, 2.2svh, 48px); }
     /* The panel keeps its size. The words use the rest of the line. */
     .layout { --gap: clamp(32px, 4vw, 64px); --glass: 480px; --shape: 480 / 496; --words: calc(100cqi - var(--glass) - 26px - var(--gap)); grid-template: auto auto 1fr / minmax(0, 1fr) calc(var(--glass) + 26px); gap: 0 var(--gap); height: 100%; }
@@ -265,13 +261,6 @@ const facts = [
   @media (min-width: 64rem) and (max-width: 1279.98px) { dt, dd { font-size: .75rem; } }
   @media (min-width: 1280px) { .layout { --glass: 600px; --shape: 600 / 496; } }
   @media (min-width: 1430px) and (min-height: 760px) { .layout { --glass: 720px; --shape: 720 / 496; } }
-
-  :global(:root[data-datasheet="on"]) .home-hero { padding-block: 38px; border-bottom: 1px solid var(--border); }
-  :global(:root[data-datasheet="on"]) .layout { grid-template: none / minmax(0, 46rem); gap: 20px; }
-  :global(:root[data-datasheet="on"]) h1 { margin: 0; font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); letter-spacing: -.035em; }
-  :global(:root[data-datasheet="on"]) h1 span { display: inline; }
-  :global(:root[data-datasheet="on"]) .introduction { max-width: 65ch; font-size: 1rem; }
-  :global(:root[data-datasheet="on"]) .sheet { padding: 0; }
 
   @media (max-width: 520px) {
     /* The name of a fact is above its value. */

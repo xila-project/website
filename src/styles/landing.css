@@ -49,7 +49,7 @@ main:has(.landing-end) {
     padding-top: 32px;
   }
 
-  :root:not([data-datasheet="on"]) & .xila-closing > .home-wrap {
+  :root & .xila-closing > .home-wrap {
     padding-top: 28px;
     border-top: 1px solid var(--border);
   }
@@ -117,11 +117,6 @@ main:has(.landing-end) {
   text-wrap: pretty;
 }
 
-/* A documentation style gives a span its own size. */
-.landing-section .landing-pitch {
-  font-size: inherit;
-}
-
 .landing-section :is(p, td, dd) a:not(.landing-line, .xila-button) {
   color: var(--foreground);
   text-underline-offset: 0.25em;
@@ -145,9 +140,9 @@ main:has(.landing-end) {
   }
 }
 
-/* A dark section in both themes. Datasheet mode keeps the page colours. */
-:root:not([data-datasheet="on"]) .landing-ink,
-:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+/* A dark section in both themes. */
+:root .landing-ink,
+:root:not([data-header-ground="page"]):has(
     .landing-hero.landing-ink
   )
   header.header {
@@ -161,16 +156,15 @@ main:has(.landing-end) {
   color-scheme: dark;
 }
 
-:root[data-theme="dark"]:not([data-datasheet="on"]) .landing-ink,
+:root[data-theme="dark"] .landing-ink,
 :root[data-theme="dark"]:not(
-    [data-datasheet="on"],
     [data-header-ground="page"]
   ):has(.landing-hero.landing-ink)
   header.header {
   --background: #08090a;
 }
 
-:root:not([data-datasheet="on"]) .landing-paper {
+:root .landing-paper {
   background: var(--muted);
 }
 
@@ -184,7 +178,7 @@ main:has(.landing-end) {
     color 0.25s;
 }
 
-:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+:root:not([data-header-ground="page"]):has(
     .landing-hero.landing-ink
   )
   header.header
@@ -318,7 +312,7 @@ main:has(.landing-end) {
     grid-area: 1 / 2 / 4 / 3;
   }
 
-  :root:not([data-datasheet="on"]) .landing-hero {
+  :root .landing-hero {
     /* The window without the header and the last line (LandingBar.astro). */
     min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px);
   }
@@ -371,27 +365,5 @@ main:has(.landing-end) {
 
   .landing-section .xila-button {
     width: 100%;
-  }
-}
-
-/* Datasheet mode: smaller spaces, no joke and no artwork (record 0028). */
-:root[data-datasheet="on"] {
-  .landing-pitch {
-    display: none;
-  }
-
-  .landing-section {
-    padding-block: 38px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .landing-section h2 {
-    font-size: min(clamp(1.5rem, 3vw, 2.125rem), 11vw);
-    letter-spacing: -0.035em;
-  }
-
-  .landing-section .landing-headline {
-    font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw);
-    letter-spacing: -0.035em;
   }
 }

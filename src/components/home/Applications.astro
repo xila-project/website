@@ -29,7 +29,7 @@ const FLOPPY_DISK = 1_474_560;
       Each one is a WebAssembly package.
       {registry?.totalSize && ` Together, they take ${formatBinarySize(registry.totalSize)}.`}
       {" "}A product can start with one of them, without a desktop.
-      {registry?.totalSize && <span class="home-pitch">{" "}All of them fit on {Math.ceil(registry.totalSize / FLOPPY_DISK)} floppy disks.</span>}
+      {registry?.totalSize && ` All of them fit on ${Math.ceil(registry.totalSize / FLOPPY_DISK)} floppy disks.`}
     </p>
     </div>
     <ul role="list">
@@ -43,7 +43,7 @@ const FLOPPY_DISK = 1_474_560;
     </ul>
     <div class="more">
       <a class="home-line" href="/packages/">Browse the catalog <Arrow /></a>
-      <p><span class="home-pitch">The pictures come from the browser version.{" "}</span><a href="/reference/supported-hardware/#hardware-test-record">See what ran on a board</a></p>
+      <p>The pictures come from the browser version.{" "}<a href="/reference/supported-hardware/#hardware-test-record">See what ran on a board</a></p>
     </div>
   </div>
 </section>
@@ -64,5 +64,4 @@ const FLOPPY_DISK = 1_474_560;
   @media (max-width: 63.99rem) { .others a { padding-block: 11px; } }
   @media (min-width: 40rem) { ul { gap: 24px; } }
   @media (min-width: 64rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  :global(:root[data-datasheet="on"]) ul { gap: 16px 24px; margin-top: 24px; }
 </style>

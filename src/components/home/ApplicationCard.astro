@@ -10,7 +10,7 @@ const size = (await registryCardFacts())[`dev.xila.${id}`]?.size;
 ---
 
 <li>
-  <div class="device home-pitch">
+  <div class="device">
     <img src={`/screens/${id}.webp`} alt={`${title} in the browser version`} width="480" height="320" loading="lazy" decoding="async" />
   </div>
   <h3><a href={`/packages/?package=dev.xila.${id}`}>{title}</a>{" "}{size && <span>{formatBinarySize(size)}</span>}</h3>

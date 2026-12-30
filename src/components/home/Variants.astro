@@ -31,11 +31,11 @@ const products = [
           </label>
         ))}
       </div>
-      <div class="device home-pitch">
+      <div class="device">
         {products.map(({ id, alt }) => <img data-product={id} src={`/screens/${id}.webp`} {alt} width="480" height="320" loading="lazy" decoding="async" />)}
       </div>
     </fieldset>
-    <p class="source"><span class="home-pitch">Captures of the browser version, with sample data. </span>The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>. <a href="/explanation/integration-work/#what-xila-gives">Read what these applications need</a></p>
+    <p class="source">Captures of the browser version, with sample data. The boot file is <CodeReference repo="platforms" path="firmware/startup_application/README.md">startup.json</CodeReference>. <a href="/explanation/integration-work/#what-xila-gives">Read what these applications need</a></p>
   </div>
 </section>
 
@@ -60,10 +60,6 @@ const products = [
   @media (min-width: 64rem) { fieldset { grid-template-columns: minmax(0, 1.25fr) minmax(508px, 1fr); } }
   /* On a phone, each shortcut has the same number of lines. */
   @media (max-width: 599px) { .key { display: block; } }
-  /* Datasheet mode has no capture, so nothing remains to select. */
-  :global(:root[data-datasheet="on"]) label { grid-template-columns: minmax(0, 1fr); padding-inline: 0; background: none; box-shadow: none; cursor: auto; }
-  :global(:root[data-datasheet="on"]) input { display: none; }
-  :global(:root[data-datasheet="on"]) .file { grid-column: 1; }
   .source { max-width: none; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
   .source :global(a) { color: var(--foreground); text-underline-offset: .25em; }
   .source :global(a:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }

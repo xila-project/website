@@ -4,7 +4,7 @@ docType: reference
 description: "Compare linked firmware images, firmware partitions and internal RAM for Xila board builds."
 ---
 
-import { PUBLISHED_IMAGE } from "@/data/datasheet";
+import { PUBLISHED_IMAGE } from "@/data/network-exposure";
 import FirmwareMeasurements from "@/components/FirmwareMeasurements.astro";
 import measurements from "@/data/firmware-measurements.json";
 
@@ -26,6 +26,6 @@ The <a href={`https://github.com/xila-project/platforms/blob/${measurements.revi
 
 ## Runtime limits
 
-Peak heap use and peak internal RAM and PSRAM with two guests active have no published board measurements. [Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks those measurements and the longest observed interrupt-to-task delay with display and storage load.
+Peak heap use and peak internal RAM and PSRAM with two guests active have no published board measurements. [Platforms issue 608](https://github.com/xila-project/platforms/issues/608) tracks those measurements and the longest observed interrupt-to-task delay with display and storage load. The boot time ([issue 756](https://github.com/xila-project/platforms/issues/756)) and the idle current ([issue 347](https://github.com/xila-project/platforms/issues/347)) are not measured either.
 
 See [Guest memory limits](/reference/wasm-runtime/#guest-memory-limits) for the memory that one guest can reserve.

@@ -1646,11 +1646,6 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     color: #c7c9cb;
     font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
   }
-  :global(:root[data-datasheet="on"])
-    .catalog-grid
-    :global(.application-preview) {
-    display: none;
-  }
   .package-catalog :global(.application-preview img) {
     display: block;
     width: 100%;
@@ -1930,14 +1925,6 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       gap: 0.5rem 0.875rem;
       padding: 0.75rem;
     }
-    /* Datasheet mode has no picture, so the text takes both columns. */
-    :global(:root[data-datasheet="on"])
-      .package-catalog
-      .catalog-grid
-      :global(.package-card-text) {
-      grid-column: 1 / -1;
-    }
-
     .package-catalog .catalog-grid :global(.package-card-text) {
       gap: 0.25rem;
     }

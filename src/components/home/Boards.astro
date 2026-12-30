@@ -34,7 +34,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
     <ul role="list" class="tested">
       {tested.map(({ identifier, name, chip: processor, record }) => (
         <li>
-          <div class="plate home-pitch"><BoardIllustration board={identifier} /></div>
+          <div class="plate"><BoardIllustration board={identifier} /></div>
           <div class="about">
           <h3><a href={`/reference/supported-hardware/#board-${identifier}`}>{name}</a> <span>{chip(processor)}</span></h3>
           <p>{BOARD_PROFILES[identifier].memory!.replace(/(\d) (?=[KM]iB)/g, "$1\u00a0")}</p>
@@ -44,7 +44,7 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
       ))}
     </ul>
     <div class="others">
-      <p>Builds for {others} more boards. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
+      <p>Builds for {others} more boards. The drawings show captures of the browser version.</p>
       <a class="home-line" href="/reference/supported-hardware/">Compare all boards <Arrow /></a>
     </div>
   </div>
@@ -80,6 +80,5 @@ const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === 
     h3 span { font-size: .75rem; }
     .tested p { margin-top: 2px; font-size: .875rem; }
     .others { margin-top: 0; }
-    :global(:root[data-datasheet="on"]) .tested li { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

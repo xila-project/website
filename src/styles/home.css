@@ -33,7 +33,7 @@ main:has(.home-hero.home-ink) {
     padding-top: 32px;
   }
 
-  :root:not([data-datasheet="on"]) & .xila-closing > .home-wrap {
+  :root & .xila-closing > .home-wrap {
     padding-top: 28px;
     border-top: 1px solid var(--border);
   }
@@ -181,9 +181,9 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   }
 }
 
-/* A dark section in both colour themes. Datasheet mode keeps the page colours. */
-:root:not([data-datasheet="on"]) .home-ink,
-:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+/* A dark section in both colour themes. */
+:root .home-ink,
+:root:not([data-header-ground="page"]):has(
     .home-hero.home-ink
   )
   header.header {
@@ -197,9 +197,8 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   color-scheme: dark;
 }
 
-:root[data-theme="dark"]:not([data-datasheet="on"]) .home-ink,
+:root[data-theme="dark"] .home-ink,
 :root[data-theme="dark"]:not(
-    [data-datasheet="on"],
     [data-header-ground="page"]
   ):has(.home-hero.home-ink)
   header.header {
@@ -219,7 +218,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
     color 0.25s;
 }
 
-:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+:root:not([data-header-ground="page"]):has(
     .home-hero.home-ink
   )
   header.header
@@ -229,7 +228,7 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   display: none;
 }
 
-:root:not([data-datasheet="on"], [data-header-ground="page"]):has(
+:root:not([data-header-ground="page"]):has(
     .home-hero.home-ink
   )
   header.header
@@ -238,21 +237,9 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
   display: block;
 }
 
-/* A section on the paper colour. Datasheet mode keeps the page colour. */
-:root:not([data-datasheet="on"]) .home-paper {
+/* A section on the paper colour. */
+:root .home-paper {
   background: var(--muted);
-}
-
-/* Datasheet mode: smaller spaces and headings without the display tracking. */
-:where(:root[data-datasheet="on"] main:has(.home-hero.home-ink)) .home-section {
-  padding-block: 38px;
-  border-bottom: 1px solid var(--border);
-}
-
-:root[data-datasheet="on"] .home-section h2 {
-  max-width: none;
-  font-size: min(clamp(1.5rem, 3vw, 2.125rem), 11vw);
-  letter-spacing: -0.035em;
 }
 
 /* The status of a part that is not ready, as in the schematic. */
@@ -299,14 +286,4 @@ main:has(.home-hero) .sl-container > :is(.sl-markdown-content, footer.sl-flex) {
 .home-line:focus-visible {
   outline: 3px solid var(--xila-signal-text);
   outline-offset: 3px;
-}
-
-/*
- * `home-pitch` holds the jokes and the artwork. Datasheet mode hides them.
- * `home-technical` holds what only Datasheet mode shows (decision record
- * 0028).
- */
-:root[data-datasheet="on"] .home-pitch,
-:root:not([data-datasheet="on"]) .home-technical {
-  display: none;
 }

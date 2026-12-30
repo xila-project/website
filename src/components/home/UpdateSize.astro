@@ -35,7 +35,7 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
       <p>The installer verifies the signature and the hash of each file before it replaces the application. The firmware does not change, and the files of the user stay.</p>
     </div>
     <figure style={`--columns: ${columns}; --rows: ${ROWS}`}>
-      <div class="map home-pitch" aria-hidden="true">
+      <div class="map" aria-hidden="true">
         {parts.map(({ name, full, rest, size }) => (
           <div class:list={["field", name]} style={`--full: ${full}; --rest: ${rest}; --share: ${size / firmware.image}`}><i></i><i></i></div>
         ))}
@@ -43,7 +43,7 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
       <div class="labels">
         <div class="image">
           <p class="size">{formatBinarySize(firmware.image)}</p>
-          <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}. <span class="home-pitch"><span class="squares">One square is a flash sector of {SECTOR / 1024} KiB. </span>The proportion is real.</span></p>
+          <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}. <span class="squares">One square is a flash sector of {SECTOR / 1024} KiB. </span>The proportion is real.</p>
         </div>
         {dashboard && (
           <div class="package">
@@ -87,5 +87,4 @@ const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1
     .labels { display: grid; gap: 16px; }
     .labels .package { padding: 0 0 0 14px; border-right: 0; border-left: 2px solid var(--xila-signal); text-align: left; }
   }
-  :global(:root[data-datasheet="on"]) .labels .package { border: 0; padding-inline: 0; }
 </style>

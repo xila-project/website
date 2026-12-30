@@ -71,7 +71,7 @@ const chain = [
 
 <style>
   /* The applications above have the same ground, so a line separates them. */
-  :global(:root:not([data-datasheet="on"])) #tools { border-top: 1px solid var(--border); }
+  :global(:root) #tools { border-top: 1px solid var(--border); }
   .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 2.6vw, 36px); }
   /* The file and its signatures are side by side. The map is below both. */
   @media (min-width: 64rem) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -115,9 +115,6 @@ const chain = [
   .card { margin-top: clamp(28px, 3vw, 40px); padding: clamp(16px, 2vw, 28px) clamp(16px, 2.8vw, 40px); border-radius: 12px; background: var(--background); color: var(--foreground); }
   @media (min-width: 600px) { :global(:root[data-theme="dark"]) .card { box-shadow: inset 0 0 0 1px var(--border); } }
   .card h3 { font-size: clamp(1.375rem, 2.2vw, 2rem); letter-spacing: -.045em; line-height: 1.1; }
-  /* Datasheet mode has no panel, so its text keeps no indent. */
-  :global(:root[data-datasheet="on"]) .source { padding-inline: 0; box-shadow: none; }
-  :global(:root[data-datasheet="on"]) .card { margin-inline: 0; padding: 0; box-shadow: none; }
   /* On a phone, the names of the map need the complete width of the window. */
   @media (max-width: 599px) {
     .card { margin-inline: calc(-1 * var(--home-gutter)); padding: 32px var(--home-gutter); border-radius: 0; }

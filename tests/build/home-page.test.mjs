@@ -10,8 +10,7 @@ const home = fromHtml(readFileSync("dist/index.html", "utf8"));
 // Decision records 0059 and 0070: the update comes first, then the crash and the
 // products, before the internals.
 test("the home page starts with the update and the two arguments", () => {
-  // The datasheet is not a section of the normal page (decision record 0028).
-  const sections = selectAll("section.home-section:not(.home-technical)", home);
+  const sections = selectAll("section.home-section", home);
   assert.ok(sections[0].properties.className.includes("home-hero"));
   assert.deepEqual(
     sections.slice(1).map((section) => section.properties.id),
@@ -25,11 +24,6 @@ test("the home page starts with the update and the two arguments", () => {
       "browser",
     ],
   );
-});
-
-test("the search skips the datasheet, which the normal page hides", () => {
-  const datasheet = select("#datasheet", home);
-  assert.equal(datasheet.properties.dataPagefindIgnore, "all");
 });
 
 test("the trial states its requirement and the life of the account", () => {
@@ -66,24 +60,6 @@ test("the update section links to the comparison page", () => {
   assert.ok(select('#crash a[href="/compare/"]', home));
   assert.ok(select('#browser a[href="/compare/"]', home));
   assert.ok(select("#comparison table", compare));
-  // The normal page has no table: each one belongs to the datasheet.
-  assert.equal(
-    selectAll("table", home).length,
-    selectAll("#datasheet.home-technical table", home).length,
-  );
-});
-
-// Decision record 0028: the datasheet follows the first screen, and only
-// Datasheet mode shows it. `display: none` also hides it from screen readers.
-test("the datasheet is hidden outside Datasheet mode", () => {
-  const sections = selectAll("section.home-section", home);
-  assert.equal(sections[1].properties.id, "datasheet");
-  assert.ok(sections[1].properties.className.includes("home-technical"));
-  assert.ok(select("#datasheet table", home));
-  assert.match(
-    readFileSync("src/styles/home.css", "utf8"),
-    /:root:not\(\[data-datasheet="on"\]\) \.home-technical\s*\{\s*display: none;/,
-  );
 });
 
 // Decision record 0070: no card repeats a capture of the first screen or of the
@@ -194,16 +170,6 @@ test("the documentation has the limits of the two moved sections", () => {
 test("the home page loads no demonstration before the start", () => {
   assert.equal(select("iframe", home), undefined);
   assert.ok(select(".home-hero [data-start][href^='/demonstration/']", home));
-});
-
-// Decision record 0028: Datasheet mode hides the artwork.
-test("each capture of the home page is hidden in Datasheet mode", () => {
-  const captures = selectAll('img[src^="/screens/"]', home);
-  assert.ok(captures.length > 0);
-  assert.equal(
-    selectAll('.home-pitch img[src^="/screens/"]', home).length,
-    captures.length,
-  );
 });
 
 // Decision record 0059: the page has one walkthrough of the system, and the
