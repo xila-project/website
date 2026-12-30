@@ -216,7 +216,7 @@ The example uses the port and the path of the existing console, so it replaces t
 
    `mount_static!` gives read and write access to [all users](https://github.com/xila-project/core/blob/cfe0b719042380b0101c327b74e3d8e1ae9f7141/libraries/file_system/src/fundamentals/permission.rs#L191-L196). For a device that only some users can access, call `mount_static_with_permissions` of <Api path="virtual_file_system::VirtualFileSystem" />.
 
-The console of the board mounts a <CodeReference repo="platforms" path="drivers/shared/src/devices/terminal/device.rs">`TerminalInputDevice`</CodeReference> around this device, which adds line editing and echo.
+The console of the board mounts a <CodeReference path="drivers/core/src/terminal/device.rs">`TerminalInputDevice`</CodeReference> around this device, which adds line editing and echo.
 
 ## Verify the result
 

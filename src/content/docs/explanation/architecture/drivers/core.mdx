@@ -1,13 +1,13 @@
 ---
 title: "Core drivers"
 docType: explanation
-description: "Minimal devices and the optional Wi-Fi and Bluetooth mocks supplied by Core."
+description: "Minimal devices, terminal line editing, and the optional Wi-Fi and Bluetooth mocks supplied by Core."
 ---
 
 import CodeReference from "@/components/CodeReference.astro";
 import Api from "@/components/Api.astro";
 
-The Core repository's `drivers_core` crate supplies minimal devices and optional Wi-Fi and Bluetooth mocks.
+The Core repository's `drivers_core` crate supplies minimal devices, the line editor of the terminals, and optional Wi-Fi and Bluetooth mocks.
 
 ## Context
 
@@ -21,7 +21,15 @@ The `wifi_mock` feature exposes a deterministic Wi-Fi controller and runner. The
 
 The `bluetooth_mock` feature exposes a deterministic in-memory Bluetooth Low Energy HCI controller with configurable peers and attribute tables, for tests of the [Bluetooth](/explanation/architecture/subsystems/bluetooth/) subsystem. It runs on logical ticks that the test advances explicitly and never opens a host Bluetooth device.
 
+### Terminal input
+
+The terminal line editor echoes accepted input. Backspace or Delete removes the last UTF-8 character. Ctrl-U erases the line. Ctrl-C discards the line, echoes `^C` and a newline, and queues an empty line. Ctrl-D reports end of input on an empty line and is ignored on a nonempty line. Tab inserts one space. Other control bytes are ignored. Escape sequences are consumed.
+
+CR or LF commits the line with a newline and echoes CRLF. An LF immediately following CR is consumed. If the completed queue lacks room for the line and newline, the editor retains the line and rings the bell. It also rings the bell when input cannot fit.
+
 ## Design choices and trade-offs
+
+The line editor uses fixed-capacity line and completed-input buffers. A multibyte character that cannot fit is discarded.
 
 The crate is `no_std`. The mocks are feature-gated and do not operate a host radio.
 
@@ -29,6 +37,8 @@ The crate is `no_std`. The mocks are feature-gated and do not operate a host rad
 
 - <Api path="drivers_core" />: Core driver crate.
 - <Api path="drivers_core::NullDevice" />: Null character device.
+- <CodeReference path="drivers/core/src/terminal/logic.rs" />: Terminal line
+  editor.
 - <CodeReference path="drivers/core/src/wifi" />: Wi-Fi mock source.
 - <CodeReference path="drivers/core/src/bluetooth" />: simulated Bluetooth LE
   controller source.
