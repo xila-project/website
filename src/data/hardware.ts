@@ -13,8 +13,8 @@ export interface TestedBoard {
   ram?: string;
   /**
    * ISO 8601 date of the newest hardware result of the board in the hardware
-   * test record of Supported hardware, without the rows "Package upgrade" and
-   * "Start without the desktop": their test did not look at the screen.
+   * test record of Supported hardware, without the rows of 30 December
+   * 2026: their tests did not look at the screen.
    * Supported hardware links the record with this date. tests/board-targets.test.mjs checks that the record shows it.
    */
   testDate: string;
@@ -32,20 +32,17 @@ export interface TestedBoard {
    */
   recordedFeatures: Record<string, string>;
   /**
-   * Results for the proof table that are not a capability of the card. Each
+   * Results for the proof table that are not a capability of the card. The
    * value of `displayAndTouch`, `gpioListed` and `radioStart` is the Feature
-   * column of a row of the test record. `testFirmwarePackages` is for a board
-   * that installed a package with a test firmware only (MEASURED_INSTALLATION).
+   * column of a row of the test record.
    */
   displayAndTouch?: string;
   gpioListed?: string;
   radioStart?: string;
-  testFirmwarePackages?: true;
-  /**
-   * The board installed a package from the registry with a build from before
-   * the current release. No row of the test record holds the result.
-   */
-  registryInstallBeforeRelease?: true;
+  /** Only a small test package, copied from a computer, is tested with a release. */
+  smallPackage?: true;
+  /** The board upgraded a package from the official registry over HTTPS. */
+  registryUpgrade?: true;
   /** Short result of the newest row, for a board without a stress test. */
   result?: string;
 }
@@ -83,7 +80,7 @@ export const WT32_SC01: TestedBoard = {
     "WebAssembly applications": "Wasm applications",
   },
   displayAndTouch: "Display and touch",
-  testFirmwarePackages: true,
+  smallPackage: true,
 };
 
 export const WT32_SC01_PLUS: TestedBoard = {
@@ -100,7 +97,7 @@ export const WT32_SC01_PLUS: TestedBoard = {
   displayAndTouch: "Display, touch, graphical login",
   gpioListed: "GPIO devices",
   radioStart: "Wi-Fi",
-  registryInstallBeforeRelease: true,
+  registryUpgrade: true,
 };
 
 export const TESTED_BOARDS = [NANO_33_BLE, WT32_SC01, WT32_SC01_PLUS];
@@ -132,7 +129,7 @@ export const INSTALLATION_RESULT = `On ${new Date(
 
 /** The upgrade of a package on a board, for the pages that claim it. */
 export const UPGRADE_RESULT =
-  "On 30 December 2026, a WT32-SC01 Plus upgraded a signed package from a file, copied over USB, in 12.8 seconds, without a change of the firmware and without a restart.";
+  "On 30 December 2026, a WT32-SC01 Plus with the development release of that day downloaded an upgrade of Dashboard from the official registry and installed it in less than 23 seconds, without new firmware and without a restart.";
 
 /**
  * A logged-in stress test with repeated reboots. Each cycle logs in, starts
@@ -420,7 +417,7 @@ export const BOARD_PROFILES: Record<string, BoardProfile> = {
       {
         name: "Verified HTTPS",
         issue: 186,
-        state: "in the development build, registry update not tested",
+        state: "in the development build",
       },
     ],
   },
@@ -770,17 +767,16 @@ export function proofRows(): { capability: string; cells: ProofCell[] }[] {
       "Wi-Fi",
       (entry) =>
         entry.features.wifi && entry.board.radioStart
-          ? { state: "partial", text: "Radio start only" }
+          ? { state: "partial", text: "Package downloads only" }
           : cell(entry.features.wifi, false),
     ],
     [
       "Package installation",
       (entry) => {
         if (!entry.features.packageInstaller) return UNAVAILABLE;
-        if (entry.board.registryInstallBeforeRelease)
-          return { state: "partial", text: "Other builds only" };
-        if (entry.board.testFirmwarePackages)
-          return { state: "partial", text: "Test firmware only" };
+        if (entry.board.registryUpgrade) return PASSED;
+        if (entry.board.smallPackage)
+          return { state: "partial", text: "Small package only" };
         return receivesPackages(entry.identifier) ? UNTESTED : UNAVAILABLE;
       },
     ],

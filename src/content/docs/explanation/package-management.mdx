@@ -90,7 +90,9 @@ Update your devices before the first withdrawal. An older installer refuses the 
 
 ## Limits
 
-{UPGRADE_RESULT} No upgrade over HTTPS is recorded. The [hardware test record](/reference/supported-hardware/#hardware-test-record) has the details.
+{UPGRADE_RESULT} The section [Registry installation on boards](/reference/supported-hardware/#registry-installation-on-boards) has the details.
+
+After a start, the board cannot use the registry until it has the time from the network. This usually takes 12 to 13 seconds. In one recorded start, it took 85 seconds.
 
 A build from before 28 December 2026 does not refuse a withdrawn version. A device does not report by itself that a newer version exists. A firmware with the `package-updates` feature, which the development build of 28 December 2026 has on the WT32-SC01 Plus and the ESP32-S3 generic board, lists the newer versions when a user asks.
 

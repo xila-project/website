@@ -140,7 +140,10 @@ test("the documentation has the limits of the two moved sections", () => {
     guide,
     /board images do not contain Dashboard and Home Assistant/,
   );
-  assert.match(guide, /no test of these applications with it is recorded/);
+  assert.match(
+    guide,
+    /no test of these applications with a server is recorded/,
+  );
   const security = read("explanation/security");
   // A line break in the source must not stay as the two characters \n.
   assert.doesNotMatch(guide, /\\n/);
@@ -218,7 +221,10 @@ test("the home page and the comparison page link to the limits of an update", ()
       home,
     ),
   );
-  assert.match(guide, /has no Wi-Fi traffic, no package update over HTTPS/);
+  assert.match(
+    guide,
+    /its only Wi-Fi traffic is the download of packages and the time from the network/,
+  );
   assert.ok(
     select('#tools .lvgl a[href="/reference/graphics-bindings/"]', home),
   );

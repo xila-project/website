@@ -12,7 +12,7 @@ Use `xila device` from your computer to copy files and run programs on a board. 
 - [Install Xila on your board](/how-to/install-on-a-board/) and identify its serial console port. Log in on that console with an account in the `sudo` group, such as the first account you created.
 - Use firmware built with the Cargo feature `development_transfer`. The [board manager](/board-flasher/) offers development builds for the WT32-SC01, WT32-SC01 Plus, ESP32 generic, ESP32-S3 generic and ESP32-C6 generic boards that include this feature. The development builds for the Arduino Nano 33 BLE and the ESP32-C3 generic board omit it. Local board builds also omit it by default. When you build locally, add `--features development_transfer` to the board's Cargo build and flash the resulting firmware. See the [Platforms board build instructions](https://github.com/xila-project/platforms/blob/main/examples/boards/README.md).
 
-The steps below have not been verified on physical hardware.
+The [hardware test record](/reference/supported-hardware/#hardware-test-record) covers the copy of package files to the two WT32 boards. No test of all the steps below is recorded.
 
 ## Steps
 

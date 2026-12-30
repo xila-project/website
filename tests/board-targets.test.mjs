@@ -443,10 +443,11 @@ function recordRows(board) {
 
 test("dates each tested board as the hardware test record does", () => {
   for (const board of TESTED_BOARDS) {
-    // These tests did not look at the screen, so they do not move the date.
+    // The tests of 30 December did not look at the screen, so they do not
+    // move the date.
     const rows = recordRows(board).filter(
-      ({ feature }) =>
-        !["Package upgrade", "Start without the desktop"].includes(feature),
+      ({ feature, result }) =>
+        feature !== "Wi-Fi" && !result.startsWith("2026-12-30"),
     );
     assert.ok(rows.length > 0, `${board.name}: no row in the test record`);
     const dates = rows.flatMap(
@@ -516,8 +517,8 @@ test("the measured installation agrees with the test record", () => {
   const upgrade = recordRows(WT32_SC01_PLUS).find(
     ({ feature }) => feature === "Package upgrade",
   );
-  assert.match(upgrade.result, /^2026-12-30: Passed.* 12\.8 seconds/);
-  assert.match(UPGRADE_RESULT, /30 December 2026, a WT32-SC01 Plus.* 12\.8 s/);
+  assert.match(upgrade.result, /^2026-12-30: Passed.* at most 22\.6 seconds/);
+  assert.match(UPGRADE_RESULT, /30 December 2026.* less than 23 seconds/);
 });
 
 test("the proof table says only what the test record and the images support", () => {
@@ -537,12 +538,12 @@ test("the proof table says only what the test record and the images support", ()
   );
   // Columns: WT32-SC01 Plus, WT32-SC01, Arduino Nano 33 BLE.
   assert.deepEqual(table["Package installation"], [
-    "Other builds only",
-    "Test firmware only",
+    "Passed",
+    "Small package only",
     "Not available",
   ]);
   assert.deepEqual(table["Wi-Fi"], [
-    "Radio start only",
+    "Package downloads only",
     "Not available",
     "Not available",
   ]);

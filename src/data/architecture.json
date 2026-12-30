@@ -567,7 +567,7 @@
       "id": "install",
       "label": "Package install",
       "description": "Dashboard installation",
-      "status": "registry update not tested",
+      "status": "hardware test passed",
       "statusSubject": "WT32-SC01 Plus development build only",
       "statusHref": "/reference/supported-hardware/#registry-installation-on-boards",
       "steps": [

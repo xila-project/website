@@ -99,7 +99,7 @@ const local = names.format(
       Open a package in the <a href="/packages/">package catalog</a>. It shows
       the commands that install the package. Among board images, only the
       WT32-SC01 Plus development build includes verified HTTPS for registry
-      installation. <a href="/reference/supported-hardware/#registry-installation-on-boards">Registry updates still need a hardware test</a>.
+      installation. After a start, wait until the board has <a href="/reference/supported-hardware/#registry-installation-on-boards">the time from the network</a>.
       The Arduino Nano 33 BLE and the ESP32-C3 generic board run no WebAssembly
       applications.
     </p>
@@ -108,7 +108,9 @@ const local = names.format(
         <p>
           These images receive a local package over the{" "}
           <a href="/how-to/use-xila-device/">console file transfer</a>: {local}.
-          No test of it on a board is recorded.
+          On the WT32-SC01, <a href="/reference/supported-hardware/#full-test-record">a small test package passed</a>.
+          Its storage has little free space, so a larger package may not fit.
+          No test on a generic board is recorded.
         </p>
       )
     }
