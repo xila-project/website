@@ -13,7 +13,7 @@ const tests = (section) => selectAll("ol li", section).map(toString);
 
 // Decision record 0064 and 0069.
 test("Packages ends with the evaluation", () => {
-  const last = selectAll("section.landing-section", read("packages")).at(-1);
+  const last = selectAll("main section", read("packages")).at(-1);
   assert.equal(last.properties.id, "evaluate", "packages");
   assert.ok(select(EVALUATION, last), "packages");
   assert.ok(select('a[href^="mailto:"]', last), "packages");

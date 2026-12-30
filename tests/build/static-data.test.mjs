@@ -129,7 +129,7 @@ test("the integration guide opens with the tests and a mail with questions", () 
     toString(select("h1", document)).trim(),
     toString(
       select(
-        '.hero a[href="/explanation/integration-work/"]',
+        '.page-top a[href="/explanation/integration-work/"]',
         fromHtml(read("index.html")),
       ),
     ).trim(),
@@ -139,7 +139,7 @@ test("the integration guide opens with the tests and a mail with questions", () 
     headings.slice(0, 2).map((heading) => heading.properties.id),
     ["your-tests", "ask-about-your-device"],
   );
-  const mail = select('a.xila-button[href^="mailto:"]', document);
+  const mail = select('a.xila-action[href^="mailto:"]', document);
   const address = new URL(mail.properties.href);
   assert.ok(address.searchParams.get("subject"));
   assert.match(address.searchParams.get("body"), /panel controller/);
@@ -245,10 +245,16 @@ test("the package requirements follow the registry", (t) => {
 });
 
 test("the catalog and the home page give one size for the firmware", () => {
-  const figure = select(".sizes", fromHtml(read("packages/index.html")));
+  const figure = select(
+    "[data-packages-hero] figure",
+    fromHtml(read("packages/index.html")),
+  );
   // Without the registry, the build shows no figure.
   if (index.catalogVersion === null) return assert.equal(figure, undefined);
-  assert.equal(selectAll("i", figure).length, index.packages.length);
+  assert.equal(
+    selectAll(".xila-bar:nth-of-type(4) [data-tone]", figure).length,
+    index.packages.length,
+  );
   const { measurements } = JSON.parse(
     readFileSync("src/data/firmware-measurements.json", "utf8"),
   );

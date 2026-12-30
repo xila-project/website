@@ -27,7 +27,7 @@ test("the home page starts with the update and the two arguments", () => {
 });
 
 test("the trial states its requirement and the life of the account", () => {
-  const trial = select('.hero a[href^="/demonstration/"]', home);
+  const trial = select('.page-top a[href^="/demonstration/"]', home);
   assert.ok(trial.properties.className.includes("xila-action"));
   const note = select(`#${trial.properties.ariaDescribedBy}`, home);
   assert.match(toString(note), /needs no board/);
@@ -40,16 +40,19 @@ test("the home page and the comparison page state that no stable release exists"
     toString(select("#browser .release-status", home)),
     /no stable release/,
   );
-  assert.match(toString(select(".bar", compare)), /Before version 1\.0/);
+  assert.match(
+    toString(select(".page-before", compare)),
+    /Before version 1\.0/,
+  );
   assert.match(
     toString(select("#evaluate .release-status", compare)),
     /no stable release/,
   );
   // The page says when another system is the better answer.
-  assert.ok(select('.bar a[href="#not"]', compare));
+  assert.ok(select('.page-before a[href="#not"]', compare));
   // The end of the first screen says it too, and links to the statement.
-  assert.match(toString(select(".hero", home)), /Before version 1\.0/);
-  assert.ok(select('.hero a[href="#browser"]', home));
+  assert.match(toString(select(".page-top", home)), /Before version 1\.0/);
+  assert.ok(select('.page-top a[href="#browser"]', home));
 });
 
 // Decision record 0066: the comparison is on the comparison page only, and the update links to it.
@@ -159,7 +162,7 @@ test("the documentation has the limits of the two moved sections", () => {
 // Decision record 0057: only the action of the reader loads the system.
 test("the home page loads no demonstration before the start", () => {
   assert.equal(select("iframe", home), undefined);
-  assert.ok(select(".hero [data-start][href^='/demonstration/']", home));
+  assert.ok(select(".page-top [data-start][href^='/demonstration/']", home));
 });
 
 // Decision record 0059: the page has one walkthrough of the system, and the
@@ -175,7 +178,7 @@ test("the home page links to the schematic", () => {
 // Decision record 0059: an evaluation starts with the size of a port.
 test("the first screen gives the size of the board code", () => {
   const link = select(
-    '.hero a[href="/explanation/integration-work/#add-your-board"]',
+    '.page-top a[href="/explanation/integration-work/#add-your-board"]',
     home,
   );
   assert.match(toString(link), /^\d+ to \d+ lines of Rust$/);
@@ -193,7 +196,7 @@ test("the home page says who starts an update and which LVGL calls exist", () =>
 
 // PRODUCT_START in src/data/demonstration-entries.ts selects one of the two texts.
 test("the first screen says what Dashboard shows after the start", () => {
-  const panel = select(".hero [data-panel]", home);
+  const panel = select(".page-top [data-panel]", home);
   const text = toString(select("[data-state]", panel));
   assert.match(text, /^Dashboard for Grafana, with simulated data/);
   if (panel.properties.dataAddress.endsWith("?start=dashboard"))
@@ -204,17 +207,14 @@ test("the first screen says what Dashboard shows after the start", () => {
 // Decision record 0062: a buyer reads the exit before the cases against Xila.
 test("the comparison page gives the cost of an exit and says who starts an update", () => {
   const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
-  const sections = selectAll("section.landing-section", compare).map(
+  const sections = selectAll("main section", compare).map(
     ({ properties }) => properties.id,
   );
   assert.equal(sections.indexOf("exit") + 1, sections.indexOf("not"));
   for (const row of selectAll("#exit tbody tr", compare))
     assert.ok(select("a", row), `${toString(row)} has no source`);
   assert.match(toString(select("#exit", compare)), /BSD-3-Clause/);
-  assert.match(
-    toString(select(".landing-hero", compare)),
-    /sudo rights starts/,
-  );
+  assert.match(toString(select(".page-top", compare)), /sudo rights starts/);
 });
 
 // Decision record 0070: three header entries, in one order for both menus, and
@@ -227,4 +227,13 @@ test("the header has three entries and the sitemap has no old address", () => {
   const sitemap = readFileSync("dist/sitemap-0.xml", "utf8");
   assert.match(sitemap, /\/compare\/</);
   assert.doesNotMatch(sitemap, /why-xila/);
+});
+
+// The sections are outside the article, so the Markdown version needs their classes.
+test("the Markdown versions have the sections of the page", () => {
+  for (const [page, title] of [
+    ["index.md", /## Do not believe a web page/],
+    ["compare/index.md", /## If you stop using Xila/],
+  ])
+    assert.match(readFileSync(`dist/${page}`, "utf8"), title);
 });

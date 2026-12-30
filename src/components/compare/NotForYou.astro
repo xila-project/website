@@ -3,13 +3,12 @@
 import CodeReference from "../CodeReference.astro";
 ---
 
-<section id="not" class="landing-section not-content" aria-labelledby="not-heading">
-  <div class="landing-wrap layout">
+<section id="not" class="page-section page-width page-grid not-content" aria-labelledby="not-heading">
     <div class="head">
-      <h2 id="not-heading">When not to choose Xila</h2>
-      <p>If one line describes your product, use the other tool. A page without this list is an advertisement.</p>
+      <h2 id="not-heading" class="page-headline">When not to choose Xila</h2>
+      <p class="page-quiet">If one line describes your product, use the other tool. A page without this list is an advertisement.</p>
     </div>
-    <dl>
+    <dl class="page-text">
       <div><dt>One application that rarely changes</dt><dd>LVGL with ESP-IDF or Zephyr can be enough. You then do not need accounts, packages and a registry.</dd></div>
       <div><dt>Strict timing</dt><dd>During file uploads to a WT32-SC01, the system <a href="https://github.com/xila-project/platforms/issues/591">did not switch tasks for 95 ms</a>. All applications wait that long.</dd></div>
       <div><dt>Modbus, BACnet, KNX or wired Ethernet</dt><dd>Xila has no BACnet, KNX or wired Ethernet. Its Modbus TCP service is not released and not tested on a board. Zephyr has <a href="https://docs.zephyrproject.org/latest/services/modbus/index.html">Modbus</a>.</dd></div>
@@ -18,17 +17,17 @@ import CodeReference from "../CodeReference.astro";
       <div><dt>Heavy computation in the application</dt><dd>Boards <CodeReference repo="applications" path="documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md">interpret WebAssembly</CodeReference>. Native code computes faster.</dd></div>
       <div><dt>A product that ships now, with a support contract</dt><dd>Xila has no stable release, no support period, one maintainer and no external audit.</dd></div>
     </dl>
-  </div>
 </section>
 
+
 <style>
-  .layout { display: grid; gap: 28px clamp(32px, 6vw, 96px); }
-  .head p { margin-top: 20px; font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.6; }
-  dl { margin: 0; border-top: 1px solid var(--border); }
-  dl div { display: grid; gap: 4px 32px; padding-block: 16px; border-bottom: 1px solid var(--border); }
-  dt { color: var(--foreground); font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
-  dd { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
-  @media (max-width: 39.99rem) { dl div { padding-block: 11px; } }
-  @media (min-width: 40rem) { dl div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
-  @media (min-width: 64rem) { .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } }
+  .head, dl { grid-column: 1 / -1; min-width: 0; }
+  .head p { max-width: 40ch; margin: 1.25rem 0 0; }
+  dl { margin: 0; border-top: 1px solid var(--foreground); }
+  dl div { display: grid; gap: 0.25rem var(--xila-gap); padding-block: 1rem; border-bottom: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.55; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--muted-foreground); }
+  @media (max-width: 63.99rem) { dl { margin-top: 2.5rem; } }
+  @media (min-width: 48rem) { dl div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  @media (min-width: 64rem) { .head { grid-column: 1 / 5; } dl { grid-column: 6 / 13; } }
 </style>

@@ -9,9 +9,6 @@
  * PackageCatalog.astro sets the attribute, and the script below sets it before
  * the first drawing.
  */
-import "../styles/landing.css";
-import Arrow from "./home/Arrow.astro";
-import LandingBar from "./LandingBar.astro";
 import { formatBinarySize, packageTitle } from "../../scripts/package-registry.mjs";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 import measurements from "../data/firmware-measurements.json";
@@ -30,13 +27,9 @@ const total = packages.length === summary?.packageCount ? summary?.totalSize : u
 const keys = new Set(packages.map(({ keyFingerprint }) => keyFingerprint)).size;
 const dashboard = packages.find(({ title }) => title === "Dashboard") ?? packages[0];
 const smallest = packages.at(-1);
-const share = (size: number) => `${(size / firmware.image) * 100}%`;
 // The browser version starts with some of the applications on its desktop.
 const installed = packages.filter(({ name }) => previews[name]?.screen && !previews[name].installsInDemonstration).length;
 const installable = packages.filter(({ name }) => previews[name]?.installsInDemonstration).sort(byUse).map(({ title }) => title);
-/** The start of a segment, for its label. */
-const start = (title: string) =>
-  share(packages.slice(0, packages.findIndex((entry) => entry.title === title)).reduce((sum, { size }) => sum + size, 0));
 ---
 
 <script is:inline>
@@ -44,71 +37,66 @@ const start = (title: string) =>
     document.documentElement.dataset.packageDetail = "";
   }
 </script>
-<div class="packages-hero" data-packages-hero>
-  <section class="landing-hero landing-section landing-ink not-content" aria-labelledby="packages-title">
-    <div class="landing-wrap layout">
-      <h1 id="packages-title" class="landing-headline" data-page-title>{headline.split(/ (?=at a )/).map((line) => <span>{line} </span>)}</h1>
+<section class="page-top not-content" aria-labelledby="packages-title" data-packages-hero>
+  <div class="page-width">
+    <div class="page-grid">
       <div class="words">
-        <p class="landing-introduction">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
-        <p class="landing-actions landing-hero-actions">
-          <a class="xila-button" href={DEMONSTRATION_PAGE}>Try Xila in the browser <Arrow /></a>
-          <a class="landing-line" href="/compare/#release">See what an installation checks <Arrow /></a>
+        <h1 id="packages-title" class="page-display" data-page-title>{headline}</h1>
+        <p class="page-lead">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
+        <p class="page-actions">
+          <a class="xila-action" href={DEMONSTRATION_PAGE}><span class="xila-square" aria-hidden="true"></span>Try Xila in the browser</a>
+          <a class="xila-go" href="/compare/#release">See what an installation checks</a>
         </p>
-        {installed > 0 && <p class="contents">The browser version starts with {installed} applications. {installable.length > 0 && `${new Intl.ListFormat("en-GB").format(installable)} ${installable.length > 1 ? "install" : "installs"} from its Terminal.`}</p>}
+        {installed > 0 && <p class="contents page-label">The browser version starts with {installed} applications. {installable.length > 0 && `${new Intl.ListFormat("en-GB").format(installable)} ${installable.length > 1 ? "install" : "installs"} from its Terminal.`}</p>}
       </div>
-      <dl class="landing-sheet">
-        <div><dt>Signature</dt><dd><a href="/explanation/package-management/">Ed25519 and SLH-DSA</a></dd></div>
-        <div><dt>Language</dt><dd><a href="/reference/guest/">Rust or C</a></dd></div>
-        <div><dt>Smallest and largest</dt><dd>{smallest ? `${formatBinarySize(smallest.size)} to ${formatBinarySize(packages[0].size)}` : "See the catalog"}</dd></div>
-      </dl>
       {total && smallest && (
-        <figure class="landing-figure sizes">
+        <figure>
           <dl>
-            <div>
-              <dt><a href="/reference/firmware-size/">Xila firmware</a> for the {firmware.name}</dt>
-              <dd>{formatBinarySize(firmware.image)}</dd>
-              <dd class="bar image" aria-hidden="true"></dd>
+            <div><dt><a href="/reference/firmware-size/">Xila firmware</a> for the {firmware.name}</dt><dd>{formatBinarySize(firmware.image)}</dd></div>
+            <div class="xila-bar" aria-hidden="true"><span data-tone="strong" style="flex-grow:1"></span></div>
+            <div><dt>All {packages.length} applications together</dt><dd>{formatBinarySize(total)}</dd></div>
+            <div class="xila-bar" aria-hidden="true">
+              {packages.map(({ title, size }) => <span data-tone={title === dashboard.title ? "signal" : "quiet"} style={`flex-grow:${size}`}></span>)}
+              <span style={`flex-grow:${firmware.image - total}`}></span>
             </div>
-            <div>
-              <dt>All {packages.length} applications together</dt>
-              <dd>{formatBinarySize(total)}</dd>
-              <dd class="bar" aria-hidden="true">{packages.map(({ title, size }) => <i class:list={{ chart: title === dashboard.title }} style={`width:${share(size)}`} />)}</dd>
-            </div>
+            <div><dt><span class="xila-square" aria-hidden="true"></span>{dashboard.title}: a change of its screens ships this</dt><dd>{formatBinarySize(dashboard.size)}</dd></div>
           </dl>
-          <p class="label" style={`--start:${start(dashboard.title)}`}><strong>{dashboard.title}, {formatBinarySize(dashboard.size)}.</strong> A change of its screens ships this.</p>
-          <figcaption>
+          <figcaption class="page-label">
             {packages[0].title === "Story Writer" && "The largest one, Story Writer, carries a language model for bedtime stories. "}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. {INSTALLATION_RESULT} On 27 December 2026, a WT32-SC01 Plus also installed Serpent from the registry over verified HTTPS, with an earlier build.
           </figcaption>
         </figure>
       )}
+      <dl class="page-facts">
+        <div><dt>Signature</dt><dd><a href="/explanation/package-management/">Ed25519 and SLH-DSA</a></dd></div>
+        <div><dt>Language</dt><dd><a href="/reference/guest/">Rust or C</a></dd></div>
+        <div><dt>Smallest and largest</dt><dd>{smallest ? `${formatBinarySize(smallest.size)} to ${formatBinarySize(packages[0].size)}` : "See the catalog"}</dd></div>
+      </dl>
     </div>
-  </section>
-  <LandingBar><a href="/compare/#not">When not to choose Xila</a></LandingBar>
-</div>
+    <p class="page-before">Before version 1.0. <a href="/compare/#not">When not to choose Xila</a></p>
+  </div>
+</section>
 
 <style>
-  :global(:root[data-package-detail]) .packages-hero { display: none; }
-  .contents { max-width: 46ch; margin-top: 12px; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
+  :global(:root[data-package-detail]) .page-top { display: none; }
+  .page-grid { row-gap: 2.5rem; }
+  .page-grid > * { min-width: 0; }
+  @media (max-width: 63.99rem) { .page-grid > * { grid-column: 1 / -1; } }
+  h1 { font-size: var(--size-page); }
+  .page-lead { max-width: 38ch; margin-top: 1.375rem; }
+  .page-actions { margin: 2rem 0 0; }
+  .contents { max-width: 46ch; margin-top: 0.75rem; }
 
-  figure { min-width: 0; margin: 0; }
-  .sizes { align-self: center; }
-  .sizes dl { display: grid; gap: clamp(24px, 4.4svh, 48px); margin: 0; }
-  .sizes dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px 16px; }
-  .sizes dt { font-size: .9375rem; font-weight: 500; line-height: 1.4; }
-  .sizes dt a { color: inherit; text-underline-offset: .25em; }
-  .sizes dd { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.75rem)/1.1 var(--sl-font-mono); letter-spacing: -.04em; }
-  .bar { display: flex; gap: 2px; grid-column: 1 / -1; height: clamp(40px, 9svh, 96px); }
-  .image { border-radius: var(--xila-radius-small); background: color-mix(in oklab, var(--foreground) 34%, var(--background)); }
-  /* The package of the example has the signal colour, the others are neutral. */
-  i { min-width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
-  .chart { background: var(--xila-signal); }
-  .label { position: relative; margin-top: 8px; padding: 10px 0 0 14px; margin-left: var(--start); font-size: .9375rem; line-height: 1.45; }
-  .label::before { content: ""; position: absolute; top: -8px; bottom: 4px; left: 1px; border-left: 2px solid var(--xila-signal); }
-  strong { color: var(--foreground); font-weight: 600; }
-  figcaption { max-width: 60ch; margin-top: 20px; color: var(--muted-foreground); font-size: .875rem; line-height: 1.55; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    i { transform-origin: 0 50%; animation: grow .5s var(--xila-ease) backwards; }
-    @keyframes grow { from { opacity: 0; transform: scaleX(0); } }
+  figure, figure dl, dd { margin: 0; }
+  figure dl div:not(.xila-bar) { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; line-height: 1.5; }
+  figure dt a { color: inherit; text-decoration: underline 1px var(--xila-input); text-underline-offset: 0.25em; }
+  figure dd { flex: none; font-weight: 600; }
+  .xila-bar { height: 2.5rem; margin-block: 0.625rem 1.5rem; }
+  .xila-bar + div:last-child { margin-top: -0.75rem; }
+  .xila-square { margin-inline-end: 0.625rem; }
+  figcaption { max-width: 64ch; margin-top: 1.25rem; }
+  @media (min-width: 64rem) {
+    .words { grid-column: 1 / 7; }
+    figure { grid-area: 1 / 8 / 3 / 13; align-self: end; }
+    .page-facts { grid-column: 1 / 6; align-self: end; }
   }
 </style>

@@ -60,7 +60,7 @@ const facts = [
 ].filter((fact): fact is string[] => Boolean(fact));
 ---
 
-<section class="hero not-content" aria-labelledby="_top">
+<section class="page-top not-content" aria-labelledby="_top">
   <div class="page-width">
     <h1 id="_top" class="page-display" data-page-title>A complete operating system, <span>on a microcontroller.</span></h1>
     <div class="stage">
@@ -72,7 +72,7 @@ const facts = [
         </div>
         <p id="start-note" class="page-label">The start needs no board{download && ` and downloads about ${download}`}.</p>
       </div>
-      <dl class="facts">
+      <dl class="page-facts">
         {facts.map(([name, value, href]) => <div><dt>{name}</dt><dd><a href={href}>{value}</a></dd></div>)}
       </dl>
       <div class="panel" data-panel data-address={DEMONSTRATION_ADDRESS + query} data-running={texts.running}>
@@ -94,7 +94,7 @@ const facts = [
         </div>
       </div>
     </div>
-    <p class="before page-small page-quiet">Before version 1.0. <a href="#browser">What this means for you</a></p>
+    <p class="page-before">Before version 1.0. <a href="#browser">What this means for you</a></p>
   </div>
 </section>
 
@@ -162,18 +162,11 @@ const facts = [
 </script>
 
 <style>
-  .hero { padding-block: clamp(2.25rem, 3.6vw, 3.25rem) 0; background: var(--muted); }
   h1 span { display: block; }
-  p, dl, dd { margin: 0; }
+  .words p, .state p { margin: 0; }
   .stage { --glass: 480px; --shape: 480 / 496; display: grid; gap: 1.75rem var(--xila-gap); margin-top: clamp(1.75rem, 3vw, 2.75rem); }
   .actions { display: grid; justify-items: start; gap: 0.5rem; margin-top: 1.75rem; }
-  #start-note { margin-top: 0.25rem; }
-
-  .facts div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.5625rem; border-top: 1px solid var(--border); font-size: 0.875rem; }
-  dt { color: var(--muted-foreground); }
-  dd { font-weight: 500; text-align: end; }
-  dd a { color: inherit; text-decoration: none; }
-  dd a:hover { text-decoration: underline 1px; text-underline-offset: 0.25em; }
+  .words #start-note { margin-top: 0.25rem; }
 
   .panel { position: relative; width: min(100%, var(--glass) + 12px); }
   .glass { position: relative; aspect-ratio: var(--shape); overflow: hidden; }
@@ -192,17 +185,15 @@ const facts = [
   /* Without the script, the action opens the demonstration page. */
   :global(:root:not([data-xila-script])) .here { display: none; }
 
-  .before { margin-top: clamp(1.25rem, 2vw, 1.75rem); padding-block: 0.875rem; border-top: 1px solid var(--border); }
-
   @media (max-width: 34.99rem) { .here { display: none; } .actions { justify-items: stretch; } .actions .xila-go { justify-self: start; } }
   @media (min-width: 45rem) { .stage { --glass: 600px; --shape: 600 / 496; } }
   /* On a narrow window, the screen is directly after the action that starts it. */
-  @media (max-width: 63.99rem) { .facts { order: 1; } }
+  @media (max-width: 63.99rem) { .page-facts { order: 1; } }
   @media (min-width: 64rem) {
     /* The screen keeps its size. The words use the rest of the line. */
     .stage { --glass: 480px; --shape: 480 / 496; grid-template: auto 1fr / minmax(0, 1fr) calc(var(--glass) + 12px); column-gap: clamp(2.5rem, 7vw, 6.5rem); }
     .panel { grid-area: 1 / 2 / 3 / 3; }
-    .facts { align-self: end; padding-bottom: 2.5rem; }
+    .page-facts { align-self: end; padding-bottom: 2.5rem; }
   }
   @media (min-width: 80rem) { .stage { --glass: 600px; --shape: 600 / 496; } }
   @media (min-width: 90rem) and (min-height: 760px) { .stage { --glass: 720px; --shape: 720 / 496; } }

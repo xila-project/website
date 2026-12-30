@@ -9,6 +9,7 @@
 :root {
   /* One type scale and one space between the sections. */
   --size-display: clamp(2.5rem, 1.35rem + 4.55vw, 5rem);
+  --size-page: clamp(2.25rem, 1.4rem + 3.5vw, 4rem);
   --size-title: clamp(1.875rem, 1.35rem + 2.1vw, 3.25rem);
   --size-heading: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
   --size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
@@ -35,6 +36,64 @@ body {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--xila-gap);
+}
+
+/* The first screen of a page. */
+.page-top {
+  padding-top: clamp(2.25rem, 3.6vw, 3.25rem);
+  background: var(--muted);
+}
+
+/* Its facts, one for each line. */
+.page-facts {
+  margin: 0;
+}
+
+.page-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5625rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.page-facts dt {
+  color: var(--muted-foreground);
+}
+
+.page-facts dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: end;
+}
+
+.page-facts a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-facts a:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* Its last line: the state of Xila. */
+.page-before {
+  margin: clamp(1.25rem, 2vw, 1.75rem) 0 0;
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--xila-text-small);
+  line-height: 1.55;
+}
+
+/* Buttons and links that stand alone. */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
 }
 
 /* The head of a section: the headline, and what it says in one sentence. */
@@ -226,55 +285,11 @@ body {
   color: var(--xila-api-module);
 }
 
-/*
- * The names of the look before decision record 0072. Only the pages that do not
- * have the common look yet use them.
- */
+/* The names of the look before decision record 0072. Only the board flasher uses them. */
 :root {
-  --xila-hover: color-mix(in oklab, var(--muted) 80%, transparent);
   --xila-button-border: color-mix(in oklab, currentColor 38%, transparent);
   --xila-radius-small: 4px;
-  --radius: 6px;
-  --code-background: var(--muted);
-  --xila-text-display: clamp(2.375rem, 3.24vw + 1.5875rem, 4.5rem);
   --xila-text-section: clamp(1.875rem, 1.72vw + 1.45625rem, 3rem);
   --xila-text-title: 1.5rem;
   --xila-tracking-display: -0.042em;
-}
-
-/* The button of these pages, and the link buttons of Starlight. */
-:is(.xila-button, .sl-link-button:not(.minimal)) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  max-width: 100%;
-  min-height: 3rem;
-  padding: 0.5rem 1.375rem;
-  border: 1px solid var(--foreground);
-  border-radius: var(--xila-radius-control);
-  background: var(--foreground);
-  color: var(--background);
-  font: 600 0.9375rem/1.3 var(--xila-font);
-  overflow-wrap: anywhere;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-:is(.xila-button, .sl-link-button:not(.minimal)):hover {
-  background: color-mix(in oklab, var(--foreground) 84%, var(--background));
-  color: var(--background);
-}
-
-:is(.xila-button, .sl-link-button).secondary {
-  border-color: var(--xila-input);
-  background: transparent;
-  color: var(--foreground);
-}
-
-:is(.xila-button, .sl-link-button).secondary:hover {
-  border-color: var(--foreground);
-  background: var(--muted);
-  color: var(--foreground);
 }

@@ -56,6 +56,10 @@ main:has(.page-section) {
   padding-bottom: 0;
 }
 
+.sl-markdown-content:has(.page-section) {
+  margin-top: 0;
+}
+
 /* The header has its own ground, line and space. */
 :root header.header {
   padding: 0;
@@ -81,7 +85,7 @@ main:has(.page-section) {
 }
 
 :root:not([data-has-sidebar])
-  main:not(:has(.landing-hero, .page-section, [data-flasher-tool]))
+  main:not(:has(.page-section, .demonstration, [data-flasher-tool]))
   :is(.page-head, .sl-markdown-content) {
   padding-inline: var(--xila-edge);
 }

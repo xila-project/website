@@ -2,8 +2,7 @@
 import { Icon } from "@astrojs/starlight/components";
 import { DEFAULT_REGISTRY_URL } from "../../scripts/package-registry.mjs";
 import { registryCardFacts } from "../data/registry-summary";
-import Arrow from "./home/Arrow.astro";
-import NextStep from "./NextStep.astro";
+import Evaluate from "./Evaluate.astro";
 import PackagesHero from "./PackagesHero.astro";
 
 // The list reads the catalog summary in the browser (decision record 0014).
@@ -18,12 +17,11 @@ const buildDate = new Date().toISOString().slice(0, 10);
 <div class="not-content" id="_top">
 <PackagesHero />
 {/* The first screen of an open package. The script below fills it. */}
-<div class="landing-section landing-ink detail-band">
-  <div class="landing-wrap package-catalog" data-detail-band></div>
+<div class="detail-band">
+  <div class="page-width package-catalog" data-detail-band></div>
 </div>
-<div class="landing-section catalog-section">
 <div
-  class="landing-wrap package-catalog"
+  class="page-width package-catalog"
   data-package-catalog
   data-card-facts={JSON.stringify(cardFacts)}
   data-build-date={buildDate}
@@ -31,7 +29,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   <section class="catalog-list-view" data-list-view>
     <div class="catalog-toolbar">
       <p
-        class="catalog-count"
+        class="page-heading"
         role="status"
         aria-live="polite"
         tabindex="-1"
@@ -41,7 +39,9 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </p>
       <button
         type="button"
-        class="catalog-button-ghost"
+        class="xila-action"
+        data-variant="second"
+        data-size="small"
         data-clear-filters
         hidden
       >
@@ -78,7 +78,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </div>
     </div>
 
-    <p class="catalog-guide">
+    <p class="catalog-guide page-small page-quiet page-text">
       The install command needs a Xila shell with verified HTTPS. Among board
       images, only the WT32-SC01 Plus development build has it, and{" "}
       <a href="/reference/supported-hardware/#registry-installation-on-boards"
@@ -90,7 +90,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </p>
 
     <noscript>
-      <p>
+      <p class="page-text">
         This list needs JavaScript.{" "}
         <a href={`${DEFAULT_REGISTRY_URL}/catalog.json`}
           >Open the registry catalog</a
@@ -98,47 +98,46 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </p>
     </noscript>
 
-    <div class="catalog-loading" data-loading-state>
+    <div class="package-rows" aria-hidden="true" data-loading-state>
       {
-        [1, 2, 3, 4].map(() => (
-          <div class="skeleton-card" aria-hidden="true">
-            <span class="skeleton-preview" />
-            <span class="skeleton-line skeleton-title" />
-            <span class="skeleton-line" />
-            <span class="skeleton-line skeleton-short" />
-            <span class="skeleton-action" />
+        [38, 26, 44, 32].map((width) => (
+          <div class="package-row waiting">
+            <span class="package-shot" />
+            <span style={`width:${width}%`} />
           </div>
         ))
       }
     </div>
 
-    <div class="catalog-alert" role="alert" data-error-state hidden>
-      <div class="alert-copy">
-        <strong data-error-title></strong>
-        <details class="catalog-diagnostics">
+    <div class="xila-callout" data-kind="danger" role="alert" data-error-state hidden>
+      <div>
+        <strong class="xila-callout-title" data-error-title></strong>
+        <details class="xila-details">
           <summary>Diagnostics</summary>
           <p data-error-message></p>
           <a href="https://registry.xila.dev/catalog.json">Open the registry catalog</a>
         </details>
       </div>
-      <button type="button" class="xila-button" data-retry-button>
+      <button type="button" class="xila-action" data-size="small" data-retry-button>
         Retry
       </button>
     </div>
 
-    <details class="catalog-warning" data-skipped-state hidden>
+    <details class="xila-details" data-skipped-state hidden>
       <summary data-skipped-summary></summary>
       <ul data-skipped-list></ul>
     </details>
 
     <div class="catalog-empty" data-empty-state hidden>
-      <p class="catalog-empty-title" data-empty-title>
+      <p class="page-heading" data-empty-title>
         No match
       </p>
       <p data-empty-message>No package matches the search and the filters.</p>
       <button
         type="button"
-        class="xila-button secondary"
+        class="xila-action"
+        data-variant="second"
+        data-size="small"
         data-empty-clear-button
       >
         Reset filters
@@ -146,50 +145,38 @@ const buildDate = new Date().toISOString().slice(0, 10);
     </div>
 
     <h2 class="sr-only">Packages in the registry</h2>
-    <div class="catalog-grid" data-package-grid hidden></div>
+    <ul class="package-rows" role="list" data-package-grid hidden></ul>
 
-    <div class="catalog-footer">
-      <details class="catalog-source">
+      <details class="xila-details page-small page-text">
         <summary>Registry data</summary>
-        <p class="catalog-shared-fields">
+        <p class="page-quiet">
           <a href="https://registry.xila.dev">registry.xila.dev</a> supplies the
           package list. The catalog does not verify signatures. During
           installation, the device checks registry and package signatures and
           the hash of each file.
         </p>
-        <p class="catalog-shared-fields" data-index-date hidden></p>
-        <p class="catalog-shared-fields" data-preview-note hidden></p>
-        <p class="catalog-shared-fields" data-size-note hidden></p>
+        <p class="page-quiet" data-index-date hidden></p>
+        <p class="page-quiet" data-preview-note hidden></p>
+        <p class="page-quiet" data-size-note hidden></p>
       </details>
-    </div>
   </section>
 
   <section class="catalog-detail-view" data-detail-view hidden></section>
 
   <p class="sr-only" aria-live="polite" data-copy-status></p>
-  {/* The command and its answer come from the published browser version, on
-      28 December 2026. The version comes from the registry at build time. The
-      two lines about the password are left out. */}
-  <template data-own-package>
-    <article class="own-package">
-      {exampleVersion && (
-        <figure>
-          <pre>{`$ sudo package install dev.xila.home-assistant
-Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its root key: entry, publisher, signature and hashes).`}</pre>
-          <figcaption>An installation in the browser version</figcaption>
-        </figure>
-      )}
-      <div>
-        <h3>Your application</h3>
-        <p>Build it in Rust or C and sign it with your own key.</p>
-        <p class="own-links">
-          <a class="landing-line" href="/tutorials/first-application/">Build your first package <Arrow /></a>
-          <a class="landing-line" href="/how-to/publish-package/">Publish a package <Arrow /></a>
-        </p>
-      </div>
-    </article>
+  <template data-keyboard>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="4.5" width="20" height="15" rx="1.5"></rect>
+      <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01M7.5 16h9"></path>
+    </svg>
   </template>
-  <template data-arrow><Arrow /></template>
   <template data-copy-icons>
     <svg
       class="copy-icon"
@@ -218,8 +205,29 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     <Icon name="approve-check" size="1rem" class="copied-icon" />
   </template>
 </div>
-</div>
-<NextStep>A new version of your application needs no new firmware, while the system calls that it uses do not change.</NextStep>
+{/* The command and its answer come from the published browser version, on
+    28 December 2026. The version comes from the registry at build time. The
+    two lines about the password are left out. */}
+<section class="page-section own-package" data-ground="paper" aria-labelledby="own-package">
+  <div class="page-width page-grid">
+    <div class="words">
+      <h2 id="own-package" class="page-headline">Add your application</h2>
+      <p class="page-lead page-quiet">Build it in Rust or C and sign it with your own key.</p>
+      <p class="page-actions">
+        <a class="xila-go" href="/tutorials/first-application/">Build your first package</a>
+        <a class="xila-go" href="/how-to/publish-package/">Publish a package</a>
+      </p>
+    </div>
+    {exampleVersion && (
+      <figure class="xila-code" data-device>
+        <figcaption>An installation in the browser version</figcaption>
+        <pre>{`$ sudo package install dev.xila.home-assistant
+Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its root key: entry, publisher, signature and hashes).`}</pre>
+      </figure>
+    )}
+  </div>
+</section>
+<Evaluate title="Evaluate Xila for your device">A new version of your application needs no new firmware, while the system calls that it uses do not change. The five tests need no board until the third one, and end with a power cut. Stop at the first failure.</Evaluate>
 </div>
 
 <script>
@@ -291,10 +299,8 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     );
     const emptyTitle = root.querySelector<HTMLElement>("[data-empty-title]");
     const sizeNote = root.querySelector<HTMLElement>("[data-size-note]");
-    const arrow = root.querySelector<HTMLTemplateElement>("[data-arrow]")!;
-    const ownPackage = root.querySelector<HTMLTemplateElement>(
-      "[data-own-package]",
-    )!;
+    const keyboard =
+      root.querySelector<HTMLTemplateElement>("[data-keyboard]")!;
     const previewNote = root.querySelector<HTMLElement>("[data-preview-note]")!;
     const copyStatus = root.querySelector<HTMLElement>("[data-copy-status]");
     const copyIcons =
@@ -367,6 +373,15 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       if (className) element.className = className;
       if (text !== undefined) element.textContent = text;
       return element;
+    };
+
+    // A button of the shared parts. The second kind has no ground.
+    const createAction = (text: string, second = false) => {
+      const button = createElement("button", "xila-action", text);
+      button.type = "button";
+      button.dataset.size = "small";
+      if (second) button.dataset.variant = "second";
+      return button;
     };
 
     const copyText = async (text: string, button: HTMLButtonElement) => {
@@ -452,21 +467,25 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     // A plain message for the reader. The details of the failure go in a
     // closed disclosure with a link to the registry.
     const failureAlert = (title: string, error: unknown, retry: () => void) => {
-      const alert = createElement("div", "catalog-alert");
+      const alert = createElement("div", "xila-callout");
+      alert.dataset.kind = "danger";
       alert.setAttribute("role", "alert");
-      const copy = createElement("div", "alert-copy");
-      const diagnostics = createElement("details", "catalog-diagnostics");
+      const copy = createElement("div");
+      const diagnostics = createElement("details", "xila-details");
       diagnostics.append(
         createElement("summary", undefined, "Diagnostics"),
         createElement("p", undefined, registryFailure(error)),
         registryLink(),
       );
       copy.append(
-        createElement("strong", undefined, failureTitle(title, error)),
+        createElement(
+          "strong",
+          "xila-callout-title",
+          failureTitle(title, error),
+        ),
         diagnostics,
       );
-      const button = createElement("button", "xila-button", "Retry");
-      button.type = "button";
+      const button = createAction("Retry");
       button.addEventListener("click", retry);
       alert.append(copy, button);
       return { alert, button };
@@ -475,7 +494,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     const registryLink = () => {
       const link = createElement(
         "a",
-        "detail-external-link",
+        undefined,
         "Open the registry catalog",
       );
       link.href = `${DEFAULT_REGISTRY_URL}/catalog.json`;
@@ -487,7 +506,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     const createPreview = (pkg: CatalogPackage) => {
       const preview = previews[pkg.name];
       if (preview?.keys) {
-        const drawing = createElement("div", "application-preview keys");
+        const drawing = createElement("div", "application-preview xila-screen keys");
         const list = createElement("dl");
         for (const [action, keys] of preview.keys) {
           const row = createElement("div");
@@ -521,7 +540,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     const needs = (name: string, version: string) => {
       const text = requirements(name, version);
       if (!text) return [];
-      const note = createElement("p", "package-needs");
+      const note = createElement("p", "package-needs page-small page-quiet");
       note.append(`Needs ${text}`);
       return [note];
     };
@@ -540,7 +559,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     // The version, the compatible Xila version and the archive size, when
     // the build knows it.
     const meta = (version: string, xilaVersion: string, size?: number) => {
-      const line = createElement("p", "package-meta");
+      const line = createElement("p", "page-label");
       const parts = [`v${version}`, compatibility(xilaVersion)];
       if (size !== undefined) parts.push(formatBinarySize(size));
       line.textContent = parts.join(" · ");
@@ -634,47 +653,60 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       });
     };
 
-    // A card holds the capture, the name, the summary, the requirements, the
-    // version line and two actions. The first one opens the detail view with
-    // the rest, and its area is the complete card.
-    const createPackageCard = (pkg: CatalogPackage) => {
-      const card = createElement("article", "package-card");
+    // A row holds the capture, the name, the summary, the requirements, the
+    // size and the copy button. The name opens the detail view with the rest,
+    // and its area is the complete row.
+    const createPackageRow = (pkg: CatalogPackage, largest: number) => {
+      const row = createElement("li", "package-row");
       const title = packageTitle(pkg.name);
-      const text = createElement("div", "package-card-text");
-      // The heading lets screen reader users move between the cards.
-      text.append(
-        createElement("h3", "package-card-title", title),
-        createElement(
-          "p",
-          pkg.summary ? "package-summary" : "package-summary is-missing",
-          pkg.summary ?? "No summary published for this package.",
-        ),
-        ...needs(pkg.name, pkg.latestVersion),
-        meta(pkg.latestVersion, pkg.xilaVersion, latestSize(pkg)),
-      );
-      const preview = createPreview(pkg);
-      if (preview) card.append(preview);
-      if (previews[pkg.name]?.keys)
-        preview!.prepend(createElement("p", "keys-label", "Drawing"));
+      const shot = createElement("div", "package-shot");
+      const preview = previews[pkg.name]?.keys
+        ? keyboard.content.cloneNode(true)
+        : createPreview(pkg);
+      if (preview) shot.append(preview);
 
-      const inspect = createElement(
-        "a",
-        "package-inspect landing-line",
-        "Inspect the package",
-      );
-      inspect.append(
-        createElement("span", "sr-only", ` ${title}`),
-        arrow.content.cloneNode(true),
-      );
+      const about = createElement("div", "package-about");
+      const heading = createElement("h3", "page-heading");
+      const inspect = createElement("a", undefined, title);
       inspect.dataset.packageName = pkg.name;
       followLink(inspect, pkg);
+      heading.append(inspect);
+      about.append(
+        heading,
+        createElement(
+          "p",
+          "page-quiet",
+          pkg.summary ?? "No summary published for this package.",
+        ),
+      );
+
+      const facts = createElement("div", "package-facts");
+      const size = latestSize(pkg);
+      if (size !== undefined) {
+        const bar = createElement("span", "xila-bar");
+        bar.setAttribute("aria-hidden", "true");
+        const part = createElement("span");
+        part.dataset.tone = "strong";
+        part.style.flexGrow = String(size);
+        const rest = createElement("span");
+        rest.style.flexGrow = String(largest - size);
+        bar.append(part, rest);
+        facts.append(
+          createElement("span", "package-size", formatBinarySize(size)),
+          bar,
+        );
+      }
+      facts.append(meta(pkg.latestVersion, pkg.xilaVersion));
 
       const commandText = buildInstallCommand(
         pkg.name,
         pkg.latestVersion,
         true,
       );
-      const copyButton = createElement("button", "package-copy");
+      const copyButton = createElement(
+        "button",
+        "xila-icon-button package-copy",
+      );
       copyButton.type = "button";
       copyButton.setAttribute(
         "aria-label",
@@ -686,10 +718,14 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       );
       copyButton.title = `Copy: ${commandText}`;
 
-      const actions = createElement("div", "package-card-actions");
-      actions.append(inspect, copyButton);
-      card.append(text, actions);
-      return card;
+      row.append(
+        shot,
+        about,
+        ...needs(pkg.name, pkg.latestVersion),
+        facts,
+        copyButton,
+      );
+      return row;
     };
 
     const renderList = () => {
@@ -760,9 +796,11 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       sizeNote.textContent = sized
         ? `The build of this page read the archive sizes on ${buildDate}.`
         : "";
+      const largest = Math.max(
+        ...catalog.packages.map((pkg) => latestSize(pkg) ?? 0),
+      );
       grid.replaceChildren(
-        ...visible.map((pkg) => createPackageCard(pkg)),
-        ownPackage.content.cloneNode(true),
+        ...visible.map((pkg) => createPackageRow(pkg, largest)),
       );
     };
 
@@ -795,7 +833,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       const focused = detailHasFocus();
       clearDetail();
       appendBackButton();
-      band.append(createElement("h1", "detail-title", packageTitle(pkg.name)));
+      band.append(createElement("h1", "page-headline", packageTitle(pkg.name)));
       const { alert, button } = failureAlert(packageTitle(pkg.name), error, () => {
         renderDetail(pkg.name, selectedState.version);
         detailHeading()?.focus();
@@ -865,7 +903,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       skippedEntries: PackageEntries["skippedEntries"],
     ) => {
       if (skippedEntries.length === 0) return;
-      const warning = createElement("details", "catalog-warning");
+      const warning = createElement("details", "xila-details");
       warning.append(
         createElement(
           "summary",
@@ -895,7 +933,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       section.append(createElement("h2", undefined, "README"));
       // After Retry the focus stays on the status line while the README
       // loads, then goes to Retry or to the README.
-      const status = createElement("div", "detail-note");
+      const status = createElement("div", "page-small page-quiet page-text");
       status.setAttribute("role", "status");
       status.tabIndex = -1;
       section.append(status);
@@ -909,7 +947,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
         body.append(
           renderMarkdown(parseMarkdown(readme.text), readme.url, document),
         );
-        const source = createElement("p", "detail-note");
+        const source = createElement("p", "page-small page-quiet page-text");
         const link = createElement("a", undefined, "README source");
         link.href = readme.url;
         link.rel = "noopener noreferrer";
@@ -949,15 +987,10 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       const pkg = catalog.packages.find((item) => item.name === packageName);
       if (!pkg) {
         const missing = createElement("div", "catalog-empty");
-        const all = createElement(
-          "button",
-          "xila-button secondary",
-          "All packages",
-        );
-        all.type = "button";
+        const all = createAction("All packages", true);
         all.addEventListener("click", () => navigateTo(""));
         missing.append(
-          createElement("p", "catalog-empty-title", "Unknown package"),
+          createElement("p", "page-heading", "Unknown package"),
           createElement(
             "p",
             undefined,
@@ -971,10 +1004,10 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       appendBackButton();
 
       if (packageEntries?.name !== packageName) {
-        band.append(createElement("h1", "detail-title", packageTitle(pkg.name)));
+        band.append(createElement("h1", "page-headline", packageTitle(pkg.name)));
         const loading = createElement(
           "p",
-          "detail-note",
+          "page-small page-quiet page-text",
           `Loading versions of ${pkg.name} from registry.xila.dev…`,
         );
         loading.setAttribute("role", "status");
@@ -1007,7 +1040,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
 
       const header = createElement("div", "detail-header");
       const titleWrap = createElement("div", "detail-title-wrap");
-      const title = createElement("h1", "detail-title", packageTitle(pkg.name));
+      const title = createElement("h1", "page-headline", packageTitle(pkg.name));
       title.append(createElement("span", "package-identifier", pkg.name));
       title.tabIndex = -1;
       title.dataset.detailHeading = "";
@@ -1015,7 +1048,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
 
       const versionPill = createElement(
         "span",
-        "package-badge",
+        "page-label",
         `${packageRuntime(selectedEntry.target)} · v${selectedEntry.version}${selectedEntry.version === pkg.latestVersion ? " (latest)" : ""}`,
       );
       titleWrap.append(versionPill);
@@ -1026,7 +1059,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
         illustration.append(
           createElement(
             "span",
-            "xila-label",
+            "page-label",
             previews[pkg.name]?.keys
               ? "Drawing of its default keys for Windows"
               : previews[pkg.name]?.sampleData
@@ -1041,7 +1074,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
 
       if (selectedEntry.metadata) {
         titleWrap.append(
-          createElement("p", "detail-summary", selectedEntry.metadata.summary),
+          createElement("p", "page-lead", selectedEntry.metadata.summary),
         );
       } else {
         const notice = createElement("div", "detail-metadata-missing");
@@ -1080,7 +1113,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
         return part;
       };
       const note = (...content: (Node | string)[]) => {
-        const paragraph = createElement("p", "detail-note");
+        const paragraph = createElement("p", "page-small page-quiet page-text");
         paragraph.append(...content);
         return paragraph;
       };
@@ -1089,12 +1122,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
         const row = createElement("div", "command-box");
         const pre = createElement("pre");
         pre.append(code(text));
-        const button = createElement(
-          "button",
-          "xila-button secondary",
-          "Copy",
-        );
-        button.type = "button";
+        const button = createAction("Copy", true);
         button.setAttribute("aria-label", label);
         button.addEventListener("click", () => copyText(text, button));
         row.append(pre, button);
@@ -1118,7 +1146,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
             ? `Start ${name}`
             : "Open the browser demonstration",
         );
-        start.className = "xila-button";
+        start.className = "xila-action";
         const reload =
           "A reload deletes the account and the packages, unless you use a saved disk.";
         const parts = captured.startsInDemonstration
@@ -1283,7 +1311,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       };
 
       const createExternalLink = (href: string, text: string) => {
-        const link = createElement("a", "detail-external-link", text);
+        const link = createElement("a", undefined, text);
         link.href = href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -1353,12 +1381,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       shaWrap.append(
         createElement("code", "sha-code", selectedEntry.archive.sha256),
       );
-      const copyShaButton = createElement(
-        "button",
-        "catalog-button-ghost",
-        "Copy SHA-256",
-      );
-      copyShaButton.type = "button";
+      const copyShaButton = createAction("Copy SHA-256", true);
       copyShaButton.addEventListener("click", () =>
         copyText(selectedEntry.archive.sha256, copyShaButton),
       );
@@ -1368,7 +1391,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       detailsSection.append(
         createElement(
           "p",
-          "detail-note",
+          "page-small page-quiet page-text",
           "The catalog displays registry data without verifying signatures. The device checks signatures and file hashes during installation.",
         ),
         specGrid,
@@ -1561,757 +1584,372 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
 <style>
   /* Without a script, no package arrives and the search filters nothing. */
   :global(:root:not([data-xila-script]))
-    :is(.catalog-toolbar, .catalog-loading) {
-    display: none;
-  }
-
-  /*
-     * The catalog in the "Signal paths" look (decision record 0023): white and
-     * paper surfaces, hairlines, Geist Mono for measured values, and the
-     * signal colour for the selection, never for text.
-     */
-  .catalog-section {
-    padding-top: clamp(28px, 3.4vw, 48px);
+    :is(.catalog-toolbar, [data-loading-state]),
+  /* An open package is the only subject of the page. */
+  :global(:root[data-package-detail]) .own-package,
+  :global(:root:not([data-package-detail])) .detail-band,
+  [hidden] {
+    display: none !important;
   }
 
   .package-catalog {
     overflow-wrap: anywhere;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    font-family: var(--sl-font);
-    color: var(--foreground);
+    padding-bottom: var(--section);
+  }
+  .package-catalog :global(:is(p, dl, dd, pre)) {
+    margin: 0;
   }
 
-  .catalog-guide {
-    max-width: 72ch;
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.6;
-  }
-  .catalog-guide a,
-  .package-catalog :global(.detail-note a) {
-    color: var(--foreground);
-    text-underline-offset: 0.2em;
-  }
-  .catalog-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: start;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-  }
-  .catalog-footer .catalog-source {
-    flex: 1 1 20rem;
-  }
-  .package-catalog :global(.catalog-diagnostics summary) {
-    cursor: pointer;
-    min-height: 2.75rem;
-    line-height: 2.75rem;
-  }
-  .package-catalog :global(.catalog-diagnostics p) {
-    margin: 0 0 0.5rem;
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-  .package-catalog :global(.package-meta) {
-    margin: 0;
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-  .package-catalog :global(.board-panel) {
-    align-self: start;
-  }
-  .package-catalog :global(.detail-illustration) {
-    display: grid;
-    gap: 0.5rem;
-    justify-self: center;
-    width: min(100%, 480px);
-  }
-  .package-catalog :global(.application-preview) {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    place-items: center;
-    aspect-ratio: 3 / 2;
-    width: 100%;
-    max-width: 480px;
-    justify-self: center;
-    align-self: center;
-    overflow: hidden;
-    border-radius: var(--xila-radius-control);
-    background: #0a0a0c;
-    box-shadow: inset 0 0 0 1px #ffffff1f;
-    color: #c7c9cb;
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-  .package-catalog :global(.application-preview img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    /* A capture of another shape stays complete. */
-    object-fit: contain;
-  }
-  .package-catalog :global(.package-needs) {
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.5;
-  }
-
-  /* An application without a capture shows some of its keys, as a drawing on
-     the dark ground of the captures. */
-  .package-catalog :global(.application-preview.keys) {
-    grid-template-rows: auto 1fr;
-    place-items: stretch;
-    container-type: inline-size;
-    padding: 5% 7%;
-    font-family: var(--sl-font);
-    font-size: var(--xila-text-small);
-  }
-  .package-catalog :global(.keys-label) {
-    justify-self: end;
-    margin: 0 0 0.25rem;
-    padding: 0 0.5rem;
-    border: 1px solid #ffffff3d;
-    border-radius: var(--xila-radius-small);
-    color: #c7c9cb;
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-  .package-catalog :global(.keys dl) {
-    display: grid;
-    grid-row: -2;
-    margin: 0;
-  }
-  .package-catalog :global(.keys div) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .package-catalog :global(.keys div + div) {
-    border-top: 1px solid #ffffff24;
-  }
-  .package-catalog :global(.keys dd) {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0;
-  }
-  .package-catalog :global(.keys kbd) {
-    padding: 0.125rem 0.375rem;
-    border: 1px solid #ffffff3d;
-    border-radius: var(--xila-radius-small);
-    background: #252628;
-    color: #f7f7f5;
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-    white-space: nowrap;
-  }
-  /* The action and its keys stay on one line in a narrow card. */
-  @container (max-width: 14rem) {
-    .package-catalog :global(.keys dt) {
-      font-size: 0.75rem;
-    }
-    .package-catalog :global(.keys kbd) {
-      padding: 0 0.25rem;
-      font-size: 0.625rem;
-    }
-  }
-
-  .catalog-list-view {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
+  /* The list. */
   .catalog-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
+    gap: 0.875rem 1.25rem;
+    padding-block: clamp(2.5rem, 4.5vw, 4rem) 1.25rem;
   }
-
   .catalog-controls {
     display: flex;
-    flex: 0 1 24rem;
+    flex: 0 1 22rem;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-inline-start: auto;
   }
-
-  .catalog-controls > * {
-    flex: 1 1 10rem;
-  }
-
-  .catalog-controls .control-search {
-    flex: 3 1 14rem;
-  }
-
   .control-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    flex: 1 1 10rem;
     min-width: 0;
   }
-
+  .control-search {
+    flex: 3 1 14rem;
+  }
   .search-input-wrap {
     position: relative;
     display: flex;
     align-items: center;
   }
-
   .search-icon {
     position: absolute;
     inset-inline-start: 0.875rem;
     color: var(--muted-foreground);
     pointer-events: none;
   }
-
-  .package-catalog input[type="search"],
-  .package-catalog select {
+  .package-catalog :global(:is(input, select)) {
     width: 100%;
     min-width: 0;
     height: 2.75rem;
     padding: 0 0.875rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
-    background-color: var(--background);
-    color: var(--foreground);
-    font: inherit;
-    font-size: 1rem;
-    transition: border-color var(--xila-duration) var(--xila-ease);
-  }
-
-  .package-catalog input[type="search"]:hover,
-  .package-catalog select:hover {
-    border-color: var(--muted-foreground);
-  }
-
-  .package-catalog input[type="search"] {
-    padding-inline-start: 2.5rem;
-  }
-
-  .package-catalog input[type="search"]::placeholder {
-    color: var(--muted-foreground);
-  }
-
-  .package-catalog select option {
-    background-color: var(--background);
-    color: var(--foreground);
-  }
-
-  .package-catalog
-    :global(:is(input, select, button, a, summary):focus-visible) {
-    outline: 2px solid var(--xila-signal-text);
-    outline-offset: 2px;
-  }
-
-  .package-catalog .catalog-count {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    color: var(--foreground);
-    font-size: 1.375rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.3;
-  }
-
-  .catalog-shared-fields {
-    max-width: 72ch;
-    margin: 0.5rem 0 0;
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.5;
-  }
-
-  .catalog-source summary {
-    cursor: pointer;
-    line-height: 2.75rem;
-    font-size: var(--xila-text-small);
-  }
-
-  .package-catalog :global(.catalog-button-ghost) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    min-height: 2.75rem;
-    text-decoration: none;
-    padding: 0.375rem 0.875rem;
-    border-radius: var(--xila-radius-control);
-    font: inherit;
-    font-size: var(--xila-text-small);
-    font-weight: 500;
-    cursor: pointer;
-    transition:
-      background-color var(--xila-duration) var(--xila-ease),
-      border-color var(--xila-duration) var(--xila-ease),
-      color var(--xila-duration) var(--xila-ease);
-  }
-
-  .package-catalog :global(.catalog-button-ghost) {
-    border: 1px solid transparent;
-    background-color: transparent;
-    color: var(--muted-foreground);
-  }
-
-  .package-catalog :global(.catalog-button-ghost:hover) {
-    color: var(--foreground);
-    border-color: var(--border);
-  }
-
-  .catalog-loading,
-  .catalog-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-  }
-
-  @media (min-width: 44rem) {
-    .catalog-loading,
-    .catalog-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .catalog-loading,
-    .catalog-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 75rem) {
-    .catalog-loading,
-    .catalog-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  /* The last tile takes the free columns of its row. */
-  @media (min-width: 44rem) and (max-width: 63.999rem) {
-    .own-package:nth-child(odd) {
-      grid-column: span 2;
-    }
-  }
-  @media (min-width: 64rem) and (max-width: 74.999rem) {
-    .own-package:nth-child(3n + 1) {
-      grid-column: span 3;
-    }
-    .own-package:nth-child(3n + 2) {
-      grid-column: span 2;
-    }
-  }
-  @media (min-width: 75rem) {
-    .own-package:nth-child(4n + 1) {
-      grid-column: span 4;
-    }
-    .own-package:nth-child(4n + 2) {
-      grid-column: span 3;
-    }
-    .own-package:nth-child(4n + 3) {
-      grid-column: span 2;
-    }
-  }
-
-  /* On a phone, a card is one row: the capture, then the text. */
-  @media (max-width: 43.999rem) {
-    .package-catalog .catalog-grid :global(.package-card) {
-      display: grid;
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-      align-items: start;
-      gap: 0.5rem 0.875rem;
-      padding: 0.75rem;
-    }
-    .package-catalog .catalog-grid :global(.package-card-text) {
-      gap: 0.25rem;
-    }
-    .package-catalog .catalog-grid :global(.package-card-actions) {
-      grid-column: 1 / -1;
-      padding-top: 0;
-    }
-    .package-catalog .catalog-grid :global(.package-card-title) {
-      font-size: 1.125rem;
-    }
-    .package-catalog .catalog-grid :global(.package-summary) {
-      font-size: 0.875rem;
-      line-height: 1.45;
-    }
-    .package-catalog .catalog-grid :global(.application-preview) {
-      align-self: start;
-    }
-    .package-catalog .catalog-grid :global(.keys dt) {
-      display: none;
-    }
-    .package-catalog .catalog-grid :global(.keys div) {
-      justify-content: center;
-    }
-    .package-catalog .catalog-grid :global(.keys-label) {
-      font-size: 0.625rem;
-      text-align: center;
-    }
-    .package-catalog .catalog-grid :global(.keys div:nth-child(n + 3)) {
-      display: none;
-    }
-    .package-catalog .catalog-grid :global(.keys kbd) {
-      padding: 0 0.25rem;
-      font-size: 0.5625rem;
-    }
-  }
-
-  /* The placeholders follow the card: capture, name, summary, action. */
-  .skeleton-card {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    opacity: 0.55;
-    animation: catalog-pulse 1.4s ease-in-out 3;
-  }
-  .skeleton-card > span {
-    display: block;
-    height: 0.875rem;
-    border-radius: var(--xila-radius-small);
-    background-color: var(--muted);
-  }
-  .skeleton-card > .skeleton-preview {
-    height: auto;
-    aspect-ratio: 3 / 2;
-    border-radius: var(--xila-radius-control);
-  }
-  .skeleton-card > .skeleton-title {
-    width: 50%;
-    height: 1.25rem;
-  }
-  .skeleton-card > .skeleton-short {
-    width: 70%;
-  }
-  .skeleton-card > .skeleton-action {
-    width: min(11rem, 100%);
-    height: 2.75rem;
-    border-radius: var(--xila-radius-control);
-  }
-
-  @keyframes catalog-pulse {
-    50% {
-      opacity: 0.25;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton-card {
-      animation: none;
-    }
-  }
-
-  .package-catalog :global(.catalog-alert) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--sl-color-red);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--sl-color-red-low);
-    color: var(--sl-color-red-high);
-  }
-
-  .catalog-warning {
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--sl-color-orange);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--sl-color-orange-low);
-    color: var(--sl-color-orange-high);
-    font-size: var(--xila-text-small);
-  }
-
-  .catalog-warning summary {
-    cursor: pointer;
-  }
-
-  .catalog-warning ul {
-    margin: 0.5rem 0 0;
-    padding-left: 1.25rem;
-    overflow-wrap: anywhere;
-  }
-
-  .package-catalog :global(.alert-copy) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .package-catalog :global(.alert-copy p) {
-    margin: 0;
-    font-size: var(--xila-text-small);
-    overflow-wrap: anywhere;
-  }
-
-  .package-catalog :global(.catalog-empty) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 2.5rem clamp(1.25rem, 4vw, 2.5rem);
-    border: 1px dashed
-      color-mix(in oklab, var(--foreground) 24%, var(--background));
-    border-radius: var(--xila-radius-large);
-    background-color: var(--muted);
-    color: var(--muted-foreground);
-  }
-
-  .package-catalog :global(.catalog-empty p) {
-    max-width: 60ch;
-    margin: 0;
-    line-height: 1.6;
-  }
-
-  .package-catalog :global(.catalog-empty .catalog-empty-title) {
-    color: var(--foreground);
-    font-size: var(--xila-text-title);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  /* Package cards. The script creates them, so the rules are global. */
-  .package-catalog :global(.package-card) {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    min-width: 0;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--background);
-    color: var(--foreground);
-    position: relative;
-    transition: border-color var(--xila-duration) var(--xila-ease);
-  }
-
-  .package-catalog :global(.package-card:hover) {
-    border-color: var(--muted-foreground);
-  }
-
-  .package-catalog :global(.package-card-text) {
-    display: grid;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .package-catalog :global(.package-card-title) {
-    margin: 0;
-    color: var(--foreground);
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-  }
-
-  .package-catalog :global(.package-identifier) {
-    display: block;
-    margin-top: 0.25rem;
-    color: var(--muted-foreground);
-    font: 400 0.75rem / 1.5 var(--sl-font-mono);
-    letter-spacing: normal;
-  }
-
-  .package-catalog :global(.package-card-actions) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 0.25rem;
-  }
-
-  .package-catalog :global(.package-inspect) {
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.4;
-    text-decoration: none;
-  }
-
-  .package-catalog :global(.package-card:hover .package-inspect) {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
-  }
-
-  /* The complete card opens the package. */
-  .package-catalog :global(.package-inspect::after) {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-
-  .package-catalog :global(.package-inspect:focus-visible) {
-    outline: 0;
-  }
-
-  .package-catalog :global(.package-card:has(.package-inspect:focus-visible)) {
-    outline: 3px solid var(--xila-signal-text);
-    outline-offset: 3px;
-  }
-
-  /* The place of an application that does not exist yet. It fills the row. */
-  .own-package {
-    container-type: inline-size;
-    display: grid;
-    align-content: center;
-    gap: 1.25rem;
-    padding: 1.25rem;
-    border: 1px dashed
-      color-mix(in oklab, var(--foreground) 40%, var(--background));
-    border-radius: var(--xila-radius-large);
-  }
-  .own-package figure {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-  }
-  /* The answer of the command, on the dark ground of the captures. */
-  .own-package pre {
-    margin: 0;
-    padding: 1rem;
-    border: 0;
-    border-radius: var(--xila-radius-control);
-    background: #0a0a0c;
-    box-shadow: inset 0 0 0 1px #ffffff1f;
-    color: #e4e5e6;
-    font: 400 0.8125rem / 1.6 var(--sl-font-mono);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .own-package figcaption {
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-  }
-  .own-package h3 {
-    margin: 0 0 0.5rem;
-    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 1.1;
-  }
-  .own-links {
-    display: grid;
-    justify-items: start;
-    margin-top: 0.5rem;
-  }
-
-  .package-catalog :global(.package-summary) {
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-
-  .package-catalog :global(.package-summary.is-missing) {
-    font-style: italic;
-  }
-
-  .package-catalog :global(.package-badge) {
-    max-width: 100%;
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-small);
-    background-color: var(--muted);
-    color: var(--foreground);
-    font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
-
-  .package-catalog :global(.package-copy) {
-    position: relative;
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 1px solid var(--border);
+    border: 1px solid var(--xila-input);
     border-radius: var(--xila-radius-control);
     background: var(--background);
     color: var(--foreground);
-    cursor: pointer;
+    font: 400 1rem var(--xila-font);
+  }
+  .package-catalog :global(:is(input, select):hover) {
+    border-color: var(--foreground);
+  }
+  .package-catalog input[type="search"] {
+    padding-inline-start: 2.5rem;
+  }
+  .package-catalog input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .catalog-guide {
+    max-width: 78ch;
+    padding-bottom: 1.25rem;
   }
 
-  .package-catalog :global(.package-copy:hover) {
-    border-color: currentColor;
+  .package-rows {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--foreground);
+    list-style: none;
   }
-
+  .package-catalog :global(.package-row) {
+    position: relative;
+    display: grid;
+    grid-template:
+      "shot about needs facts copy" / 9rem minmax(0, 5fr) minmax(0, 4fr)
+      9.5rem 2.75rem;
+    align-items: center;
+    gap: 0 2rem;
+    margin: 0;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .package-catalog :global(li.package-row:hover) {
+    background: var(--muted);
+    box-shadow:
+      -1rem 0 var(--muted),
+      1rem 0 var(--muted);
+  }
+  /* What Xila shows is on black. */
+  .package-catalog :global(.package-shot) {
+    grid-area: shot;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 2;
+    padding: 3px;
+    border-radius: var(--xila-radius-control);
+    background: #000000;
+    color: #a6a8ab;
+  }
+  .package-catalog :global(.package-shot > svg) {
+    width: 2rem;
+  }
+  .package-catalog :global(.package-shot img) {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  .package-catalog :global(.package-about) {
+    grid-area: about;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .package-catalog :global(.package-row h3 a) {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The complete row opens the package. */
+  .package-catalog :global(.package-row h3 a::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .package-catalog :global(.package-row:hover h3 a) {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.25em;
+  }
+  .package-catalog :global(.package-row h3 a:focus-visible) {
+    outline: 0;
+  }
+  .package-catalog :global(.package-row:has(h3 a:focus-visible)) {
+    outline: 2px solid var(--xila-signal-text);
+    outline-offset: 3px;
+  }
+  .package-catalog :global(.package-row > .package-needs) {
+    grid-area: needs;
+  }
+  .package-catalog :global(.package-facts) {
+    grid-area: facts;
+    display: grid;
+    gap: 0.375rem;
+  }
+  .package-catalog :global(.package-size) {
+    font: 400 0.875rem / 1.4 var(--xila-font-mono);
+  }
+  .package-catalog :global(.package-facts .xila-bar) {
+    height: 0.375rem;
+  }
+  .package-catalog :global(.package-copy) {
+    grid-area: copy;
+    position: relative;
+  }
   .package-catalog :global(.package-copy .copied-icon),
   .package-catalog :global(.package-copy[data-copied] .copy-icon) {
     display: none;
   }
-
   .package-catalog :global(.package-copy[data-copied] .copied-icon) {
     display: block;
   }
+  .waiting > span {
+    grid-area: about;
+    height: 1rem;
+    border-radius: 2px;
+    background: var(--muted);
+  }
+  .waiting > .package-shot {
+    grid-area: shot;
+    height: auto;
+    background: var(--muted);
+  }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .package-catalog
-      :global(:is(.package-card, .package-copy)) {
-      transition:
-        transform var(--xila-duration) var(--xila-ease),
-        border-color var(--xila-duration) var(--xila-ease);
+  @media (max-width: 63.99rem) {
+    .package-catalog :global(.package-row) {
+      grid-template:
+        "shot about facts copy"
+        "shot needs facts copy" / 8rem minmax(0, 1fr) 8.5rem 2.75rem;
     }
-    .package-catalog :global(.package-card:hover) {
-      transform: translateY(-2px);
+  }
+  /* On a phone, the size is a text. The page of the package has the command. */
+  @media (max-width: 47.99rem) {
+    .catalog-controls {
+      flex-basis: 100%;
     }
-    .package-catalog :global(button:active) {
-      transform: translateY(1px);
+    .package-catalog :global(.package-row) {
+      grid-template:
+        "shot about"
+        "copy needs"
+        "copy facts" 1fr / 6rem minmax(0, 1fr);
+      align-items: start;
+      gap: 0 1rem;
+    }
+    .package-catalog :global(.package-row :is(.package-about, .package-needs)) {
+      font-size: 0.875rem;
+    }
+    .package-catalog :global(.package-facts) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.75rem;
+      margin-top: 0.25rem;
+    }
+    .package-catalog :global(.package-facts .xila-bar) {
+      display: none;
+    }
+    .package-catalog :global(.package-size) {
+      font-size: 0.8125rem;
+    }
+    .package-catalog :global(.package-copy) {
+      margin-inline-start: -0.875rem;
     }
   }
 
-  /* Detail view */
-  .catalog-detail-view {
+  .package-catalog :global(.catalog-empty) {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding-block: 3rem;
+    border-block: 1px solid var(--border);
+    color: var(--muted-foreground);
+  }
+  .package-catalog :global(.xila-callout) {
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+  }
+  .package-catalog :global(.xila-callout .xila-details) {
+    border: 0;
+  }
+  .package-catalog :global(.xila-callout summary) {
+    min-height: 2.75rem;
   }
 
-  /* An open package starts on the dark ground of the other first screens. */
-  .detail-band {
-    display: none;
-    padding-block: 1rem clamp(28px, 3.4vw, 48px);
-  }
-  :global(:root[data-package-detail]) .detail-band {
+  /* An application without a capture shows some of its keys. */
+  .package-catalog :global(.application-preview img) {
     display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+  }
+  .package-catalog :global(.keys dl) {
+    padding: 1rem 1.25rem;
+  }
+  .package-catalog :global(.keys dl > div) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-block: 0.5rem;
+    color: #c7c9cb;
+  }
+  .package-catalog :global(.keys div + div) {
+    border-top: 1px solid #ffffff2e;
+  }
+  .package-catalog :global(.keys kbd) {
+    margin-inline-start: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    border: 1px solid #ffffff3d;
+    border-radius: 2px;
+    color: #f7f7f5;
+    font: 400 var(--xila-text-label) / 1.5 var(--xila-font-mono);
+    white-space: nowrap;
+  }
+
+  /* An open package. */
+  .detail-band {
+    background: var(--muted);
   }
   .detail-band .package-catalog {
+    display: grid;
+    align-content: start;
     gap: 0.75rem;
     min-height: 12rem;
+    padding-block: 1rem clamp(2rem, 3.6vw, 3.25rem);
   }
-  @media (min-width: 48rem) {
-    .detail-band .package-catalog {
-      min-height: 25rem;
-    }
+  .package-catalog :global(.detail-back-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 2.75rem;
+    color: var(--muted-foreground);
+    font-size: var(--xila-text-label);
+    text-decoration: none;
+  }
+  .package-catalog :global(.detail-back-link:hover) {
+    color: var(--foreground);
+    text-decoration: underline 1px;
+    text-underline-offset: 0.25em;
+  }
+  .package-catalog :global(.detail-header) {
+    display: grid;
+    gap: 2rem var(--xila-gap);
+  }
+  .package-catalog :global(.detail-title-wrap) {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+  .package-catalog :global(.detail-title-wrap > .page-lead) {
+    max-width: 52ch;
+  }
+  .package-catalog :global(.package-identifier) {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--muted-foreground);
+    font: 400 0.8125rem / 1.5 var(--xila-font-mono);
+    letter-spacing: 0;
+  }
+  .package-catalog :global(.detail-illustration) {
+    display: grid;
+    gap: 0.5rem;
+    justify-self: end;
+    width: min(100%, 492px);
+  }
+  .package-catalog :global(.detail-metadata-missing) {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--muted-foreground);
+  }
+  .package-catalog :global(.detail-metadata-missing strong) {
+    color: var(--foreground);
+    font-weight: 600;
   }
 
+  .catalog-detail-view {
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  /* The name of a part is on the left, and its content is on the right. */
+  .package-catalog :global(.detail-panel) {
+    display: grid;
+    gap: 1rem var(--xila-gap);
+    padding-block: 1.75rem 2.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .package-catalog :global(.detail-panel > *) {
+    min-width: 0;
+  }
+  .package-catalog :global(.detail-panel h2) {
+    margin: 0;
+    font-size: var(--size-heading);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .package-catalog :global(.detail-panel > :is(ul, ol)) {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 72ch;
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    line-height: 1.6;
+  }
   .package-catalog :global(.install-ways) {
     display: grid;
-    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-  @media (min-width: 60rem) {
-    .package-catalog :global(.install-ways) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .package-catalog :global(.install-ways:last-child) {
-    padding-bottom: 0;
-    border-bottom: 0;
+    gap: 2rem var(--xila-gap);
   }
   .package-catalog :global(.install-way) {
     display: grid;
@@ -2322,349 +1960,197 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
   }
   .package-catalog :global(.install-way h3) {
     margin: 0;
-    color: var(--foreground);
-    font: 600 var(--xila-text-small) / 1.5 var(--sl-font);
-  }
-
-  .package-catalog :global(.detail-back-link) {
-    min-height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
-    text-decoration: none;
-  }
-
-  .package-catalog :global(.detail-back-link:hover) {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .package-catalog :global(.detail-header) {
-    display: grid;
-    align-items: center;
-    gap: 1.5rem;
-  }
-
-  @media (min-width: 48rem) {
-    .package-catalog :global(.detail-header) {
-      grid-template-columns: minmax(0, 1fr) min(48%, 480px);
-    }
-  }
-
-  .package-catalog :global(.detail-title-wrap) {
-    display: grid;
-    gap: 0.875rem;
-    justify-items: start;
-    min-width: 0;
-  }
-
-  .package-catalog :global(.detail-title) {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    color: var(--foreground);
-    font-size: var(--xila-text-section);
+    font-size: 1rem;
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
+    line-height: 1.5;
   }
-
-  .package-catalog :global(.detail-summary) {
-    max-width: 72ch;
-    margin: 0;
-    color: var(--foreground);
-    font-size: var(--xila-text-lead);
-    line-height: 1.55;
-  }
-
-  .package-catalog :global(.detail-metadata-missing) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--muted);
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-  }
-
-  .package-catalog :global(.detail-metadata-missing strong) {
-    color: var(--foreground);
-    font-weight: 600;
-  }
-
-  .package-catalog :global(.detail-panel) {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    min-width: 0;
-    padding: clamp(1rem, 2vw, 1.5rem);
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--background);
-  }
-
-  .package-catalog :global(.detail-panel h2) {
-    letter-spacing: normal;
-    margin: 0;
-    font: 600 1rem / 1.5 var(--sl-font);
-    color: var(--foreground);
-    padding: 0;
-  }
-
-  /* README of the latest version (decision record 0035). README headings
-       start at h3, under the h2 of the panel. */
-  .package-catalog :global(.readme-body) {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    line-height: 1.6;
-  }
-
-  .package-catalog :global(.readme-body > :first-child) {
-    margin-top: 0;
-  }
-
-  .package-catalog :global(.readme-body :is(h3, h4, h5, h6)) {
-    margin: 1.5rem 0 0.5rem;
-    color: var(--foreground);
-  }
-
-  .package-catalog :global(.readme-body :is(p, ul, ol, pre, blockquote)) {
-    margin: 0.75rem 0;
-  }
-
-  .package-catalog :global(.readme-body img) {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-  }
-
-  .package-catalog :global(.readme-body pre) {
-    overflow-x: auto;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-  }
-
-  .package-catalog :global(.readme-body blockquote) {
-    padding-left: 1rem;
-    border-left: 2px solid var(--border);
-    color: var(--muted-foreground);
-  }
-
-  .package-catalog :global(.readme-table) {
-    overflow-x: auto;
-  }
-
-  .package-catalog :global(.readme-body table) {
-    overflow-wrap: normal;
-    border-collapse: collapse;
-  }
-
-  .package-catalog :global(.readme-body :is(th, td)) {
-    padding: 0.375rem 0.75rem;
-    border: 1px solid var(--border);
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .package-catalog :global(.board-form) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.75rem;
-  }
-
-  .package-catalog :global(.board-field) {
-    min-width: 0;
-    flex: 1 1 10rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin: 0;
-    font-size: 0.8125rem;
-  }
-
-  .package-catalog :global(.board-field input) {
-    min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
-    background-color: var(--background);
-    color: var(--foreground);
-  }
-
-  .package-catalog :global(.board-panel progress) {
-    width: 100%;
-    accent-color: var(--xila-signal);
-  }
-
-  .package-catalog :global(.board-log) {
-    max-height: 16rem;
-    margin: 0;
-    overflow: auto;
-    font-size: 0.75rem;
-    white-space: pre-wrap;
-  }
-
   .package-catalog :global(.command-box) {
     justify-self: stretch;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    background-color: var(--code-background);
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-radius: var(--xila-radius-control);
+    background: var(--muted);
   }
-
   .package-catalog :global(.command-box pre) {
-    flex: 1 1 14rem;
+    flex: 1 1 12rem;
     min-width: 0;
-    margin: 0;
     white-space: pre-wrap;
-    color: var(--foreground);
-    font-family: var(--sl-font-mono);
-    font-size: var(--xila-text-small);
-    line-height: 1.5;
+  }
+  .package-catalog :global(code) {
+    font: 400 0.875rem / 1.6 var(--xila-font-mono);
+  }
+  @media (min-width: 48rem) {
+    .package-catalog :global(:is(.detail-header, .install-ways)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .package-catalog :global(.detail-panel) {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    }
+    .package-catalog :global(.detail-panel > :not(h2)) {
+      grid-column: 2;
+    }
   }
 
-  .package-catalog :global(.detail-note) {
-    max-width: 72ch;
-    margin: 0;
+  /* README of the latest version (decision record 0035). README headings
+     start at h3, under the h2 of the part. */
+  .package-catalog :global(.readme-body) {
+    max-width: 76ch;
+    line-height: 1.65;
+  }
+  .package-catalog :global(.readme-body > :first-child) {
+    margin-top: 0;
+  }
+  .package-catalog :global(.readme-body :is(h3, h4, h5, h6)) {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.0625rem;
+  }
+  .package-catalog :global(.readme-body :is(p, ul, ol, pre, blockquote)) {
+    margin-block: 0.75rem;
+  }
+  .package-catalog :global(.readme-body img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--xila-radius-control);
+  }
+  .package-catalog :global(.readme-body pre) {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border-radius: var(--xila-radius-control);
+    background: var(--muted);
+  }
+  .package-catalog :global(.readme-body blockquote) {
+    margin-inline: 0;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--xila-input);
     color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.55;
+  }
+  .package-catalog :global(.readme-table) {
+    overflow-x: auto;
+  }
+  .package-catalog :global(.readme-body table) {
+    border-collapse: collapse;
+    overflow-wrap: normal;
+  }
+  .package-catalog :global(.readme-body :is(th, td)) {
+    padding: 0.5rem 1.25rem 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+    vertical-align: baseline;
   }
 
-  .package-catalog :global(.detail-spec-grid) {
+  .package-catalog :global(:is(.board-form, .sha-wrap)) {
     display: flex;
-    flex-direction: column;
-    margin: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .package-catalog :global(:is(.sha-code, .package-key-code)) {
+    word-break: break-all;
+  }
+  .package-catalog :global(.board-field) {
+    flex: 1 1 10rem;
+  }
+  .package-catalog :global(.board-panel progress) {
+    width: 100%;
+    accent-color: var(--foreground);
+  }
+  .package-catalog :global(.board-log) {
+    max-height: 16rem;
+    overflow: auto;
+    white-space: pre-wrap;
   }
 
   .package-catalog :global(.detail-spec-row) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.25rem;
-    padding-block: 0.75rem;
+    gap: 0.125rem var(--xila-gap);
+    padding-block: 0.6875rem;
     border-top: 1px solid var(--border);
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
-
-  .package-catalog :global(.detail-spec-row:first-child) {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .package-catalog :global(.detail-spec-row:last-child) {
-    padding-bottom: 0;
-  }
-
-  @media (min-width: 40rem) {
-    .package-catalog :global(.detail-spec-row) {
-      grid-template-columns: 10rem minmax(0, 1fr);
-      gap: 1rem;
-      align-items: start;
-    }
-  }
-
   .package-catalog :global(.detail-spec-row dt) {
     color: var(--muted-foreground);
-    font: 400 var(--xila-text-label) / 1.6 var(--sl-font-mono);
   }
-
-  .package-catalog :global(.detail-spec-row dd) {
-    margin: 0;
-    min-width: 0;
-    color: var(--foreground);
-    font-size: var(--xila-text-small);
-    overflow-wrap: anywhere;
-  }
-
-  .package-catalog :global(.detail-external-link) {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    overflow-wrap: anywhere;
-  }
-
-  .package-catalog :global(.sha-wrap) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .package-catalog :global(:is(.sha-code, .package-key-code)) {
-    color: var(--foreground);
-    font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
-    word-break: break-all;
-  }
-
-  .package-catalog :global(.version-list) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  @media (min-width: 40rem) {
+    .package-catalog :global(.detail-spec-row) {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
   }
 
   .package-catalog :global(.version-item) {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
+    gap: 0.125rem 1.5rem;
     width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
-    background-color: var(--background);
+    min-height: 2.75rem;
+    padding: 0.6875rem 0 0.6875rem 1.25rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: none;
     color: var(--foreground);
-    font: inherit;
+    font: 400 0.9375rem / 1.5 var(--xila-font);
     text-align: start;
     cursor: pointer;
-    transition: border-color var(--xila-duration) var(--xila-ease);
   }
-
   .package-catalog :global(.version-item:hover) {
-    border-color: var(--muted-foreground);
+    background: var(--muted);
   }
-
-  /* The selected version: a signal mark at the start, as a selected tab. */
+  /* A square marks the selected version. */
   .package-catalog :global(.version-item.is-active) {
-    border-color: var(--foreground);
-    box-shadow: inset 3px 0 0 var(--xila-signal);
+    font-weight: 600;
   }
-
-  .package-catalog :global(.version-number) {
-    font-family: var(--sl-font-mono);
-    font-size: var(--xila-text-small);
+  .package-catalog :global(.version-item.is-active::before) {
+    content: "";
+    position: absolute;
+    top: 1.125rem;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--xila-signal);
   }
-
   .package-catalog :global(.version-meta) {
     color: var(--muted-foreground);
-    font: 400 0.75rem / 1.5 var(--sl-font-mono);
+    font-size: var(--xila-text-label);
+    font-weight: 400;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .package-catalog *,
-    .package-catalog :global(*) {
-      transition: none !important;
+  @media (forced-colors: active) {
+    .package-catalog :global(.version-item.is-active::before) {
+      background: Highlight;
     }
   }
 
-  [hidden] {
-    display: none !important;
+  .own-package :is(.words, figure) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .own-package p {
+    margin: 1.25rem 0 0;
+  }
+  @media (max-width: 63.99rem) {
+    .own-package figure {
+      margin-top: 2.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .own-package .page-grid {
+      align-items: center;
+    }
+    .own-package .words {
+      grid-column: 1 / 6;
+    }
+    .own-package figure {
+      grid-column: 7 / 13;
+    }
   }
 </style>

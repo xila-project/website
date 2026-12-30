@@ -1,10 +1,8 @@
 ---
 /*
- * The first screen of the comparison page (decision record 0058): the thesis, and the
- * parts that one change rebuilds with a linked image and with Xila.
+ * The first screen of the comparison page (decision records 0058 and 0072): the
+ * thesis, and the parts that one change rebuilds with a linked image and with Xila.
  */
-import LandingBar from "../LandingBar.astro";
-import Arrow from "../home/Arrow.astro";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
 import { registryCardFacts, registrySummary } from "../../data/registry-summary";
 
@@ -19,94 +17,89 @@ const system = ["Graphics (LVGL)", "Network", "Drivers", "Kernel"];
 const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
 ---
 
-<section class="landing-hero landing-section landing-ink not-content" aria-labelledby="_top">
-  <div class="landing-wrap layout">
-    <h1 id="_top" class="landing-headline" data-page-title><span>Compare Xila</span> <span>with ESP-IDF and Zephyr</span></h1>
-    <div class="words">
-      <p class="landing-introduction">Xila is an operating system for microcontroller touch panels. A usual <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/build-system.html">ESP-IDF</a> or <a href="https://docs.zephyrproject.org/latest/develop/application/index.html">Zephyr</a> project builds your screens and the system into one program. Xila installs each application as a signed package.</p>
-      <p class="landing-actions landing-hero-actions">
-        <a class="xila-button" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
-        <a class="landing-line" href="#comparison">Compare the update methods <Arrow /></a>
-      </p>
-    </div>
-    <fieldset class="landing-figure">
-      <legend>What changes?</legend>
-      <div class="choices">
-        {changes.map(({ id, name }, index) => (
-          <label><input type="radio" name="change" value={id} checked={index === 0} />{name}</label>
-        ))}
+<section class="page-top not-content" aria-labelledby="_top">
+  <div class="page-width">
+    <div class="page-grid">
+      <div class="words">
+        <h1 id="_top" class="page-display" data-page-title>Compare Xila with ESP-IDF and Zephyr</h1>
+        <p class="page-lead page-text">Xila is an operating system for microcontroller touch panels. A usual <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/build-system.html">ESP-IDF</a> or <a href="https://docs.zephyrproject.org/latest/develop/application/index.html">Zephyr</a> project builds your screens and the system into one program. Xila installs each application as a signed package.</p>
+        <p class="page-actions">
+          <a class="xila-action" href="/explanation/integration-work/">Evaluate Xila for your device</a>
+          <a class="xila-go" href="#comparison">Compare the update methods</a>
+        </p>
       </div>
-      <div class="stacks">
-        <div class="stack linked">
-          <p class="name">LVGL, linked with the system</p>
-          <ul class="image changed" role="list">
-            <li class="chart-part">Your screens</li>
-            {system.map((name) => <li class={part(name)}>{name}</li>)}
-          </ul>
-          <p>You ship <strong>the firmware image.</strong></p>
+      <fieldset>
+        <legend class="page-label">What changes?</legend>
+        <div class="choices">
+          {changes.map(({ id, name }, index) => (
+            <label><input type="radio" name="change" value={id} checked={index === 0} />{name}</label>
+          ))}
         </div>
-        <div class="stack xila">
-          <p class="name">Xila</p>
-          <ul class="image package" role="list"><li class="chart-part">Dashboard</li></ul>
-          <ul class="image firmware" role="list">{system.map((name) => <li class={part(name)}>{name}</li>)}</ul>
-          <div aria-live="polite">
-            <p class="chart"><span class="sr-only" data-markdown>For a new chart: </span>You ship <strong>one package{size && `, ${formatBinarySize(size)}`}.</strong></p>
-            <p class="driver"><span class="sr-only" data-markdown>For a new display driver: </span>You ship <strong>the firmware image, over USB.</strong></p>
+        <div class="stacks">
+          <div class="linked">
+            <p class="page-label">LVGL, linked with the system</p>
+            <ul class="image changed" role="list">
+              <li class="chart-part">Your screens</li>
+              {system.map((name) => <li class={part(name)}>{name}</li>)}
+            </ul>
+            <p class="page-small">You ship <strong>the firmware image.</strong></p>
+          </div>
+          <div>
+            <p class="page-label">Xila</p>
+            <ul class="image package" role="list"><li class="chart-part">Dashboard</li></ul>
+            <ul class="image firmware" role="list">{system.map((name) => <li class={part(name)}>{name}</li>)}</ul>
+            <div class="page-small" aria-live="polite">
+              <p class="chart"><span class="sr-only" data-markdown>For a new chart: </span>You ship <strong>one package{size && `, ${formatBinarySize(size)}`}.</strong></p>
+              <p class="driver"><span class="sr-only" data-markdown>For a new display driver: </span>You ship <strong>the firmware image, over USB.</strong></p>
+            </div>
           </div>
         </div>
-      </div>
-      <p class="who">A user with <code>sudo</code> rights starts each upgrade on each device. Xila has no service that updates many devices.</p>
-    </fieldset>
-    <dl class="landing-sheet">
-      <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
-      <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
-      <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
-    </dl>
+        <p class="who page-small page-quiet">A user with <code>sudo</code> rights starts each upgrade on each device. Xila has no service that updates many devices.</p>
+      </fieldset>
+      <dl class="page-facts">
+        <div><dt>Source</dt><dd><a href="/about/#authors-and-license">Apache License 2.0</a></dd></div>
+        <div><dt>Your application</dt><dd><a href="/explanation/integration-work/#closed-source-applications">can stay closed</a></dd></div>
+        <div><dt>Applications today</dt><dd><a href="/packages/">{registry ? `${registry.packageCount} signed packages` : "signed packages"}</a></dd></div>
+      </dl>
+    </div>
+    <p class="page-before">Before version 1.0. <a href="#not">When not to choose Xila</a></p>
   </div>
 </section>
 
-<LandingBar><a href="#not">When not to choose Xila</a></LandingBar>
-
 <style>
-  /* The headline has two lines, so the second line must fit its column. */
-  .landing-section .landing-headline { font-size: min(var(--xila-text-display), 8.2cqi); }
-  @media (min-width: 64rem) { .landing-section .landing-headline { font-size: min(var(--xila-text-display), 3.9cqi); } }
+  .page-grid { row-gap: 2.5rem; }
+  .page-grid > * { min-width: 0; }
+  .page-grid p, legend { margin: 0; padding: 0; }
+  h1 { font-size: var(--size-page); }
+  .words .page-lead { max-width: 46ch; margin-top: 1.375rem; }
+  .words .page-actions { margin-top: 2rem; }
 
-  fieldset { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
-  legend, .stack .name { padding: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
-  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; border: 1px solid var(--border); border-radius: var(--xila-radius-control); font-size: .9375rem; font-weight: 500; cursor: pointer; }
-  label:hover { border-color: var(--muted-foreground); }
-  label:has(:checked) { border-color: var(--foreground); }
-  label:has(:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  .choices { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+  label { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
   input { margin: 0; accent-color: var(--foreground); }
+  label:has(:focus-visible) { outline: 2px solid var(--xila-signal-text); outline-offset: 3px; }
+  label input:focus-visible { outline: 0; }
 
-  .stacks { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); max-height: 44rem; margin-top: 20px; }
-  .stack { display: grid; grid-template-rows: auto 1fr auto; }
-  .xila { grid-template-rows: auto 1fr 4fr auto; }
-  .image { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; overflow: hidden; border: 2px solid var(--border); border-radius: var(--xila-radius-control); background: var(--border); transition: border-color .25s, background-color .25s; }
-  .image li { display: grid; align-items: center; min-height: clamp(44px, 6svh, 58px); padding-inline: clamp(10px, 1.2vw, 18px); background: var(--muted); font-size: .9375rem; font-weight: 500; line-height: 1.3; transition: background-color .25s, color .25s; }
-  .xila .package { margin-bottom: 12px; }
-  /* Solid: the part that changes. Tinted: the parts that are built again with it. */
-  .changed, fieldset:has([value="chart"]:checked) .package, fieldset:has([value="driver"]:checked) .firmware { border-color: var(--xila-signal); }
-  .changed li, fieldset:has([value="driver"]:checked) .firmware li { background: color-mix(in oklab, var(--xila-signal) 20%, var(--background)); }
-  fieldset:has([value="chart"]:checked) .image li.chart-part, fieldset:has([value="driver"]:checked) .image li.driver-part { background: var(--xila-signal); color: #151617; }
-  .stack p { margin-top: 12px; font-size: .9375rem; line-height: 1.5; }
-  .stack .name { margin: 0 0 8px; }
-  .who { max-width: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
-  .who code { font: 400 .92em/1.5 var(--sl-font-mono); }
-  strong { color: var(--foreground); font-weight: 600; }
+  .stacks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--xila-gap); margin-top: 0.75rem; }
+  .stacks p.page-label { display: grid; align-items: end; min-height: 1.5em; margin-bottom: 0.5rem; }
+  .stacks > div > .page-small { margin-top: 0.75rem; }
+  .image { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .image li { display: grid; align-items: center; min-height: 3rem; margin: 0; padding-inline: 1rem; border-radius: 2px; background: var(--background); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
+  .package { margin-bottom: 0.875rem; }
+  /* Dark: each part that is built again. Signal: the part that changes. */
+  .changed li, fieldset:has([value="driver"]:checked) .firmware li { background: var(--xila-part-strong); color: var(--background); }
+  fieldset:has([value="chart"]:checked) .image .chart-part, fieldset:has([value="driver"]:checked) .image .driver-part { background: var(--xila-signal); color: #111315; }
   fieldset:has([value="chart"]:checked) .driver, fieldset:has([value="driver"]:checked) .chart { display: none; }
-
-  @media (max-width: 520px) {
-    .layout { gap: 20px; }
-    label { gap: 6px; padding-inline: 10px; font-size: .875rem; }
-    .image li { min-height: 42px; }
-    .stack .name { display: grid; align-items: end; min-height: 3em; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The package leaves the firmware one time. */
-    .package { animation: lift .7s .2s var(--xila-ease) backwards; }
-    @keyframes lift { from { transform: translateY(14px); } }
+  fieldset .who { margin-top: 1rem; padding-top: 0.875rem; border-top: 1px solid var(--border); }
+  code { font: 400 0.92em var(--xila-font-mono); }
+  strong { font-weight: 600; }
+  @media (max-width: 63.99rem) { .page-grid > * { grid-column: 1 / -1; } }
+  @media (max-width: 47.99rem) { .stacks p.page-label { min-height: 3em; } .image li { padding-inline: 0.75rem; } }
+  @media (forced-colors: active) { .image li { border: 1px solid; } }
+  @media (min-width: 64rem) {
+    .words { grid-column: 1 / 7; }
+    fieldset { grid-area: 1 / 8 / 3 / 13; }
+    .page-facts { grid-column: 1 / 6; align-self: end; }
   }
 </style>

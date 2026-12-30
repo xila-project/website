@@ -34,7 +34,7 @@ const heap = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-
         <div><dt>Desktop</dt><dd><span class="xila-square" aria-hidden="true"></span>Continues</dd></div>
       </dl>
       <p class="page-small page-quiet"><strong>Crash it yourself.</strong> Open the crash test and follow its four steps. The first step downloads this application, <code>{CRASH_FILE}</code>. It has {CRASH_BYTES} bytes.</p>
-      <p class="links">
+      <p class="page-actions">
         <a class="xila-go" href={`${DEMONSTRATION_PAGE}#crash-test`}>Open the crash test</a>
         <a class="xila-go" href="/explanation/security/#application-isolation">Read what the isolation covers</a>
       </p>
@@ -65,7 +65,7 @@ const heap = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-
   .stopped { background: none; box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
   strong { color: var(--foreground); font-weight: 600; }
   p code { color: var(--foreground); font-family: var(--xila-font-mono); font-size: 0.92em; }
-  .links { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 0.75rem; }
+  .page-actions { row-gap: 0; margin-top: 0.75rem; }
   @media (max-width: 63.99rem) { .proof { margin-top: 2.5rem; } }
   @media (min-width: 64rem) { .words { grid-column: 1 / 6; } .proof { grid-column: 7 / 13; } }
 </style>

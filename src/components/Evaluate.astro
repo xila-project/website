@@ -1,0 +1,38 @@
+---
+/*
+ * The last section of the packages and of the comparison page: the evaluation,
+ * its five tests and the address (decision records 0064 and 0072).
+ */
+import { CONTACT, EVALUATION_MAIL } from "../data/contact";
+import { EVALUATION_TESTS } from "../data/evaluation";
+
+const { title, ground } = Astro.props;
+---
+
+<section id="evaluate" class="page-section not-content" data-ground={ground} aria-labelledby="evaluate-title">
+  <div class="page-width">
+    <div class="page-grid">
+      <div class="words">
+        <h2 id="evaluate-title" class="page-headline">{title}</h2>
+        <p class="page-quiet"><slot /></p>
+        <p class="page-actions">
+          <a class="xila-action" href="/explanation/integration-work/#your-tests">Read the evaluation steps</a>
+          <a class="xila-go" href={EVALUATION_MAIL}>Write to {CONTACT}</a>
+        </p>
+      </div>
+      <ol role="list">{EVALUATION_TESTS.map((test) => <li>{test}</li>)}</ol>
+    </div>
+    <slot name="state" />
+  </div>
+</section>
+
+<style>
+  .words, ol { grid-column: 1 / -1; }
+  .words > p { max-width: 46ch; margin: 1.25rem 0 0; }
+  .words > .page-actions { margin-top: 2rem; }
+  ol { margin: 0; padding: 0; border-top: 1px solid var(--foreground); list-style: none; counter-reset: test; }
+  li { display: grid; grid-template-columns: 2.25rem 1fr; margin: 0; padding-block: 1.125rem; border-bottom: 1px solid var(--border); font-size: 1.0625rem; line-height: 1.5; counter-increment: test; }
+  li::before { content: counter(test); color: var(--muted-foreground); }
+  @media (max-width: 63.99rem) { ol { margin-top: 2.5rem; } }
+  @media (min-width: 64rem) { .words { grid-column: 1 / 6; } ol { grid-column: 7 / 13; } }
+</style>
