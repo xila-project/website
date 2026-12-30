@@ -366,6 +366,9 @@ mobile-starlight-toc .toggle {
   }
 
   .sl-anchor-link {
+    justify-content: center;
+    min-width: 1.5rem;
+    margin-inline-end: -0.5rem;
     color: var(--xila-input);
   }
 }
