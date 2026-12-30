@@ -13,7 +13,7 @@ const observer = new ResizeObserver((entries) => {
   for (const [hint, hidden] of changes) hint.hidden = hidden;
 });
 for (const block of document.querySelectorAll<HTMLElement>(
-  ".diagram, .summary, .table-scroll, .sl-markdown-content table:not(.summary table, .table-scroll table)",
+  ".diagram, .summary, .sl-markdown-content table:not(.summary table)",
 )) {
   const name = block.matches(".diagram") ? "diagram" : "table";
   const hint = document.createElement("p");

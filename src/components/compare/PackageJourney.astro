@@ -96,9 +96,9 @@ const sides = [0, 90, 180, 270];
   </div>
   <figcaption>
     <ol role="list" aria-label="Installation sequence">
-      {stages.map((stage, index) => <li><b aria-hidden="true">{index + 1}</b>{stage}</li>)}
+      {stages.map((stage) => <li>{stage}</li>)}
     </ol>
-    <div class="note page-text"><p>Registry installation: <a href="/reference/supported-hardware/#registry-installation-on-boards">WT32-SC01 Plus development build only, registry update not tested</a></p> <slot /></div>
+    <div class="note page-text"><p>On 27 December 2026, a WT32-SC01 Plus installed Serpent from the <a href="/reference/supported-hardware/#registry-installation-on-boards">official registry over verified HTTPS</a>, with an earlier build.</p> <slot /></div>
   </figcaption>
 </figure>
 
@@ -165,12 +165,11 @@ const sides = [0, 90, 180, 270];
   figcaption { grid-column: 1 / -1; font: inherit; }
   ol { display: grid; gap: 0 24px; margin: 0; padding: 0; list-style: none; }
   li { margin: 0; border-top: 1px solid var(--border); padding-block: 12px; color: var(--foreground); font-size: .9375rem; line-height: 1.45; }
-  li b { display: block; color: var(--muted-foreground); font-weight: 400; }
   .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: 8px; }
   .note p { margin: 0; color: var(--muted-foreground); font-size: var(--xila-text-small); line-height: 1.5; }
   @media (min-width: 48rem) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   @media (max-width: 767px) {
-    li { display: grid; grid-template-columns: 1.5rem 1fr; align-items: baseline; padding-block: 10px; }
+    li { padding-block: 10px; }
     /* The label and the control are below the drawing. */
     .drawing { padding-bottom: 64px; font-size: .8125rem; }
   }

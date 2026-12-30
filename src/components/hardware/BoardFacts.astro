@@ -53,7 +53,7 @@ const Disclosure = record ? "details" : Fragment;
 
 <dl class="specifications">
   {specifications.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
-  {record && <div><dt>Boot and login</dt><dd><a href={TEST_RECORD}>passed, {record.mergeDate && "merged "}<time datetime={record.testDate}>{longDate(record.testDate)}</time><span class="sr-only">, hardware test record</span></a></dd></div>}
+  {record && <div><dt>Boot and login</dt><dd><a href={TEST_RECORD}>passed, {record.mergeDate && "recorded "}<time datetime={record.testDate}>{longDate(record.testDate)}</time><span class="sr-only">, hardware test record</span></a></dd></div>}
 </dl>
 {record && image && <p class="next"><a class="xila-action" data-variant="second" data-size="small" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>}
 <Disclosure>

@@ -27,7 +27,7 @@ const paths: Path[] = [
       "No board needed. Create an account, then open Terminal on the desktop.",
     needs: "A desktop browser with a keyboard.",
     action: {
-      label: "Try in browser",
+      label: "Start Xila in the browser",
       href: DEMONSTRATION_PAGE,
       newTab: true,
     },
@@ -248,8 +248,11 @@ const shortcuts = [
     color: var(--foreground);
     font-weight: 600;
   }
+  /* The longest label and its icon fit on one line. */
   .xila-action {
+    gap: 0.375rem;
     margin-block: 0.5rem;
+    padding-inline: 0.625rem;
   }
   .links li {
     margin: 0;

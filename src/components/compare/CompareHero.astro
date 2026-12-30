@@ -37,9 +37,9 @@ const part = (name: string) => name === "Drivers" ? "driver-part" : undefined;
         </div>
         <div class="stacks">
           <div class="linked">
-            <p class="page-label">LVGL, linked with the system</p>
+            <p class="page-label">Application linked with the system</p>
             <ul class="image changed" role="list">
-              <li class="chart-part">Your screens</li>
+              <li class="chart-part">Your application</li>
               {system.map((name) => <li class={part(name)}>{name}</li>)}
             </ul>
             <p class="page-small">You ship <strong>the firmware image.</strong></p>

@@ -54,7 +54,7 @@ test("the pages state the limits of an upgrade, the firmware and the screens", (
     /To upgrade the application[^.]+serial console, with a cable/,
   );
   assert.match(
-    toString(select("#parts", read("reference/supported-hardware"))),
-    /Not measured/,
+    toString(select("main", read("reference/supported-hardware"))),
+    /no record gives the frame rate/,
   );
 });

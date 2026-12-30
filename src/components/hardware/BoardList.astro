@@ -49,7 +49,7 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
       </li>
     ))}
   </ul>
-  <h3 class="group">{others.length} more boards, no test on hardware</h3>
+  <h3 class="group">{others.length} more boards that Xila builds for</h3>
   <ul class="others" role="list">
     {others.map((board) => (
       <li class="hardware-card" id={`board-${board.identifier}`} aria-labelledby={`hardware-name-${board.identifier}`}>
@@ -122,7 +122,7 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
     .others summary { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr); column-gap: 16px; }
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @container (min-width: 44rem) {
+  @container (min-width: 40rem) {
     .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
     .hardware-cards .hardware-card { grid-row: span 6; grid-template: subgrid / minmax(0, 1fr); align-items: start; }
     .hardware-cards .plate { grid-row: auto; padding: 10px; }

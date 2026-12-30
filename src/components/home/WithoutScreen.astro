@@ -23,7 +23,7 @@ operator@xila:/$`;
 <section id="without-screen" class="page-section page-width page-grid not-content" aria-labelledby="without-screen-heading">
   <div class="words">
     <h2 id="without-screen-heading" class="page-headline"><span>No screen?</span> <span>The same system.</span></h2>
-    <p class="page-lead page-text">With the Espressif firmware, <CodeReference repo="platforms" path="firmware/startup_application/README.md">one file</CodeReference> starts your application at boot. A shell stays on the serial console.</p>
+    <p class="page-lead page-text">With the Espressif firmware, <CodeReference repo="platforms" path="firmware/startup_application/README.md">one file</CodeReference> starts your application at boot. A shell stays on the serial console. The Arduino Nano 33 BLE boots to a login and a shell in 256&nbsp;KiB of RAM.</p>
     <a class="xila-go" href="/reference/supported-hardware/#choose-a-board">Choose a board without a screen</a>
   </div>
   <figure class="xila-code" data-device>
@@ -37,6 +37,8 @@ operator@xila:/$`;
   .page-lead { margin: 1.5rem 0 0.75rem; }
   h2 span { display: block; }
   figure { min-width: 0; }
+  /* The longest user name fits in one column. */
+  pre { tab-size: 9; }
   @media (max-width: 63.99rem) { .words, figure { grid-column: 1 / -1; } }
   @media (min-width: 64rem) { .words { grid-column: 1 / 6; } figure { grid-column: 7 / 13; } }
 </style>

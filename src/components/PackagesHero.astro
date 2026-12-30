@@ -12,7 +12,6 @@
 import { formatBinarySize, packageTitle } from "../../scripts/package-registry.mjs";
 import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
 import measurements from "../data/firmware-measurements.json";
-import { INSTALLATION_RESULT } from "../data/hardware";
 import { byUse, previews } from "../data/package-previews";
 import { registryCardFacts, registrySummary } from "../data/registry-summary";
 
@@ -42,9 +41,9 @@ const installable = packages.filter(({ name }) => previews[name]?.installsInDemo
     <div class="page-grid">
       <div class="words">
         <h1 id="packages-title" class="page-display" data-page-title>{headline}</h1>
-        <p class="page-lead">When the screens are part of the firmware, one new chart ships the complete image. Here it ships one signed package.</p>
+        <p class="page-lead">When your application is part of the firmware, each change ships the complete image. Here it ships one signed package.</p>
         <p class="page-actions">
-          <a class="xila-action" href={DEMONSTRATION_PAGE}><span class="xila-square" aria-hidden="true"></span>Try Xila in the browser</a>
+          <a class="xila-action" href={DEMONSTRATION_PAGE}><span class="xila-square" aria-hidden="true"></span>Start Xila in the browser</a>
           <a class="xila-go" href="/compare/#release">See what an installation checks</a>
         </p>
         {installed > 0 && <p class="contents page-label">The browser version starts with {installed} applications. {installable.length > 0 && `${new Intl.ListFormat("en-GB").format(installable)} ${installable.length > 1 ? "install" : "installs"} from its Terminal.`}</p>}
@@ -62,7 +61,7 @@ const installable = packages.filter(({ name }) => previews[name]?.installsInDemo
             <div><dt><span class="xila-square" aria-hidden="true"></span>{dashboard.title}: a change of its screens ships this</dt><dd>{formatBinarySize(dashboard.size)}</dd></div>
           </dl>
           <figcaption class="page-label">
-            {packages[0].title === "Story Writer" && "The largest one, Story Writer, carries a language model for bedtime stories. "}{keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} The firmware build has no applications and no verified HTTPS. {INSTALLATION_RESULT} On 27 December 2026, a WT32-SC01 Plus also installed Serpent from the registry over verified HTTPS, with an earlier build.
+            {keys === packages.length ? "Each one has its own version and its own signing key." : "Each one has its own version."} On 27 December 2026, a WT32-SC01 Plus installed Serpent from the registry over verified HTTPS, with an earlier build.
           </figcaption>
         </figure>
       )}

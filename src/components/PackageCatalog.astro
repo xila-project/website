@@ -78,17 +78,6 @@ const buildDate = new Date().toISOString().slice(0, 10);
       </div>
     </div>
 
-    <p class="catalog-guide page-small page-quiet page-text">
-      The install command needs a Xila shell with verified HTTPS. Among board
-      images, only the WT32-SC01 Plus development build has it, and{" "}
-      <a href="/reference/supported-hardware/#registry-installation-on-boards"
-        >registry updates still need a hardware test</a
-      >. You can also{" "}
-      <a href="/tutorials/first-application/#install-and-run-the-application"
-        >install offline</a
-      >, with the archive and the public key file of the publisher.
-    </p>
-
     <noscript>
       <p class="page-text">
         This list needs JavaScript.{" "}
@@ -146,6 +135,12 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
     <h2 class="sr-only">Packages in the registry</h2>
     <ul class="package-rows" role="list" data-package-grid hidden></ul>
+    <p class="catalog-guide page-small page-quiet page-text">
+      Install by name over verified HTTPS, or from a file without a network.{" "}
+      <a href="/reference/supported-hardware/#registry-installation-on-boards"
+        >See what each board supports</a
+      >
+    </p>
 
       <details class="xila-details page-small page-text">
         <summary>Registry data</summary>
@@ -227,7 +222,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     )}
   </div>
 </section>
-<Evaluate title="Evaluate Xila for your device">A new version of your application needs no new firmware, while the system calls that it uses do not change. The five tests need no board until the third one, and end with a power cut. Stop at the first failure.</Evaluate>
+<Evaluate title="Evaluate Xila for your device">A new version of your application needs no new firmware, while the system calls that it uses do not change. The five tests need no board until the third one, and end with a power cut. Stop at the first failure that your team cannot correct.</Evaluate>
 </div>
 
 <script>
@@ -556,16 +551,6 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
         : `Xila ${major}.${minor} or a later ${major}.x`;
     };
 
-    // The version, the compatible Xila version and the archive size, when
-    // the build knows it.
-    const meta = (version: string, xilaVersion: string, size?: number) => {
-      const line = createElement("p", "page-label");
-      const parts = [`v${version}`, compatibility(xilaVersion)];
-      if (size !== undefined) parts.push(formatBinarySize(size));
-      line.textContent = parts.join(" · ");
-      return line;
-    };
-
     const populateSelect = (
       select: HTMLSelectElement,
       values: string[],
@@ -696,7 +681,13 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
           bar,
         );
       }
-      facts.append(meta(pkg.latestVersion, pkg.xilaVersion));
+      facts.append(
+        createElement(
+          "p",
+          "page-label",
+          `v${pkg.latestVersion} · ${compatibility(pkg.xilaVersion)}`,
+        ),
+      );
 
       const commandText = buildInstallCommand(
         pkg.name,
@@ -1049,7 +1040,12 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       const versionPill = createElement(
         "span",
         "page-label",
-        `${packageRuntime(selectedEntry.target)} · v${selectedEntry.version}${selectedEntry.version === pkg.latestVersion ? " (latest)" : ""}`,
+        [
+          packageRuntime(selectedEntry.target),
+          `v${selectedEntry.version}${selectedEntry.version === pkg.latestVersion ? " (latest)" : ""}`,
+          compatibility(selectedEntry.xilaVersion),
+          formatBinarySize(selectedEntry.archive.size),
+        ].join(" · "),
       );
       titleWrap.append(versionPill);
       header.append(titleWrap);
@@ -1093,14 +1089,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
         titleWrap.append(notice);
       }
 
-      titleWrap.append(
-        ...needs(pkg.name, selectedEntry.version),
-        meta(
-          selectedEntry.version,
-          selectedEntry.xilaVersion,
-          selectedEntry.archive.size,
-        ),
-      );
+      titleWrap.append(...needs(pkg.name, selectedEntry.version));
 
       const link = (href: string, text: string) => {
         const anchor = createElement("a", undefined, text);
@@ -1144,7 +1133,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
           DEMONSTRATION_PAGE + (captured.startsInDemonstration ?? ""),
           captured.startsInDemonstration
             ? `Start ${name}`
-            : "Open the browser demonstration",
+            : "Start Xila in the browser",
         );
         start.className = "xila-action";
         const reload =
@@ -1205,6 +1194,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
 
       // Limits and setup of the checked version (src/data/package-previews.ts).
       const checked = previews[pkg.name];
+      let setup: HTMLElement | undefined;
       if (checked?.limits && checked.version === selectedEntry.version) {
         const list = (tag: "ul" | "ol", items: string[]) => {
           const element = createElement(tag);
@@ -1224,7 +1214,8 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
           guide.href =
             "https://github.com/xila-project/platforms/blob/main/firmware/startup_application/README.md";
           steps.lastElementChild?.append(" ", guide, ".");
-          section.append(createElement("h2", undefined, "Set up"), steps);
+          setup = createElement("section", "detail-panel");
+          setup.append(createElement("h2", undefined, "Set up"), steps);
         }
         detailView.append(section);
       }
@@ -1283,14 +1274,10 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
       const boardPanel = CONNECTED_INSTALL_READY
         ? createBoardPanel(selectedEntry)
         : undefined;
-      if (!CONNECTED_INSTALL_READY)
-        installSection.append(
-          note(
-            "Installation over USB from this page is coming soon.",
-          ),
-        );
       detailView.append(installSection);
       if (boardPanel) detailView.append(boardPanel);
+      // Its first step is the installation.
+      if (setup) detailView.append(setup);
 
       // Metadata grid
       const detailsSection = createElement("section", "detail-panel");
@@ -1655,8 +1642,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     opacity: 1;
   }
   .catalog-guide {
-    max-width: 78ch;
-    padding-bottom: 1.25rem;
+    padding-block: 1.25rem;
   }
 
   .package-rows {
@@ -2130,7 +2116,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     }
   }
 
-  .own-package :is(.words, figure) {
+  .own-package :is(.words, .xila-code) {
     grid-column: 1 / -1;
     min-width: 0;
   }
@@ -2138,7 +2124,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     margin: 1.25rem 0 0;
   }
   @media (max-width: 63.99rem) {
-    .own-package figure {
+    .own-package .xila-code {
       margin-top: 2.5rem;
     }
   }
@@ -2149,7 +2135,7 @@ Installed dev.xila.home-assistant ${exampleVersion} from xila (verified from its
     .own-package .words {
       grid-column: 1 / 6;
     }
-    .own-package figure {
+    .own-package .xila-code {
       grid-column: 7 / 13;
     }
   }

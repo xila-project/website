@@ -37,11 +37,9 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `hardware-lab.webp`           | Hardware Lab with the virtual line `pin0` set as a low output                   |
 
 - The captures `dashboard-line-*.webp` have another source:
-  - Build: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/), deployed from [Platforms f8f44aa](https://github.com/xila-project/platforms/commit/f8f44aad). The page of this version answers the requests of Dashboard with simulated data.
-  - Application: Dashboard 0.4.2, which this version contains.
-  - Time: 12:17 UTC on 24 December 2026.
-  - `dashboard-line-*.webp`: the start with `?start=dashboard`, in a viewport of the size in the file name. The two rows of the board end at 496 pixels, so the page has no scroll.
-  - The captures hide the button of the page for its help panel, because it is not a part of Xila.
+  - Build: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 30 December 2026 at 12:47 UTC. The page answers the requests of Dashboard with simulated data.
+  - The start with `?start=dashboard`, in a viewport of the size in the file name. The two rows of the board end at 496 pixels, so the page has no scroll.
+  - A style of the capture hides the help panel of the page, because it is not a part of Xila.
 - `hardware-lab.webp` has another source. The capture shows version 0.1.1, installed from the registry with `package install` in the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 23 December 2026 at 22:39 UTC. The page draws a button for its help panel over the screen. The capture hides this button, because it is not a part of Xila.
 - The values on these screens (time, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
 - `digits.webp` and `story-writer.webp` have another source: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 30 December 2026 at 12:34 UTC. A style of the capture hides the help panel of the page. Digits is before its result and Story Writer is after Stop, because the text of a result has the time of the computation in the browser. This time says nothing about a board.
