@@ -64,6 +64,8 @@ test("each cell of the wide hardware tables names its column", () => {
   const page = read("reference/supported-hardware");
   const tables = selectAll("table.xila-table", page);
   assert.ok(tables.length >= 4);
+  // A box that scrolls would cut its table on a phone.
+  assert.equal(select(".table-scroll", page), undefined);
   for (const table of tables)
     for (const cell of selectAll("tbody td", table))
       assert.ok(cell.properties.dataLabel, toString(cell));
