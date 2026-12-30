@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { fromHtml } from "hast-util-from-html";
 
 // The glue that the build adds to every rustdoc page under /api/: a script
 // that shows the page in the frame page of the site and keeps the themes in
@@ -28,6 +31,47 @@ const RUSTDOC_PAGE = /<meta name="rustdoc-vars"/;
 const ICONS = /<link rel="(?:alternate )?icon"[^>]*>/g;
 const BODY = /<body\b[^>]*>/;
 
+// The start of the one inline script of rustdoc.
+const INLINE_START = 'if(window.location.protocol!=="file:")';
+// The "Back" link of the settings and help pages of rustdoc has a script in
+// its attributes. shell.js serves the link instead.
+const BACK_LINK =
+  '<a id="back" href="javascript:void(0)" onclick="history.back();">';
+
+/**
+ * The pages permit only the scripts that the website serves, and the one
+ * inline script of rustdoc. That script names files relative to its page, so
+ * each page has its own hash.
+ */
+function inlineScriptHash(html) {
+  const inline = [];
+  const visit = (node) => {
+    const properties = Object.entries(node.properties ?? {});
+    if (
+      properties.some(
+        ([name, value]) =>
+          /^on[A-Z]/.test(name) || /^\s*javascript:/i.test(String(value)),
+      )
+    )
+      throw new Error("Unexpected script in an attribute of a rustdoc page");
+    // The browser does not run the JSON data of rustdoc.
+    if (
+      node.tagName === "script" &&
+      node.properties.src === undefined &&
+      node.properties.type !== "text/json"
+    )
+      inline.push(node.children.map((child) => child.value).join(""));
+    for (const child of node.children ?? []) visit(child);
+    if (node.content) visit(node.content);
+  };
+  visit(fromHtml(html));
+  if (inline.length !== 1 || !inline[0].startsWith(INLINE_START))
+    throw new Error(
+      "Unexpected inline scripts: expected only the one of rustdoc",
+    );
+  return createHash("sha256").update(inline[0]).digest("base64");
+}
+
 /**
  * Adds the glue to one rustdoc page. Returns `null` for files that are not
  * rustdoc pages, such as the redirect pages of re-exported items.
@@ -40,13 +84,17 @@ export function applyShellToPage(html) {
     throw new Error(
       "Unexpected rustdoc page structure: no <meta charset>, </head> or <body>",
     );
+  const page = html.replace(BACK_LINK, '<a id="back" href="#">');
+  const policy =
+    `<meta http-equiv="Content-Security-Policy" ` +
+    `content="script-src 'self' 'sha256-${inlineScriptHash(page)}'">`;
   const assets = `${API_BASE}/${SHELL_DIRECTORY}`;
   // The script must run before rustdoc's storage script, which applies the
   // stored theme as soon as it loads in the head.
-  return html
+  return page
     .replace(
       CHARSET,
-      (tag) => `${tag}<script src="${assets}/shell.js"></script>`,
+      (tag) => `${tag}${policy}<script src="${assets}/shell.js"></script>`,
     )
     .replace(ICONS, "")
     .replace(

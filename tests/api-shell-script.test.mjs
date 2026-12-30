@@ -233,3 +233,17 @@ test("applies the site theme again to a page restored from the cache", () => {
 test("works without storage", () => {
   assert.doesNotThrow(() => run({ brokenStorage: true, framed: false }));
 });
+
+test("the Back link of a rustdoc page goes back", () => {
+  for (const framed of [true, false]) {
+    const { fire, sandbox } = run({ framed });
+    const done = [];
+    sandbox.history = { back: () => done.push("back") };
+    const event = {
+      target: { id: "back", closest: () => null },
+      preventDefault: () => done.push("prevented"),
+    };
+    fire("click", event);
+    assert.deepEqual(done, ["prevented", "back"]);
+  }
+});

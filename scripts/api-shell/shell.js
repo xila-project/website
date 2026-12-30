@@ -154,6 +154,13 @@
     }
   }
 
+  // The "Back" link of the settings and help pages (see api-shell.mjs).
+  addEventListener("click", function (event) {
+    if (event.target.id !== "back") return;
+    event.preventDefault();
+    history.back();
+  });
+
   siteToRustdoc();
 
   // A page restored from the back-forward cache runs no head script again:
