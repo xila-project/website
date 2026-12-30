@@ -60,6 +60,36 @@ main:has(.page-section) {
   margin-top: 0;
 }
 
+/*
+ * A page with one frame below the header: the demonstration and the API pages. The
+ * window does not scroll. The title stays available to assistive technology.
+ */
+html:has(.demonstration, .api-frame) {
+  scrollbar-gutter: auto;
+}
+
+body:has(.demonstration, .api-frame) {
+  overflow: hidden;
+
+  .page-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :is(main, .main-pane, .content-panel, .sl-container, .sl-markdown-content) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  :is(footer, .end) {
+    display: none;
+  }
+}
+
 /* The header has its own ground, line and space. */
 :root header.header {
   padding: 0;
@@ -85,9 +115,16 @@ main:has(.page-section) {
 }
 
 :root:not([data-has-sidebar])
-  main:not(:has(.page-section, .demonstration, [data-flasher-tool]))
+  main:not(:has(.page-section, .demonstration, .api-frame, [data-flasher-tool]))
   :is(.page-head, .sl-markdown-content) {
   padding-inline: var(--xila-edge);
+}
+
+/* Its footer is below the text, not at its last line. */
+:root:not([data-has-sidebar])
+  main:not(:has(.page-section, .demonstration, .api-frame, [data-flasher-tool]))
+  .sl-markdown-content {
+  padding-bottom: var(--section);
 }
 
 :root[data-has-sidebar] .main-frame {
@@ -611,15 +648,4 @@ starlight-tabs [role="tabpanel"] > .expressive-code:first-child {
   .sidebar-content .caret {
     transition: none;
   }
-}
-
-/* The tables of Supported hardware, which are wider than the text. */
-.table-scroll {
-  overflow-x: auto;
-}
-
-.table-scroll > table:is(table) {
-  display: table;
-  width: 100%;
-  min-width: 34rem;
 }
