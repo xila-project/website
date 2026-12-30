@@ -15,8 +15,9 @@ test("the home page starts with the update and the two arguments", () => {
     [
       undefined,
       "updates",
-      "crash",
       "variants",
+      "without-screen",
+      "crash",
       "applications",
       "tools",
       "system",
@@ -52,7 +53,7 @@ test("the home page and the comparison page state that no stable release exists"
   assert.ok(select('.page-before a[href="#not"]', compare));
   // The end of the first screen says it too, and links to the statement.
   assert.match(toString(select(".page-top", home)), /Before version 1\.0/);
-  assert.ok(select('.page-top a[href="#browser"]', home));
+  assert.ok(select('.page-top a[href="#release-status"]', home));
 });
 
 // Decision record 0066: the comparison is on the comparison page only, and the update links to it.
@@ -83,7 +84,6 @@ test("the home page says how a key changes and links to the limits", () => {
     toString(trust),
     /replace a repository key or a package key without a firmware update/,
   );
-  assert.match(toString(trust), /keys are interim until version 1\.0/);
   assert.ok(
     select(
       'a[href="/explanation/integration-work/#your-keys-and-your-registry"]',
@@ -112,7 +112,7 @@ test("the home page has one map of the system", () => {
 // Decision record 0072: the three products are three screens.
 test("the home page shows the three products", () => {
   assert.equal(selectAll("#variants li img", home).length, 3);
-  assert.equal(selectAll("#variants li code", home).length, 2);
+  assert.match(toString(select("#variants", home)), /Opens Dashboard at boot/);
 });
 
 // Decision record 0070: the two arguments exist one time, on the home page.
@@ -181,17 +181,33 @@ test("the first screen gives the size of the board code", () => {
     '.page-top a[href="/explanation/integration-work/#add-your-board"]',
     home,
   );
-  assert.match(toString(link), /^\d+ to \d+ lines of Rust$/);
+  assert.equal(toString(link), "under 1,000 lines of Rust");
 });
 
-// Decision record 0071: the last section alone states what Xila lacks.
-test("the home page says who starts an update and which LVGL calls exist", () => {
-  const end = toString(select("#browser", home));
-  assert.match(end, /A user with sudo rights starts each application update/);
-  assert.match(end, /a service that updates many devices/);
-  const screens = select("#tools .lvgl", home);
-  assert.match(toString(screens), /only the supported calls exist/);
-  assert.ok(select('a[href="/reference/graphics-bindings/"]', screens));
+// Decision record 0072: the end names the open work, and the evaluation page has each limit.
+test("the home page links to the limits of an update", () => {
+  const end = select("#browser", home);
+  assert.match(toString(end), /a package upgrade recorded on a board/);
+  assert.ok(
+    select(
+      'a[href="/explanation/integration-work/#updates-in-the-field"]',
+      end,
+    ),
+  );
+  const guide = toString(
+    select(
+      "main",
+      fromHtml(
+        readFileSync("dist/explanation/integration-work/index.html", "utf8"),
+      ),
+    ),
+  );
+  assert.match(guide, /a user with sudo rights upgrades it/);
+  assert.match(guide, /uses its serial console, with a cable/);
+  assert.match(guide, /A service for many devices/);
+  assert.ok(
+    select('#tools .lvgl a[href="/reference/graphics-bindings/"]', home),
+  );
 });
 
 // PRODUCT_START in src/data/demonstration-entries.ts selects one of the two texts.

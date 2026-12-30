@@ -24,13 +24,16 @@ import { PRODUCT_START, PRODUCT_START_QUERY } from "../../data/demonstration-ent
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 import { BOARD_CRATE } from "../../data/hardware";
 import { registrySummary } from "../../data/registry-summary";
-import { GITHUB } from "../../data/site";
 
 const query = PRODUCT_START ? PRODUCT_START_QUERY : "";
 const page = DEMONSTRATION_PAGE + query;
 const download = await demonstrationDownload();
 const registry = await registrySummary();
-const crateLines = BOARD_CRATE.files.reduce((sum, { lines }) => sum + lines, 0);
+/** The larger of the two board crates, rounded up to a thousand. */
+const boardLines =
+  Math.ceil(
+    Math.max(BOARD_CRATE.files.reduce((sum, { lines }) => sum + lines, 0), BOARD_CRATE.linesOfPlus) / 1000,
+  ) * 1000;
 /** The conditions are the same as in the style below. The two rows of the board end at 496 pixels. */
 const captures = [
   { size: [720, 496], media: "(min-width: 90rem) and (min-height: 760px)" },
@@ -49,14 +52,14 @@ const texts = PRODUCT_START
       running: "When the login screen shows, create an account with any name and password, choose Skip, then open Clock. By default, a reload deletes the account.",
     };
 const facts = [
-  ["Smallest tested board", "256 KiB of RAM", "/reference/supported-hardware/#board-nano-33-ble"],
+  ["Smallest tested board", "256 KiB of RAM, no screen", "/reference/supported-hardware/#board-nano-33-ble"],
   registry && [
     "Applications",
     `${registry.packageCount} signed packages${registry.totalSize ? `, ${formatBinarySize(registry.totalSize)}` : ""}`,
     "/packages/",
   ],
-  ["ESP32 panel board code", `${crateLines} to ${BOARD_CRATE.linesOfPlus} lines of Rust`, "/explanation/integration-work/#add-your-board"],
-  ["Source", "Rust, Apache License 2.0", GITHUB],
+  ["Board code of an ESP32 panel", `under ${boardLines.toLocaleString("en-US")} lines of Rust`, "/explanation/integration-work/#add-your-board"],
+  ["License", "Apache License 2.0. Your application can stay closed.", "/explanation/integration-work/#closed-source-applications"],
 ].filter((fact): fact is string[] => Boolean(fact));
 ---
 
@@ -65,7 +68,7 @@ const facts = [
     <h1 id="_top" class="page-display" data-page-title>A complete operating system, <span>on a microcontroller.</span></h1>
     <div class="stage">
       <div class="words">
-        <p class="page-lead">Xila boots a touch panel into one product screen, or into a desktop with user accounts. Your applications are signed packages that you update without the firmware.</p>
+        <p class="page-lead">Xila starts your device directly in your application, with a touch panel or without a screen. Applications are signed packages that you update without the firmware.</p>
         <div class="actions">
           <a class="xila-action" href={page} aria-describedby="start-note" data-start><span class="xila-square" aria-hidden="true"></span>Start Xila in the browser</a>
           <a class="xila-go" href="/explanation/integration-work/">Evaluate Xila for your device</a>
@@ -94,7 +97,7 @@ const facts = [
         </div>
       </div>
     </div>
-    <p class="page-before">Before version 1.0. <a href="#browser">What this means for you</a></p>
+    <p class="page-before">Before version 1.0. <a href="#release-status">What this means for you</a></p>
   </div>
 </section>
 

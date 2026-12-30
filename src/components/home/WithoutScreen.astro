@@ -1,0 +1,42 @@
+---
+/*
+ * A device without a screen (decision record 0072). The console text is a copy
+ * of a session of the published native version, `xila-runtime` of Platforms
+ * bc1942f5, on 30 December 2026. The start at boot is in the README of
+ * the startup application: no board test records it without a screen.
+ */
+import CodeReference from "../CodeReference.astro";
+
+const session = `No account exists. Create an account.
+User name: operator
+New password:
+Confirm the new password:
+operator@xila:/$ id
+uid=1(operator) gid=1(operator) groups=1(operator),27(sudo)
+operator@xila:/$ processes
+ID\tUSER\tMEMORY\tNAME
+0\troot\t-\t"main"
+1\toperator\t-\t"command_line_shell"
+operator@xila:/$`;
+---
+
+<section id="without-screen" class="page-section page-width page-grid not-content" aria-labelledby="without-screen-heading">
+  <div class="words">
+    <h2 id="without-screen-heading" class="page-headline"><span>No screen?</span> <span>The same system.</span></h2>
+    <p class="page-lead page-text">With the Espressif firmware, <CodeReference repo="platforms" path="firmware/startup_application/README.md">one file</CodeReference> starts your application at boot. A shell stays on the serial console.</p>
+    <a class="xila-go" href="/reference/supported-hardware/#choose-a-board">Choose a board without a screen</a>
+  </div>
+  <figure class="xila-code" data-device>
+    <figcaption>Console of the native version on Linux, 30 December 2026</figcaption>
+    <pre>{session}</pre>
+  </figure>
+</section>
+
+<style>
+  .page-grid { row-gap: 2.5rem; align-items: center; }
+  .page-lead { margin: 1.5rem 0 0.75rem; }
+  h2 span { display: block; }
+  figure { min-width: 0; }
+  @media (max-width: 63.99rem) { .words, figure { grid-column: 1 / -1; } }
+  @media (min-width: 64rem) { .words { grid-column: 1 / 6; } figure { grid-column: 7 / 13; } }
+</style>

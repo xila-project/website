@@ -18,11 +18,11 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
 | `desk.webp`                   | First page of the desk, twelve application shortcuts                            |
 | `login.webp`                  | Login card when no account exists yet                                           |
 | `calculator.webp`             | Calculator showing 262144                                                       |
-| `story-writer.webp`           | Story Writer after a story from the prompt "Once upon a time"                   |
+| `story-writer.webp`           | Story Writer after Stop, with a story from the prompt "Once upon a time"        |
 | `terminal.webp`               | Terminal listing the entries of the root directory                              |
 | `clock.webp`                  | Clock with the time and the date in UTC                                         |
 | `serpent.webp`                | Serpent, a game in progress at score 9                                          |
-| `digits.webp`                 | Digits after a handwritten 3                                                    |
+| `digits.webp`                 | Digits while a person draws a 3                                                 |
 | `file-manager.webp`           | File manager in the root directory                                              |
 | `home-assistant.webp`         | Home Assistant with sample data                                                 |
 | `dashboard-greenhouse.webp`   | Dashboard with sample data of a greenhouse, for the home page                   |
@@ -43,11 +43,10 @@ The `Screen` component (`src/components/Screen.astro`) shows these files at thei
   - `dashboard-line-*.webp`: the start with `?start=dashboard`, in a viewport of the size in the file name. The two rows of the board end at 496 pixels, so the page has no scroll.
   - The captures hide the button of the page for its help panel, because it is not a part of Xila.
 - `hardware-lab.webp` has another source. The capture shows version 0.1.1, installed from the registry with `package install` in the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 23 December 2026 at 22:39 UTC. The page draws a button for its help panel over the screen. The capture hides this button, because it is not a part of Xila.
-- The values on these screens (time, token rate, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
-- `story-writer.webp`: the model chooses each token at random. The capture was selected from 200 generations, because it is a complete and grammatical story. Most stories stop in the middle of a sentence, when the context of the model is full.
+- The values on these screens (time, scores) are values of the browser demonstration at capture time. They are not measurements on a board.
+- `digits.webp` and `story-writer.webp` have another source: the [published browser demonstration](https://platforms.xila.dev/demonstrations/wasm/en/) on 30 December 2026 at 12:34 UTC. A style of the capture hides the help panel of the page. Digits is before its result and Story Writer is after Stop, because the text of a result has the time of the computation in the browser. This time says nothing about a board.
 - `clock.webp`: the status bar updates every 30 seconds. The capture was taken in the second half of a minute, so that the status bar and the application show the same minute.
 - `weather.webp`: the page is scrolled by 6 pixels. The first card and the humidity bar are then complete. The visible area is too low for the bottom border of the second row.
-- `digits.webp`: the displayed score applies to that drawing only.
 - `dashboard-greenhouse.webp`, `home-assistant.webp` and `weather.webp`: the local build has no network access to a Grafana, Home Assistant or Open-Meteo server. A test build of each guest replaced the configuration and the first responses with fixed sample values:
   - Dashboard: a "Greenhouse" dashboard with three tank levels and three temperature series.
   - Home Assistant: a light, a temperature sensor, a pump and a media player.

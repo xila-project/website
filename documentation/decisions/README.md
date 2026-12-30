@@ -73,5 +73,5 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0068   | Speak two console protocol versions in the package panel                    | Proposed                                                  | 2026-12-24 |
 | 0069   | Merge the hardware overview into Supported hardware                         | Proposed                                                  | 2026-12-27 |
 | 0070   | Move two arguments to the home page and compare on one page                 | Proposed, with parts superseded by 0071                   | 2026-12-27 |
-| 0071   | Keep the state of the project in the last section of the home page          | Proposed                                                  | 2026-12-27 |
+| 0071   | Keep the state of the project in the last section of the home page          | Proposed, with parts superseded by 0072                   | 2026-12-27 |
 | 0072   | Give every page the common look of the Xila web pages                       | Proposed                                                  | 2026-12-30 |

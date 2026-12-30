@@ -15,8 +15,6 @@ const others = Object.keys(facts)
   .filter((name) => !FEATURED_APPLICATIONS.some(({ id }) => name === `dev.xila.${id}`))
   .map((name) => ({ name, title: packageTitle(name) }))
   .sort((first, second) => first.title.localeCompare(second.title, "en"));
-/** The capacity of a 3.5-inch high density disk, in bytes. */
-const FLOPPY_DISK = 1_474_560;
 ---
 
 <section id="applications" class="page-section page-width not-content" aria-labelledby="applications-heading">
@@ -28,7 +26,6 @@ const FLOPPY_DISK = 1_474_560;
       Each one is a WebAssembly package.
       {registry?.totalSize && ` Together, they take ${formatBinarySize(registry.totalSize)}.`}
       {" "}A product can start with one of them, without a desktop.
-      {registry?.totalSize && ` All of them fit on ${Math.ceil(registry.totalSize / FLOPPY_DISK)} floppy disks.`}
     </p>
   </div>
   <ul role="list">

@@ -13,7 +13,9 @@ export interface FeaturedApplication {
 }
 
 /**
- * Six sides of the system: pins, neural networks, sound, the network and text.
+ * Six sides of the system: pins, a neural network, sound, the network, time and
+ * files. Story Writer is not here, because it needs PSRAM and an optional
+ * feature.
  * Dashboard and Home Assistant are not here, because the first screen and the
  * three products show them (decision record 0070).
  */
@@ -40,9 +42,9 @@ export const FEATURED_APPLICATIONS: FeaturedApplication[] = [
     sampleData: true,
   },
   {
-    id: "story-writer",
-    title: "Story Writer",
-    description: "Writes a bedtime story with a small language model.",
+    id: "clock",
+    title: "Clock",
+    description: "Has alarms, a stopwatch and a countdown timer.",
   },
   {
     id: "text-editor",

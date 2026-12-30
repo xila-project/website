@@ -5,20 +5,23 @@
  * the external memory, or the memory of the chip on a board without one.
  */
 import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
-import { BOARD_PROFILES, STRESS_TESTS, TESTED_BOARDS, type TestedBoard } from "../../data/hardware";
+import { formatBinarySize } from "../../../scripts/package-registry.mjs";
+import measurements from "../../data/firmware-measurements.json";
+import { BOARD_PROFILES, TESTED_BOARDS, type TestedBoard } from "../../data/hardware";
 
 const boards = listBoards();
 const named = (status: string) => boards.filter(({ identifier }) => BOARD_PROFILES[identifier].status === status);
-/** The first size in the text, in KiB. */
+/** The size that a program can use, in KiB. */
 const size = (memory: string) => {
-  const [, value, unit] = memory.match(/(\d+) ([KM])iB/)!;
+  const [, value, unit] = (memory.match(/(\d+) ([KM])iB usable/) ?? memory.match(/(\d+) ([KM])iB/))!;
   return Number(value) * (unit === "M" ? 1024 : 1);
 };
-/** The last result in a few words. The hardware page has the complete one. */
-const result = (record: TestedBoard) => {
-  const stress = STRESS_TESTS.find(({ board }) => board === record);
-  return stress ? `${stress.starts} guest starts, ${stress.reboots} reboots` : record.result!.replace(/^Passed: (\w)/, (_, first) => first.toUpperCase());
-};
+/** The results in a few words. The hardware page has the complete ones. */
+const result = (record: TestedBoard) =>
+  record.displayAndTouch
+    ? "Boot, login, touch and WebAssembly applications"
+    : record.result!.replace(/^Passed: (\w)/, (_, first) => first.toUpperCase());
+const nano = measurements.measurements.find(({ board }) => board === "nano-33-ble")!;
 const tested = named("Tested on hardware").map(({ identifier, name, chip }) => {
   const { memory, console } = BOARD_PROFILES[identifier];
   const record = TESTED_BOARDS.find((board) => board.name === name)!;
@@ -32,6 +35,7 @@ const tested = named("Tested on hardware").map(({ identifier, name, chip }) => {
     result: result(record),
     date: record.testDate,
     merged: Boolean(record.mergeDate),
+    registry: record.registryInstallBeforeRelease,
   };
 }).sort((left, right) => right.share - left.share);
 const largest = tested[0].share;
@@ -42,18 +46,18 @@ const others = named("Renode emulator").length + named("Build only").length;
 
 <section id="platforms" class="page-section page-width not-content" aria-labelledby="processors">
   <div class="page-intro">
-    <h2 id="processors" class="page-headline">From 256&nbsp;KiB of RAM to a touch panel</h2>
-    <p class="page-quiet">Each board below passed hardware tests. Xila builds for {others} more boards.</p>
+    <h2 id="processors" class="page-headline">With a touch panel, or without a screen</h2>
+    <p class="page-quiet">Each board below passed hardware tests. Xila builds for {others} more boards. The complete image of the {nano.name} takes {formatBinarySize(nano.image)} of flash memory.</p>
   </div>
   <table class="xila-table">
     <thead><tr><th scope="col">Board</th><th scope="col" class="memory">Memory</th><th scope="col">Screen</th><th scope="col">Passed</th></tr></thead>
     <tbody>
-      {tested.map(({ identifier, name, chip, memory, share, screen, result, date: day, merged }) => (
+      {tested.map(({ identifier, name, chip, memory, share, screen, result, date: day, merged, registry }) => (
         <tr>
           <td><a href={`/reference/supported-hardware/#board-${identifier}`}>{name}</a> <span class="page-label">{chip}</span></td>
           <td class="memory" data-label="Memory"><span class="xila-bar" aria-hidden="true"><span data-tone="strong" style={`flex-grow:${share}`}></span><span style={`flex-grow:${largest - share}`}></span></span>{memory}</td>
           <td data-label="Screen">{screen}</td>
-          <td data-label="Passed">{result}<br /><span class="page-label">{merged ? "Merged" : "Tested"} {date(day)}</span></td>
+          <td data-label="Passed">{result}<br /><span class="page-label">{merged ? "Recorded" : "Tested"} {date(day)}</span>{registry && <><br />Installed an application from the official registry over verified HTTPS<br /><span class="page-label">27 December 2026, with an earlier build</span></>}</td>
         </tr>
       ))}
     </tbody>

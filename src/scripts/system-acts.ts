@@ -122,7 +122,7 @@ export const ACTS: Act[] = [
           "manager",
           "installer",
         ],
-        text: "The panel opens your application, or the login screen.",
+        text: "The device opens your application, or asks for a login.",
       },
     ],
   },

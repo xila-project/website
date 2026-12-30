@@ -9,9 +9,9 @@ import measurements from "../../data/firmware-measurements.json";
 import CodeReference from "../CodeReference.astro";
 
 const products = [
-  { id: "home-assistant", name: "Living room panel", alt: "Home Assistant shows switches, a temperature and media controls.", startup: "dev.xila.home-assistant/main" },
-  { id: "dashboard-greenhouse", name: "Greenhouse monitor", alt: "Dashboard shows tank levels and temperatures.", startup: "dev.xila.dashboard/main" },
-  { id: "desk", name: "Workshop terminal", alt: "The Xila desktop shows twelve application shortcuts." },
+  { id: "home-assistant", name: "Living room panel", alt: "Home Assistant shows switches, a temperature and media controls.", application: "Home Assistant" },
+  { id: "dashboard-greenhouse", name: "Greenhouse monitor", alt: "Dashboard shows tank levels and temperatures.", application: "Dashboard" },
+  { id: "desk", name: "Desktop with user accounts", alt: "The Xila desktop shows twelve application shortcuts." },
 ];
 const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
 ---
@@ -22,11 +22,11 @@ const firmware = measurements.measurements.find(({ board }) => board === "wt32-s
     <p class="page-quiet">Each customer wants another screen on the same panel. Install the application, and one file opens it at boot.</p>
   </div>
   <ul role="list">
-    {products.map(({ id, name, alt, startup }) => (
+    {products.map(({ id, name, alt, application }) => (
       <li>
         <div class="xila-screen"><img src={`/screens/${id}.webp`} {alt} width="480" height="320" loading="lazy" decoding="async" /></div>
         <h3 class="page-heading">{name}</h3>
-        <p class="page-small page-quiet">{startup ? <>Shortcut <code>{startup}</code></> : "No startup file: login and desktop"}</p>
+        <p class="page-small page-quiet">{application ? `Opens ${application} at boot` : "Without a startup file"}</p>
       </li>
     ))}
   </ul>
@@ -38,7 +38,6 @@ const firmware = measurements.measurements.find(({ board }) => board === "wt32-s
   ul { display: grid; gap: 2rem var(--xila-gap); margin: 0; padding: 0; list-style: none; }
   h3 { margin-top: 1.125rem; }
   li p { margin-top: 0.125rem; }
-  code { font-family: var(--xila-font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
   .xila-bar { margin-top: 2.25rem; }
   .xila-bar span { flex: 1; }
   .source { margin-top: 0.75rem; }
