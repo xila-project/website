@@ -12,18 +12,19 @@ This guide shows how to build and flash Xila on a supported board and log in to 
 
 ## Flash from the browser
 
-Use the [board manager](/board-flasher/) to install or update Xila from your browser without building the firmware.
+Use the [board manager](/board-flasher/) to install or update Xila without building the firmware. It writes the development build of 30 December 2026. An installation deletes the accounts, applications, files and settings of a board. An update writes the published build, also over a newer build.
 
-- **New board:** choose **Erase and install**. An installation deletes the accounts, applications, files and settings of a board.
-- **Board with Xila:** **Update the firmware** keeps them only if the build on the board is from 28 December 2026 or later. An update writes the published build, also over a newer build. On a WT32 board, the build date is in **Settings**, then **About**. On a board without a screen, use the date in the name of the release that you installed. If the build is older, or you do not know its date, do not update. If you need the files, keep the Xila that is on the board.
+| Your board                                     | An update keeps your files if the build on the board is from | With an older build                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| WT32-SC01 Plus                                 | 30 December 2026 or later                                    | The board manager refuses the update. An installation deletes the files.               |
+| WT32-SC01, ESP32 generic board                 | 28 December 2026 or later                                    | Do not update: Xila would not start.                                                   |
+| Arduino Nano 33 BLE                            | 28 December 2026 or later                                    | Do not update: the update deletes the files, and the board manager cannot detect this. |
+| ESP32-S3, ESP32-C3 and ESP32-C6 generic boards | 28 December 2026 or later                                    | The board manager refuses the update. An installation deletes the files.               |
 
-:::caution
-This caution is for a board that already runs Xila. The current development build stores files in a new format. A board with the development build of 22 December 2026, or an older build, needs an installation, not an update. An installation deletes the accounts, applications, files and settings. The partition layout also changed on the Arduino Nano 33 BLE and on the generic boards. If you need the files, keep the older build: that is a valid choice. A copy of the flash does not move them to the new format.
-:::
-
-:::caution[Arduino Nano 33 BLE and layout revision 1]
-On an Arduino Nano 33 BLE with an older build, an update also deletes the accounts and files. The board manager cannot find this case, because the board has no partition table. On a WT32-SC01 Plus with layout revision 1, [back up the flash first](#move-from-layout-revision-1-wt32-sc01-plus).
-:::
+- **WT32-SC01 Plus with the release of 28 December:** the command line can keep the files. [Flash the firmware](#flash-the-firmware-wt32-sc01-plus) with `mise run flash:wt32-sc01-plus`. This task writes a firmware without the connection to the board manager and without verified HTTPS. To get them, select **Update** in the board manager after the task: the files stay.
+- **Release of 22 December 2026 or an older build:** the new Xila cannot read its files, because the storage format changed. To keep them, keep that build. A copy of the flash memory does not move them.
+- **Build date:** on a WT32 board, open **Settings**, then **About**. On a board without a screen, use the date in the name of the release that you installed. If you do not know the date, do not update.
+- **Shell only:** the images of the Arduino Nano 33 BLE and the ESP32-C3 generic board have no applications. The board manager installs and updates them, but cannot connect to them to manage applications or settings.
 
 A seeded storage image carries the application shortcuts of the graphical shell, the official package registry and the seed marker (`/system/accounts/.seed-pending`). On the first boot, the firmware creates only the `sudo` group from the marker; the first login creates the first account. Without a seeded image, the board formats blank storage at the first boot and the desktop is empty. On an ESP32 board with a secure entropy source, that format also writes the seed marker. The [seed image diagram](/tutorials/native/#create-a-reference-disk-image) in the native tutorial shows how the native seed image is built from the pinned, released packages.
 
@@ -75,7 +76,7 @@ These commands ran on a WT32-SC01. On a WT32-SC01 Plus, only the console command
 - A WT32-SC01 Plus with a release of 15 December 2026 or earlier: follow [Move from layout revision 1](#move-from-layout-revision-1-wt32-sc01-plus).
 - An update that stopped before its end: start the same update again.
 
-1. Find the release whose firmware wrote the storage, and open its page. After an update to the release of 28 December 2026, it is the release that was on the board before:
+1. Find the release whose firmware wrote the storage, and open its page. After an update to the release of 28 December 2026 or a later one, it is the release that was on the board before:
 
    - WT32-SC01: [22 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-22-55a8ca2d63), [15 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-15-05eb248319) or [14 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-14-c699a5e800)
    - WT32-SC01 Plus: [22 December 2026](https://github.com/xila-project/platforms/releases/tag/development-2026-12-22-55a8ca2d63)
@@ -569,11 +570,11 @@ The firmware builds from the Platforms repository root.
 
     </div>
 
-    The Plus uses layout revision 2. The flash task checks the partition table at `0x10000`. It accepts a matching or erased table. It stops if it finds another layout.
+    The Plus uses layout revision 3. The flash task checks the partition table at `0x10000`. It replaces the table of revision 2 and keeps the files. It stops if the storage partition is different.
 
     <h3 id="move-from-layout-revision-1-wt32-sc01-plus">Move from layout revision 1</h3>
 
-    Builds from before 20 December 2026 use layout revision 1, for example the development build of 15 December 2026. Revision 2 puts the storage at another offset.
+    Builds from before 20 December 2026 use layout revision 1, for example the development build of 15 December 2026. Revisions 2 and 3 put the storage at another offset.
 
     :::caution
     Migration from revision 1 deletes all stored files. Back up the old storage before you change the layout. Never use a release update file to change layouts. It can overwrite the partition table or firmware and prevent the board from starting.
@@ -581,14 +582,14 @@ The firmware builds from the Platforms repository root.
 
     The commands need [espflash](https://github.com/esp-rs/espflash/releases/tag/v4.7.0) 4.7.0. In a Platforms checkout, you can replace `espflash` with `mise run run:espflash --`. Set `FLASH_PORT` as in [Find the serial port](#find-the-serial-port-wt32-sc01-plus). Close other programs that use the port.
 
-    1. Find the layout revision of the board. Read the start of the partition table of revision 2:
+    1. Find the layout revision of the board. Read the start of the partition table:
 
        ```sh
        espflash read-flash --chip esp32s3 --port "$FLASH_PORT" 0x10000 0x1000 table.bin
        od -A n -t x1 -N 2 table.bin
        ```
 
-       `aa 50` is revision 2: the rest of this section does not apply. If the board does not start, see [Troubleshooting](#troubleshooting-wt32-sc01-plus). `e9` as the first value is revision 1. Any other value means a layout that this guide does not know: stop here, keep the backup, and do not update.
+       `aa 50` is revision 2 or 3: the rest of this section does not apply. If the board does not start, see [Troubleshooting](#troubleshooting-wt32-sc01-plus). `e9` as the first value is revision 1. Any other value means a layout that this guide does not know: stop here, keep the backup, and do not update.
 
     2. Read the whole flash into a file:
 
@@ -598,9 +599,9 @@ The firmware builds from the Platforms repository root.
 
        The file size must be 16,777,216 bytes. The file holds the password hashes and the saved Wi-Fi networks of the board. Keep it private.
 
-    3. Install revision 2. Use **Erase and install** in the [board manager](/board-flasher/#wt32-sc01-plus), or [seed the storage](#seed-the-storage-wt32-sc01-plus) from the command line.
+    3. Install revision 3. Use **Erase and install** in the [board manager](/board-flasher/#wt32-sc01-plus), or [seed the storage](#seed-the-storage-wt32-sc01-plus) from the command line.
 
-    The backup is an image of the whole flash, not a set of files. This guide has no step to copy its files to a revision 2 board. To return to the old firmware with its accounts and files, write the backup again. This command replaces everything on the board:
+    The backup is an image of the whole flash, not a set of files. This guide has no step to copy its files to a revision 3 board. To return to the old firmware with its accounts and files, write the backup again. This command replaces everything on the board:
 
     ```sh
     espflash write-bin --chip esp32s3 --port "$FLASH_PORT" 0x0 full.bin
@@ -639,7 +640,7 @@ The firmware builds from the Platforms repository root.
     Writing a storage image replaces the whole `storage` partition. The accounts, the installed applications and all stored files are lost.
     :::
 
-    Write the storage image only for a first installation or to replace the storage. To keep the storage on a revision 2 board, [flash the firmware](#flash-the-firmware-wt32-sc01-plus). Storage from an older build does not mount.
+    Write the storage image only for a first installation or to replace the storage. To keep the storage on a revision 2 or 3 board, [flash the firmware](#flash-the-firmware-wt32-sc01-plus). Storage from an older build does not mount.
 
     1. In the Platforms repository root, build the storage image of the board. The Plus image contains the released Wasm application packages and needs a network connection.
 
@@ -663,8 +664,9 @@ The firmware builds from the Platforms repository root.
 
     | Partition | Offset | Size |
     | --------- | ------ | ---- |
-    | `firmware-a` | `0x20000` | 6 MiB |
-    | `firmware-b` | `0x620000` | 6 MiB |
+    | `firmware-a` | `0x20000` | 5.5 MiB |
+    | `firmware-b` | `0x5A0000` | 5.5 MiB |
+    | `code-store` | `0xB20000` | 1 MiB |
     | `storage` | `0xC20000` | 992 blocks of 4096 bytes |
 
     <h3 id="flash-the-firmware-wt32-sc01-plus">Flash the firmware</h3>
@@ -675,13 +677,13 @@ The firmware builds from the Platforms repository root.
        mise run flash:wt32-sc01-plus
        ```
 
-       The task writes the ESP-IDF v6.1.1 bootloader, the partition table and the firmware in `firmware-a`. It erases `update-state` to select `firmware-a`. It keeps the storage on a revision 2 board, but a board does not mount storage from an older build.
+       The task writes the ESP-IDF v6.1.1 bootloader, the partition table and the firmware in `firmware-a`. It erases `update-state` to select `firmware-a`. It keeps the storage on a revision 2 or 3 board, but a board does not mount storage that the release of 22 December 2026 or an older build wrote.
 
     2. Open the serial terminal on `$FLASH_PORT` after the task finishes.
 
     <h3 id="update-only-the-application-wt32-sc01-plus">Update only the firmware</h3>
 
-    Use this procedure only if the partition table matches revision 2 and the board boots from `firmware-a`. If the board boots from `firmware-b`, it ignores the new image in `firmware-a`. If you are unsure which slot is active or the bootloader is old, [flash the firmware](#flash-the-firmware-wt32-sc01-plus) instead.
+    Use this procedure only if the partition table matches revision 3 and the board boots from `firmware-a`. If the board boots from `firmware-b`, it ignores the new image in `firmware-a`. If you are unsure which slot is active or the bootloader is old, [flash the firmware](#flash-the-firmware-wt32-sc01-plus) instead.
 
     In the Platforms repository root, build the firmware and write it to `firmware-a`. This keeps the bootloader, partition table and storage.
 
@@ -703,7 +705,7 @@ The firmware builds from the Platforms repository root.
     | The build stops with `Expected the Espressif Rust toolchain 1.100.0.0`                      | The `esp` toolchain is missing or has another version                                                   | Run `mise run setup:espressif-rust`, then build again.                                                                                                            |
     | The flash task reports a different partition table | The board uses another layout | Back up the storage. For revision 1, follow the migration instructions in the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference>. |
     | The console shows `Cannot mount the storage (...)` | Storage is not blank, but the firmware cannot mount its LittleFS. A different firmware version or a changed partition size can cause this. | To keep the data, follow [Xila does not start after an update](#xila-does-not-start-after-an-update). A full installation or an erase deletes all data. To use this firmware without the data, erase the storage partition or the whole board flash, then boot again. The firmware formats blank storage. |
-    | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. On a revision 2 board, run `mise run flash:wt32-sc01-plus` to keep the storage.   |
+    | `nanoflash flash` of the storage image stops with a timeout           | The write of a large storage image can time out                                                         | If the board already has a working storage, do not write the storage image again. On a revision 2 or 3 board, run `mise run flash:wt32-sc01-plus` to keep the storage.   |
     | The console login fails with `Invalid path` or `Failed to get user file path`            | Text typed during the boot reached the login prompt garbled                                             | Wait for the next `User name:` prompt, then type the user name again. After a reset, wait for the prompt before you type.                                         |
     | The storage is empty after a firmware update                                             | The update or an erase removed the stored files                                                         | Restore the files from a backup or write a storage image.                                                                                                       |
     | The log shows a line that starts with `Xila: the screen is off`                          | The display bus or the touch controller did not start. The board then runs without a screen             | Read the reason after `the screen is off`. Check the board, then reset it. The console session still works.                                                       |
@@ -815,7 +817,7 @@ The following Cargo features and build variables change application support, wir
 
 - **`native-dev` (developer only, no sandbox):** loads a separate native executable from the file system. The ESP32-S3 and ESP32-C6 QEMU builds enable it. The ESP32-P4X-Function-EV-Board, the WT32-SC01 Plus and the Arduino Nano 33 BLE offer it as an option. The native Linux runtime offers it on Linux x86-64 and AArch64. The Arduino Nano 33 BLE firmware does not fit in its flash with `native-dev` enabled.
 - **`wasm-engine-wamr` and `wasm-engine-wasmi`:** the default builds of the WT32-SC01, the WT32-SC01 Plus and the ESP32-S3 QEMU target run WebAssembly applications with the WAMR classic interpreter ([Platforms pull request 443](https://github.com/xila-project/platforms/pull/443), merged 2026-12-13, and [Applications decision record 0047](https://github.com/xila-project/applications/blob/main/documentation/decisions/0047-run-guests-with-wamr-classic-by-default.md)). WAMR saves 696,064 bytes of flash on the WT32-SC01 and 658,448 bytes on the WT32-SC01 Plus compared with Wasmi (espflash application image, 2026-12-13). Wasmi remains available through `wasm-engine-wasmi`. The generic development boards arrived later ([Platforms pull request 601](https://github.com/xila-project/platforms/pull/601), merged 2026-12-21): the ESP32 and ESP32-S3 generic boards use WAMR classic by default, and the ESP32-C6 generic board uses Wasmi by default. The ESP32-C6 QEMU and ESP32-P4 builds offer Wasmi because the pinned WAMR SDK does not build for riscv32 bare-metal targets ([Applications issue 403](https://github.com/xila-project/applications/issues/403)).
-- **`transport_layer_security` (WT32-SC01 Plus):** enables verified HTTPS at `/devices/network/https_client`. Set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time and `XILA_TRUST_ANCHORS_DIRECTORY` to the signed anchor directory when building the storage image. The build fits in either 6 MiB firmware slot. See the [verified HTTPS instructions](https://github.com/xila-project/platforms/blob/1fca2bf7b86866825052d92a4c12f4d262b26a5a/examples/boards/wt32-sc01-plus/README.md#verified-https).
+- **`transport_layer_security` (WT32-SC01 Plus):** enables verified HTTPS at `/devices/network/https_client`. Set `XILA_TLS_ANCHOR_PUBLIC_KEY` at build time and `XILA_TRUST_ANCHORS_DIRECTORY` to the signed anchor directory when building the storage image. The build fits in either 5.5 MiB firmware slot. See the [verified HTTPS instructions](https://github.com/xila-project/platforms/blob/1fca2bf7b86866825052d92a4c12f4d262b26a5a/examples/boards/wt32-sc01-plus/README.md#verified-https).
 - **`analog-input` (ESP32-P4X-Function-EV-Board):** assigns ADC1 to GPIO 20 instead of entropy, which prevents first-account creation on blank storage ([Platforms issue 545](https://github.com/xila-project/platforms/issues/545)).
 - **`can` and `one_wire` (WT32-SC01 Plus):** `can` reserves pins 14 and 21, and `one_wire` reserves pin 13 (<CodeReference repo="platforms" path="examples/boards/wt32-sc01-plus/src/firmware/gpio.rs" />).
 - **`wifi` (ESP32 generic and WT32-SC01):** on the ESP32 generic board, Wi-Fi is an opt-in build that leaves out WebAssembly. On the WT32-SC01, Wi-Fi does not link with the default features; the Wi-Fi-only check build disables all default features ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
