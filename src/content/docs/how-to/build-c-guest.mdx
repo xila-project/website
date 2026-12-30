@@ -6,11 +6,11 @@ description: "Compile a C, C++ or Zig program to a WebAssembly guest application
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-This guide shows how to compile a WebAssembly (Wasm) guest application that opens a window with a button and counts the clicks. The compiled file of the example has 948 bytes in C, 985 bytes in C++ and 2,068 bytes in Zig. It needs one header file and no Rust.
+This guide shows how to compile a WebAssembly (Wasm) guest application that opens a window with a button and counts the clicks. The compiled file of the example has 949 bytes in C, 986 bytes in C++ and 2,069 bytes in Zig. It needs one header file and no Rust.
 
 ## Start from a template
 
-For a new application, copy a template. It has a program with a window and a button, the build, a test, a package manifest, a launcher shortcut and a workflow for GitHub Actions. [mise](https://mise.jdx.dev/) installs the tools.
+For a new application, copy a template. It has a program with a window and a button, the build, a test, a package manifest, a launcher shortcut and a workflow for GitHub Actions. On a Linux computer, install [mise](https://mise.jdx.dev/), Make and curl. mise installs the other tools.
 
 | Language | Template                                                                                                                              |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,6 +25,8 @@ For a new application, copy a template. It has a program with a window and a but
    mise run build
    mise run check
    ```
+
+   The output is `target/xila-wasm-c-app.wasm` or `target/xila-wasm-zig-app.wasm`. To run it, see [Verify the result](#verify-the-result).
 
 3. Follow the README of the template to change the application and to build a package.
 
@@ -47,8 +49,10 @@ The rest of this guide is the reference. It makes the same type of application w
 2.  In this directory, download the header.
 
     ```sh wrap
-    curl -fsSL -o include/xila/graphics.h https://raw.githubusercontent.com/xila-project/applications/main/executables/wasm/include/xila/graphics.h
+    curl -fsSL -o include/xila/graphics.h https://raw.githubusercontent.com/xila-project/applications/a3eeb4174e66e011634a165b6dca878291d5f9c8/executables/wasm/include/xila/graphics.h
     ```
+
+    The address contains a fixed commit of Applications. A later version of the header can need changes in the program.
 
 3.  Write the program.
 
@@ -56,7 +60,7 @@ The rest of this guide is the reference. It makes the same type of application w
 
       <TabItem label="C">
 
-            ```c title="window.c"
+            ```c title="window.c" wrap=false
             /* A window with a button that counts its clicks. */
             #include <xila/graphics.h>
 
@@ -104,7 +108,7 @@ The rest of this guide is the reference. It makes the same type of application w
 
       <TabItem label="C++">
 
-            ```cpp title="window.cpp"
+            ```cpp title="window.cpp" wrap=false
             // A window with a button that counts its clicks.
             #include <xila/graphics.h>
 
@@ -165,7 +169,7 @@ The rest of this guide is the reference. It makes the same type of application w
 
       <TabItem label="Zig">
 
-            ```zig title="window.zig"
+            ```zig title="window.zig" wrap=false
             //! A window with a button that counts its clicks.
             const std = @import("std");
             /// `xila/graphics.h`, converted by `zig translate-c`.
@@ -237,7 +241,8 @@ The rest of this guide is the reference. It makes the same type of application w
 
             ```sh
             zig cc -target wasm32-wasi -I include -Oz -Wall -s \
-              -Wl,-z,stack-size=16384 -o window.wasm window.c
+              -Wl,-z,stack-size=16384 -Wl,--max-memory=65536 \
+              -o window.wasm window.c
             ```
 
           </TabItem>
@@ -247,7 +252,8 @@ The rest of this guide is the reference. It makes the same type of application w
             ```sh
             zig cc -target wasm32-wasi -I include -Oz -Wall -s \
               -fno-exceptions -fno-rtti \
-              -Wl,-z,stack-size=16384 -o window.wasm window.cpp
+              -Wl,-z,stack-size=16384 -Wl,--max-memory=65536 \
+              -o window.wasm window.cpp
             ```
 
           </TabItem>
@@ -257,7 +263,8 @@ The rest of this guide is the reference. It makes the same type of application w
             ```sh
             zig translate-c -target wasm32-wasi -lc include/xila/graphics.h > xila.zig
             zig build-exe -target wasm32-wasi -lc -O ReleaseSmall -fstrip \
-              --stack 16384 --dep xila -Mroot=window.zig -Mxila=xila.zig \
+              --stack 16384 --max-memory=65536 \
+              --dep xila -Mroot=window.zig -Mxila=xila.zig \
               -femit-bin=window.wasm
             ```
 
@@ -265,12 +272,14 @@ The rest of this guide is the reference. It makes the same type of application w
 
     </Tabs>
 
+    `--max-memory` declares the largest memory of the application, here 64 KiB. Xila reserves this size when the application starts. Without this option, Xila reserves the first memory plus a [growth allowance](/reference/wasm-runtime/#guest-memory-limits): 192 KiB for this program on the WT32-SC01 Plus.
+
 ## Verify the result
 
-1. Open the [browser demonstration](/demonstration/) and log in.
-2. Open the Xila Help panel. Select **Choose application file**, then select `window.wasm`.
+1. Open the [browser demonstration](/demonstration/). Create an account on a new disk or log in to an existing account. If **Set up your device** opens, select **Skip** for each setting until the desktop appears.
+2. Open the Xila Help panel. Select **Choose application file**, then select `window.wasm` or the output of the template.
 3. Select **Run in developer mode** and close the panel.
-4. Select **Count** two times. The number below the button changes from `0` to `2`.
+4. Select **Count** two times. The number below the button changes from `0` to `2`. In the program of a template, select **Press me**. The text is then `Button presses: 2`.
 
 Continuous integration of the Applications repository builds the three programs and clicks the button on a Linux computer. No C, C++ or Zig guest was checked on a board.
 
@@ -281,7 +290,7 @@ Each function returns `0` when it is successful, or a positive [status](/referen
 | Language | Rule                                                                                                                                                                                                                                                                                                                                      |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | C        | `snprintf` works, but adds 19.6 KB to the file with Zig and 17.5 KB with Clang                                                                                                                                                                                                                                                            |
-| C++      | Disable exceptions and run-time type information, as in step 4. Xila does not enable Wasm exception handling                                                                                                                                                                                                                              |
+| C++      | Disable exceptions and run-time type information, as in step 4. Xila does not enable Wasm exception handling. `new` and `<string>` need `zig c++` in place of `zig cc`: the file then has 21 to 23 KB. In a test, `new` needed `--max-memory=131072` and `std::string` needed `--max-memory=196608`                                       |
 | Zig      | `zig translate-c` drops the import module of the header, so the program defines `xila_graphics_import`. Export `__main_void`, which the C library calls. If you export it as `main`, the build succeeds without your program. `pub fn main() u8` adds 1.4 KB and starts only with `--max-memory=262144`. `pub fn main() !void` adds 49 KB |
 
 The identifiers of the functions do not change, so the application also runs on a later Xila version with the same major version of the graphics interface. An older version returns the status `4` (`Unsupported`) for a function that it does not have.
@@ -292,11 +301,12 @@ Clang 22 and LLD 22 build the C and C++ programs with the files of the WASI SDK.
 
 ```sh
 clang-22 --target=wasm32-wasip1 --sysroot=wasi-sysroot-34.0 -I include -Oz -Wall -s \
-  -nodefaultlibs -Wl,--page-size=1 -Wl,-z,stack-size=16384 -o window.wasm window.c \
+  -nodefaultlibs -Wl,--page-size=1 -Wl,-z,stack-size=16384 -Wl,--max-memory=65536 \
+  -o window.wasm window.c \
   -lc libclang_rt-34.0/wasm32-unknown-wasip1/libclang_rt.builtins.a
 ```
 
-For C++, add `-fno-exceptions -fno-rtti` and use `window.cpp`. The file has 1,201 bytes in C and 1,245 bytes in C++. Its memory starts at about 16.5 KB in place of 64 KiB, because the linker of Zig does not accept `--page-size=1`.
+For C++, add `-fno-exceptions -fno-rtti` and use `window.cpp`. The file has 1,204 bytes in C and 1,248 bytes in C++. Its memory starts at about 16.5 KB in place of 64 KiB, because the linker of Zig does not accept `--page-size=1`.
 
 ## Write a command-line application
 
@@ -376,7 +386,7 @@ This result comes from the headless runtime 0.1.0 for Linux.
 
 ## Set the memory and the stack
 
-The linker arguments in `LDFLAGS` set the limits of the application. Increase them when the application needs more. In this table, the sizes are those of the command-line application.
+The linker arguments in `LDFLAGS` set the limits of the application. Increase them when the application needs more. This table is for the WASI SDK. The sizes are those of the command-line application.
 
 | Argument              | Effect                                                                                                                     |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -384,22 +394,33 @@ The linker arguments in `LDFLAGS` set the limits of the application. Increase th
 | `-z stack-size=16384` | Sets the C stack to 16 KiB. The default is 64 KiB. An overflow stops the guest with `TrapCode(StackOverflow)`              |
 | `--max-memory=65536`  | Limits the stack, the static data and the heap to 64 KiB in total. In a test, `malloc` supplied 44,000 bytes in this limit |
 
+With `zig cc`, `malloc` needs more memory. The allocator of Zig takes one page of 64 KiB for each group of similar block sizes, and the linker of Zig has no smaller page. In a test, a program with a stack of 16 KiB asked for blocks of 100, 1,000, 3,000, 10,000 and 30,000 bytes, in this order:
+
+| `--max-memory` | Blocks that `malloc` supplied              |
+| -------------- | ------------------------------------------ |
+| `65536`        | None. `malloc(100)` returns a null pointer |
+| `131072`       | 100 bytes                                  |
+| `196608`       | 100 and 1,000 bytes                        |
+| `262144`       | 100, 1,000 and 3,000 bytes                 |
+
+Use the WASI SDK for a program that calls `malloc` on a board with little memory.
+
 Each board also has [guest memory limits](/reference/wasm-runtime/#guest-memory-limits). The smallest are 96 KiB of memory and 64 KiB for the module file.
 
 ## C library support
 
-The C library is [wasi-libc](https://github.com/WebAssembly/wasi-libc). These functions were called from a C guest in the headless runtime.
+The C library is [wasi-libc](https://github.com/WebAssembly/wasi-libc). These functions were called from a C guest of the WASI SDK in the headless runtime.
 
-| Area    | Works                                                                                                                                              | Does not work                                                                             |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Input   | `fgets` on `stdin`                                                                                                                                 | `poll` on `stdin`. `isatty` always returns 0                                              |
-| Files   | `fopen`, `fprintf`, `fgets`, `fseek`, `stat`, `truncate`, `rename`, `remove`, `mkdir`, `rmdir`, `opendir`, `readdir`, `symlink` to a relative path | `link` and `symlink` to an absolute path return an error. `mkstemp` is not declared       |
-| Time    | `time`, `localtime` (UTC), `strftime`, `clock_gettime`, `sleep`, `nanosleep`                                                                       | No failure found                                                                          |
-| Memory  | `malloc`, `free`                                                                                                                                   | No failure found                                                                          |
-| System  | `getenv`, `getentropy`, `rand`, the exit status of `main`                                                                                          | `pthread_create` returns an error. `fork` is not declared. `system` does not link         |
-| Signals | `signal` and `raise` in the same guest, with `-D_WASI_EMULATED_SIGNAL` and `-lwasi-emulated-signal`                                                | No failure found                                                                          |
-| Jumps   | Nothing                                                                                                                                            | `setjmp.h` does not compile: it needs Wasm exception handling, which Xila does not enable |
-| Network | Nothing                                                                                                                                            | `socket` is not declared                                                                  |
+| Area    | Works                                                                                                                                              | Does not work                                                                                                               |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Input   | `fgets` on `stdin`                                                                                                                                 | `poll` on `stdin`. `isatty` always returns 0                                                                                |
+| Files   | `fopen`, `fprintf`, `fgets`, `fseek`, `stat`, `truncate`, `rename`, `remove`, `mkdir`, `rmdir`, `opendir`, `readdir`, `symlink` to a relative path | `link` and `symlink` to an absolute path return an error. `mkstemp` is not declared                                         |
+| Time    | `time`, `localtime` (UTC), `strftime`, `clock_gettime`, `sleep`, `nanosleep`                                                                       | No failure found                                                                                                            |
+| Memory  | `malloc`, `free`                                                                                                                                   | With `zig cc`, `malloc` returns a null pointer in 64 KiB. See [Set the memory and the stack](#set-the-memory-and-the-stack) |
+| System  | `getenv`, `getentropy`, `rand`, the exit status of `main`                                                                                          | `pthread_create` returns an error. `fork` is not declared. `system` does not link                                           |
+| Signals | `signal` and `raise` in the same guest, with `-D_WASI_EMULATED_SIGNAL` and `-lwasi-emulated-signal`                                                | No failure found                                                                                                            |
+| Jumps   | Nothing                                                                                                                                            | `setjmp.h` does not compile: it needs Wasm exception handling, which Xila does not enable                                   |
+| Network | Nothing                                                                                                                                            | `socket` is not declared                                                                                                    |
 
 ## Package the application
 
