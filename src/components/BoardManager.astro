@@ -46,6 +46,7 @@ const address = managerAddress();
     BOARD_MANAGER_ORIGIN,
     boardOfFragment,
     heightOfMessage,
+    installationOfMessage,
     managerAddress,
     themeMessage,
   } from "../../scripts/board-manager.mjs";
@@ -100,6 +101,15 @@ const address = managerAddress();
     sendTheme();
     // The frame shows after it applied the theme.
     setTimeout(() => (frame.style.visibility = ""), 100);
+  });
+  // The count of installations (decision record 0073).
+  addEventListener("message", (event) => {
+    const data = installationOfMessage(event, frame.contentWindow, boards);
+    if (!data) return;
+    const { umami } = window as Window & {
+      umami?: { track: (name: string, data: object) => void };
+    };
+    umami?.track("Installation", data);
   });
   new MutationObserver(() => listening && sendTheme()).observe(
     document.documentElement,

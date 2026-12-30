@@ -17,17 +17,42 @@ export function managerAddress(board) {
   return `${BOARD_MANAGER_ORIGIN}/#firmware${board ? `/${board}` : ""}`;
 }
 
+// A message counts only with the origin of the board manager and the window
+// of the frame as its source.
+function fromBoardManager({ origin, source }, frameWindow) {
+  return (
+    origin === BOARD_MANAGER_ORIGIN &&
+    Boolean(frameWindow) &&
+    source === frameWindow
+  );
+}
+
 /**
  * The height for the frame from a message event, or `undefined` if the event
  * is not a height message of the board manager in this frame.
  */
-export function heightOfMessage({ origin, source, data }, frameWindow) {
-  if (origin !== BOARD_MANAGER_ORIGIN || !frameWindow || source !== frameWindow)
-    return undefined;
+export function heightOfMessage(event, frameWindow) {
+  if (!fromBoardManager(event, frameWindow)) return undefined;
+  const { data } = event;
   if (data?.type !== "xila-board-manager-height") return undefined;
   if (!Number.isInteger(data.height)) return undefined;
   const { minimum, maximum } = FRAME_HEIGHT;
   return Math.min(Math.max(data.height, minimum), maximum);
+}
+
+/**
+ * The data of the analytics event `Installation` from a message event, or
+ * `undefined` if the event is not the result of an installation or an update
+ * of one of `boards`. It holds only listed values and no other field.
+ */
+export function installationOfMessage(event, frameWindow, boards) {
+  if (!fromBoardManager(event, frameWindow)) return undefined;
+  if (event.data?.type !== "xila-board-manager-result") return undefined;
+  const { action, board, result } = event.data;
+  if (!["install", "update"].includes(action)) return undefined;
+  if (!boards.includes(board)) return undefined;
+  if (!["success", "failure", "cancelled"].includes(result)) return undefined;
+  return { action, board, result };
 }
 
 /** The message that gives the theme of the website to the frame. */
