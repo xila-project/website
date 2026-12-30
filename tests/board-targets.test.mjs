@@ -13,22 +13,15 @@ import {
   PROOF_BOARDS,
   TESTED_BOARDS,
   proofRows,
-  applicationLimit,
   boardFeatureNames,
   receivesPackages,
 } from "../src/data/hardware.ts";
 
-import { BOARDS } from "../scripts/board-release.mjs";
 import {
   CHIPS,
   architectureOfTarget,
-  boardsOfDevice,
-  defaultBoard,
-  devicesOfManifest,
   findBoard,
   listBoards,
-  targetTree,
-  usbKey,
 } from "../scripts/board-targets.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -56,65 +49,6 @@ test("takes the architecture from the first part of the Rust target", () => {
   assert.throws(() => architectureOfTarget("wasm32-unknown-unknown"));
 });
 
-test("puts every board under its chip and architecture", () => {
-  const tree = targetTree(RELEASED);
-  const path = (board) => {
-    for (const architecture of tree)
-      for (const chip of architecture.chips)
-        if (chip.boards.some((entry) => entry.identifier === board))
-          return [architecture.identifier, chip.identifier];
-    return undefined;
-  };
-  assert.deepEqual(path("wt32-sc01"), ["xtensa", "esp32"]);
-  assert.deepEqual(path("wt32-sc01-plus"), ["xtensa", "esp32-s3"]);
-  assert.deepEqual(path("esp32-generic"), ["xtensa", "esp32"]);
-  assert.deepEqual(path("esp32-s3-generic"), ["xtensa", "esp32-s3"]);
-  assert.deepEqual(path("esp32-c3-generic"), ["riscv", "esp32-c3"]);
-  assert.deepEqual(path("esp32-c6-generic"), ["riscv", "esp32-c6"]);
-  assert.deepEqual(path("nano-33-ble"), ["arm", "nrf52840"]);
-  assert.deepEqual(path("stm32f746g-discovery"), ["arm", "stm32f746"]);
-  // Each chip appears once, under one architecture.
-  const chips = tree.flatMap((architecture) =>
-    architecture.chips.map((chip) => chip.identifier),
-  );
-  assert.equal(new Set(chips).size, CHIPS.length);
-});
-
-test("marks the boards without staged files as not available", () => {
-  const tree = targetTree(["nano-33-ble", "wt32-sc01", "wt32-sc01-plus"]);
-  const [xtensa, riscv, arm] = tree;
-  assert.equal(xtensa.available, true);
-  assert.equal(riscv.available, false);
-  assert.equal(arm.available, true);
-  const rp2350 = arm.chips.find((chip) => chip.identifier === "rp2350");
-  assert.equal(rp2350.available, false);
-  assert.equal(rp2350.boards[0].available, false);
-  assert.equal(rp2350.rustTarget, "thumbv8m.main-none-eabihf");
-  // A release that holds one board makes only that board available.
-  const partial = targetTree(["wt32-sc01"]);
-  assert.equal(partial[2].available, false);
-  assert.equal(defaultBoard(partial), "wt32-sc01");
-  // Staged files of a board without release settings change nothing.
-  assert.equal(
-    targetTree(["raspberry-pi-pico-2-w"])[2].chips[1].boards[0].available,
-    false,
-  );
-  assert.equal(defaultBoard(targetTree([])), undefined);
-});
-
-test("selects a tested board with Wi-Fi that can receive a package first", () => {
-  const board = defaultBoard(targetTree(RELEASED));
-  assert.equal(board, "wt32-sc01-plus");
-  assert.equal(
-    listBoards().filter((entry) => entry.recommended).length,
-    1,
-    "one recommended board",
-  );
-  assert.equal(BOARD_PROFILES[board].status, "Tested on hardware");
-  assert.ok(BOARD_FEATURES[board].wifi);
-  assert.ok(receivesPackages(board));
-});
-
 test("promises package installation only for an image that can receive a package", () => {
   for (const { identifier } of listBoards()) {
     const names = boardFeatureNames(identifier);
@@ -124,7 +58,6 @@ test("promises package installation only for an image that can receive a package
       BOARD_FEATURES[identifier].packageInstaller && receives,
       identifier,
     );
-    assert.equal(applicationLimit(identifier) === undefined, receives);
     // Each published image with an installer that no package can reach names
     // its tracking issue. A board without release files is built by its owner,
     // who can add a Cargo feature that receives a package.
@@ -138,55 +71,26 @@ test("promises package installation only for an image that can receive a package
       `${identifier}: Package transfer in comingSoon`,
     );
   }
-  // A board with a screen is not a shell only.
-  assert.match(
-    applicationLimit("esp32-2432s028r"),
-    /^This image has no WebAssembly application\./,
-  );
   // The ESP32-C3 image has no package installer. The other generic images
   // receive a package over the console file transfer.
   for (const board of GENERIC_BOARDS)
     assert.equal(receivesPackages(board), board !== "esp32-c3-generic", board);
-  assert.match(
-    applicationLimit("esp32-c3-generic"),
-    /^This image has a shell only\./,
-  );
   assert.ok(
     !boardFeatureNames("esp32-c3-generic").includes("WebAssembly applications"),
   );
 });
 
-test("takes the boards with release files from the target list", () => {
-  assert.deepEqual(Object.keys(BOARDS).sort(), [...RELEASED].sort());
-  assert.equal(BOARDS["nano-33-ble"].bootloader, false);
-  assert.equal(BOARDS["wt32-sc01-plus"].name, "WT32-SC01 Plus");
-  // Platforms publishes the bootloader of each generic board.
-  for (const board of GENERIC_BOARDS) {
-    assert.deepEqual(findBoard(board).release, { bootloader: true }, board);
+test("publishes an image for each board with release files", () => {
+  assert.deepEqual(
+    listBoards()
+      .filter((board) => board.release)
+      .map((board) => board.identifier)
+      .sort(),
+    [...RELEASED].sort(),
+  );
+  for (const board of GENERIC_BOARDS)
     assert.equal(findBoard(board).generic, true, board);
-  }
   assert.equal(findBoard("wt32-sc01").generic, undefined);
-});
-
-test("finds the boards of a USB device in the manifests", () => {
-  const manifest = {
-    board: [
-      {
-        "application-devices": [{ vendor: 9025, product: 32858 }],
-        "bootloader-devices": [{ vendor: 9025, product: 90 }],
-      },
-    ],
-  };
-  assert.deepEqual(devicesOfManifest(manifest), ["2341:805a", "2341:005a"]);
-  assert.deepEqual(devicesOfManifest({ board: [{}] }), []);
-  const devices = {
-    "nano-33-ble": ["2341:805a"],
-    "wt32-sc01-plus": [usbKey(0x303a, 0x1001)],
-    "wt32-sc01": [],
-  };
-  assert.deepEqual(boardsOfDevice(devices, 0x303a, 0x1001), ["wt32-sc01-plus"]);
-  assert.deepEqual(boardsOfDevice(devices, 0x10c4, 0xea60), []);
-  assert.deepEqual(boardsOfDevice(devices, undefined, undefined), []);
 });
 
 // The Platforms checkout, found as scripts/source-checkouts.mjs finds it:

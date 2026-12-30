@@ -1,7 +1,7 @@
 ---
 title: "Supported hardware"
 docType: reference
-description: "Compare the boards that run Xila, with a touch panel or without a screen: build features, flasher images, part costs, limits, and hardware test results."
+description: "Compare the boards that run Xila, with a touch panel or without a screen: build features, published images, part costs, limits, and hardware test results."
 head:
   - tag: title
     content: "ESP32 touch panels and boards without a screen"
@@ -51,7 +51,7 @@ export const genericReceiving = genericImages.filter((board) =>
   receivesPackages(board.identifier),
 );
 
-Install or update Xila with the [board flasher](/board-flasher/) or the [Xila board manager](https://board.xila.dev/#firmware). An installation deletes the accounts, applications, files and settings. Before an update, read [Flash from the browser](/how-to/install-on-a-board/#flash-from-the-browser). To run Xila on another board, see [Your board is one crate](/explanation/integration-work/#add-your-board).
+Install or update Xila with the [board manager](/board-flasher/). An installation deletes the accounts, applications, files and settings. Before an update, read [Flash from the browser](/how-to/install-on-a-board/#flash-from-the-browser). To run Xila on another board, see [Your board is one crate](/explanation/integration-work/#add-your-board).
 
 ## Choose a board
 
@@ -120,7 +120,7 @@ QEMU targets emulate 4 MiB of flash with no PSRAM and do not cover physical boar
 
 ## Registry installation on boards
 
-Only the WT32-SC01 Plus image in [`development-2026-12-28-1fca2bf7b8`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-28-1fca2bf7b8) ([board flasher](/board-flasher/#wt32-sc01-plus)) includes verified HTTPS (`/devices/network/https_client`) and signed trust anchors with an interim development key ([Platforms decision 0081](https://github.com/xila-project/platforms/blob/1fca2bf7b86866825052d92a4c12f4d262b26a5a/documentation/decisions/0081-verified-https-in-wt32-sc01-plus-development-releases.md)).
+Only the WT32-SC01 Plus image in [`development-2026-12-28-1fca2bf7b8`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-28-1fca2bf7b8) ([board manager](/board-flasher/#wt32-sc01-plus)) includes verified HTTPS (`/devices/network/https_client`) and signed trust anchors with an interim development key ([Platforms decision 0081](https://github.com/xila-project/platforms/blob/1fca2bf7b86866825052d92a4c12f4d262b26a5a/documentation/decisions/0081-verified-https-in-wt32-sc01-plus-development-releases.md)).
 
 On 27 December 2026, a WT32-SC01 Plus installed `dev.xila.serpent` 0.2.0 from the official registry over verified HTTPS, started it and removed it. The installation ran an earlier local build with the release settings, not the published files. On the published files of 28 December 2026, `package search` found the same version over verified HTTPS. No update from the registry is tested, so it still needs a hardware test. [Platforms issue 186](https://github.com/xila-project/platforms/issues/186) records these tests and stays open.
 

@@ -1,6 +1,6 @@
 # 0033. Select the flasher target by architecture, chip and board
 
-- Status: Accepted, with the picker superseded by 0045, the rule about generic boards superseded by 0046 and the order of the connected board superseded by 0052
+- Status: Accepted, with the picker superseded by 0045, the rule about generic boards superseded by 0046 the order of the connected board superseded by 0052 and the flasher page superseded by 0073
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/289)
 - Crates: none

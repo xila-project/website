@@ -18,7 +18,7 @@ Xila mounts the GPIO pins of a board as character devices under `/devices/gpio/`
 
 ### Build the Nano 33 BLE firmware with GPIO
 
-The `gpio` Cargo feature is off by default on the Arduino Nano 33 BLE, because no program of the default firmware can configure a line. The [board flasher](/board-flasher/) installs the default firmware. Skip this section on a WT32 board.
+The `gpio` Cargo feature is off by default on the Arduino Nano 33 BLE, because no program of the default firmware can configure a line. The [board manager](/board-flasher/) installs the default firmware. Skip this section on a WT32 board.
 
 In a Platforms checkout that is [ready to build the firmware](/how-to/install-on-a-board/), build the firmware, export the image and write it. `--skip-deps` stops the last two tasks from building the default firmware over yours. Set `FLASH_PORT` to the `/dev/serial/by-id/` path of the board.
 

@@ -58,7 +58,7 @@ The root is a JSON object. Check the integer `schemaVersion` before reading the 
 | Field             | Type                       | Meaning                                                                                                                                                                                                                                                          |
 | ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `documentation`   | Array of objects           | Each object has four strings. `title` and `description` come from Starlight. `url` opens the HTML page. `markdownUrl` opens its Markdown alternate.                                                                                                              |
-| `boards`          | Array of objects           | Each object has five strings, `identifier`, `name`, `architecture`, `chip` and `rustTarget` (the Rust target triple). The boolean `reference` matches the flasher's reference flag. The boolean `available` means the website has firmware files for this board. |
+| `boards`          | Array of objects           | Each object has five strings, `identifier`, `name`, `architecture`, `chip` and `rustTarget` (the Rust target triple). The boolean `reference` marks a reference board. The boolean `available` means the board manager installs a published image on this board. |
 | `packages`        | Array of objects           | Each object has the strings `name` (package identifier), `latestVersion` and `url` (catalog detail page). `summary` is a string or `null`. `targets` is an array of target strings.                                                                              |
 | `catalogVersion`  | Positive integer or `null` | The registry catalog's `index_version`. If the build cannot read the catalog, this field is `null` and `packages` is empty.                                                                                                                                      |
 | `catalogComplete` | Boolean                    | False if the catalog was unavailable or the reader skipped a page or package. A complete catalog can be empty.                                                                                                                                                   |
@@ -128,7 +128,6 @@ documentation links.
 | --------------- | --------------------------------------------------- |
 | `docs:dev`      | Start Astro + Starlight in development mode         |
 | `docs:build`    | Build the static site with Astro + Starlight        |
-| `docs:boards`   | Copy the pinned Platforms board files (flasher)     |
 | `docs:preview`  | Preview the built site locally                      |
 | `format:fix`    | Format all files using Prettier                     |
 | `format:check`  | Check formatting with Prettier                      |
@@ -136,7 +135,7 @@ documentation links.
 | `docs:weight`   | Check the 256 KiB page weight budget after a build  |
 | `check`         | Check formatting, build, and validate documentation |
 
-The board flasher of the page "Install Xila on a board" reads the files of the Platforms tag that `src/data/board-release.json` pins (`development-<YYYY-MM-DD>-<short commit>` before the first Xila release, a `vX.Y.Z` tag from 0.1 on, plus the SHA-256 digests of the manifest and layout files of the tag). `docs:build` runs `docs:boards` first: it downloads the two manifests of every board, then every file they reference, and checks each image against the SHA-256 digest of the manifests and each manifest or layout file against the digest of the pin. With no pinned tag, the build stages nothing and the page shows the command-line steps. To test the flasher before a tag is pinned, set `XILA_BOARD_RELEASE_DIRECTORY` to a directory that holds the board files (for example the `xila-nano-33-ble` artifact of Platforms CI) and run `npm run docs:build` and `npm run docs:preview`.
+The page `/board-flasher/` holds the [board manager](https://board.xila.dev) in a frame ([decision record 0073](documentation/decisions/0073-embed-the-board-manager.md)). The board manager is a separate application: it shows its demonstration to a local or preview build of this website. `src/data/board-release.json` names the Platforms release that the other pages describe. The board manager pins its own copy of the release: move both pins together.
 
 Run any command with:
 

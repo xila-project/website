@@ -1,21 +1,17 @@
 ---
-title: "Flash Xila on a board"
-description: "Install or update Xila from your browser without building the firmware."
+title: "Board manager"
+description: "Install and update Xila on a board, and manage its applications and settings, from your browser."
 template: splash
 editUrl: false
 lastUpdated: false
 showMarkdownActions: false
 ---
 
-import BoardFlasherTool from "@/components/BoardFlasherTool.astro";
-import FlasherNextSteps from "@/components/FlasherNextSteps.astro";
+import BoardManager from "@/components/BoardManager.astro";
+import StartXila from "@/components/StartXila.astro";
 
-<h2 class="sr-only" id="flash-the-board">
-  Flash the board
-</h2>
-
-<BoardFlasherTool />
+<BoardManager />
 
 ## Start Xila
 
-<FlasherNextSteps />
+<StartXila />

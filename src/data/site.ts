@@ -4,7 +4,7 @@
  * header had, so no page lost its link.
  */
 import { CONTACT } from "./contact.ts";
-import { BOARD_FLASHER_PAGE } from "./demonstration-entries.ts";
+import { BOARD_MANAGER_PAGE } from "./demonstration-entries.ts";
 import { DEMONSTRATION_PAGE } from "./demonstration-locales.ts";
 
 export const GITHUB = "https://github.com/xila-project";
@@ -18,7 +18,7 @@ export const HEADER = [
     below: ["/tutorials/", "/how-to/", "/reference/", "/explanation/"],
   },
   { label: "Packages", href: "/packages/", below: [] },
-  { label: "Try Xila", href: DEMONSTRATION_PAGE, below: [BOARD_FLASHER_PAGE] },
+  { label: "Try Xila", href: DEMONSTRATION_PAGE, below: [BOARD_MANAGER_PAGE] },
 ];
 
 export const DIRECTORY = [
@@ -27,7 +27,7 @@ export const DIRECTORY = [
     links: [
       { label: "Get started", href: "/documentation/" },
       { label: "Browser demonstration", href: DEMONSTRATION_PAGE },
-      { label: "Board flasher", href: BOARD_FLASHER_PAGE },
+      { label: "Board manager", href: BOARD_MANAGER_PAGE },
       { label: "Packages", href: "/packages/" },
       { label: "Supported hardware", href: "/reference/supported-hardware/" },
       { label: "Firmware size", href: "/reference/firmware-size/" },

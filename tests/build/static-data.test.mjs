@@ -11,7 +11,6 @@ import { formatBinarySize } from "../../scripts/package-registry.mjs";
 import { stalePreviews } from "../../src/data/package-previews.ts";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
-import { readStagedRelease } from "../../scripts/board-release.mjs";
 import { findChip, listBoards } from "../../scripts/board-targets.mjs";
 import { DIRECTORY, GITHUB, MATRIX } from "../../src/data/site.ts";
 
@@ -175,8 +174,7 @@ test("the reading list resolves and the full download includes every page in ord
   );
 });
 
-test("the board list matches the flasher and the staged release", () => {
-  const staged = readStagedRelease()?.boards ?? [];
+test("the board list matches the list of boards", () => {
   const boards = listBoards();
   assert.equal(index.boards.length, boards.length);
   for (const {
@@ -196,7 +194,7 @@ test("the board list matches the flasher and the staged release", () => {
         chip,
         rustTarget: findChip(chip).rustTarget,
         reference: !!reference,
-        available: !!release && staged.includes(identifier),
+        available: !!release,
       },
     );
   }

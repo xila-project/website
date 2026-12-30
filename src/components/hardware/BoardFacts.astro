@@ -5,7 +5,7 @@
  * complete result, the build and the features are in its disclosure, where an
  * empty square marks each feature that has no complete hardware result. Another board shows
  * all its facts, because its row is already a disclosure. A board without
- * release files shows its build task instead of the flasher.
+ * release files shows its build task instead of the board manager.
  */
 import {
   BOARD_DETAILS,
@@ -103,7 +103,7 @@ const Disclosure = record ? "details" : Fragment;
   <p class="next"><a class="xila-action" data-variant="second" data-size="small" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>
 ) : (
   <p class="next">
-    {board.flasher !== false && <span>Browser flashing coming soon</span>}
+    {board.manager !== false && <span>Browser flashing coming soon</span>}
     <a class="xila-go" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash</a>
     {board.instructions && <a class="xila-go" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"}</a>}
   </p>

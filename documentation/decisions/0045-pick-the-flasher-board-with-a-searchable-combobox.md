@@ -1,6 +1,6 @@
 # 0045. Pick the flasher board with a searchable combobox
 
-- Status: Accepted
+- Status: Superseded by 0073
 - Date: 2026-12-20
 - Source: Recorded (https://github.com/xila-project/website/issues/321)
 - Crates: none

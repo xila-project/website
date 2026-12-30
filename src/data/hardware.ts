@@ -42,7 +42,7 @@ export interface TestedBoard {
   testFirmwarePackages?: true;
   /**
    * The board installed a package from the registry with a build from before
-   * the release of the flasher. No row of the test record holds the result.
+   * the current release. No row of the test record holds the result.
    */
   registryInstallBeforeRelease?: true;
   /** Short result of the newest row, for a board without a stress test. */
@@ -246,8 +246,8 @@ export const BOARD_CRATE = {
 };
 
 /**
- * Features of the default firmware build, independent of the release in the
- * flasher. tests/board-targets.test.mjs reads them from the default Cargo
+ * Features of the default firmware build, independent of the published
+ * release. tests/board-targets.test.mjs reads them from the default Cargo
  * features of each board crate of Platforms:
  * - `graphicalShell`: `graphics` or `graphical-shell`;
  * - `webAssembly`: a `wasm-engine-*` feature;
@@ -647,7 +647,7 @@ export const BOARD_DETAILS: Record<string, BoardDetails> = {
 };
 
 /**
- * True when the flasher image of a board has a way to receive a package:
+ * True when the published image of a board has a way to receive a package:
  * verified HTTPS, console file transfer or a microSD card. The values come
  * from the release data of the Network exposure page, so a release that adds
  * one of them changes every page that calls this function.
@@ -662,7 +662,7 @@ export function receivesPackages(identifier: string): boolean {
   );
 }
 
-/** True when the storage image of the flasher holds applications. */
+/** True when the storage image of the published release holds applications. */
 export function shipsApplications(identifier: string): boolean {
   const board = findBoard(identifier);
   return (
@@ -670,22 +670,6 @@ export function shipsApplications(identifier: string): boolean {
     board?.release !== undefined &&
     !board.generic
   );
-}
-
-/**
- * What a reader must know about the applications of a flasher image before
- * Install, or undefined when the image can receive a package.
- */
-export function applicationLimit(identifier: string): string | undefined {
-  if (receivesPackages(identifier)) return undefined;
-  if (!BOARD_FEATURES[identifier].webAssembly)
-    return "This image has a shell only. It has no WebAssembly engine, so you cannot add applications to it.";
-  if (shipsApplications(identifier))
-    return "This image includes applications. You cannot add other applications to it yet: it has no network, no console file transfer and no microSD card.";
-  // A board with a screen starts its native applications without a release.
-  return BOARD_FEATURES[identifier].graphicalShell
-    ? "This image has no WebAssembly application. You cannot add applications to it yet."
-    : "This image has a shell only. You cannot add applications to it yet.";
 }
 
 /**

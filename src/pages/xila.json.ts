@@ -1,7 +1,6 @@
 import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
-import { readStagedRelease } from "../../scripts/board-release.mjs";
-import { targetTree } from "../../scripts/board-targets.mjs";
+import { findChip, listBoards } from "../../scripts/board-targets.mjs";
 import { buildCatalogUrl } from "../../scripts/package-registry.mjs";
 import { registryCatalog } from "../data/registry-summary";
 
@@ -22,16 +21,16 @@ export const GET: APIRoute = async ({ site }) => {
     })
     .sort((left, right) => left.url.localeCompare(right.url, "en"));
 
-  const boards = targetTree(readStagedRelease()?.boards).flatMap(
-    (architecture) =>
-      architecture.chips.flatMap((chip) =>
-        chip.boards.map((board) => ({
-          ...board,
-          architecture: architecture.identifier,
-          chip: chip.identifier,
-          rustTarget: chip.rustTarget,
-        })),
-      ),
+  const boards = listBoards().map(
+    ({ identifier, name, reference, release, chip, architecture }) => ({
+      identifier,
+      name,
+      reference: reference === true,
+      available: release === true,
+      architecture,
+      chip,
+      rustTarget: findChip(chip)!.rustTarget,
+    }),
   );
 
   const catalog = await registryCatalog();

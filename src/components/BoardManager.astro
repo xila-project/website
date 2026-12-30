@@ -1,0 +1,129 @@
+---
+/*
+ * The board manager in a frame (decision record 0073). The board manager is a
+ * separate application on its own origin. It states its own warnings and
+ * steps, so this component adds none. The frame shows only after the page in
+ * it sends its height.
+ */
+import {
+  BOARD_MANAGER_ORIGIN,
+  FRAME_HEIGHT,
+  managerAddress,
+} from "../../scripts/board-manager.mjs";
+import { listBoards } from "../../scripts/board-targets.mjs";
+
+const identifiers = (released: boolean) =>
+  listBoards()
+    .filter((board) => Boolean(board.release) === released)
+    .map((board) => board.identifier);
+const boards = identifiers(true);
+const address = managerAddress();
+---
+
+<div
+  class="board-manager not-content"
+  data-board-manager
+  data-boards={boards.join(" ")}
+  data-waiting={identifiers(false).join(" ")}
+>
+  {/* The old addresses /board-flasher/#<board> and #flash-the-board. */}
+  {[...boards, "flash-the-board"].map((name) => <span id={name}></span>)}
+  {/* For a browser without scripts, and for a frame that sends no height. */}
+  <p class="page-small page-quiet" data-fallback>
+    The board manager does not show in this page.{" "}
+    <a href={address} data-full-page>Open it in a full page</a> or use the{" "}
+    <a href="/how-to/install-on-a-board/">command line guide</a>.
+  </p>
+  <iframe
+    title="Xila board manager"
+    data-source={address}
+    allow={`serial ${BOARD_MANAGER_ORIGIN}`}
+    style={`height: max(${FRAME_HEIGHT.minimum}px, 100vh); visibility: hidden`}></iframe>
+</div>
+
+<script>
+  import {
+    BOARD_MANAGER_ORIGIN,
+    boardOfFragment,
+    heightOfMessage,
+    managerAddress,
+    themeMessage,
+  } from "../../scripts/board-manager.mjs";
+
+  const root = document.querySelector<HTMLElement>("[data-board-manager]")!;
+  const frame = root.querySelector("iframe")!;
+  const fallback = root.querySelector<HTMLElement>("[data-fallback]")!;
+  const fullPage = fallback.querySelector<HTMLAnchorElement>("[data-full-page]")!;
+  const boards = root.dataset.boards!.split(" ");
+  const waiting = root.dataset.waiting!.split(" ");
+
+  function show() {
+    // A board without an image has its entry on Supported hardware.
+    const other = boardOfFragment(location.hash, waiting);
+    if (other) {
+      location.replace(`/reference/supported-hardware/#board-${other}`);
+      return;
+    }
+    const board = boardOfFragment(location.hash, boards);
+    // Another fragment is a part of this page: the frame stays as it is.
+    if (frame.src && !board) return;
+    const address = managerAddress(board);
+    fullPage.href = address;
+    if (frame.src) frame.contentWindow!.location.replace(address);
+    else frame.src = address;
+  }
+
+  // The frame reads messages only after it sent its first one.
+  let listening = false;
+
+  function sendTheme() {
+    frame.contentWindow!.postMessage(
+      themeMessage(document.documentElement.dataset.theme),
+      BOARD_MANAGER_ORIGIN,
+    );
+  }
+
+  // Without a height, the board manager did not answer, or an older browser
+  // shows its demonstration in the frame.
+  const timer = setTimeout(() => {
+    frame.style.height = "0";
+    fallback.dataset.shown = "";
+  }, 3_000);
+
+  addEventListener("message", (event) => {
+    const height = heightOfMessage(event, frame.contentWindow);
+    if (height === undefined) return;
+    clearTimeout(timer);
+    delete fallback.dataset.shown;
+    frame.style.height = `${height}px`;
+    listening = true;
+    sendTheme();
+    // The frame shows after it applied the theme.
+    setTimeout(() => (frame.style.visibility = ""), 100);
+  });
+  new MutationObserver(() => listening && sendTheme()).observe(
+    document.documentElement,
+    { attributeFilter: ["data-theme"] },
+  );
+  addEventListener("hashchange", show);
+  show();
+</script>
+
+<style>
+  :global(:root[data-xila-script]) p[data-fallback]:not([data-shown]) {
+    display: none;
+  }
+
+  /* The frame keeps 6px free at each side for the outline of the focus. */
+  iframe {
+    display: block;
+    width: calc(100% + 12px);
+    max-width: none;
+    margin-inline: -6px;
+    border: 0;
+  }
+
+  :global(:root:not([data-xila-script])) iframe {
+    display: none;
+  }
+</style>

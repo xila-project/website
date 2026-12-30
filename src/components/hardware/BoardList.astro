@@ -2,39 +2,34 @@
 /*
  * The board cards and collapsible rows for Supported hardware (decision
  * record 0069). The board list comes from scripts/board-targets.mjs, values
- * from src/data/hardware.ts, and browser flashing state from the staged
- * release.
+ * from src/data/hardware.ts, and the published build from
+ * src/data/board-release.json.
  */
 import BoardIllustration from "../BoardIllustration.astro";
 import BoardFacts from "./BoardFacts.astro";
-import { LOCAL_TAG, dateOfTag, readStagedRelease } from "../../../scripts/board-release.mjs";
-import { findChip, listBoards, targetTree } from "../../../scripts/board-targets.mjs";
+import { BOARD_RELEASE } from "../../../scripts/board-release.mjs";
+import { ARCHITECTURES, findChip, listBoards } from "../../../scripts/board-targets.mjs";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
 import { BOARD_PROFILES, PROOF_BOARDS, TESTED_BOARDS } from "../../data/hardware";
 
-const release = readStagedRelease();
-const tree = targetTree(release?.boards ?? []);
-const flashable = new Set(
-  tree.flatMap((arch) => arch.chips.flatMap((chip) => chip.boards.filter((b) => b.available).map((b) => b.identifier))),
-);
 const boards = listBoards().map((board) => ({
   ...board,
   chipName: findChip(board.chip)!.name,
-  architectureName: tree.find((entry) => entry.identifier === board.architecture)!.name,
+  architectureName: ARCHITECTURES.find((entry) => entry.identifier === board.architecture)!.name,
   profile: BOARD_PROFILES[board.identifier],
   tested: BOARD_PROFILES[board.identifier].status === "Tested on hardware",
   record: TESTED_BOARDS.find((tested) => tested.name === board.name),
 }));
 const longDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const releaseDate = release ? dateOfTag(release.tag) : null;
-const flasherImage = release?.tag === LOCAL_TAG ? "Local build" : releaseDate ? `Development build, ${longDate(releaseDate)}` : release?.tag;
-const releasePage = release && release.tag !== LOCAL_TAG ? `https://github.com/${release.repository}/releases/tag/${release.tag}` : undefined;
 const sourceOf = (path: string) => `https://github.com/xila-project/platforms/blob/main/${path}`;
 const tested = PROOF_BOARDS.map(({ name }) => boards.find((board) => board.name === name)!);
 const others = boards.filter((board) => !board.tested);
-const image = flasherImage && { name: flasherImage, page: releasePage };
-const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, image: flashable.has(board.identifier) && image });
+const image = {
+  name: BOARD_RELEASE.date ? `Development build, ${longDate(BOARD_RELEASE.date)}` : BOARD_RELEASE.tag,
+  page: BOARD_RELEASE.page,
+};
+const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, image: board.release && image });
 ---
 
 <div class="board-directory not-content">

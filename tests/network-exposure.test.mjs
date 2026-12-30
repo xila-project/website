@@ -5,8 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { BOARDS } from "../scripts/board-release.mjs";
-import { findBoard } from "../scripts/board-targets.mjs";
+import { findBoard, listBoards } from "../scripts/board-targets.mjs";
 import {
   BOARD_EXPOSURE,
   GROUPS,
@@ -22,7 +21,10 @@ const PAGE = fs.readFileSync(
 test("lists each board image of the release", () => {
   assert.deepEqual(
     Object.keys(BOARD_EXPOSURE).sort(),
-    Object.keys(BOARDS).sort(),
+    listBoards()
+      .filter((board) => board.release)
+      .map((board) => board.identifier)
+      .sort(),
     "src/data/network-exposure.ts: list the same boards as the board release",
   );
 });

@@ -149,7 +149,7 @@ export function articleMarkdown(html, page) {
   for (const demonstration of selectAll(".demonstration", article))
     demonstration.children = selectAll("[data-markdown]", demonstration);
   for (const node of selectAll(
-    "script, style, svg, button, .copy, .sl-anchor-link, .sr-only:not([data-markdown]), .tablist-wrapper, [data-flasher-tool], [data-package-catalog]",
+    "script, style, svg, button, .copy, .sl-anchor-link, .sr-only:not([data-markdown]), .tablist-wrapper, iframe, [data-package-catalog]",
     article,
   )) {
     node.tagName = "span";
