@@ -185,15 +185,17 @@ test("the first screen gives the size of the board code", () => {
 });
 
 // Decision record 0072: the end names the open work, and the evaluation page has each limit.
-test("the home page links to the limits of an update", () => {
-  const end = select("#browser", home);
-  assert.match(toString(end), /a package upgrade recorded on a board/);
-  assert.ok(
-    select(
-      'a[href="/explanation/integration-work/#updates-in-the-field"]',
-      end,
-    ),
-  );
+test("the home page and the comparison page link to the limits of an update", () => {
+  const compare = fromHtml(readFileSync("dist/compare/index.html", "utf8"));
+  for (const end of [select("#browser", home), select("#evaluate", compare)]) {
+    assert.match(toString(end), /a package upgrade recorded on a board/);
+    assert.ok(
+      select(
+        'a[href="/explanation/integration-work/#updates-in-the-field"]',
+        end,
+      ),
+    );
+  }
   const guide = toString(
     select(
       "main",
@@ -205,6 +207,8 @@ test("the home page links to the limits of an update", () => {
   assert.match(guide, /a user with sudo rights upgrades it/);
   assert.match(guide, /uses its serial console, with a cable/);
   assert.match(guide, /A service for many devices/);
+  assert.match(guide, /An external security audit/);
+  assert.match(guide, /has no Wi-Fi traffic, no package update/);
   assert.ok(
     select('#tools .lvgl a[href="/reference/graphics-bindings/"]', home),
   );

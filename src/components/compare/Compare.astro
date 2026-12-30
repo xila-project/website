@@ -1,6 +1,7 @@
 ---
 /* The comparison page, for a team that evaluates Xila (decision record 0070). */
 import Evaluate from "../Evaluate.astro";
+import OpenWork from "../OpenWork.astro";
 import ReleaseStatus from "../ReleaseStatus.astro";
 import CompareHero from "./CompareHero.astro";
 import Exit from "./Exit.astro";
@@ -20,13 +21,11 @@ import Release from "./Release.astro";
   Stop at the first failure.
   <div slot="state" class="state page-text page-small page-quiet">
     <ReleaseStatus />
-    <p><strong>Not there yet:</strong> a recorded package upgrade on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a>, <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a>, a Wi-Fi traffic test in the hardware test record and an external security audit.</p>
+    <OpenWork />
   </div>
 </Evaluate>
 
 <style>
   .state { display: grid; gap: 1rem var(--xila-gap); margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.5rem; border-top: 1px solid var(--border); }
-  .state > p { max-width: 60ch; margin: 0; }
-  strong { color: var(--foreground); font-weight: 600; }
   @media (min-width: 64rem) { .state { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

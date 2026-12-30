@@ -10,6 +10,7 @@ import CodeReference from "../CodeReference.astro";
     </div>
     <dl class="page-text">
       <div><dt>One application that rarely changes</dt><dd>LVGL with ESP-IDF or Zephyr can be enough. You then do not need accounts, packages and a registry.</dd></div>
+      <div><dt>A small board without a screen, today</dt><dd>The <a href="/reference/supported-hardware/#board-nano-33-ble">Arduino Nano 33 BLE</a> runs a shell and no packages. No other board without a screen has a recorded hardware test.</dd></div>
       <div><dt>Strict timing</dt><dd>During file uploads to a WT32-SC01, the system <a href="https://github.com/xila-project/platforms/issues/591">did not switch tasks for 95 ms</a>. All applications wait that long.</dd></div>
       <div><dt>Modbus, BACnet, KNX or wired Ethernet</dt><dd>Xila has no BACnet, KNX or wired Ethernet. Its Modbus TCP service is not released and not tested on a board. Zephyr has <a href="https://docs.zephyrproject.org/latest/services/modbus/index.html">Modbus</a>.</dd></div>
       <div><dt>Drivers that you already have in C</dt><dd>The firmware and its drivers are Rust, on <a href="https://github.com/esp-rs/esp-hal">esp-hal</a>. An ESP-IDF component does not work there without a port, and a C driver needs a Rust interface.</dd></div>

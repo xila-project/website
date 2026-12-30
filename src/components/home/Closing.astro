@@ -4,6 +4,7 @@
  * the open work (decision records 0057, 0071 and 0072). The evaluation page has
  * each limit.
  */
+import OpenWork from "../OpenWork.astro";
 import ReleaseStatus from "../ReleaseStatus.astro";
 import { CONTACT } from "../../data/contact";
 import { BOARD_FLASHER_PAGE } from "../../data/demonstration-entries";
@@ -23,7 +24,7 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
     <div class="page-grid state">
       <div id="release-status" class="page-text page-small page-quiet">
         <ReleaseStatus />
-        <p><strong>Open work:</strong> a package upgrade recorded on a board, <a href="https://github.com/xila-project/platforms/issues/349">firmware updates over the network</a> and <a href="https://github.com/xila-project/platforms/issues/350">verified boot</a>. <a href="/explanation/integration-work/#updates-in-the-field">Read how an update starts today</a></p>
+        <OpenWork />
       </div>
       <p class="links">
         <a class="xila-go" href="/explanation/integration-work/">Evaluate Xila for your device</a>
@@ -43,7 +44,6 @@ import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
   .state { align-items: start; margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.5rem; border-top: 1px solid var(--border); }
   .state :global(.release-status) { max-width: none; margin: 0 0 0.875rem; font-size: inherit; line-height: inherit; }
   .links { display: grid; justify-items: start; }
-  strong { color: var(--foreground); font-weight: 600; }
   @media (max-width: 47.99rem) { .actions { display: grid; } }
   @media (max-width: 63.99rem) { .page-grid > * { grid-column: 1 / -1; } }
   @media (min-width: 64rem) {

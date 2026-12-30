@@ -9,7 +9,7 @@ import IntegrationSummary from "@/components/IntegrationSummary.astro";
 import AddYourBoard from "@/components/hardware/AddYourBoard.astro";
 import { CONTACT, EVALUATION_MAIL } from "@/data/contact";
 
-Your team needs a software developer, because you write each screen in Rust or C. Xila has no visual screen editor. It also has no stable release: a change between two development releases can break an application or a stored file. For a question about your device, [write to the project](#ask-about-your-device).
+Your team needs a software developer, because you write each application in Rust or C. Xila has no visual screen editor. It also has no stable release: a change between two development releases can break an application or a stored file. For a question about your device, [write to the project](#ask-about-your-device).
 
 <IntegrationSummary />
 
@@ -31,7 +31,7 @@ The [hardware test record](/reference/supported-hardware/#hardware-test-record) 
 
 The link opens a mail with these questions:
 
-- what your device does, and what its screen must show;
+- what your device does, and what its screen must show, if it has one;
 - the buses and protocols that it uses;
 - the number of devices that you plan, and how you update them today;
 - if you have chosen a board: its chip, flash memory, PSRAM type, panel controller and touch controller.
@@ -57,6 +57,7 @@ The Core, Platforms and Applications repositories did not have these parts on 25
 - **Wired Ethernet.** No board has an Ethernet driver.
 - **MQTT in a board image.** Core has an <CodeReference path="subsystems/network/README.md">MQTT client</CodeReference> behind a Cargo feature. The Espressif firmware can mount it with the optional feature `mqtt`. No published image has this feature.
 - **A service for many devices.** No server that lists devices, starts updates, copies settings or collects failures. Crash report upload is a proposal ([Core issue 1172](https://github.com/xila-project/core/issues/1172)).
+- **An external security audit.** No external party has audited the security of Xila.
 - **Signed firmware releases and verified boot.** See the [security limits](/explanation/security/#limits). The development build of 28 December 2026 has a component list (SBOM) for each board.
 - **Paid support and certification.** Xila is free to use. There is no paid support contract. Xila has one maintainer and no security support period. The repositories hold no conformity assessment and no accessibility report. The device interface gives no screen reader output.
 
