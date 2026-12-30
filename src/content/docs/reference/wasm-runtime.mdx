@@ -62,7 +62,6 @@ The table lists the main `wasi_snapshot_preview1` functions that the host runtim
 | `clock_res_get`         | Clocks      | Returns the resolution of the specified clock                               |
 | `clock_time_get`        | Clocks      | Queries the current timestamp for realtime or monotonic clocks              |
 | `fd_close`              | Descriptors | Closes an open file descriptor                                              |
-| `fd_control`            | Descriptors | Issues a typed control command to a VFS character device. In `xila_v1`      |
 | `fd_fdstat_get`         | Descriptors | Queries descriptor flags and access rights                                  |
 | `fd_filestat_get`       | Descriptors | Queries file statistics for an open descriptor                              |
 | `fd_prestat_get`        | Descriptors | Returns preopened directory descriptor capabilities                         |
@@ -81,6 +80,8 @@ The table lists the main `wasi_snapshot_preview1` functions that the host runtim
 | `proc_exit`             | Process     | Terminates execution with a numeric exit status                             |
 | `random_get`            | Randomness  | Fills a guest memory buffer with random bytes from `/devices/random/source` |
 | `sched_yield`           | Scheduling  | Yields execution cooperatively to the task scheduler                        |
+
+The module `xila_v1` also registers `fd_control`. It sends a typed control command to a character device.
 
 ## Environment variables
 
