@@ -82,7 +82,12 @@ To change the greeting, edit the application code. Run `mise run build` and `mis
 
 ## Open a window
 
-A native program can open a window in C, C++ or Zig with the header `xila/graphics.h`. The SDK contains one example for each language: a button that counts its clicks. The C++ program has no exceptions, no run-time type information and no C++ library.
+A native program can open a window in C, C++ or Zig with the header `xila/graphics.h`. Start from a template:
+
+- **C and C++.** The [C template](https://github.com/xila-project/native_c_application_template#open-a-window) contains the program `src/window.c`. Select it in `CMakeLists.txt`. For C++, rename the file to `src/window.cpp`.
+- **Zig.** The [Zig template](https://github.com/xila-project/native_zig_application_template) opens a window.
+
+The SDK also contains one example for each language: a button that counts its clicks. The C++ program has no exceptions, no run-time type information and no C++ library.
 
 Set `SDK` to the absolute path of the SDK directory. Then build the three executables:
 

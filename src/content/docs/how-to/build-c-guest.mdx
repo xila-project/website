@@ -6,9 +6,29 @@ description: "Compile a C, C++ or Zig program to a WebAssembly guest application
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-This guide shows how to compile a WebAssembly (Wasm) guest application that opens a window with a button and counts the clicks. The compiled file has 948 bytes in C, 985 bytes in C++ and 2,068 bytes in Zig. It needs one header file and no Rust.
+This guide shows how to compile a WebAssembly (Wasm) guest application that opens a window with a button and counts the clicks. The compiled file of the example has 948 bytes in C, 985 bytes in C++ and 2,068 bytes in Zig. It needs one header file and no Rust.
 
-For a program without a window, see [Write a command-line application](#write-a-command-line-application).
+## Start from a template
+
+For a new application, copy a template. It has a program with a window and a button, the build, a test, a package manifest, a launcher shortcut and a workflow for GitHub Actions. [mise](https://mise.jdx.dev/) installs the tools.
+
+| Language | Template                                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| C, C++   | [WebAssembly C template](https://github.com/xila-project/wasm_c_application_template). For C++, rename `src/main.c` to `src/main.cpp` |
+| Zig      | [WebAssembly Zig template](https://github.com/xila-project/wasm_zig_application_template)                                             |
+
+1. On the page of the template, select **Use this template** and create a repository. Clone it.
+2. In the directory of the project, review `mise.toml`. Then build the application and run its test:
+
+   ```sh
+   mise trust
+   mise run build
+   mise run check
+   ```
+
+3. Follow the README of the template to change the application and to build a package.
+
+The rest of this guide is the reference. It makes the same type of application without a template and explains each option. For a program without a window, see [Write a command-line application](#write-a-command-line-application).
 
 ## Before you begin
 

@@ -8,11 +8,12 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Choose a language and runtime
 
 - **Rust WebAssembly (recommended).** [Build Hello Xila](/tutorials/first-application/) and run it as a sandboxed guest in your browser without rebuilding firmware.
-- **C, C++ and Zig WebAssembly.** [Build a guest with a window](/how-to/build-c-guest/). You need one header file and no Rust.
+- **C, C++ and Zig WebAssembly.** [Start from a template](/how-to/build-c-guest/#start-from-a-template) that opens a window. You need no Rust.
 - **Native Rust.** Use the [Rust template](https://github.com/xila-project/native_rust_application_template#two-native-modes) to reuse the same Rust application code in a loadable executable and in firmware.
-- **Native C.** Use the [C template](https://github.com/xila-project/native_c_application_template) for standard C functions such as `getenv`.
+- **Native C and C++.** Use the [C template](https://github.com/xila-project/native_c_application_template) for standard C functions such as `getenv`.
+- **Native Zig.** Use the [Zig template](https://github.com/xila-project/native_zig_application_template). It opens a window.
 
-Loading either native executable from the file system requires a developer build with `native-dev`. Native applications are trusted code. They run in the same address space as Xila, without the isolation of WebAssembly guests.
+Loading a native executable from the file system requires a developer build with `native-dev`. Native applications are trusted code. They run in the same address space as Xila, without the isolation of WebAssembly guests.
 
 Start with WebAssembly. Use native code only when the application needs a function that the [guest interface](/reference/guest/) does not provide, or when a measurement shows that the guest is too slow or needs too much memory.
 
