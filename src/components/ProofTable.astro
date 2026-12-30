@@ -94,10 +94,6 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
 <style>
   .proof-block {
     margin-block: 0.75rem 1rem;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-large);
-    background: var(--background);
     color: var(--foreground);
   }
   .introduction,
@@ -154,10 +150,8 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
     vertical-align: baseline;
   }
   thead th {
-    border-bottom: 2px solid var(--foreground);
-    font-size: min(1.125rem, 4vw);
+    border-color: var(--foreground);
     font-weight: 600;
-    letter-spacing: -0.03em;
   }
   tbody th {
     font-weight: 500;
@@ -178,7 +172,7 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
     height: 8px;
     margin-inline-end: 8px;
     border: 1.5px solid var(--muted-foreground);
-    border-radius: 50%;
+    border-radius: 1px;
   }
   [data-state="passed"]::before {
     border-color: var(--xila-passed);
@@ -196,9 +190,6 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
     text-decoration-line: underline;
   }
   @media (max-width: 599px) {
-    .proof-block {
-      padding: 1rem;
-    }
     table,
     thead,
     tbody {
@@ -213,7 +204,7 @@ const pr443 = `https://github.com/xila-project/platforms/pull/${TESTED_FIRMWARE.
     }
     thead tr {
       padding-top: 0;
-      border-bottom: 2px solid var(--foreground);
+      border-color: var(--foreground);
     }
     th,
     td,

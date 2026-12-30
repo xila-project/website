@@ -4,40 +4,41 @@
  * the actions. The sections of a landing page are in its .mdx file, and its first
  * section has the title, so it has nothing here.
  */
-import { LinkButton } from "@astrojs/starlight/components";
-
 const { data, id } = Astro.locals.starlightRoute.entry;
 const isLandingPage =
   Astro.url.pathname === "/" || ["compare", "packages"].includes(id);
-const { title = data.title, tagline, actions = [] } = data.hero ?? {};
+const { title = data.title, tagline, actions = [], image } = data.hero ?? {};
 ---
 
 {!isLandingPage && (
   <div class="hero page-width not-content">
+    {image && "html" in image && <div class="drawing" set:html={image.html} />}
     <h1 id="_top" class="page-display" set:html={title} />
     {tagline && <p class="page-lead page-quiet" set:html={tagline} />}
     {actions.length > 0 && (
-      <div class="hero-actions">
+      <p class="page-actions">
         {actions.map(({ attrs, link, text, variant }) => (
-          <LinkButton href={link} {variant} {...attrs}>{text}</LinkButton>
+          <a class="xila-action" data-variant={variant === "primary" ? undefined : "second"} href={link} {...attrs}>{text}</a>
         ))}
-      </div>
+      </p>
     )}
   </div>
 )}
 
 <style>
   .hero {
-    padding-top: clamp(3rem, 9vw, 7rem);
+    padding-top: clamp(3rem, 6vw, 5rem);
   }
   .page-lead {
     max-width: 52ch;
     margin-top: 1.25rem;
   }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
+  .page-actions {
     gap: 0.75rem;
-    margin-top: 2rem;
+    margin: 2rem 0 0;
+  }
+  .drawing {
+    width: min(100%, 26rem);
+    margin-bottom: clamp(2rem, 5vw, 4rem);
   }
 </style>

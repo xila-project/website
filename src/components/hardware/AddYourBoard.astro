@@ -4,7 +4,6 @@
  * shown on the evaluation guide under "The hardware port" (decision record
  * 0069). Values come from src/data/hardware.ts and Platforms documentation.
  */
-import Arrow from "../home/Arrow.astro";
 import { listBoards } from "../../../scripts/board-targets.mjs";
 import { CONTACT } from "../../data/contact";
 import { BOARD_CRATE } from "../../data/hardware";
@@ -43,39 +42,36 @@ const portGuide = "https://github.com/xila-project/platforms/blob/main/documenta
   </div>
   <p class="limit"><strong>When to take another system:</strong> your board must run soon and it is not on the <a href="/reference/supported-hardware/">supported hardware page</a>. Zephyr <a href="https://docs.zephyrproject.org/latest/boards/index.html">lists more than 1,500 boards and shields</a>. Xila lists {boards.length}.</p>
   <p class="actions">
-    <a class="xila-button secondary" href={portGuide}>Read the port guide <Arrow /></a>
-    <a class="port-link" href={`mailto:${CONTACT}`}>Propose your board <Arrow /></a>
+    <a class="xila-action" data-variant="second" data-size="small" href={portGuide}>Read the port guide</a>
+    <a class="xila-go" href={`mailto:${CONTACT}`}>Propose your board</a>
   </p>
 </div>
 
 <style>
-  .add-your-board { margin-block: 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); color: var(--foreground); }
+  .add-your-board { margin-block: 1.5rem; padding-block: 1.25rem; border-block: 1px solid var(--foreground); color: var(--foreground); }
   h4 { margin: 0 0 .75rem; scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.025em; }
   p { margin: 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.55; }
-  p a:not(.xila-button, .port-link) { color: var(--foreground); text-underline-offset: .25em; }
+  p a:not([class]) { color: var(--foreground); text-underline-offset: .25em; }
   strong { color: var(--foreground); font-weight: 600; }
   .port { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
   figure { min-width: 0; margin: 0; }
-  figcaption { margin: 0 0 .75rem; font: 400 .8125rem/1.5 var(--sl-font-mono); overflow-wrap: anywhere; }
+  figcaption { margin: 0 0 .75rem; font: 400 .8125rem/1.5 var(--xila-font-mono); overflow-wrap: anywhere; }
   figcaption a { color: var(--foreground); text-underline-offset: .25em; }
   ul { margin: 0; padding: 0; list-style: none; }
-  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding-block: 9px 12px; background: linear-gradient(var(--xila-signal), var(--xila-signal)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--border), var(--border)) 0 100% / 100% 3px no-repeat; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding-block: 9px 12px; background: linear-gradient(var(--xila-part-strong), var(--xila-part-strong)) 0 100% / var(--share) 3px no-repeat, linear-gradient(var(--border), var(--border)) 0 100% / 100% 3px no-repeat; }
   li code { padding: 0; background: none; color: var(--foreground); font-size: .875rem; }
-  li b { grid-row: span 2; align-self: center; color: var(--foreground); font: 400 1.25rem/1 var(--sl-font-mono); }
+  li b { grid-row: span 2; align-self: center; color: var(--foreground); font: 400 1.25rem/1 var(--xila-font-mono); }
   li span { color: var(--muted-foreground); font-size: .8125rem; }
   .crate p { margin-top: 1rem; font-size: .875rem; }
   .driver-table { overflow-x: auto; }
   table { display: table; width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; font-size: .875rem; line-height: 1.5; }
   th, td { padding: 10px 12px 10px 0; border: 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
-  thead th { padding-top: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
+  thead th { padding-top: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--xila-font-mono); }
   tbody th { color: var(--foreground); font-weight: 600; }
   td { color: var(--foreground); }
   td:last-child { color: var(--muted-foreground); }
   .limit { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .875rem; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.25rem; }
-  .port-link { display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; color: var(--foreground); font-size: .9375rem; font-weight: 600; text-decoration: none; }
-  .port-link:hover { text-decoration: underline; text-underline-offset: 5px; }
-  .port-link :global(svg) { color: var(--xila-signal-text); }
   @media (min-width: 50rem) { .port { grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); align-items: start; gap: 2rem; } }
-  @media (max-width: 30rem) { .add-your-board { padding: 1rem; } table { font-size: .8125rem; } th, td { padding-right: 8px; } thead th { font-size: .75rem; } }
+  @media (max-width: 30rem) { table { font-size: .8125rem; } th, td { padding-right: 8px; } thead th { font-size: .75rem; } }
 </style>

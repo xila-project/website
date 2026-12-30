@@ -38,7 +38,7 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
 ---
 
 <div class="board-directory not-content">
-  <p class="lead">{boards.length} boards, {tested.length} tested on hardware. Open a card for its build and its features. The drawings show captures of the browser version.</p>
+  <p class="lead">{boards.length} boards, {tested.length} tested on hardware. Open a board for its build and its features. The drawings show captures of the browser version.</p>
   <ul class="hardware-cards" role="list">
     {tested.map((board) => (
       <li class="hardware-card" id={`board-${board.identifier}`} aria-labelledby={`hardware-name-${board.identifier}`}>
@@ -92,17 +92,17 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
   .board-directory { container-type: inline-size; margin-block: .5rem 1rem; }
   .lead { margin: 0 0 .75rem; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
   .hardware-cards, .others { margin: 0; padding: 0; list-style: none; }
-  .hardware-cards { display: grid; gap: 1rem; }
+  .hardware-cards { display: grid; gap: 2rem var(--xila-gap); }
   .hardware-card { scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); }
-  .hardware-cards .hardware-card { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-content: start; align-items: center; gap: 8px 14px; padding: .875rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--background); }
+  .hardware-cards .hardware-card { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-content: start; align-items: center; gap: 8px 14px; padding-top: 1rem; border-top: 1px solid var(--foreground); }
   .hardware-cards .hardware-card > :global(:is(dl, p.next, details)) { grid-column: 1 / -1; }
-  .hardware-card:target { outline: 2px solid var(--xila-signal); outline-offset: 4px; border-radius: var(--xila-radius-large); }
+  .hardware-card:target { outline: 2px solid var(--xila-signal); outline-offset: 6px; }
   /* Hide the connector callout inside compact cards so no stray rule clips. */
   .plate { grid-row: span 2; display: grid; justify-items: start; align-items: center; overflow: hidden; padding: 10px; border-radius: var(--xila-radius-control); background: var(--muted); }
   .plate :global(svg) { width: 124%; }
   .plate :global(.connector) { display: none; }
   h3 { margin: 0; color: var(--foreground); font-size: 1.1875rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
-  .hardware-status { margin: 0; color: var(--muted-foreground); font: 400 .75rem/1.5 var(--sl-font-mono); }
+  .hardware-status { margin: 0; color: var(--muted-foreground); font-size: var(--xila-text-label); line-height: 1.5; }
   .hardware-cards h3 { align-self: end; }
   .hardware-cards .hardware-status { align-self: start; margin-top: -8px; }
   .group { margin: 1.25rem 0 .5rem; font-size: 1.0625rem; }
@@ -123,7 +123,7 @@ const facts = (board: (typeof boards)[number]) => ({ board, longDate, sourceOf, 
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @container (min-width: 44rem) {
-    .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .875rem; row-gap: 8px; }
+    .hardware-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
     .hardware-cards .hardware-card { grid-row: span 6; grid-template: subgrid / minmax(0, 1fr); align-items: start; }
     .hardware-cards .plate { grid-row: auto; padding: 10px; }
     .hardware-cards .hardware-status { margin-top: -6px; }

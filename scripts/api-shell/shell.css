@@ -3,8 +3,8 @@
  * and typeface applied to rustdoc. Rustdoc sets `data-theme` on the root
  * element to "light", "dark" or "ayu".
  *
- * The neutral colours are the palette of the site (decision record 0023,
- * src/styles/site.css). The colours of the item kinds (types, traits,
+ * The neutral colours are the shared values (decision record 0072,
+ * `xila-web-interface/values.css`). The colours of the item kinds (types, traits,
  * functions, macros, modules, constants, keywords, attributes) and of the
  * syntax highlighting come from the API palette that /styles/api-colors.css
  * defines once for the whole site: the Monokai colours in the dark theme,

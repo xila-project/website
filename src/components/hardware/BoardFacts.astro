@@ -2,12 +2,11 @@
 /*
  * The facts of one board on Supported hardware. A tested board shows its chip,
  * its memory, its screen, the date of its newest result and one action. The
- * complete result, the build and the features are in its disclosure, where a
- * ring marks each feature that has no complete hardware result. Another board shows
+ * complete result, the build and the features are in its disclosure, where an
+ * empty square marks each feature that has no complete hardware result. Another board shows
  * all its facts, because its row is already a disclosure. A board without
  * release files shows its build task instead of the flasher.
  */
-import Arrow from "../home/Arrow.astro";
 import {
   BOARD_DETAILS,
   type BoardDetailValue,
@@ -56,7 +55,7 @@ const Disclosure = record ? "details" : Fragment;
   {specifications.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
   {record && <div><dt>Boot and login</dt><dd><a href={TEST_RECORD}>passed, {record.mergeDate && "merged "}<time datetime={record.testDate}>{longDate(record.testDate)}</time><span class="sr-only">, hardware test record</span></a></dd></div>}
 </dl>
-{record && image && <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>}
+{record && image && <p class="next"><a class="xila-action" data-variant="second" data-size="small" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>}
 <Disclosure>
 {record && <summary>Build, features and test<span class="sr-only"> for {board.name}</span></summary>}
 <dl class="hardware-evidence">
@@ -85,7 +84,7 @@ const Disclosure = record ? "details" : Fragment;
     </div>
   ))}
 </dl>
-{record && <p class="key">A filled mark is a passed test in the <a href={TEST_RECORD}>hardware test record</a>. A ring has no complete result.{profile.comingSoon.length > 0 && " A dashed ring is not in the default build."}</p>}
+{record && <p class="key">A filled square is a passed test in the <a href={TEST_RECORD}>hardware test record</a>. An empty square has no complete result.{profile.comingSoon.length > 0 && " A dashed square is not in the default build."}</p>}
 <ul class="features" role="list" aria-label="Default build">
   {boardFeatureNames(identifier).map((feature) =>
     record && !record.recordedFeatures[feature] ? (
@@ -99,14 +98,14 @@ const Disclosure = record ? "details" : Fragment;
   ))}
 </ul>
 {image && record ? (
-  <a class="board-link" href={FIRMWARE_SIZE}>Firmware size<span class="sr-only"> of {board.name}</span> <Arrow /></a>
+  <a class="xila-go" href={FIRMWARE_SIZE}>Firmware size<span class="sr-only"> of {board.name}</span></a>
 ) : image ? (
-  <p class="next"><a class="xila-button secondary" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>
+  <p class="next"><a class="xila-action" data-variant="second" data-size="small" href={`/board-flasher/#${identifier}`}>Flash in the browser<span class="sr-only">: {board.name}</span></a></p>
 ) : (
   <p class="next">
     {board.flasher !== false && <span>Browser flashing coming soon</span>}
-    <a class="board-link" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash <Arrow /></a>
-    {board.instructions && <a class="board-link" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"} <Arrow /></a>}
+    <a class="xila-go" href={board.buildSteps ? sourceOf(board.buildSteps) : BUILD_STEPS}>Build and flash</a>
+    {board.instructions && <a class="xila-go" href={sourceOf(board.instructions)}>{board.instructions === BOARD_GUIDE ? "Board guide" : "Board README"}</a>}
   </p>
 )}
 </Disclosure>
@@ -124,21 +123,16 @@ const Disclosure = record ? "details" : Fragment;
   @container (max-width: 18em) { .identifier { white-space: normal; } }
   .features { display: grid; align-content: start; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .875rem; line-height: 1.5; }
   li { position: relative; padding-left: 18px; }
-  li::before { content: ""; position: absolute; top: .45em; left: 0; width: 8px; height: 8px; border: 1.5px solid var(--muted-foreground); border-radius: 50%; }
+  li::before { content: ""; position: absolute; top: .45em; left: 0; width: 8px; height: 8px; border: 1.5px solid var(--muted-foreground); border-radius: 1px; }
   .recorded::before { border-color: var(--xila-passed); background: var(--xila-passed); }
   .soon { color: var(--muted-foreground); }
   .soon::before { border-style: dashed; }
   summary { min-height: 44px; padding-block: 10px; color: var(--foreground); font-size: .875rem; font-weight: 600; line-height: 1.5; cursor: pointer; }
   summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-  summary:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
   details .hardware-evidence { margin-top: 4px; }
   details .features { margin-block: 8px; }
   .key { margin-top: 16px; font-size: .8125rem; line-height: 1.5; }
   .next { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 0 20px; margin: 0; }
   .next span { color: var(--muted-foreground); font-size: .875rem; }
-  .board-link { display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; color: var(--foreground); font-size: .875rem; font-weight: 600; line-height: 1.32; text-decoration: none; }
-  .board-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .board-link :global(svg) { flex: none; color: var(--xila-signal-text); transition: transform var(--xila-duration) var(--xila-ease); }
-  .board-link:hover :global(svg) { transform: translateX(3px); }
-  .next .xila-button { width: 100%; padding-inline: .75rem; font-size: .875rem; }
+  .xila-go { font-size: .875rem; }
 </style>
