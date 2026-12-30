@@ -63,13 +63,7 @@ const packagesOf = (identifier: string) => {
 };
 ---
 
-<div
-  class="table-scroll"
-  role="region"
-  tabindex="0"
-  aria-label="Comparison of supported boards"
->
-  <table>
+  <table class="xila-table" aria-label="Comparison of supported boards">
     <thead>
       <tr>
         <th scope="col">Board</th>
@@ -83,17 +77,16 @@ const packagesOf = (identifier: string) => {
     <tbody>
       {ordered.map((board) => (
         <tr>
-          <td>{board.name}</td>
-          <td>{engineOf(board.identifier)}</td>
-          <td>{screenOf(board.identifier)}</td>
-          <td>{networkOf(board.identifier)}</td>
-          <td>{packagesOf(board.identifier)}</td>
-          <td>{BOARD_DETAILS[board.identifier].storage}</td>
+          <th scope="row">{board.name}</th>
+          <td data-label="WebAssembly engine">{engineOf(board.identifier)}</td>
+          <td data-label="Screen">{screenOf(board.identifier)}</td>
+          <td data-label="Network">{networkOf(board.identifier)}</td>
+          <td data-label="Package install">{packagesOf(board.identifier)}</td>
+          <td data-label="Storage (LittleFS)">{BOARD_DETAILS[board.identifier].storage}</td>
         </tr>
       ))}
     </tbody>
   </table>
-</div>
 
 <p class="comparison-note">
   *Verified HTTPS is in the WT32-SC01 Plus development build only. One

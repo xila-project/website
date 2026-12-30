@@ -1,86 +1,188 @@
 ---
 /*
- * Wraps the theme's page title to add a metadata line under it: the
- * last-updated date (from git history), a link to edit the page and a
- * link to report an issue with the page.
+ * The start of a documentation page: the path to it, the page actions, the title
+ * and the description.
  */
 import { Icon } from "@astrojs/starlight/components";
-import ThemePageTitle from "starlight-theme-black/overrides/PageTitle.astro";
-import PagefindIgnoreMarkdownActions from "./PagefindIgnoreMarkdownActions.astro";
 
-const { lastUpdated, editUrl, entry } = Astro.locals.starlightRoute;
-const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
-const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
-const issueUrl =
-  "https://github.com/xila-project/website/issues/new?" +
-  new URLSearchParams({
-    title: `Documentation: ${entry.data.title}`,
-    body: `Page: ${pageUrl}\n\n`,
-  });
+type Entry = (typeof Astro.locals.starlightRoute.sidebar)[number];
+type Crumb = { label: string; href?: string };
+
+const { entry, sidebar, pagination } = Astro.locals.starlightRoute;
+const { title, description, showMarkdownActions } = entry.data;
+const { prev, next } = pagination;
+
+const overview = (entries: Entry[]) =>
+  entries.find((item) => item.type === "link" && item.label === "Overview");
+
+function findTrail(entries: Entry[], trail: Crumb[]): Crumb[] | undefined {
+  for (const item of entries) {
+    if (item.type === "link") {
+      if (!item.isCurrent) continue;
+      // The overview of a group is the page of the group itself.
+      return item.label === "Overview" ? trail.slice(0, -1) : trail;
+    }
+    const { href } = (overview(item.entries) ?? {}) as Crumb;
+    const found = findTrail(item.entries, [
+      ...trail,
+      { label: item.label, href },
+    ]);
+    if (found) return found;
+  }
+}
+
+// A page at the top of the side list has no group, so it has no path.
+const trail = findTrail(sidebar, []) ?? [];
+const question = encodeURIComponent(
+  `I'm looking at this documentation: ${new URL(Astro.url.pathname, Astro.site).href}.
+Help me understand how to use it. Be ready to explain concepts, give examples, or help debug based on it.`,
+);
 ---
 
-<PagefindIgnoreMarkdownActions>
-  <ThemePageTitle />
-</PagefindIgnoreMarkdownActions>
-{(lastUpdated || editUrl) && (
-  <div class="page-meta-line not-content" data-pagefind-ignore>
-    {lastUpdated && (
-      <span>
-        <Icon name="clock" size="0.875rem" />
-        Last updated
-        <time datetime={lastUpdated.toISOString()}>
-          {dateFormat.format(lastUpdated)}
-        </time>
-      </span>
-    )}
-    {editUrl && (
-      <a href={editUrl}>
-        <Icon name="pencil" size="0.875rem" />
-        Edit page
-      </a>
-    )}
-    <a href={issueUrl}>
-      <Icon name="github" size="0.875rem" />
-      Report issue
-    </a>
-  </div>
-)}
+<div class="page-head not-content">
+  {trail.length > 0 && (
+    <nav class="xila-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
+      <ol role="list">
+        {[{ label: "Documentation", href: "/documentation/" }, ...trail].map(
+          ({ label, href }) => (
+            <li>{href ? <a href={href}>{label}</a> : label}</li>
+          ),
+        )}
+      </ol>
+    </nav>
+  )}
+  {showMarkdownActions && (
+    <div class="actions" data-pagefind-ignore>
+      <button type="button" class="action copy-page-action">
+        <Icon name="document" />
+        <span>Copy page</span>
+      </button>
+      <details>
+        <summary class="action" aria-label="More page actions">
+          <Icon name="down-caret" />
+        </summary>
+        <div class="list">
+          <a href={`https://chatgpt.com/?q=${question}`}>Open in ChatGPT</a>
+          <a href={`https://claude.ai/new?q=${question}`}>Open in Claude</a>
+        </div>
+      </details>
+      {prev && (
+        <a class="action" href={prev.href} aria-label={`Previous: ${prev.label}`}>
+          <Icon name="left-arrow" />
+        </a>
+      )}
+      {next && (
+        <a class="action" href={next.href} aria-label={`Next: ${next.label}`}>
+          <Icon name="right-arrow" />
+        </a>
+      )}
+    </div>
+  )}
+  <h1 id="_top">{title}</h1>
+  {description && <p class="page-lead page-quiet">{description}</p>}
+</div>
+
+<script>
+  import "../scripts/copy-page";
+
+  const menu = document.querySelector<HTMLDetailsElement>(".page-head details");
+  document.addEventListener("click", ({ target }) => {
+    if (menu && !menu.contains(target as Node)) menu.open = false;
+  });
+  menu?.addEventListener("keydown", ({ key }) => {
+    if (key !== "Escape") return;
+    menu.open = false;
+    menu.querySelector("summary")!.focus();
+  });
+</script>
 
 <style>
-  .page-meta-line {
+  .page-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 1.5rem;
-    /* Clip separators before the first item of each line. Leave room for focus rings. */
-    overflow: clip;
-    overflow-clip-margin: 4px;
-    margin-top: 1rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border);
-    font-size: var(--sl-text-xs);
-    line-height: 1.25rem;
-    color: var(--muted-foreground);
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-top: clamp(1.25rem, 3vw, 2.5rem);
   }
-  .page-meta-line > * {
-    position: relative;
+  h1 {
+    flex: 1 1 100%;
+    margin: clamp(0.25rem, 1.4vw, 1rem) 0 0;
+    color: var(--foreground);
+    font-size: clamp(2.125rem, 1.5rem + 2.2vw, 3.125rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.038em;
+    overflow-wrap: break-word;
+    min-width: 0;
+    hyphens: auto;
+    text-wrap: balance;
+  }
+  .page-lead {
+    flex: 1 1 100%;
+    max-width: 52ch;
+  }
+  .actions {
+    display: flex;
+  }
+  .action {
     display: inline-flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--foreground);
+    font: 500 0.8125rem/1 var(--xila-font);
+    list-style: none;
+    cursor: pointer;
   }
-  .page-meta-line > * + *::before {
-    content: "";
+  .action:hover {
+    background: var(--muted);
+  }
+  .action::-webkit-details-marker {
+    display: none;
+  }
+  .actions > * + * {
+    margin-inline-start: -1px;
+  }
+  .actions > .action:first-child {
+    border-radius: var(--xila-radius-control) 0 0 var(--xila-radius-control);
+  }
+  .actions > .action:last-child,
+  .actions > details:last-child > .action {
+    border-radius: 0 var(--xila-radius-control) var(--xila-radius-control) 0;
+  }
+  .copy-page-action + details {
+    position: relative;
+  }
+  .list {
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: -0.75rem;
-    border-inline-start: 1px solid var(--border);
+    z-index: 2;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    display: grid;
+    min-width: 12rem;
+    padding: 0.25rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--xila-radius-control);
+    background: var(--xila-popover);
   }
-  a {
-    color: inherit;
+  .list a {
+    padding: 0.625rem 0.875rem;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.4;
     text-decoration: none;
   }
-  a:hover {
-    color: var(--foreground);
+  .list a:hover {
+    background: var(--muted);
+  }
+  /* Without a script, nothing copies the page. */
+  :global(:root:not([data-xila-script])) .copy-page-action {
+    display: none;
   }
 </style>

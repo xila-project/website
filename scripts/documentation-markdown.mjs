@@ -133,7 +133,7 @@ export function articleMarkdown(html, page) {
   // The sections of the home page and of the comparison page are before the article.
   const inside = new Set(selectAll("section", article));
   article.children.unshift(
-    ...selectAll("section:is(.home-section, .landing-section)", root).filter(
+    ...selectAll("section:is(.page-top, .page-section)", root).filter(
       (section) => !inside.has(section),
     ),
   );

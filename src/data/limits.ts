@@ -1,7 +1,6 @@
 /**
  * The guest memory limits and the watchdog settings of each target. The
- * reference pages and the datasheet of the home page read these values, so
- * that no value has two copies (decision record 0028).
+ * reference pages read these values, so that no value has two copies.
  *
  * The values come from the code of Platforms and Applications. No board
  * measurement confirms them. Each link pins the revision of the line that it

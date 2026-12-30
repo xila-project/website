@@ -11,6 +11,17 @@
 
 export const RELEASE = "development-2026-12-28-1fca2bf7b8";
 
+/**
+ * The WT32-SC01 Plus image that the release publishes. It holds verified
+ * HTTPS, so it is larger than the measured build. The firmware size page reads
+ * this value.
+ */
+export const PUBLISHED_IMAGE = {
+  board: "wt32-sc01-plus",
+  release: RELEASE,
+  bytes: 3_596_368,
+};
+
 // The commit of the release tag, and the commits that its Cargo.lock holds.
 export const REVISIONS = {
   platforms: "1fca2bf7b86866825052d92a4c12f4d262b26a5a",

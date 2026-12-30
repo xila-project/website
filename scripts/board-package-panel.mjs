@@ -129,7 +129,7 @@ export function createBoardPanel(entry, serial = navigator.serial) {
   section.append(
     element(
       "p",
-      "detail-note",
+      "page-small page-quiet",
       "Connect the board with USB and close other serial terminals. The board needs a network connection to check the archive against the registry. Use a development image with the transfer service and package installer.",
     ),
   );
@@ -139,17 +139,17 @@ export function createBoardPanel(entry, serial = navigator.serial) {
   const password = input("Password", "password", "off");
   const install = element(
     "button",
-    "catalog-button-primary",
+    "xila-action",
     `Install or update to ${entry.version}`,
   );
   install.type = "submit";
   install.value = "install";
-  const remove = element("button", "catalog-button-secondary", "Remove");
+  const remove = element("button", "xila-action", "Remove");
   remove.type = "submit";
   remove.value = "remove";
   form.append(user.label, password.label, install, remove);
 
-  const status = element("p", "detail-note");
+  const status = element("p", "page-small page-quiet");
   status.setAttribute("role", "status");
   const progress = element("progress");
   progress.hidden = true;

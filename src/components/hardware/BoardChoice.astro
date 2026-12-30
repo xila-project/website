@@ -3,9 +3,15 @@
  * Scenario-based board chooser for Supported hardware (decision record 0069).
  */
 import { listBoards } from "../../../scripts/board-targets.mjs";
-import { receivesPackages } from "../../data/hardware";
+import { BOARD_FEATURES, receivesPackages } from "../../data/hardware";
 
 const genericBoards = listBoards().filter((board) => board.generic);
+const names = (webAssembly: boolean) =>
+  new Intl.ListFormat("en-GB").format(
+    genericBoards
+      .filter(({ identifier }) => BOARD_FEATURES[identifier].webAssembly === webAssembly)
+      .map(({ name }) => name.replace(" generic board", "")),
+  );
 const genericCannotReceive = genericBoards.every((board) => !receivesPackages(board.identifier));
 const DECISION_0080 = "https://github.com/xila-project/platforms/blob/d469cc39351b230ae9a21976e7f3cc3ed6db2a5c/documentation/decisions/0080-generic-images-for-development-boards.md";
 ---
@@ -16,7 +22,7 @@ const DECISION_0080 = "https://github.com/xila-project/platforms/blob/d469cc3935
     <div><dt>A panel with a network</dt><dd><a href="#board-wt32-sc01-plus">WT32-SC01 Plus</a>. The other panel has no Wi-Fi in its firmware.</dd></div>
     <div><dt>A panel without a network</dt><dd>The same board, or the <a href="#board-wt32-sc01">WT32-SC01</a>.{!receivesPackages("wt32-sc01") && " You cannot add applications to the WT32-SC01 image yet."}</dd></div>
     <div><dt>A shell in 256 KiB of RAM</dt><dd><a href="#board-nano-33-ble">Arduino Nano 33 BLE</a>. It runs no WebAssembly applications.</dd></div>
-    <div><dt>A development board without a screen</dt><dd>The generic image of its Espressif chip ({genericBoards.map((board, index) => <>{index > 0 && ", "}<a href={`#board-${board.identifier}`}>{board.name.replace(" generic board", "")}</a></>)}): 4 MiB of flash, console on UART0 through a USB-to-UART bridge, and no console on a board with native USB only (<a href={DECISION_0080}>Platforms decision 0080</a>). Not yet run on a real board.{genericCannotReceive && " It has a shell only, and you cannot add applications."}</dd></div>
+    <div><dt>A development board without a screen</dt><dd>The generic images for {names(true)} have a WebAssembly engine. The {names(false)} image has a shell only. Select the image of the chip ({genericBoards.map((board, index) => <>{index > 0 && ", "}<a href={`#board-${board.identifier}`}>{board.name.replace(" generic board", "")}</a></>)}): 4 MiB of flash, console on UART0 through a USB-to-UART bridge, and no console on a board with native USB only (<a href={DECISION_0080}>Platforms decision 0080</a>). Not yet run on a real board.{genericCannotReceive && " You cannot add applications to these images yet."}</dd></div>
     <div><dt>Your own board or panel</dt><dd>Display and touch drivers tested on hardware: ST7796 and FT6336U (GT911 has a driver without a hardware test). Another chip family needs its own firmware. See <a href="/explanation/integration-work/#add-your-board">Your board is one crate</a>.</dd></div>
   </dl>
 </div>

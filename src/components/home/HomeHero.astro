@@ -1,24 +1,20 @@
 ---
 /*
- * The first screen of the home page (decision record 0057): the category, one
- * sentence, two actions, the facts and a panel. The panel shows a capture. The
- * first action starts the real system in the panel, and only this action loads
- * it. Without the script, on a narrow screen and in Datasheet mode, the action
- * opens the demonstration page.
+ * The first screen of the home page (decision records 0057 and 0072): the
+ * category, one sentence, two actions, the facts and a screen. The screen shows
+ * a capture. The first action starts the real system in it, and only this
+ * action loads it. Without the script and on a narrow screen, the action opens
+ * the demonstration page.
  *
  * The capture shows an application, not the desktop: most devices have one
- * product screen (decision record 0059). The first screen has the geometry of
- * the other landing pages (decision records 0060 and 0061).
+ * product screen (decision record 0059).
  *
  * The frame follows the rules of DemonstrationFrame.astro: no sandbox, a
  * title, and a link after it, because Xila consumes the Escape key. Xila draws
- * one pixel for each CSS pixel, so nothing scales the frame. The panel has one
+ * one pixel for each CSS pixel, so nothing scales the frame. The screen has one
  * of three widths, and a capture exists for each one. The height is 496 pixels,
  * where the second row of the simulated board of Dashboard ends.
  */
-import DatasheetSwitch from "../DatasheetSwitch.astro";
-import Arrow from "./Arrow.astro";
-import { findBoard } from "../../../scripts/board-targets.mjs";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
 import {
   DEMONSTRATION_ADDRESS,
@@ -26,18 +22,22 @@ import {
 } from "../../data/demonstration-download";
 import { PRODUCT_START, PRODUCT_START_QUERY } from "../../data/demonstration-entries";
 import { DEMONSTRATION_PAGE } from "../../data/demonstration-locales";
-import { BOARD_CRATE, WT32_SC01_PLUS } from "../../data/hardware";
+import { BOARD_CRATE } from "../../data/hardware";
 import { registrySummary } from "../../data/registry-summary";
 
 const query = PRODUCT_START ? PRODUCT_START_QUERY : "";
 const page = DEMONSTRATION_PAGE + query;
 const download = await demonstrationDownload();
 const registry = await registrySummary();
-const crateLines = BOARD_CRATE.files.reduce((sum, { lines }) => sum + lines, 0);
+/** The larger of the two board crates, rounded up to a thousand. */
+const boardLines =
+  Math.ceil(
+    Math.max(BOARD_CRATE.files.reduce((sum, { lines }) => sum + lines, 0), BOARD_CRATE.linesOfPlus) / 1000,
+  ) * 1000;
 /** The conditions are the same as in the style below. The two rows of the board end at 496 pixels. */
 const captures = [
-  { size: [720, 496], media: "(min-width: 1430px) and (min-height: 760px)" },
-  { size: [600, 496], media: "(min-width: 1280px), (min-width: 720px) and (max-width: 1023.98px)" },
+  { size: [720, 496], media: "(min-width: 90rem) and (min-height: 760px)" },
+  { size: [600, 496], media: "(min-width: 80rem), (min-width: 45rem) and (max-width: 63.99rem)" },
 ];
 /** The texts before and after the start. They depend on the version that is online. */
 const texts = PRODUCT_START
@@ -52,65 +52,54 @@ const texts = PRODUCT_START
       running: "When the login screen shows, create an account with any name and password, choose Skip, then open Clock. By default, a reload deletes the account.",
     };
 const facts = [
-  ["Tested touch panel", `${WT32_SC01_PLUS.processor}, 2 MiB of PSRAM`, `/reference/supported-hardware/#board-${findBoard("wt32-sc01-plus")!.identifier}`],
+  ["Smallest tested board", "256 KiB of RAM, no screen", "/reference/supported-hardware/#board-nano-33-ble"],
   registry && [
     "Applications",
     `${registry.packageCount} signed packages${registry.totalSize ? `, ${formatBinarySize(registry.totalSize)}` : ""}`,
     "/packages/",
   ],
-  ["ESP32 panel board code", `${crateLines} to ${BOARD_CRATE.linesOfPlus} lines of Rust`, "/explanation/integration-work/#add-your-board"],
+  ["Board code of an ESP32 panel", `under ${boardLines.toLocaleString("en-US")} lines of Rust`, "/explanation/integration-work/#add-your-board"],
+  ["License", "Apache License 2.0. Your application can stay closed.", "/explanation/integration-work/#closed-source-applications"],
 ].filter((fact): fact is string[] => Boolean(fact));
 ---
 
-<section class="home-hero home-section home-ink not-content" aria-labelledby="_top">
-  <div class="home-wrap layout">
-    <h1 id="_top" data-page-title>A complete operating system, <span>on a microcontroller.</span></h1>
-    <div class="words">
-      <p class="introduction">Xila boots a touch panel into one product screen, or into a desktop with user accounts. Your applications are signed packages that you update without the firmware.</p>
-      <div class="actions">
-        <div class="run">
-          <a class="xila-button start" href={page} aria-describedby="start-note" data-start>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v8M6.6 6.8a7.6 7.6 0 1 0 10.8 0" /></svg>
-            Start Xila in the browser
-          </a>
-          <span class="wire home-pitch" aria-hidden="true"></span>
+<section class="page-top not-content" aria-labelledby="_top">
+  <div class="page-width">
+    <h1 id="_top" class="page-display" data-page-title>A complete operating system, <span>on a microcontroller.</span></h1>
+    <div class="stage">
+      <div class="words">
+        <p class="page-lead">Xila can start your device directly in your application. It runs with a touch panel or without a screen. Applications are signed packages that you update without the firmware.</p>
+        <div class="actions">
+          <a class="xila-action" href={page} aria-describedby="start-note" data-start><span class="xila-square" aria-hidden="true"></span>Start Xila in the browser</a>
+          <a class="xila-go" href="/explanation/integration-work/">Evaluate Xila for your device</a>
         </div>
-        <a class="home-line" href="/explanation/integration-work/">Evaluate Xila for your device <Arrow /></a>
+        <p id="start-note" class="page-label">The start needs no board{download && ` and downloads about ${download}`}.</p>
       </div>
-      <p id="start-note" class="note">Open source, Apache License 2.0, written in Rust. The start needs no board{download && ` and downloads about ${download}`}.</p>
-    </div>
-    <div class="panel home-pitch" data-panel data-address={DEMONSTRATION_ADDRESS + query} data-running={texts.running}>
-      <div class="device"><div class="body">
-        <div class="glass" data-glass>
-          <picture>
-            {captures.map(({ size, media }) => <source srcset={`/screens/dashboard-line-${size.join("x")}.webp`} media={media} width={size[0]} height={size[1]} />)}
-            <img src="/screens/dashboard-line-480x496.webp" alt="Dashboard with the simulated values of a packaging line, in the browser version of Xila" width="480" height="496" fetchpriority="high" decoding="async" />
-          </picture>
-        </div>
-      </div>
-      <a class="leave" href="#start-note" data-leave data-pagefind-ignore hidden>Leave the panel</a>
-      <div class="state">
-        <p role="status" data-state>{texts.idle}<span class="here"> in this frame</span>{PRODUCT_START ? " " : ". "}{texts.after}</p>
-        <p data-controls data-pagefind-ignore hidden>
-          <a href={page}>Open the full page</a>
-          <button type="button" data-stop>Turn off</button>
-        </p>
-      </div></div>
-    </div>
-    <div class="sheet">
-      <dl>
+      <dl class="page-facts">
         {facts.map(([name, value, href]) => <div><dt>{name}</dt><dd><a href={href}>{value}</a></dd></div>)}
       </dl>
+      <div class="panel" data-panel data-address={DEMONSTRATION_ADDRESS + query} data-running={texts.running}>
+        <div class="xila-screen">
+          <div class="glass" data-glass>
+            <picture>
+              {captures.map(({ size, media }) => <source srcset={`/screens/dashboard-line-${size.join("x")}.webp`} media={media} width={size[0]} height={size[1]} />)}
+              <img src="/screens/dashboard-line-480x496.webp" alt="Dashboard with the simulated values of a packaging line, in the browser version of Xila" width="480" height="496" fetchpriority="high" decoding="async" />
+            </picture>
+          </div>
+        </div>
+        <a class="xila-action leave" href="#start-note" data-leave data-pagefind-ignore hidden>Leave the screen</a>
+        <div class="state page-label">
+          <p role="status" data-state>{texts.idle}<span class="here"> in this frame</span>{PRODUCT_START ? " " : ". "}{texts.after}</p>
+          <p data-controls data-pagefind-ignore hidden>
+            <a href={page}>Open the full page</a>
+            <button type="button" data-stop>Turn off</button>
+          </p>
+        </div>
+      </div>
     </div>
+    <p class="page-before">Before version 1.0. <a href="#release-status">What this means for you</a></p>
   </div>
 </section>
-
-<div class="home-section home-ink not-content bar">
-  <div class="home-wrap">
-    <DatasheetSwitch />
-    <p>Before version 1.0. <a href="#browser">What this means for you</a></p>
-  </div>
-</div>
 
 <script>
   import { demonstrationAnswers } from "../../scripts/demonstration-host";
@@ -136,7 +125,7 @@ const facts = [
   }
 
   start.addEventListener("click", (event) => {
-    // A small panel is hard to touch, and Datasheet mode has no panel.
+    // A small screen is hard to touch.
     if (glass.clientWidth < 480) return;
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
@@ -169,8 +158,6 @@ const facts = [
     turnOff();
     start.focus({ preventScroll: true });
   });
-  // Datasheet mode hides the panel, so the system must not continue to run in it.
-  document.querySelector("[data-datasheet-switch]")?.addEventListener("click", () => turnOff());
   leave.addEventListener("click", (event) => {
     event.preventDefault();
     stop.focus();
@@ -178,116 +165,40 @@ const facts = [
 </script>
 
 <style>
-  .home-hero { position: relative; display: grid; align-items: center; overflow: clip; padding-block: clamp(20px, 3.4svh, 40px) clamp(28px, 4svh, 48px); }
-  :global(:root:not([data-datasheet="on"])) .home-hero { min-height: min(100svh - var(--sl-nav-height), 64rem); }
-  .layout { container-type: inline-size; --glass: min(100cqi - 14px, 320px); --shape: 480 / 496; }
-  h1 { margin: 0; font-size: min(var(--xila-text-display), 10cqi); font-weight: 600; line-height: 1.04; letter-spacing: -.055em; }
-  p { font-size: 1rem; line-height: 1.55; }
-  .introduction { max-width: 40ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); color: var(--foreground); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 24px; }
-  .start svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-  .start:hover svg { transform: none; }
-  .note { margin-top: 12px; font-size: .875rem; }
-
-  .panel { position: relative; min-width: 0; }
-  .body { position: relative; display: grid; justify-content: center; padding: 13px 0; border-radius: 22px; background: linear-gradient(160deg, #2b2d30, #0c0d0e 30%, #0a0a0c 70%, #1d1f21); box-shadow: inset 0 0 0 1px #ffffff24, inset 0 1px 0 #ffffff3d, 0 40px 80px -24px #000, 0 12px 28px -8px #000a; }
-  .glass { position: relative; width: var(--glass); aspect-ratio: var(--shape); overflow: hidden; border-radius: 9px; background: #000; }
-  img { display: block; width: 100%; height: 100%; transition: opacity .5s; }
-  /* A whole number of screen pixels shows each pixel of the capture. */
-  @media (min-resolution: 3dppx), (min-resolution: 2dppx) and (min-width: 560px) { img { image-rendering: pixelated; } }
-  /* The picture gets dark while the frame loads. Then the system appears over it. */
-  .glass :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #08080a; opacity: 0; }
-  [data-power] img { opacity: .3; }
-  [data-power="on"] .glass :global(iframe) { opacity: 1; transition: opacity .9s ease-out; }
-  .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff14; pointer-events: none; }
-  /* The line from the action to the panel that it starts. */
-  .run { position: relative; z-index: 1; display: flex; align-items: center; }
-  .wire { display: none; }
-  /* Above the shadow of the panel. */
-  .state { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin-top: 14px; align-content: start; padding-inline: 4px; }
-  .state p { max-width: none; font: 400 .8125rem/1.5 var(--sl-font-mono); }
-  .state :is(a, button) { min-height: 24px; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  .state button { margin-left: 16px; }
-  /* The small panel of a phone opens the demonstration page. */
-  :global(:root:not([data-xila-script])) .here { display: none; }
-  .leave:not(:focus) { position: absolute; clip-path: inset(50%); }
-  .leave { position: absolute; right: 24px; bottom: 80px; z-index: 1; padding: 10px 14px; border-radius: var(--xila-radius-control); background: var(--foreground); color: var(--background); }
-
-  dl { margin: 0; border-top: 1px solid var(--border); }
-  dl div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-bottom: 1px solid var(--border); }
-  dt, dd { margin: 0; font: 400 .8125rem/1.5 var(--sl-font-mono); }
-  dt { color: var(--muted-foreground); }
-  dd { text-align: right; }
-  dd a { color: inherit; text-decoration: none; }
-  dd a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-
-  /* The last line of the first screen on a wide window. On a phone it comes after it. */
-  .bar .home-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: var(--bar); border-top: 1px solid var(--border); }
-  .bar { --bar: 3.25rem; padding-block: 0 8px; }
-  .bar p { font-size: .875rem; }
-  .bar a { display: inline-block; padding-block: 10px; color: var(--foreground); text-underline-offset: .25em; }
-
-  .layout { display: grid; gap: 20px; }
   h1 span { display: block; }
-  @media (min-width: 560px) { .layout { --glass: 480px; } }
-  @media (max-width: 559.98px) { .here { display: none; } }
-  @media (min-width: 720px) { .layout { --glass: 600px; --shape: 600 / 496; } }
-  /* On a narrow window, the panel is directly after the action that starts it. */
-  @media (max-width: 1023.98px) {
-    .words, .actions { display: contents; }
-    .introduction { max-width: 56ch; line-height: 1.5; }
-    .panel { order: 1; }
-    .state { margin-top: 10px; }
-    .home-line { position: relative; justify-self: start; margin-block: -10px; }
-    .note { order: 3; margin-top: -4px; }
-    .sheet { order: 4; }
-  }
+  .words p, .state p { margin: 0; }
+  .stage { --glass: 480px; --shape: 480 / 496; display: grid; gap: 1.75rem var(--xila-gap); margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+  .actions { display: grid; justify-items: start; gap: 0.5rem; margin-top: 1.75rem; }
+  .words #start-note { margin-top: 0.25rem; }
+
+  .panel { position: relative; width: min(100%, var(--glass) + 12px); }
+  .glass { position: relative; aspect-ratio: var(--shape); overflow: hidden; }
+  img { height: 100%; transition: opacity 0.5s; }
+  /* A whole number of screen pixels shows each pixel of the capture. */
+  @media (min-resolution: 3dppx), (min-resolution: 2dppx) and (min-width: 35rem) { img { image-rendering: pixelated; } }
+  /* The picture gets dark while the frame loads. Then the system appears over it. */
+  .glass :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000000; opacity: 0; }
+  [data-power] img { opacity: 0.3; }
+  [data-power="on"] .glass :global(iframe) { opacity: 1; transition: opacity 0.9s ease-out; }
+  .state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.125rem 1.25rem; min-height: 2.5rem; margin-top: 0.75rem; }
+  .state :is(a, button) { min-height: 24px; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; text-decoration: underline 1px; text-underline-offset: 0.25em; cursor: pointer; }
+  .state button { margin-inline-start: 1rem; }
+  .leave { position: absolute; right: 1.5rem; bottom: 5rem; z-index: 1; }
+  .leave:not(:focus) { clip-path: inset(50%); }
+  /* Without the script, the action opens the demonstration page. */
+  :global(:root:not([data-xila-script])) .here { display: none; }
+
+  @media (max-width: 34.99rem) { .here { display: none; } .actions { justify-items: stretch; } .actions .xila-go { justify-self: start; } }
+  @media (min-width: 45rem) { .stage { --glass: 600px; --shape: 600 / 496; } }
+  /* On a narrow window, the screen is directly after the action that starts it. */
+  @media (max-width: 63.99rem) { .page-facts { order: 1; } }
   @media (min-width: 64rem) {
-    :global(:root:not([data-datasheet="on"])) .home-hero { min-height: calc(100svh - var(--sl-nav-height) - 3.75rem - 1px); }
-    .home-hero { align-items: stretch; padding-block: clamp(16px, 17svh - 108px, 56px) clamp(12px, 2.2svh, 48px); }
-    /* The panel keeps its size. The words use the rest of the line. */
-    .layout { --gap: clamp(32px, 4vw, 64px); --glass: 480px; --shape: 480 / 496; --words: calc(100cqi - var(--glass) - 26px - var(--gap)); grid-template: auto auto 1fr / minmax(0, 1fr) calc(var(--glass) + 26px); gap: 0 var(--gap); height: 100%; }
-    h1 span { display: inline; }
-    h1 { margin-bottom: clamp(16px, 2.6svh, 28px); font-size: min(var(--xila-text-display), 4.6cqi, 8.4svh); }
-    .panel { grid-area: 1 / 2 / 4 / 3; align-self: center; }
-    .state { min-height: 2.75rem; }
-    /* From the right edge of the button to the left edge of the panel. */
-    .run { flex: 1 0 100%; margin-right: calc(-1 * var(--gap)); }
-    .run .start { flex: none; }
-    .wire { position: relative; display: block; flex: 1; height: 2px; background: var(--xila-signal); transform-origin: left; }
-    .wire::after { content: ""; position: absolute; top: -10px; right: 0; width: 7px; height: 22px; border-radius: 3px 0 0 3px; background: var(--xila-signal); }
-    .introduction { font-size: clamp(1rem, 1.25vw, 1.125rem); }
-    .actions { gap: 0; margin-top: 18px; }
-    .note { margin-top: 6px; }
-    .sheet { align-self: end; padding-top: 16px; }
+    /* The screen keeps its size. The words use the rest of the line. */
+    .stage { --glass: 480px; --shape: 480 / 496; grid-template: auto 1fr / minmax(0, 1fr) calc(var(--glass) + 12px); column-gap: clamp(2.5rem, 7vw, 6.5rem); }
+    .panel { grid-area: 1 / 2 / 3 / 3; }
+    .page-facts { align-self: end; padding-bottom: 2.5rem; }
   }
-  @media (min-width: 64rem) and (max-width: 1279.98px) { dt, dd { font-size: .75rem; } }
-  @media (min-width: 1280px) { .layout { --glass: 600px; --shape: 600 / 496; } }
-  @media (min-width: 1430px) and (min-height: 760px) { .layout { --glass: 720px; --shape: 720 / 496; } }
-
-  :global(:root[data-datasheet="on"]) .home-hero { padding-block: 38px; border-bottom: 1px solid var(--border); }
-  :global(:root[data-datasheet="on"]) .layout { grid-template: none / minmax(0, 46rem); gap: 20px; }
-  :global(:root[data-datasheet="on"]) h1 { margin: 0; font-size: min(clamp(1.625rem, 6vw, 2.25rem), 9vw); letter-spacing: -.035em; }
-  :global(:root[data-datasheet="on"]) h1 span { display: inline; }
-  :global(:root[data-datasheet="on"]) .introduction { max-width: 65ch; font-size: 1rem; }
-  :global(:root[data-datasheet="on"]) .sheet { padding: 0; }
-
-  @media (max-width: 520px) {
-    /* The name of a fact is above its value. */
-    dl div { display: grid; gap: 0; }
-    dd { text-align: left; }
-    .bar { padding-bottom: 4px; }
-    .actions .start { width: 100%; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* The panel turns on one time, after the line reaches it. */
-    .wire { animation: carry .7s .15s var(--xila-ease) backwards; }
-    :global(:root[data-xila-script]) img { animation: light .7s .45s ease-out backwards; }
-    /* The line shows which part the action starts. */
-    .start:hover + .wire { background: linear-gradient(90deg, var(--xila-signal) 40%, #fff 50%, var(--xila-signal) 60%) 0 / 300% 100%; animation: signal .9s linear infinite; }
-    @keyframes signal { from { background-position: 100% 0; } }
-    @keyframes carry { from { transform: scaleX(0); } }
-    @keyframes light { from { opacity: 0; } }
-  }
+  @media (min-width: 80rem) { .stage { --glass: 600px; --shape: 600 / 496; } }
+  @media (min-width: 90rem) and (min-height: 760px) { .stage { --glass: 720px; --shape: 720 / 496; } }
+  @media (prefers-reduced-motion: reduce) { img, [data-power="on"] .glass :global(iframe) { transition: none; } }
 </style>

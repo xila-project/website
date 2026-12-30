@@ -15,7 +15,7 @@
  * (#f8f8f2 in the dark theme, the light theme text colour #0a0a0a in the
  * light theme) plus a permanent underline, which the style sheets add.
  * scripts/api-shell/shell.css maps the rustdoc variables to these
- * properties, and src/styles/xila.css uses them for the API links of the
+ * properties, and src/styles/site.css uses them for the API links of the
  * documentation pages.
  *
  * The site and the rustdoc pages both set data-theme="light" or "dark" on the

@@ -4,14 +4,13 @@
  * that runs it (decision records 0057, 0066 and 0070). The code is an excerpt of
  * the application template. The security page holds the evidence and all limits.
  */
-import Arrow from "./Arrow.astro";
 import SystemFigure from "./SystemFigure.astro";
 
 const template = "https://github.com/xila-project/wasm_application_template";
 const hosts = [
   { name: "In the browser", engine: "Wasmi", text: "Nothing to install.", href: "/tutorials/first-application/#run-your-application-in-the-browser", link: "Run your file" },
   { name: "On a computer", engine: "Wasmi", text: "Test in a window on Linux.", href: "/tutorials/native/", link: "Run Xila on Linux" },
-  { name: "On a board", engine: "WAMR", text: "Both touch panels run WebAssembly with it.", more: "See which boards receive packages", href: "/reference/supported-hardware/", link: "Compare boards" },
+  { name: "On a board", engine: "WAMR", text: "The same file, on the microcontroller.", more: "See which boards receive packages", href: "/reference/supported-hardware/", link: "Compare boards" },
 ];
 const chain = [
   ["Root key", "Pinned in the device. Signs the list of repository keys."],
@@ -22,108 +21,86 @@ const chain = [
 ];
 ---
 
-<section id="tools" class="home-section not-content" aria-labelledby="tools-heading">
-  <div class="home-wrap">
-    <div class="home-head">
-      <h2 id="tools-heading">Build and sign your own application</h2>
-      <p>Your firmware team maintains the board image. An application team, or a customer, builds a screen in Rust or C, tests it on a computer first and signs it with its own key. It never sees your firmware source.</p>
+<section id="tools" class="page-section not-content" data-ground="paper" aria-labelledby="tools-heading">
+  <div class="page-width">
+    <div class="page-intro">
+      <h2 id="tools-heading" class="page-headline">Build and sign your own application</h2>
+      <p class="page-quiet">Your firmware team maintains the board image. An application team, or a customer, builds an application in Rust or C, with or without a screen, tests it on a computer first and signs it with its own key. They do not need your firmware source.</p>
     </div>
-    <div class="split">
-      <div>
-        <h3>One file for three hosts</h3>
-        <div class="source home-ink">
-          <p class="caption"><span>src/main.rs, excerpt</span> <a href={template + "/blob/main/src/main.rs"}>Read the complete file</a></p>
-          <pre><code><b>let</b> button = <u>button_create</u>(window)?;{"\n"}<b>let</b> button_label = <u>label_create</u>(button)?;{"\n"}<u>label_set_text</u>(button_label, c<i>"Press me"</i>.as_ptr())?;</code></pre>
-          <p class="caption build"><code><span aria-hidden="true">$ </span>cargo build --release</code></p>
+    <div class="page-grid">
+      <div class="build">
+        <h3 class="page-heading">One file for three hosts</h3>
+        <div class="source">
+          <p class="page-label page-text"><span>src/main.rs, excerpt</span> <a href={`${template}/blob/main/src/main.rs`}>Read the complete file</a></p>
+          <pre><code><b>let</b> button = <u>button_create</u>(window)?;{"\n"}<b>let</b> button_label = <u>label_create</u>(button)?;{"\n"}<u>label_set_text</u>(button_label, <i>c"Press me"</i>.<u>as_ptr</u>())?;</code></pre>
+          <pre class="command"><code><span aria-hidden="true">$ </span>cargo build --release</code></pre>
         </div>
-        <a class="home-line" href="/tutorials/first-application/">Build your first application <Arrow /></a>
-        <ul role="list" class="hosts">
+        <a class="xila-go" href="/tutorials/first-application/">Build your first application</a>
+        <ul role="list">
           {hosts.map(({ name, engine, text, more, href, link }) => (
             <li>
               <h4>{name}</h4>
-              <a class="home-line" href={href}>{link} <Arrow /></a>
-              <p><code>{engine}.</code> {text}{more && <>{" "}<a href="/reference/supported-hardware/#compare-boards">{more}.</a></>}</p>
+              <p class="page-small page-quiet page-text"><code>{engine}.</code> {text}{more && <>{" "}<a href="/reference/supported-hardware/#compare-boards">{more}.</a></>}</p>
+              <a class="xila-go" href={href}>{link}</a>
             </li>
           ))}
         </ul>
-        <p class="lvgl"><strong>Your screens are LVGL.</strong> <code>button_create</code> is <code>lv_button_create</code>, so your team keeps what it knows. The limit: only <a href="/reference/graphics-bindings/">the supported calls</a> exist.</p>
+        <p class="lvgl page-small page-quiet page-text"><strong>Your screens are LVGL.</strong> <code>button_create</code> is <code>lv_button_create</code>, so your team keeps what it knows. See <a href="/reference/graphics-bindings/">the supported calls</a>.</p>
       </div>
-      <div class="signed" id="how-it-works">
-        <h3>Who signs it</h3>
-        <p>Each signature in the official registry is a pair: Ed25519 and <span class="whole">SLH-DSA</span>, which resists quantum computers. The current keys are interim until version 1.0.</p>
+      <div class="signed page-text" id="how-it-works">
+        <h3 class="page-heading">Who signs it</h3>
         <ol role="list">
-          {chain.map(([name, text]) => <li><h4>{name}</h4><p>{text}</p></li>)}
+          {chain.map(([name, text]) => <li><h4>{name}</h4><p class="page-small page-quiet">{text}</p></li>)}
         </ol>
-        <p class="keys"><strong>You can replace a repository key or a package key without a firmware update.</strong> A new <code>root.json</code> from the root key replaces the repository key. A <a href="/explanation/package-management/#how-it-works">record that the old package key signs</a> names the next one. <a href="/explanation/integration-work/#your-keys-and-your-registry">Read the limits of a key change</a></p>
+        <p class="page-small page-quiet">Each signature in the official registry is a pair: Ed25519 and SLH-DSA, which resists quantum computers.</p>
+        <p class="page-small page-quiet"><strong>You can replace a repository key or a package key without a firmware update.</strong> A new <code>root.json</code> from the root key replaces the repository key. A <a href="/explanation/package-management/#how-it-works">record that the old package key signs</a> names the next one. <a href="/explanation/integration-work/#your-keys-and-your-registry">Read the limits of a key change</a></p>
+        <a class="xila-go" href="/explanation/security/#limits">Read all the limits</a>
       </div>
-    </div>
-    <div class="card home-ink" id="system">
-      <SystemFigure>
-        <h3>What runs below your application</h3>
-      </SystemFigure>
-    </div>
-    <div class="end">
-      <a class="home-line" href="/explanation/security/#limits">Read all the limits <Arrow /></a>
-      <a class="home-line" href="/explanation/architecture/schematic/">Follow one operation in the interactive schematic <Arrow /></a>
     </div>
   </div>
 </section>
 
+<section id="system" class="page-section page-width not-content" aria-labelledby="system-heading">
+  <SystemFigure>
+    <h2 id="system-heading" class="page-headline">What runs below your application</h2>
+  </SystemFigure>
+  <a class="xila-go" href="/explanation/architecture/schematic/">Follow one operation in the interactive schematic</a>
+</section>
+
 <style>
-  /* The applications above have the same ground, so a line separates them. */
-  :global(:root:not([data-datasheet="on"])) #tools { border-top: 1px solid var(--border); }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px clamp(32px, 4.6vw, 64px); margin-top: clamp(24px, 2.6vw, 36px); }
-  /* The file and its signatures are side by side. The map is below both. */
-  @media (min-width: 64rem) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  ol, ul { margin: 0; padding: 0; list-style: none; }
-  h3 { margin: 0; color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.4; }
-  h4 { margin: 0; color: var(--foreground); font-size: 1rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.5; }
-  p { font-size: .9375rem; line-height: 1.5; }
-  h3 + p { margin-top: 6px; }
-  code { font: 400 .92em/1.5 var(--sl-font-mono); }
+  p, h4 { margin: 0; }
   strong { color: var(--foreground); font-weight: 600; }
-  p a { color: var(--foreground); text-underline-offset: .25em; }
-  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  .whole { white-space: nowrap; }
+  code { font-family: var(--xila-font-mono); }
+  p code { color: var(--foreground); font-size: 0.92em; }
+  h4 { font-size: 1rem; font-weight: 600; line-height: 1.5; }
+  .build, .signed { grid-column: 1 / -1; min-width: 0; }
 
-  .source { margin-top: 14px; padding: clamp(16px, 1.7vw, 24px); border-radius: var(--xila-radius-large); background: var(--background); color: var(--foreground); }
-  :global(:root[data-theme="dark"]) .source { box-shadow: inset 0 0 0 1px var(--border); }
-  .caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; max-width: none; font: 400 .8125rem/1.5 var(--sl-font-mono); }
-  pre { margin: 14px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  pre code { color: var(--muted-foreground); font: 400 clamp(.75rem, 1.05vw, .9375rem)/1.75 var(--sl-font-mono); }
-  pre :is(b, u, i) { font-weight: 400; font-style: normal; text-decoration: none; }
-  pre b, .build span { color: var(--xila-signal-text); }
-  pre i { white-space: nowrap; color: color-mix(in oklab, var(--xila-signal-text) 60%, var(--foreground)); }
-  pre u, .build code { color: var(--foreground); }
-  .build { padding-top: 12px; border-top: 1px solid var(--border); }
+  .source { margin: 1.25rem 0 0.5rem; padding: 1rem 1.5rem 1.125rem; border-radius: var(--xila-radius-control); background: var(--background); }
+  .source p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
+  pre { margin: 0.75rem 0 0; font-size: 0.875rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The colours of the code blocks of the documentation. */
+  pre :is(b, u, i) { font-style: normal; font-weight: inherit; text-decoration: none; }
+  b { color: var(--xila-api-keyword); }
+  u { color: var(--xila-api-function); }
+  i { color: var(--xila-api-string); }
+  .command { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .command span { color: var(--muted-foreground); }
 
-  .hosts { margin-top: 8px; }
-  .hosts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: center; padding-block: 2px 8px; border-bottom: 1px solid var(--border); }
-  .hosts p { grid-column: 1 / -1; }
-  .lvgl { margin-top: 14px; }
+  ul { display: grid; gap: 1.25rem var(--xila-gap); margin: 1.75rem 0; padding: 0; list-style: none; }
+  .lvgl { padding-top: 1.25rem; border-top: 1px solid var(--border); }
 
-  /* The line joins the links of the chain. The last one is the application that starts. */
-  ol { --node: 13px; margin-top: 16px; }
-  ol li { position: relative; padding: 0 0 10px 32px; }
-  ol li::before { content: ""; position: absolute; top: 12px; bottom: -12px; left: calc(var(--node) / 2 - 1px); border-left: 2px solid var(--xila-signal); }
-  ol li::after { content: ""; position: absolute; top: 6px; left: 0; width: var(--node); height: var(--node); border: 2px solid var(--xila-signal); border-radius: 50%; background: var(--background); }
-  ol li:last-child::before { display: none; }
-  ol li:last-child::after { background: var(--xila-signal); }
-  .keys { margin-top: 6px; }
+  .signed > p + p { margin-top: 0.875rem; }
+  ol { margin: 1.25rem 0 0.25rem; padding: 0; list-style: none; }
+  /* A line joins the keys, from the device to the start of the application. */
+  ol li { position: relative; padding: 0 0 1.375rem 1.75rem; }
+  ol li::before { content: ""; position: absolute; top: 0.5rem; left: 0; width: 9px; height: 9px; border-radius: 1px; background: var(--xila-part-strong); }
+  ol li:last-child::before { background: var(--xila-signal); }
+  ol li:not(:last-child)::after { content: ""; position: absolute; top: 1.375rem; bottom: -0.1875rem; left: 4px; width: 1px; background: var(--xila-input); }
+  @media (forced-colors: active) { ol li::before, ol li:not(:last-child)::after { background: CanvasText; } }
 
-  /* The map is a dark card in both themes, so the canvas of the page stays the same (record 0061). */
-  .card { margin-top: clamp(28px, 3vw, 40px); padding: clamp(16px, 2vw, 28px) clamp(16px, 2.8vw, 40px); border-radius: 12px; background: var(--background); color: var(--foreground); }
-  @media (min-width: 600px) { :global(:root[data-theme="dark"]) .card { box-shadow: inset 0 0 0 1px var(--border); } }
-  .card h3 { font-size: clamp(1.375rem, 2.2vw, 2rem); letter-spacing: -.045em; line-height: 1.1; }
-  /* Datasheet mode has no panel, so its text keeps no indent. */
-  :global(:root[data-datasheet="on"]) .source { padding-inline: 0; box-shadow: none; }
-  :global(:root[data-datasheet="on"]) .card { margin-inline: 0; padding: 0; box-shadow: none; }
-  /* On a phone, the names of the map need the complete width of the window. */
-  @media (max-width: 599px) {
-    .card { margin-inline: calc(-1 * var(--home-gutter)); padding: 32px var(--home-gutter); border-radius: 0; }
-    /* A link of the chain is one paragraph, so the five links stay short. */
-    .signed li { line-height: 1.5; }
-    .signed li :is(h4, p) { display: inline; margin-right: 6px; }
-  }
-  .end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: 16px; }
+  #system > .xila-go { margin-top: 1rem; }
+
+  @media (min-width: 48rem) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 63.99rem) { .signed { margin-top: 2.5rem; } }
+  @media (min-width: 64rem) { .build { grid-column: 1 / 8; } .signed { grid-column: 9 / 13; } }
 </style>

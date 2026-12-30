@@ -12,63 +12,55 @@ const dates = [
 const yours = [
   { duty: "Security updates, automatic by default where applicable, which the user can refuse or postpone", where: "Annex I, Part I (2)(c)", xila: "No device installs an update by itself, and none tells its user that an update exists." },
   { duty: "A software bill of materials", where: "Annex I, Part II (1)", xila: "The development build of 28 December 2026 has one for each board. It does not cover the applications or changes that you add." },
-  { duty: "A warning to the authorities within 24 hours about a vulnerability that attackers use", where: "Article 14 (2)", xila: "Xila has a private reporting channel. Its target to confirm a report is 7 days, which is longer than the 24 hours." },
+  { duty: "A warning to the authorities within 24 hours about a vulnerability that attackers use", where: "Article 14 (2)", xila: "Xila has a private reporting channel. Its target to confirm a report is 7 days. Plan your own process for the 24 hours." },
   { duty: "At least five years of support, or the expected time of use if it is shorter", where: "Article 13 (8)", xila: "Xila states no support period." },
 ];
 ---
 
-<section id="regulation" class="landing-section not-content" aria-labelledby="regulation-heading">
-  <div class="landing-wrap">
-    <div class="landing-head">
-      <h2 id="regulation-heading">From 2027, European law asks how you update</h2>
-      <p>The <a href={act}>Cyber Resilience Act</a>, Regulation (EU) 2024/2847, covers products with digital elements on the market of the European Union. The maker of a product has its own duties, and Xila does not carry them for you.</p>
+<section id="regulation" class="page-section not-content" data-ground="paper" aria-labelledby="regulation-heading">
+  <div class="page-width page-text">
+    <div class="page-intro">
+      <h2 id="regulation-heading" class="page-headline">From 2027, European law asks how you update</h2>
+      <p class="page-quiet">The <a href={act}>Cyber Resilience Act</a>, Regulation (EU) 2024/2847, covers products with digital elements on the market of the European Union. The maker of a product has its own duties, and Xila does not carry them for you.</p>
     </div>
     <ol class="dates" role="list">
       {dates.map(({ date, text, what, article }) => <li><time datetime={date}>{text}</time>{" "}<span>{what}, {article}</span></li>)}
     </ol>
-    <div class="split">
+    <div class="page-grid split">
       <div class="design">
-        <h3>What the design helps with</h3>
-        <p class="duty">Security updates separate from new functions, where technically feasible <span>Annex I, Part II (2)</span></p>
+        <h3 class="page-label">What the design helps with</h3>
+        <p class="duty page-heading">Security updates separate from new functions, where technically feasible <span>Annex I, Part II (2)</span></p>
         <p>Each application is its own signed package and updates alone. To give a security fix without new functions, release it as its own version. A firmware fix is still a firmware image, over USB.</p>
       </div>
-      <div>
-        <h3>What stays with you</h3>
+      <div class="yours">
+        <h3 class="page-label">What stays with you</h3>
         <dl>{yours.map(({ duty, where, xila }) => <div><dt>{duty} <span>{where}</span></dt><dd>{xila}</dd></div>)}</dl>
       </div>
     </div>
-    <p class="limit"><strong>Xila gives you no conformity.</strong> This page is not legal advice. See the <a href="https://digital-strategy.ec.europa.eu/en/policies/cra-reporting">reporting page of the European Commission</a>.</p>
+    <p class="limit page-small page-quiet"><strong>Xila gives you no conformity.</strong> This page is not legal advice. See the <a href="https://digital-strategy.ec.europa.eu/en/policies/cra-reporting">reporting page of the European Commission</a>.</p>
   </div>
 </section>
 
-<style>
-  .landing-wrap { --gap: clamp(16px, 6vw, 96px); }
-  .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gap); margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
-  .dates li { position: relative; padding-top: 24px; border-top: 2px solid var(--border); }
-  .dates li::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border: 2px solid var(--xila-signal); border-radius: 50%; background: var(--background); }
-  .dates li:first-child { border-color: var(--xila-signal); }
-  .dates li:first-child::before { background: var(--xila-signal); }
-  /* The line continues to the second date. */
-  .dates li:first-child::after { content: ""; position: absolute; top: -2px; left: 100%; width: var(--gap); height: 2px; background: var(--xila-signal); }
-  time { display: block; color: var(--foreground); font-size: clamp(1.125rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.15; }
-  .dates span { display: block; margin-top: 4px; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
-  .split { display: grid; gap: 32px var(--gap); margin-top: clamp(28px, 3vw, 40px); }
-  h3 { margin: 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); letter-spacing: 0; }
-  .split span { display: block; margin-top: 4px; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); letter-spacing: 0; }
-  .design { align-self: start; padding: clamp(18px, 2.2vw, 28px); border: 1px solid var(--border); border-top: 3px solid var(--xila-signal); border-radius: 0 0 var(--xila-radius-control) var(--xila-radius-control); background: var(--muted); }
-  .design p { margin-top: 12px; font-size: 1rem; line-height: 1.55; }
-  .design .duty { color: var(--foreground); font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 600; line-height: 1.3; letter-spacing: -.025em; }
-  dl { margin: 12px 0 0; }
-  dl div { padding-block: 12px; border-top: 1px solid var(--border); }
-  dt { color: var(--foreground); font-size: 1rem; font-weight: 600; line-height: 1.45; }
-  dd { margin: 4px 0 0; color: var(--muted-foreground); font-size: .9375rem; line-height: 1.5; }
-  .limit { max-width: none; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-size: .9375rem; line-height: 1.5; }
-  strong { color: var(--foreground); font-weight: 600; }
 
-  @media (max-width: 479px) {
-    .dates { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .dates li:first-child::after { display: none; }
-    time { font-size: 1.375rem; }
-  }
-  @media (min-width: 64rem) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+<style>
+  p, dl, dd { margin: 0; }
+  strong { color: var(--foreground); font-weight: 600; }
+  /* A square for each date. The first one has passed. */
+  .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .dates li { position: relative; margin: 0; padding: 1.25rem 1rem 0 0; border-top: 1px solid var(--foreground); }
+  .dates li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 1px; background: var(--xila-part-strong); }
+  .dates li:first-child::before { background: var(--xila-signal); }
+  time { display: block; font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; }
+  .dates span, .split span { display: block; margin-top: 0.25rem; color: var(--muted-foreground); font-size: var(--xila-text-label); font-weight: 400; line-height: 1.5; letter-spacing: 0; }
+  .split { row-gap: 2.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .design, .yours { grid-column: 1 / -1; }
+  .design p { max-width: 46ch; margin-top: 0.75rem; }
+  .design .duty + p { color: var(--muted-foreground); }
+  .yours dl { margin-top: 0.75rem; }
+  .yours dl div { padding-block: 1rem; border-top: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.55; }
+  dt { font-weight: 600; }
+  dd { margin-top: 0.375rem; color: var(--muted-foreground); }
+  .limit { padding-top: 1rem; border-top: 1px solid var(--border); }
+  @media (forced-colors: active) { .dates li::before { background: CanvasText; } }
+  @media (min-width: 64rem) { .design { grid-column: 1 / 6; } .yours { grid-column: 7 / 13; } }
 </style>

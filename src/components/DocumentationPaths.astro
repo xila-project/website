@@ -27,7 +27,7 @@ const paths: Path[] = [
       "No board needed. Create an account, then open Terminal on the desktop.",
     needs: "A desktop browser with a keyboard.",
     action: {
-      label: "Try in browser",
+      label: "Start Xila in the browser",
       href: DEMONSTRATION_PAGE,
       newTab: true,
     },
@@ -81,13 +81,14 @@ const shortcuts = [
 ---
 
 <nav id="first-experience" class="start not-content" aria-label="Get started">
-  <a class="evaluation" href="/explanation/integration-work/">
-    <span
-      ><strong>Do you build a device? Evaluate Xila for it.</strong>
-      What Xila gives, what your team builds and what is not ready.</span
-    >
-    <Icon name="right-arrow" size="1.25rem" />
-  </a>
+  <ul class="xila-rows" role="list">
+    <li>
+      <a href="/explanation/integration-work/">
+        <strong>Do you build a device? Evaluate Xila for it.</strong>
+        <span>What Xila gives, what your team builds and what is not ready.</span>
+      </a>
+    </li>
+  </ul>
   <ul class="paths" role="list">
     {
       paths.map(({ symbol, title, reader, needs, action, links }, index) => (
@@ -171,22 +172,21 @@ const shortcuts = [
               )}
             </svg>
           </span>
-          <strong class="title">{title}</strong>
-          <p class="reader">{reader}</p>
-          <p class="needs">
-            <span>To start</span> {needs}
+          <strong class="page-heading">{title}</strong>
+          <p>{reader}</p>
+          <p class="page-quiet">
+            <strong>To start:</strong> {needs}
           </p>
           <a
-            class:list={["xila-button action", { secondary: index > 0 }]}
+            class="xila-action"
+            data-variant={index > 0 ? "second" : undefined}
+            data-size="small"
             href={action.href}
             target={action.newTab ? "_blank" : undefined}
           >
             {action.label}
             {action.newTab && <span class="sr-only">(opens in a new tab)</span>}
-            <Icon
-              name={action.newTab ? "external" : "right-arrow"}
-              size="1rem"
-            />
+            {action.newTab && <Icon name="external" size="1rem" />}
           </a>
           <ul class="links" role="list">
             {links.map(([label, href, ...notes]) => (
@@ -210,179 +210,80 @@ const shortcuts = [
     container-type: inline-size;
     scroll-margin-top: calc(var(--sl-nav-height) + 2rem);
   }
-  .evaluation {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--border);
-    border-inline-start: 3px solid var(--xila-signal);
-    border-radius: var(--xila-radius-large);
-    color: var(--muted-foreground);
-    font-size: var(--xila-text-small);
-    line-height: 1.5;
-    text-decoration: none;
-  }
-  .evaluation strong {
-    display: block;
-    color: var(--foreground);
-    font-size: var(--sl-text-base);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-  }
-  .evaluation :global(svg) {
-    flex: none;
-    color: var(--xila-signal-text);
-  }
-  .evaluation:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-  }
-  .paths {
-    display: grid;
-    gap: 0.75rem;
+  .paths,
+  .links {
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  .paths {
+    display: grid;
+    gap: 2.5rem var(--xila-gap);
+    padding-block: 2.5rem;
+  }
   .path {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    grid-template-areas:
-      "drawing title"
-      "reader reader"
-      "needs needs"
-      "action action"
-      "links links";
-    align-items: center;
-    gap: 0.5rem 0.75rem;
+    justify-items: start;
+    align-content: start;
+    gap: 0.5rem;
     margin: 0;
-    padding: 1rem;
-    border-radius: var(--xila-radius-large);
-    border: 1px solid var(--border);
-    color: var(--foreground);
-  }
-  .path:focus-within {
-    border-color: var(--xila-signal);
   }
   .drawing {
-    grid-area: drawing;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 6 / 5;
-    border: 1px solid var(--border);
-    border-radius: var(--xila-radius-control);
-    background: radial-gradient(var(--border) 1px, transparent 1px) center /
-      10px 10px var(--muted);
+    width: 4.75rem;
   }
   .drawing svg {
+    display: block;
     width: 100%;
   }
   .signal {
     stroke: var(--xila-signal);
     fill: var(--xila-signal);
   }
-  .title {
-    grid-area: title;
-    font-size: var(--sl-text-base);
-    line-height: 1.3;
-    letter-spacing: -0.025em;
-    font-weight: 600;
-  }
   .path p {
     margin: 0;
     font-size: var(--xila-text-small);
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .reader {
-    grid-area: reader;
-  }
-  .needs {
-    grid-area: needs;
-    color: var(--muted-foreground);
-  }
-  .needs span {
-    display: block;
+  .path p strong {
     color: var(--foreground);
     font-weight: 600;
   }
-  .action {
-    grid-area: action;
-    align-self: stretch;
-    margin-top: 0.25rem;
-    padding-inline: 1rem;
-    text-align: center;
-  }
-  .links {
-    grid-area: links;
-    align-self: start;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* The longest label and its icon fit on one line. */
+  .xila-action {
+    gap: 0.375rem;
+    margin-block: 0.5rem;
+    padding-inline: 0.625rem;
   }
   .links li {
     margin: 0;
   }
-  .links p {
-    margin: 0 0 0.375rem 1rem;
-    color: var(--muted-foreground);
-  }
-  .links a {
-    display: flex;
-    align-items: flex-start;
-    box-sizing: border-box;
-    min-height: 2.75rem;
-    padding-block: 0.625rem;
+  .links a,
+  .shortcuts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
     color: var(--foreground);
     font-size: var(--xila-text-small);
-    text-underline-offset: 0.3em;
-    text-decoration-color: var(--border);
+    line-height: 1.4;
+    text-decoration: underline 1px var(--xila-input);
+    text-underline-offset: 0.25em;
   }
-  .links a::before {
-    content: "";
-    flex: none;
-    width: 0.375rem;
-    height: 0.375rem;
-    margin: 0.5em 0.625rem 0 0;
-    border-radius: 50%;
-    background: var(--xila-signal);
+  :is(.links, .shortcuts) a:hover {
+    text-decoration-color: currentColor;
   }
-  .links a:is(:hover, :focus-visible) {
-    text-decoration-color: var(--xila-signal);
+  .links p {
+    margin-bottom: 0.375rem;
+    color: var(--muted-foreground);
   }
   .shortcuts {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 1rem;
-    margin-top: 0.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border);
+    gap: 0 2rem;
+    padding-block: 0.5rem;
+    border-block: 1px solid var(--border);
   }
-  .shortcuts a {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-size: var(--xila-text-small);
-    font-weight: 500;
-    color: var(--foreground);
-    text-underline-offset: 0.3em;
-    text-decoration-color: var(--border);
-  }
-  .shortcuts a:is(:hover, :focus-visible) {
-    text-decoration-color: var(--xila-signal);
-  }
-  /* A full-width action only on a phone. */
-  @container (min-width: 28rem) and (max-width: 45.99rem) {
-    .action {
-      justify-self: start;
-    }
-  }
-  /* Three columns when the cards have room for the action labels.
-     The rows line up the reader, needs, action and links of the cards. */
-  @container (min-width: 46rem) {
+  /* The rows line up the parts of the three paths. */
+  @container (min-width: 40rem) {
     .paths {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(6, auto);
@@ -390,43 +291,16 @@ const shortcuts = [
     .path {
       grid-row: span 6;
       grid-template-rows: subgrid;
-      grid-template-areas:
-        "drawing drawing"
-        "title title"
-        "reader reader"
-        "needs needs"
-        "action action"
-        "links links";
-      align-items: start;
-    }
-    .drawing {
-      width: 4.75rem;
     }
   }
-  @container (max-width: 35rem) {
-    .shortcuts {
-      display: grid;
-      grid-template-columns: auto auto;
-    }
-  }
-  /* The width is in em, so a large browser font size gives one column. */
-  @container (max-width: 14em) {
-    .shortcuts {
-      grid-template-columns: auto;
-    }
-  }
-  /* Keep the guide links easy to select when they wrap on a phone. */
+  /* Keep the links easy to select when they wrap on a phone. */
   @media (max-width: 48rem) {
+    :is(.links, .shortcuts) a,
     .start ~ :global(ul > li > a) {
       display: inline-flex;
       align-items: center;
       min-height: 2.75rem;
       vertical-align: middle;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .path {
-      transition: border-color var(--xila-duration);
     }
   }
 </style>

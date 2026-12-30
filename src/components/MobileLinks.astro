@@ -1,36 +1,32 @@
 ---
+/* The side list in the menu of the header: each group opens below its name. */
 import type { StarlightRouteData } from "@astrojs/starlight/route-data";
 
 type Entry = StarlightRouteData["sidebar"][number];
 
 interface Props {
   entries: Entry[];
-  labelledBy?: string;
 }
 
-const { entries, labelledBy } = Astro.props;
-
-function containsCurrentPage(entry: Entry): boolean {
-  return entry.type === "link"
-    ? entry.isCurrent
-    : entry.entries.some(containsCurrentPage);
-}
+const { entries } = Astro.props;
+const hasCurrent = (entry: Entry): boolean =>
+  entry.type === "link" ? entry.isCurrent : entry.entries.some(hasCurrent);
 ---
 
-<ul role="list" aria-labelledby={labelledBy}>
+<ul role="list">
   {entries.map((entry) => (
     <li>
       {entry.type === "link" ? (
         <a
+          class="xila-menu-item"
           href={entry.href}
           aria-current={entry.isCurrent ? "page" : undefined}
-          {...entry.attrs}
         >
           {entry.label}
         </a>
       ) : (
-        <details open={containsCurrentPage(entry)}>
-          <summary>{entry.label}</summary>
+        <details open={hasCurrent(entry)}>
+          <summary class="xila-menu-item">{entry.label}</summary>
           <Astro.self entries={entry.entries} />
         </details>
       )}
@@ -40,20 +36,38 @@ function containsCurrentPage(entry: Entry): boolean {
 
 <style>
   ul {
+    grid-column: 1 / -1;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  details > ul > li > :is(a, details) {
-    margin-inline-start: 1rem;
-    padding-inline-start: 0.75rem;
-    border-inline-start: 2px solid var(--border);
-    font-size: 0.9375rem;
+  ul ul {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--border);
   }
-  details:has(a[aria-current="page"]) > summary {
-    font-weight: 700;
+  summary::after {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-inline: auto 0.25rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
   }
-  details > ul > li > a[aria-current="page"] {
-    border-color: var(--xila-signal);
+  [open] > summary::after {
+    rotate: 225deg;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  :is(summary, [aria-current]) {
+    color: var(--foreground);
+  }
+  [aria-current]::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--xila-signal);
   }
 </style>

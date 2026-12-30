@@ -1,4 +1,4 @@
-// Adds the link convention of src/styles/xila.css to the links of the
+// Adds the link convention of src/styles/site.css to the links of the
 // Markdown content: one signal per kind, never more than one icon per link.
 //
 //   - a link to source code on GitHub, that is a URL of the form

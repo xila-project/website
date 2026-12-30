@@ -45,10 +45,10 @@ test("Markdown keeps warnings as quotations and refuses a diagram without a titl
 
 test("Markdown starts with the sections that are before the article", () => {
   const markdown = articleMarkdown(
-    `<main><section class="home-section"><h2>First</h2></section>
- <section class="landing-section"><h2>Second</h2></section>
- <div class="sl-markdown-content"><section class="landing-section"><h2>Third</h2></section></div></main>
- <footer class="home-section">Footer</footer>`,
+    `<main><section class="page-top"><h2>First</h2></section>
+ <section class="page-section"><h2>Second</h2></section>
+ <div class="sl-markdown-content"><section class="page-section"><h2>Third</h2></section></div></main>
+ <footer class="page-top">Footer</footer>`,
     page,
   );
   assert.match(markdown, /## First\n\n## Second\n\n## Third/);

@@ -4,7 +4,6 @@
  * (decision record 0064). The rows come from the default features of each
  * board, and the images from the measured builds.
  */
-import Arrow from "../home/Arrow.astro";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
 import { listBoards } from "../../../scripts/board-targets.mjs";
 import measurements from "../../data/firmware-measurements.json";
@@ -44,7 +43,6 @@ const budget = [
   ["Flash for the firmware", bytes(plus.image), `of a partition of ${bytes(plus.partition)}`],
   ["Internal RAM in fixed use", bytes(plus.staticRam), `of ${bytes(plus.ram)}, including a heap of ${bytes(plus.primaryHeap)}`],
   ["PSRAM", "2 MiB", "at most 1,280 KiB for the memory of one application"],
-  ["Frame rate", "Not measured", "on this board"],
 ];
 const DECISION = "https://github.com/xila-project/workspace/blob/main/documentation/decisions/0015-non-essential-features-behind-cargo-features.md";
 ---
@@ -100,36 +98,33 @@ const DECISION = "https://github.com/xila-project/workspace/blob/main/documentat
         ))}
       </dl>
     </div>
-    <p class="limit">Measured on {longDate(measurements.date)} at Platforms <a href={measurementSource}><code>{measurementCommit}</code></a>. The chips and the drivers also differ, so two images do not give the cost of a part. Wi-Fi does not link with the default features on the WT32-SC01. <a class="parts-link" href="/reference/firmware-size/">See each measured build <Arrow /></a></p>
+    <p class="limit">Measured on {longDate(measurements.date)} at Platforms <a href={measurementSource}><code>{measurementCommit}</code></a>. The chips and the drivers also differ, so two images do not give the cost of a part. Wi-Fi does not link with the default features on the WT32-SC01. </p>
+    <a class="xila-go" href="/reference/firmware-size/">See each measured build</a>
 </div>
 
 <style>
-  .parts-block { margin-block: .5rem 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--xila-radius-large); background: var(--muted); color: var(--foreground); }
+  .parts-block { margin-block: .5rem 1rem; color: var(--foreground); }
   .lead { margin: 0 0 .75rem; color: var(--muted-foreground); font-size: 0.9375rem; line-height: 1.5; }
-  .parts-block a:not(.parts-link) { color: var(--foreground); text-underline-offset: 0.25em; }
+  .parts-block a:not(.xila-go) { color: var(--foreground); text-underline-offset: 0.25em; }
   .parts-scroll { overflow-x: auto; }
   table { display: table; width: 100%; min-width: 19rem; margin: 0; border-collapse: collapse; table-layout: fixed; font-size: .875rem; line-height: 1.35; }
   th, td { padding: 6px 10px 6px 0; border: 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: break-word; }
-  thead th { border-bottom: 2px solid var(--foreground); color: var(--foreground); font-size: .875rem; font-weight: 600; letter-spacing: -.02em; }
+  thead th { border-color: var(--foreground); color: var(--foreground); font-weight: 600; }
   tbody th { color: var(--foreground); font-weight: 500; }
   td { color: var(--foreground); font-weight: 600; }
   .off { color: var(--muted-foreground); font-weight: 400; }
   .image :is(th, td) { padding-top: 12px; border-bottom: 0; }
   .part { width: 28%; }
-  b { display: block; font: 400 clamp(1rem, 1.8vw, 1.375rem)/1.15 var(--sl-font-mono); letter-spacing: -.03em; }
-  i { display: block; height: 8px; margin-block: 6px 4px; border-radius: 2px; background: linear-gradient(color-mix(in oklab, var(--foreground) 55%, var(--background)) 0 0) 0 / var(--share) 100% no-repeat color-mix(in oklab, var(--foreground) 12%, var(--background)); }
+  b { display: block; font-size: var(--size-heading); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+  i { display: block; height: 8px; margin-block: 6px 4px; border-radius: 2px; background: linear-gradient(var(--xila-part-strong) 0 0) 0 / var(--share) 100% no-repeat var(--muted); }
   small { color: var(--muted-foreground); font-size: .8125rem; font-weight: 400; }
   .costs { display: grid; gap: 8px; margin-top: 1rem; padding-top: .875rem; border-top: 1px solid var(--border); }
   h3 { margin: 0; color: var(--foreground); font-size: 1rem; font-weight: 600; letter-spacing: -.02em; }
   dl { display: grid; gap: 10px 20px; margin: 0; }
   dt { color: var(--muted-foreground); font-size: .8125rem; line-height: 1.4; }
-  dd { margin: 0; font: 400 .9375rem/1.35 var(--sl-font-mono); letter-spacing: -.02em; }
-  dd span { display: block; margin-top: 1px; color: var(--muted-foreground); font: 400 .8125rem/1.4 var(--sl-font); letter-spacing: normal; }
+  dd { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.45; }
+  dd span { display: block; margin-top: 1px; color: var(--muted-foreground); font-size: .8125rem; font-weight: 400; line-height: 1.4; }
   .limit { max-width: none; margin: .875rem 0 0; padding-top: .75rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: .875rem; line-height: 1.45; }
-  .parts-link { display: flex; width: fit-content; align-items: center; gap: .625rem; min-height: 44px; color: var(--foreground); font-size: .875rem; font-weight: 600; text-decoration: none; }
-  .parts-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .parts-link :global(svg) { flex: none; color: var(--xila-signal-text); transition: transform var(--xila-duration) var(--xila-ease); }
-  .parts-link:hover :global(svg) { transform: translateX(3px); }
-  @media (max-width: 599px) { .parts-block { padding: 1rem; } table { font-size: .8125rem; } thead th { font-size: .8125rem; letter-spacing: 0; } th, td { padding-right: 8px; } .part { width: 32%; } tbody th { letter-spacing: -.02em; } b { font-size: .875rem; } }
+  @media (max-width: 599px) { table { font-size: .8125rem; } thead th { font-size: .8125rem; letter-spacing: 0; } th, td { padding-right: 8px; } .part { width: 32%; } tbody th { letter-spacing: -.02em; } b { font-size: .875rem; } }
   @media (min-width: 40rem) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

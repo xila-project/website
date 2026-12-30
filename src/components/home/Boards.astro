@@ -1,85 +1,76 @@
 ---
 /*
- * The boards by the state of their test (decision record 0057). The results
- * come from the hardware test record (record 0029), the names from the targets.
+ * The tested boards (decision records 0057 and 0072). The results come from the
+ * hardware test record (record 0029), the names from the targets. The bar compares
+ * the external memory, or the memory of the chip on a board without one.
  */
-import BoardIllustration from "../BoardIllustration.astro";
-import Arrow from "./Arrow.astro";
 import { CHIPS, listBoards } from "../../../scripts/board-targets.mjs";
-import { BOARD_PROFILES, STRESS_TESTS, TESTED_BOARDS, WT32_SC01_PLUS, type TestedBoard } from "../../data/hardware";
+import { formatBinarySize } from "../../../scripts/package-registry.mjs";
+import measurements from "../../data/firmware-measurements.json";
+import { BOARD_PROFILES, TESTED_BOARDS, type TestedBoard } from "../../data/hardware";
 
 const boards = listBoards();
 const named = (status: string) => boards.filter(({ identifier }) => BOARD_PROFILES[identifier].status === status);
-const tested = named("Tested on hardware")
-  .map((board) => ({ ...board, record: TESTED_BOARDS.find(({ name }) => name === board.name)! }))
-  // The touch panel that runs each part comes first.
-  .sort((left, right) => Number(right.record === WT32_SC01_PLUS) - Number(left.record === WT32_SC01_PLUS));
+/** The size that a program can use, in KiB. */
+const size = (memory: string) => {
+  const [, value, unit] = (memory.match(/(\d+) ([KM])iB usable/) ?? memory.match(/(\d+) ([KM])iB/))!;
+  return Number(value) * (unit === "M" ? 1024 : 1);
+};
+/** The results in a few words. The hardware page has the complete ones. */
+const result = (record: TestedBoard) =>
+  record.displayAndTouch
+    ? "Boot, login, touch and WebAssembly applications"
+    : record.result!.replace(/^Passed: (\w)/, (_, first) => first.toUpperCase());
+const nano = measurements.measurements.find(({ board }) => board === "nano-33-ble")!;
+const tested = named("Tested on hardware").map(({ identifier, name, chip }) => {
+  const { memory, console } = BOARD_PROFILES[identifier];
+  const record = TESTED_BOARDS.find((board) => board.name === name)!;
+  return {
+    identifier,
+    name,
+    chip: CHIPS.find((entry) => entry.identifier === chip)!.name,
+    memory: memory!,
+    share: size(memory!),
+    screen: /touch/.test(console) ? console : "None. A serial shell",
+    result: result(record),
+    date: record.testDate,
+    merged: Boolean(record.mergeDate),
+    registry: record.registryInstallBeforeRelease,
+  };
+}).sort((left, right) => right.share - left.share);
+const largest = tested[0].share;
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const others = named("Renode emulator").length + named("Build only").length;
-/** The last result in a few words. The hardware page has the complete one. */
-const result = (record: TestedBoard) => {
-  const stress = STRESS_TESTS.find(({ board }) => board === record);
-  return stress ? `Passed: ${stress.starts} guest starts, ${stress.reboots} reboots` : record.result!;
-};
-const chip = (identifier: string) => CHIPS.find((entry) => entry.identifier === identifier)!.name;
 ---
 
-<section id="platforms" class="home-section home-paper not-content" aria-labelledby="processors">
-  <div class="home-wrap">
-    <div class="home-head">
-      <h2 id="processors">From 256&nbsp;KiB of RAM to a touch panel</h2>
-      <p>Each board below passed hardware tests. Two have a touch screen. The third has 256&nbsp;KiB of RAM, no screen and a serial shell.</p>
-    </div>
-    <ul role="list" class="tested">
-      {tested.map(({ identifier, name, chip: processor, record }) => (
-        <li>
-          <div class="plate home-pitch"><BoardIllustration board={identifier} /></div>
-          <div class="about">
-          <h3><a href={`/reference/supported-hardware/#board-${identifier}`}>{name}</a> <span>{chip(processor)}</span></h3>
-          <p>{BOARD_PROFILES[identifier].memory!.replace(/(\d) (?=[KM]iB)/g, "$1\u00a0")}</p>
-          <p class="result">{result(record)}. {record.mergeDate ? "Merged" : "Tested"} {date(record.testDate)}.</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-    <div class="others">
-      <p>Builds for {others} more boards. <span class="home-pitch">The drawings show captures of the browser version.</span></p>
-      <a class="home-line" href="/reference/supported-hardware/">Compare all boards <Arrow /></a>
-    </div>
+<section id="platforms" class="page-section page-width not-content" aria-labelledby="processors">
+  <div class="page-intro">
+    <h2 id="processors" class="page-headline">With a touch panel, or without a screen</h2>
+    <p class="page-quiet">Each board below passed hardware tests. Xila builds for {others} more boards. The complete image of the {nano.name} takes {formatBinarySize(nano.image)} of flash memory.</p>
   </div>
+  <table class="xila-table">
+    <thead><tr><th scope="col">Board</th><th scope="col" class="memory">Memory</th><th scope="col">Screen</th><th scope="col">Passed</th></tr></thead>
+    <tbody>
+      {tested.map(({ identifier, name, chip, memory, share, screen, result, date: day, merged, registry }) => (
+        <tr>
+          <td><a href={`/reference/supported-hardware/#board-${identifier}`}>{name}</a> <span class="page-label">{chip}</span></td>
+          <td class="memory" data-label="Memory"><span class="xila-bar" aria-hidden="true"><span data-tone="strong" style={`flex-grow:${share}`}></span><span style={`flex-grow:${largest - share}`}></span></span>{memory}</td>
+          <td data-label="Screen">{screen}</td>
+          <td data-label="Passed">{result}<br /><span class="page-label">{merged ? "Recorded" : "Tested"} {date(day)}</span>{registry && <><br />Installed an application from the official registry over verified HTTPS<br /><span class="page-label">27 December 2026, with an earlier build</span></>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <a class="xila-go" href="/reference/supported-hardware/">Compare all boards</a>
 </section>
 
 <style>
-  .tested { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
-  .tested li { position: relative; }
-  .plate { padding: 3% 7%; border-radius: var(--xila-radius-large); background: var(--background); }
-  .plate :global(svg) { max-height: 224px; transition: transform .35s var(--xila-ease); }
-  li:hover .plate :global(svg) { transform: translateY(-4px); }
-  h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 14px 0 0; color: var(--foreground); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
-  h3 a { color: inherit; text-decoration: none; }
-  h3 a::after { content: ""; position: absolute; inset: 0; }
-  li:hover h3 a { text-decoration: underline; text-underline-offset: .25em; }
-  h3 a:focus-visible { outline: 0; }
-  li:has(:focus-visible) { outline: 3px solid var(--xila-signal-text); outline-offset: 6px; }
-  h3 span { color: var(--xila-signal-text); font: 400 .875rem/1.5 var(--sl-font-mono); letter-spacing: 0; }
-  p { margin-top: 4px; font-size: .9375rem; line-height: 1.5; }
-  .result { color: var(--foreground); }
-  .others { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 32px; margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--border); }
-  .others p { max-width: none; margin: 0; }
-  /* On a phone, each board is one row. */
-  @media (max-width: 1023px) { h3, h3 span { display: block; } }
-  @media (max-width: 767px) {
-    .tested { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .tested li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 14px; border-top: 1px solid var(--border); }
-    /* The name of the connector is too small to read here. */
-    .plate { overflow: hidden; padding: 0; background: none; }
-    .plate :global(svg) { width: 120%; }
-    .plate :global(.connector text) { display: none; }
-    h3 { gap: 0 8px; margin-top: 0; font-size: 1rem; }
-    h3 span { font-size: .75rem; }
-    .tested p { margin-top: 2px; font-size: .875rem; }
-    .others { margin-top: 0; }
-    :global(:root[data-datasheet="on"]) .tested li { grid-template-columns: minmax(0, 1fr); }
-  }
+  p { margin: 0; }
+  td a { color: inherit; font-weight: 600; text-decoration: none; }
+  td a:hover { text-decoration: underline 1px; text-underline-offset: 0.25em; }
+  .memory { width: 32%; }
+  .xila-bar { height: 0.5rem; margin-block: 0.375rem 0.5rem; }
+  .xila-go { margin-top: 1rem; }
+  @media (max-width: 47.99rem) { .memory { width: auto; } }
 </style>

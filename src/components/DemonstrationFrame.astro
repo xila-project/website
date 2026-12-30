@@ -24,7 +24,7 @@
  * The guide is before the frame in the document, so the Tab key reaches its
  * steps before it enters the frame. A wide window puts it on the right.
  *
- * The `:global` rules at the end remove the title, footer and spacing of the
+ * src/styles/documentation.css removes the title, the footer and the spacing of the
  * surrounding page: the frame must not cause a page scroll.
  */
 import { Icon } from "@astrojs/starlight/components";
@@ -134,7 +134,7 @@ const guides = [
       PRODUCT_START && (
         <div class="first">
           <p><strong>Go back to the desktop first.</strong> These steps need the desktop. Xila starts again.</p>
-          <button class="xila-button secondary" type="button" data-desktop-start hidden>Back to the desktop</button>
+          <button class="xila-action" data-variant="second" data-size="small" type="button" data-desktop-start hidden>Back to the desktop</button>
         </div>
       )
     }
@@ -189,8 +189,8 @@ const guides = [
           <h2>Start as a product</h2>
           <p>Dashboard opens at boot as the only screen, without a login. The packaging line and its values are simulated.</p>
           <p class="starts">
-            <button class="xila-button" type="button" data-desktop-start hidden>Back to the desktop</button>
-            <button class="xila-button" type="button" data-product-start>Start Dashboard</button>
+            <button class="xila-action" data-size="small" type="button" data-desktop-start hidden>Back to the desktop</button>
+            <button class="xila-action" data-size="small" type="button" data-product-start>Start Dashboard</button>
           </p>
           <p class="guide-note">This starts Xila again and deletes the temporary account.</p>
         </div>
@@ -212,7 +212,7 @@ const guides = [
       ></iframe>
     </div>
     <p class="panel-note">
-      <span data-size></span> The WT32-SC01 boards have 480 × 320.
+      <span data-panel-size></span> The WT32-SC01 boards have 480 × 320.
     </p>
     <p class="panel-note">
       Page Down and Page Up move between fields. Tab leaves the demonstration.
@@ -220,7 +220,7 @@ const guides = [
   </div>
   <p class="next">
     <span>Does it fit your product?</span>
-    <a href="/explanation/integration-work/">Evaluate Xila for your device <Icon name="right-arrow" size="1rem" /></a>
+    <a class="xila-go" href="/explanation/integration-work/">Evaluate Xila for your device</a>
   </p>
   </div>
   <noscript>
@@ -276,7 +276,8 @@ const guides = [
     const start = section.querySelector<HTMLElement>("[data-product-start]");
     if (start) {
       start.textContent = query === "" ? "Start Dashboard" : "Restart Dashboard";
-      start.classList.toggle("secondary", query !== "");
+      if (query === "") delete start.dataset.variant;
+      else start.dataset.variant = "second";
     }
     fullScreen.href = address;
     // A new `src` adds a history entry. Back would then change the frame only,
@@ -328,7 +329,7 @@ const guides = [
   });
   view();
 
-  const size = document.querySelector<HTMLElement>("[data-size]")!;
+  const size = document.querySelector<HTMLElement>("[data-panel-size]")!;
   new ResizeObserver(() => {
     size.textContent = `${frame.clientWidth} × ${frame.clientHeight} pixels.`;
   }).observe(frame);
@@ -473,7 +474,7 @@ const guides = [
 
   leave.addEventListener("click", (event) => {
     event.preventDefault();
-    document.querySelector<HTMLElement>(".site-title")?.focus();
+    document.querySelector<HTMLElement>(".xila-header .xila-home")?.focus();
   });
 </script>
 
@@ -494,7 +495,7 @@ const guides = [
     min-height: 3rem;
     padding: 0.5rem 1rem;
     border-bottom: 1px solid var(--border);
-    font-size: var(--sl-text-sm);
+    font-size: var(--xila-text-small);
   }
 
   .language {
@@ -506,7 +507,7 @@ const guides = [
   .language select {
     min-height: 2rem;
     padding: 0 0.5rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--xila-input);
     border-radius: var(--xila-radius-control);
     background-color: var(--background);
     color: var(--foreground);
@@ -544,7 +545,7 @@ const guides = [
   .demonstration :is(.guide-button, .moves button, .close, .command button) {
     min-height: 2rem;
     padding: 0 0.75rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--xila-input);
     border-radius: var(--xila-radius-control);
     background: none;
     color: var(--foreground);
@@ -571,7 +572,7 @@ const guides = [
   }
 
   .guide {
-    font-size: var(--sl-text-sm);
+    font-size: var(--xila-text-small);
     line-height: 1.5;
   }
 
@@ -581,11 +582,11 @@ const guides = [
   }
 
   .guide-tabs [role="tab"] {
+    position: relative;
     min-height: 44px;
-    margin-bottom: -1px;
-    padding: 0 0.875rem;
+    margin-inline: 0.875rem;
+    padding: 0;
     border: 0;
-    border-bottom: 2px solid transparent;
     background: none;
     color: var(--muted-foreground);
     font: inherit;
@@ -595,8 +596,25 @@ const guides = [
   }
 
   .guide-tabs [aria-selected="true"] {
-    border-color: var(--xila-signal);
     color: var(--foreground);
+  }
+
+  /* A square marks the selected tab, as in the documentation. */
+  .guide-tabs [aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--xila-signal);
+  }
+
+  @media (forced-colors: active) {
+    .guide-tabs [aria-selected="true"]::after {
+      background: Highlight;
+    }
   }
 
   .guide [role="tab"]:hover {
@@ -641,8 +659,7 @@ const guides = [
 
   .guide li::before {
     content: counter(step);
-    color: var(--xila-signal-text);
-    font-family: var(--sl-font-mono);
+    color: var(--muted-foreground);
   }
 
   .guide p {
@@ -658,7 +675,8 @@ const guides = [
   }
 
   .guide a {
-    color: inherit;
+    color: var(--foreground);
+    text-decoration: underline 1px var(--xila-input);
     text-underline-offset: 0.25em;
   }
 
@@ -676,7 +694,7 @@ const guides = [
     flex: 1;
     min-width: 0;
     overflow-x: auto;
-    font: 400 0.8125rem / 1.5 var(--sl-font-mono);
+    font: 400 0.8125rem / 1.5 var(--xila-font-mono);
   }
 
   /* The line breaks before the name of the package, not inside it. */
@@ -693,24 +711,6 @@ const guides = [
   .next span {
     display: block;
     color: var(--muted-foreground);
-  }
-
-  .next a {
-    color: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 44px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .next a:hover {
-    text-decoration: underline;
-  }
-
-  .next :global(svg) {
-    color: var(--xila-signal-text);
   }
 
   /* A narrow window shows one step at a time, above the frame. The steps share
@@ -767,7 +767,7 @@ const guides = [
 
     .starts button {
       padding-inline: 0.75rem;
-      font-size: var(--sl-text-sm);
+      font-size: var(--xila-text-small);
     }
 
     /* The note takes the place of the steps. */
@@ -821,8 +821,7 @@ const guides = [
 
     .guide li strong::before {
       content: counter(step) "/4";
-      color: var(--xila-signal-text);
-      font-family: var(--sl-font-mono);
+      color: var(--muted-foreground);
       font-weight: 400;
     }
 
@@ -860,7 +859,7 @@ const guides = [
       margin: 0;
       padding-inline: 1rem;
       border-top: 1px solid var(--border);
-      font-size: var(--sl-text-sm);
+      font-size: var(--xila-text-small);
     }
   }
 
@@ -1056,7 +1055,7 @@ const guides = [
     width: 100%;
     border: 0;
     /* The glass of the panel is dark until the demonstration draws. */
-    background-color: #08080a;
+    background-color: #000000;
   }
 
   /* Narrower windows always fill the window, so they have no choice. */
@@ -1084,17 +1083,13 @@ const guides = [
       gap: 0.5rem;
       min-height: 44px;
       padding-inline: 0.375rem;
-      border-bottom: 2px solid transparent;
+      color: var(--muted-foreground);
       font-weight: 500;
       cursor: pointer;
     }
 
-    .view label:hover {
-      border-color: var(--muted-foreground);
-    }
-
-    .view label:has(:checked) {
-      border-color: var(--xila-signal);
+    .view label:is(:hover, :has(:checked)) {
+      color: var(--foreground);
     }
 
     /* Inside the label: the header covers an outline above the toolbar. */
@@ -1105,44 +1100,30 @@ const guides = [
 
     .view input {
       margin: 0;
-      accent-color: var(--xila-signal-text);
+      accent-color: var(--foreground);
     }
 
-    /* A quiet bench below the panel. */
     [data-view]:not([data-view="window"]) .stage {
       overflow: auto;
-      background: radial-gradient(
-          color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
-          transparent 1.5px
-        )
-        50% 50% / 24px 24px var(--muted);
+      background: var(--muted);
     }
 
     /* The automatic margins centre the panel and keep its top reachable in a
-       low window. The bezel is the one of the home page. */
+       low window. The frame is the one of the home page. */
     [data-view]:not([data-view="window"]) .bezel {
       flex: none;
       margin: auto auto 0;
-      padding: 13px;
-      border-radius: 22px;
-      background: linear-gradient(
-        160deg,
-        #2b2d30,
-        #0c0d0e 30%,
-        #0a0a0c 70%,
-        #1d1f21
-      );
-      box-shadow:
-        inset 0 0 0 1px #ffffff24,
-        inset 0 1px 0 #ffffff3d,
-        0 32px 64px -24px #000c;
+      padding: 6px;
+      border-radius: 6px;
+      outline: 1px solid var(--border);
+      background: #000000;
     }
 
     [data-view]:not([data-view="window"]) .frame {
       flex: none;
       width: var(--panel-width, 480px);
       height: var(--panel-height, 320px);
-      border-radius: 9px;
+      border-radius: 2px;
     }
 
     [data-view="window"] .workspace {
@@ -1159,7 +1140,8 @@ const guides = [
       margin: 14px auto 0;
       padding-inline: 16px;
       color: var(--muted-foreground);
-      font: 400 var(--xila-text-label) / 1.5 var(--sl-font-mono);
+      font-size: var(--xila-text-label);
+      line-height: 1.5;
       text-align: center;
     }
 
@@ -1228,10 +1210,10 @@ const guides = [
     overflow: hidden;
     clip-path: inset(50%);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--xila-radius-control);
     background-color: var(--background);
     color: var(--foreground);
-    font-size: var(--sl-text-sm);
+    font-size: var(--xila-text-small);
     white-space: nowrap;
   }
 
@@ -1242,55 +1224,5 @@ const guides = [
     clip-path: none;
     outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
-  }
-
-  :global(body:has(.demonstration)) {
-    overflow: hidden;
-  }
-
-  /* The theme reserves the space of a scrollbar on every page. This page
-     cannot scroll, so the reserved space would leave a gap at the right of
-     the frame. */
-  :global(html:has(.demonstration)) {
-    scrollbar-gutter: auto;
-  }
-
-  /* The title stays available to assistive technology. */
-  :global(body:has(.demonstration) .page-title) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /* The header is fixed: .main-frame keeps its top padding below it. */
-  :global(body:has(.demonstration) :is(.main-frame, .main-pane)) {
-    max-width: none;
-    margin-inline: 0;
-    padding-inline: 0;
-  }
-
-  :global(body:has(.demonstration) .main-pane) {
-    padding-block: 0;
-  }
-
-  :global(body:has(.demonstration) main) {
-    gap: 0;
-    padding: 0;
-  }
-
-  :global(body:has(.demonstration) :is(.content-panel, .sl-container)) {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  :global(
-      body:has(.demonstration) :is(footer, .xila-footer, .pagination-links)
-    ) {
-    display: none;
   }
 </style>

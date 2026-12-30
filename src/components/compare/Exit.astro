@@ -37,13 +37,13 @@ const rows = [
 ];
 ---
 
-<section id="exit" class="landing-section not-content" aria-labelledby="exit-heading">
-  <div class="landing-wrap">
-    <div class="landing-head">
-      <h2 id="exit-heading">If you stop using Xila</h2>
-      <p>Look at the exit before you enter. With your own registry and your own firmware build, your product needs no account, server or key of the project.</p>
+<section id="exit" class="page-section not-content" data-ground="paper" aria-labelledby="exit-heading">
+  <div class="page-width page-text">
+    <div class="page-intro">
+      <h2 id="exit-heading" class="page-headline">If you stop using Xila</h2>
+      <p class="page-quiet">Look at the exit before you enter. With your own registry and your own firmware build, your product needs no account, server or key of the project.</p>
     </div>
-    <table role="table">
+    <table class="xila-table" role="table">
       <caption class="sr-only">What you keep and what you replace when you stop using Xila</caption>
       <thead role="rowgroup">
         <tr role="row"><th role="columnheader" scope="col">Part</th><th role="columnheader" scope="col">You keep</th><th role="columnheader" scope="col">You replace</th></tr>
@@ -58,28 +58,16 @@ const rows = [
         ))}
       </tbody>
     </table>
-    <p class="source">The system has the Apache License 2.0. The application templates have the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). The licenses give no right to the name or the logo of Xila. No team has recorded such an exit yet.</p>
+    <p class="source page-small page-quiet">The system has the Apache License 2.0. The application templates have the MIT License. The firmware also holds components with other licenses, such as LittleFS (BSD-3-Clause). The licenses give no right to the name or the logo of Xila. No team has recorded such an exit yet.</p>
   </div>
 </section>
 
+
 <style>
-  table { display: table; width: 100%; margin: clamp(24px, 3vw, 40px) 0 0; border-collapse: collapse; table-layout: fixed; text-align: left; }
-  tr { border-top: 1px solid var(--border); }
-  thead tr { border: 0; }
-  thead th { padding: 0 24px 12px 0; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
-  th:first-child { width: 22%; }
-  tbody :is(th, td) { padding: 16px 32px 16px 0; vertical-align: baseline; font-size: 1rem; line-height: 1.5; }
-  tbody th { color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; }
-  tbody td { color: var(--muted-foreground); }
+  th[scope="col"]:first-child { width: 20%; }
+  tbody th { font-weight: 600; }
+  td { color: var(--muted-foreground); }
   .keep { color: var(--foreground); }
-  code { font: 400 .875em/1.5 var(--sl-font-mono); }
-  .source { max-width: none; padding-top: 14px; border-top: 1px solid var(--border); font-size: .875rem; line-height: 1.5; }
-  @media (max-width: 767px) {
-    table, tbody, tr, th, td { display: block; }
-    thead { position: absolute; clip-path: inset(50%); }
-    tbody tr { padding-block: 16px; }
-    tbody :is(th, td), th:first-child { width: auto; padding: 0; }
-    tbody td { margin-top: 10px; font-size: .9375rem; }
-    tbody td::before { content: attr(data-label); display: block; color: var(--muted-foreground); font: 400 .8125rem/1.5 var(--sl-font-mono); }
-  }
+  code { color: var(--foreground); font: 400 0.92em var(--xila-font-mono); }
+  .source { max-width: 90ch; margin: 1.25rem 0 0; }
 </style>

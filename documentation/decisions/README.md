@@ -26,15 +26,15 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0020   | Show the product and tested facts on the home page                          | Superseded by 0026                                        | 2026-12-15 |
 | 0021   | Limit documentation prose width                                             | Accepted                                                  | 2026-12-15 |
 | 0022   | Keep the recent assets of the previous deployment                           | Accepted                                                  | 2026-12-15 |
-| 0023   | Base the visual design on the "Signal paths" concept with one set of tokens | Accepted                                                  | 2026-12-15 |
-| 0024   | Restyle the header after the "Signal paths" concept                         | Accepted                                                  | 2026-12-15 |
+| 0023   | Base the visual design on the "Signal paths" concept with one set of tokens | Superseded by 0072                                        | 2026-12-15 |
+| 0024   | Restyle the header after the "Signal paths" concept                         | Superseded by 0072                                        | 2026-12-15 |
 | 0025   | Show captures of the shell at an integer scale                              | Accepted, with an exception for the home page in 0057     | 2026-12-15 |
 | 0026   | Build the home page from the approved "Signal paths" prototype              | Superseded by 0034                                        | 2026-12-15 |
 | 0027   | Play the boot animation of Xila on the home page                            | Superseded by 0034                                        | 2026-12-15 |
-| 0028   | Offer a Datasheet mode on the home page                                     | Home page examples superseded by 0034                     | 2026-12-15 |
+| 0028   | Offer a Datasheet mode on the home page                                     | Superseded by 0072                                        | 2026-12-15 |
 | 0029   | Publish the hardware test record from one data file                         | Home page examples superseded by 0034                     | 2026-12-15 |
 | 0030   | Present the direction of the project to device makers                       | Superseded by 0034                                        | 2026-12-15 |
-| 0031   | Restyle the documentation pages after the "Signal paths" concept            | Accepted                                                  | 2026-12-15 |
+| 0031   | Restyle the documentation pages after the "Signal paths" concept            | Superseded by 0072                                        | 2026-12-15 |
 | 0032   | Limit the page weight to 256 KiB                                            | Accepted                                                  | 2026-12-15 |
 | 0033   | Select the flasher target by architecture, chip and board                   | Accepted, with parts superseded by 0045, 0046 and 0052    | 2026-12-20 |
 | 0034   | Show application updates on the home page                                   | Superseded by 0049                                        | 2026-12-20 |
@@ -62,15 +62,16 @@ This folder holds the decision records of this repository. Each record is one Ma
 | 0057   | Start the real system in the first screen and give each argument a figure   | Proposed, with parts superseded by 0059, 0070 and 0071    | 2026-12-23 |
 | 0058   | Argue against the linked image on Why Xila and prove it with a crash        | Proposed, with parts superseded by 0059 and 0070          | 2026-12-23 |
 | 0059   | Order the site for a company that builds devices                            | Proposed, with parts superseded by 0070                   | 2026-12-24 |
-| 0060   | Use one style for the actions and the first screens of the site             | Proposed                                                  | 2026-12-24 |
-| 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed, with parts superseded by 0070 and 0071          | 2026-12-24 |
+| 0060   | Use one style for the actions and the first screens of the site             | Proposed, with the styles superseded by 0072              | 2026-12-24 |
+| 0061   | Keep one ground on the home page and fit the map in one screen              | Proposed, with parts superseded by 0070, 0071 and 0072    | 2026-12-24 |
 | 0062   | State the cost of an exit on Why Xila                                       | Proposed                                                  | 2026-12-24 |
 | 0063   | Put a guide beside the demonstration panel                                  | Proposed                                                  | 2026-12-24 |
 | 0064   | Lead Packages, Hardware and the documentation to the evaluation             | Proposed                                                  | 2026-12-24 |
 | 0065   | State the limits that an engineer finds on the first day                    | Proposed, with parts superseded by 0070 and 0071          | 2026-12-24 |
-| 0066   | Shorten the home page and say how a key changes                             | Proposed, with parts superseded by 0070                   | 2026-12-24 |
+| 0066   | Shorten the home page and say how a key changes                             | Proposed, with parts superseded by 0070 and 0072          | 2026-12-24 |
 | 0067   | Correct the visual faults of the landing pages and of the demonstration     | Proposed                                                  | 2026-12-24 |
 | 0068   | Speak two console protocol versions in the package panel                    | Proposed                                                  | 2026-12-24 |
 | 0069   | Merge the hardware overview into Supported hardware                         | Proposed                                                  | 2026-12-27 |
 | 0070   | Move two arguments to the home page and compare on one page                 | Proposed, with parts superseded by 0071                   | 2026-12-27 |
-| 0071   | Keep the state of the project in the last section of the home page          | Proposed                                                  | 2026-12-27 |
+| 0071   | Keep the state of the project in the last section of the home page          | Proposed, with parts superseded by 0072                   | 2026-12-27 |
+| 0072   | Give every page the common look of the Xila web pages                       | Proposed                                                  | 2026-12-30 |

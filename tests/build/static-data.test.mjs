@@ -13,6 +13,7 @@ import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { readStagedRelease } from "../../scripts/board-release.mjs";
 import { findChip, listBoards } from "../../scripts/board-targets.mjs";
+import { DIRECTORY, GITHUB, MATRIX } from "../../src/data/site.ts";
 
 const read = (path) => readFileSync(`dist/${path}`, "utf8");
 const index = JSON.parse(read("xila.json"));
@@ -90,13 +91,20 @@ test("the copy button of a page does not hold the source of the page", () => {
 });
 
 // Decision record 0067: only the footer says it, on each screen width.
-test("the footer of a documentation page says what Xila is", () => {
-  const document = fromHtml(read("reference/firmware-size/index.html"));
-  assert.equal(
-    select(".xila-closing .about", document)?.properties.href,
-    "/about/",
-  );
-  assert.equal(select(".about-xila", document), undefined);
+// Decision record 0072: one line below the documentation, the directory below
+// each other page.
+test("each footer has its links", () => {
+  const links = (page) =>
+    selectAll(".xila-footer a", fromHtml(read(page))).map(
+      ({ properties }) => properties.href,
+    );
+  const line = links("reference/firmware-size/index.html");
+  for (const href of ["/about/", "/legal-notice/", GITHUB, MATRIX])
+    assert.ok(line.includes(href), href);
+  const directory = links("index.html");
+  for (const { links } of DIRECTORY)
+    for (const { href } of links) assert.ok(directory.includes(href), href);
+  assert.ok(directory.includes("/legal-notice/"));
 });
 
 // Decision record 0067: the headline is the title, and no other title is hidden.
@@ -121,7 +129,7 @@ test("the integration guide opens with the tests and a mail with questions", () 
     toString(select("h1", document)).trim(),
     toString(
       select(
-        '.home-hero a[href="/explanation/integration-work/"]',
+        '.page-top a[href="/explanation/integration-work/"]',
         fromHtml(read("index.html")),
       ),
     ).trim(),
@@ -131,7 +139,7 @@ test("the integration guide opens with the tests and a mail with questions", () 
     headings.slice(0, 2).map((heading) => heading.properties.id),
     ["your-tests", "ask-about-your-device"],
   );
-  const mail = select('a.xila-button[href^="mailto:"]', document);
+  const mail = select('a.xila-action[href^="mailto:"]', document);
   const address = new URL(mail.properties.href);
   assert.ok(address.searchParams.get("subject"));
   assert.match(address.searchParams.get("body"), /panel controller/);
@@ -237,10 +245,16 @@ test("the package requirements follow the registry", (t) => {
 });
 
 test("the catalog and the home page give one size for the firmware", () => {
-  const figure = select(".sizes", fromHtml(read("packages/index.html")));
+  const figure = select(
+    "[data-packages-hero] figure",
+    fromHtml(read("packages/index.html")),
+  );
   // Without the registry, the build shows no figure.
   if (index.catalogVersion === null) return assert.equal(figure, undefined);
-  assert.equal(selectAll("i", figure).length, index.packages.length);
+  assert.equal(
+    selectAll(".xila-bar:nth-of-type(4) [data-tone]", figure).length,
+    index.packages.length,
+  );
   const { measurements } = JSON.parse(
     readFileSync("src/data/firmware-measurements.json", "utf8"),
   );
@@ -256,9 +270,9 @@ test("the catalog and the home page give one size for the firmware", () => {
 test("the hardware page and home page share the board targets", () => {
   const reference = fromHtml(read("reference/supported-hardware/index.html"));
   const home = fromHtml(read("index.html"));
-  // The home page shows the tested boards as cards, then counts the others.
-  const tested = selectAll("#platforms .tested h3 a", home).map(toString);
-  const others = toString(select("#platforms .others p", home));
+  // The home page shows the tested boards in a table and counts the others.
+  const tested = selectAll("#platforms tbody a", home).map(toString);
+  const others = toString(select("#platforms .page-intro p", home));
   assert.deepEqual(
     selectAll(".hardware-card", select(".hardware-cards", reference)).map(
       (card) => toString(select(".hardware-status", card)).trim(),
@@ -327,4 +341,19 @@ test("the home page counts the packages of the catalog, not the captures", () =>
       heading.trim(),
       new RegExp(`^Start with ${index.packages.length} signed applications$`),
     );
+});
+
+// MDX puts a text on its own line in a paragraph, which can split a link in two.
+test("each link has a name", () => {
+  for (const page of globSync("dist/**/*.html", { exclude: ["dist/api/**"] })) {
+    const document = fromHtml(readFileSync(page, "utf8"));
+    for (const link of selectAll("a[href]", document))
+      assert.ok(
+        toString(link).trim() ||
+          link.properties.ariaLabel ||
+          select("img[alt]:not([alt=''])", link),
+        `${page}: ${link.properties.href}`,
+      );
+    assert.equal(select("a p", document), undefined, page);
+  }
 });

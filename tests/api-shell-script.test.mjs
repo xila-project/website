@@ -163,7 +163,7 @@ test("opens links that leave the API in the top window", () => {
 });
 
 test("copies an explicit site theme to rustdoc", () => {
-  const { storage } = run({ storage: { "starlight-theme": "dark" } });
+  const { storage } = run({ storage: { theme: "dark" } });
   assert.equal(storage["rustdoc-use-system-theme"], "false");
   assert.equal(storage["rustdoc-theme"], "dark");
 });
@@ -171,7 +171,7 @@ test("copies an explicit site theme to rustdoc", () => {
 test("makes rustdoc follow the system when the site does", () => {
   const { storage } = run({
     storage: {
-      "starlight-theme": "",
+      theme: "",
       "rustdoc-use-system-theme": "false",
       "rustdoc-theme": "light",
     },
@@ -182,7 +182,7 @@ test("makes rustdoc follow the system when the site does", () => {
 test("keeps a dark rustdoc theme on a dark site", () => {
   const { storage } = run({
     storage: {
-      "starlight-theme": "dark",
+      theme: "dark",
       "rustdoc-use-system-theme": "false",
       "rustdoc-theme": "ayu",
     },
@@ -192,21 +192,21 @@ test("keeps a dark rustdoc theme on a dark site", () => {
 
 test("applies a site theme change to the framed page without a reload", () => {
   const { calls, storage, fire } = run({
-    storage: { "starlight-theme": "light" },
+    storage: { theme: "light" },
     switchTheme: true,
   });
   assert.equal(storage["rustdoc-theme"], "light");
   // The browser updates the stored value before the other documents of the
   // origin receive the storage event.
-  storage["starlight-theme"] = "dark";
-  fire("storage", { key: "starlight-theme", newValue: "dark" });
+  storage["theme"] = "dark";
+  fire("storage", { key: "theme", newValue: "dark" });
   assert.equal(storage["rustdoc-theme"], "dark");
   assert.deepEqual(calls.themes, ["dark"]);
 });
 
 test("ignores storage events of other keys", () => {
   const { storage, fire } = run({
-    storage: { "starlight-theme": "light" },
+    storage: { theme: "light" },
     switchTheme: true,
   });
   fire("storage", { key: "other-key", newValue: "dark" });
@@ -214,18 +214,18 @@ test("ignores storage events of other keys", () => {
 });
 
 test("copies a theme chosen in rustdoc back to the site on page hide", () => {
-  const { storage, fire } = run({ storage: { "starlight-theme": "light" } });
+  const { storage, fire } = run({ storage: { theme: "light" } });
   storage["rustdoc-theme"] = "ayu";
   fire("pagehide");
-  assert.equal(storage["starlight-theme"], "dark");
+  assert.equal(storage["theme"], "dark");
   storage["rustdoc-use-system-theme"] = "true";
   fire("pagehide");
-  assert.equal(storage["starlight-theme"], "");
+  assert.equal(storage["theme"], "");
 });
 
 test("applies the site theme again to a page restored from the cache", () => {
-  const { storage, fire } = run({ storage: { "starlight-theme": "light" } });
-  storage["starlight-theme"] = "dark";
+  const { storage, fire } = run({ storage: { theme: "light" } });
+  storage["theme"] = "dark";
   fire("pageshow", { persisted: true });
   assert.equal(storage["rustdoc-theme"], "dark");
 });

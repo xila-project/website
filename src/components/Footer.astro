@@ -1,260 +1,130 @@
 ---
 /*
- * The landing pages use the full width for the directory.
+ * The end of a page. A documentation page has its facts, the previous and the
+ * next page, and one line of links. Each other page has the directory of the
+ * site (decision record 0072).
  */
-import Default from "@astrojs/starlight/components/Footer.astro";
-import "../styles/home.css";
-import { BOARD_FLASHER_PAGE } from "../data/demonstration-entries";
-import { DEMONSTRATION_PAGE } from "../data/demonstration-locales";
+import { SiteFooter } from "xila-web-interface/parts/footer";
 import { CONTACT } from "../data/contact";
+import { DIRECTORY, GITHUB, MATRIX } from "../data/site";
 
-const isLandingPage =
-  Astro.url.pathname === "/" ||
-  ["compare", "packages"].includes(Astro.locals.starlightRoute.entry.id);
-
-const directory = [
-  {
-    title: "Run Xila",
-    links: [
-      { label: "Get started", href: "/documentation/" },
-      { label: "Compare", href: "/compare/" },
-      { label: "Packages", href: "/packages/" },
-      { label: "Browser demonstration", href: DEMONSTRATION_PAGE },
-      { label: "Board flasher", href: BOARD_FLASHER_PAGE },
-      { label: "Supported hardware", href: "/reference/supported-hardware/" },
-      { label: "Firmware size", href: "/reference/firmware-size/" },
-    ],
-  },
-  {
-    title: "Develop",
-    links: [
-      { label: "Tutorials", href: "/tutorials/" },
-      { label: "How-to guides", href: "/how-to/" },
-      { label: "Reference", href: "/reference/" },
-      { label: "Debugging reference", href: "/reference/debugging/" },
-      { label: "Debug on a computer", href: "/how-to/debug-native/" },
-      { label: "Explanation", href: "/explanation/" },
-    ],
-  },
-  {
-    title: "Contribute",
-    links: [
-      { label: "Contribute to Core", href: "/how-to/contribute-core/" },
-      { label: "Publish a package", href: "/how-to/publish-package/" },
-      { label: "Source on GitHub", href: "https://github.com/xila-project" },
-    ],
-  },
-  {
-    title: "Project",
-    links: [
-      { label: "About Xila", href: "/about/" },
-      { label: "Matrix", href: "https://matrix.to/#/#xila:anneraud.fr" },
-      { label: "Security", href: "/explanation/security/" },
-      { label: "Contact", href: `mailto:${CONTACT}` },
-    ],
-  },
-];
+const { entry, editUrl, hasSidebar, lastUpdated, pagination } =
+  Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+const issueUrl = `${GITHUB}/website/issues/new?${new URLSearchParams({
+  title: `Documentation: ${entry.data.title}`,
+  body: `Page: ${new URL(Astro.url.pathname, Astro.site).href}\n\n`,
+})}`;
+const directory = {
+  home: { href: "/", label: "Xila home" },
+  sentence: "An operating system for microcontrollers",
+  label: "Site directory",
+  lists: DIRECTORY,
+};
 ---
 
-<Default />
-<footer
-  class:list={[
-    "xila-closing",
-    "not-content",
-    { "home-section home-ink": isLandingPage },
-  ]}
-  data-pagefind-ignore
->
-  <div class:list={{ "home-wrap": isLandingPage }}>
-    <div class="directory-heading">
-      <a href="/" aria-label="Xila home">
-        <img src="/images/favicon.svg" width="36" height="36" alt="" /> Xila
-      </a>
-      {!isLandingPage && (
-        <a class="about" href="/about/">
-          An operating system for microcontrollers
-        </a>
+<div class="end not-content" data-pagefind-ignore>
+  {hasSidebar && (
+    <>
+      <p class="facts page-label">
+        {lastUpdated && (
+          <span>
+            Last updated{" "}
+            <time datetime={lastUpdated.toISOString()}>
+              {lastUpdated.toLocaleDateString("en", { dateStyle: "medium" })}
+            </time>
+          </span>
+        )}
+        {editUrl && <a href={editUrl}>Edit page</a>}
+        <a href={issueUrl}>Report issue</a>
+      </p>
+      {(prev || next) && (
+        <nav class="turn" aria-label="Previous and next page">
+          {prev && (
+            <a href={prev.href} rel="prev">
+              <span class="page-label">Previous</span> {prev.label}
+            </a>
+          )}
+          {next && (
+            <a href={next.href} rel="next">
+              <span class="page-label">Next</span> {next.label}
+            </a>
+          )}
+        </nav>
       )}
-      <a href="#_top">
-        Back to top <span aria-hidden="true">↑</span>
-      </a>
-    </div>
-    <nav class="xila-directory" aria-label="Site directory">
-      {directory.map((group, index) => (
-        <div>
-          <h2 id={`site-directory-${index}`}>{group.title}</h2>
-          <ul role="list" aria-labelledby={`site-directory-${index}`}>
-            {group.links.map((link) => (
-              <li>
-                <a href={link.href}>{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-    <p class="xila-footer">
-      <span>
-        © {new Date().getFullYear()}{" "}
-        <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
-      </span>
-      <span aria-hidden="true">·</span>
-      <span>
-        Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
-      </span>
-      <span aria-hidden="true">·</span>
-      <a href="https://www.apache.org/licenses/LICENSE-2.0">
-        Apache 2.0 License
-      </a>
-      <span aria-hidden="true">·</span>
-      <a href="/legal-notice/">Legal notice</a>
-    </p>
-  </div>
-</footer>
+    </>
+  )}
+  <SiteFooter directory={hasSidebar ? undefined : directory}>
+    <span>
+      © {new Date().getFullYear()} <a href="https://alix.anneraud.fr">Alix ANNERAUD</a>
+    </span>
+    <span>
+      Logo by <a href="https://www.behance.net/martinlegand">Martin Legand</a>
+    </span>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>
+    {hasSidebar && (
+      <>
+        <a href="/about/">About Xila</a>
+        <a href={GITHUB}>Source on GitHub</a>
+        <a href={MATRIX}>Matrix</a>
+        <a href={`mailto:${CONTACT}`}>Contact</a>
+      </>
+    )}
+    <a href="/legal-notice/">Legal notice</a>
+    <a href="#_top">Back to top</a>
+  </SiteFooter>
+</div>
 
 <style>
-  .xila-closing {
-    container-type: inline-size;
-    margin-top: 3rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--border);
-    color: var(--foreground);
+  :global([data-has-sidebar]) .end {
+    margin-top: 4rem;
   }
-
-  .xila-closing.home-section {
-    margin-top: 0;
-    padding-block: clamp(74px, 7.2vw, 104px) 32px;
-    border-top: 0;
-    background: var(--background);
-  }
-
-  .xila-closing a {
-    color: var(--foreground);
-  }
-
-  .directory-heading {
+  .facts {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0 1.5rem;
-    margin-bottom: 2rem;
+    gap: 0.25rem 1.5rem;
   }
-  .directory-heading a:last-child {
-    margin-inline-start: auto;
-  }
-  .directory-heading .about {
-    color: var(--muted-foreground);
-  }
-  .directory-heading a {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: 44px;
-    font-size: var(--xila-text-small);
-    text-decoration: none;
-  }
-  .directory-heading a:first-child {
-    font-size: var(--xila-text-title);
-    font-weight: 600;
-    letter-spacing: var(--xila-tracking-display);
-  }
-  .directory-heading a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .xila-directory {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .xila-directory h2 {
-    display: block;
-    margin: 0 0 8px;
-    color: var(--muted-foreground);
-    font: 400 var(--xila-text-small) / 1.5 var(--sl-font-mono);
-  }
-
-  .xila-directory ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .xila-directory li {
-    margin: 0;
-  }
-
-  .xila-directory a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    line-height: 1.4;
-    font-size: 0.9375rem;
-    text-decoration: none;
-  }
-
-  .xila-directory a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  .xila-footer {
-    max-width: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.5rem;
-    margin: 32px 0 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: var(--sl-text-xs);
-    color: var(--muted-foreground);
-  }
-
-  .xila-closing .xila-footer a {
+  .facts a {
     color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .facts a:hover {
+    color: var(--foreground);
+  }
+  .turn {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem var(--xila-gap);
+    margin-top: 1.5rem;
+    padding-block: 1.75rem clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--border);
+  }
+  .turn a {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
     text-decoration: none;
   }
-
-  .xila-closing .xila-footer a:hover {
-    color: var(--foreground);
-    text-decoration: underline;
+  .turn a:hover {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.3em;
   }
-
-  .xila-closing a:focus-visible {
-    outline: 3px solid var(--xila-signal-text);
-    outline-offset: 3px;
+  .turn .page-label {
+    font-weight: 400;
+    letter-spacing: normal;
   }
-
-  @container (max-width: 38rem) {
-    .xila-directory {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .turn [rel="next"] {
+    grid-column: 2;
+    text-align: end;
   }
-
-  @container (max-width: 30rem) {
-    .xila-footer {
-      flex-direction: column;
-      gap: 0;
-    }
-    .xila-footer > [aria-hidden] {
-      display: none;
-    }
-    .xila-footer a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
-  }
-
-  @container (max-width: 18rem) {
-    .xila-directory {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  :global(:root[data-datasheet="on"]) .xila-closing.home-section {
-    padding-top: 48px;
+  /* The line of a documentation page is as wide as its text. */
+  :global([data-has-sidebar]) .end :global(.xila-footer) {
+    padding-inline: 0;
   }
 </style>

@@ -4,88 +4,61 @@
  * proportion (decision records 0057 and 0061). One square is one sector of flash
  * memory. The sizes come from the measured build and from the registry.
  */
-import Arrow from "./Arrow.astro";
+import { Squares } from "xila-web-interface/parts/squares";
 import { formatBinarySize } from "../../../scripts/package-registry.mjs";
 import measurements from "../../data/firmware-measurements.json";
 import { registryCardFacts } from "../../data/registry-summary";
 
 /** The erase size of the flash memory of the Espressif chips, in bytes. */
 const SECTOR = 4096;
-/** The squares of one column. */
-const ROWS = 10;
 const firmware = measurements.measurements.find(({ board }) => board === "wt32-sc01-plus")!;
 const dashboard = (await registryCardFacts())["dev.xila.dashboard"];
-/** A field with full columns and a last column with the other squares. */
-function field(bytes: number) {
-  const count = Math.ceil(bytes / SECTOR);
-  return { full: Math.floor(count / ROWS), rest: count % ROWS, columns: Math.ceil(count / ROWS) };
-}
-const parts = [
-  { name: "image", size: firmware.image, ...field(firmware.image) },
-  ...(dashboard ? [{ name: "package", size: dashboard.size, ...field(dashboard.size) }] : []),
+const group = (name: string, bytes: number, tone: "strong" | "signal") => ({ name, count: Math.ceil(bytes / SECTOR), tone });
+const groups = [
+  group("firmware", firmware.image, "strong"),
+  ...(dashboard ? [group("package", dashboard.size, "signal")] : []),
 ];
-/** One free column separates the two parts. */
-const columns = parts.reduce((sum, part) => sum + part.columns, parts.length - 1);
 ---
 
-<section id="updates" class="home-section home-paper not-content" aria-labelledby="updates-heading">
-  <div class="home-wrap">
-    <div class="home-head">
-      <h2 id="updates-heading">Update an application, not the firmware</h2>
-      <p>The installer verifies the signature and the hash of each file before it replaces the application. The firmware does not change, and the files of the user stay.</p>
-    </div>
-    <figure style={`--columns: ${columns}; --rows: ${ROWS}`}>
-      <div class="map home-pitch" aria-hidden="true">
-        {parts.map(({ name, full, rest, size }) => (
-          <div class:list={["field", name]} style={`--full: ${full}; --rest: ${rest}; --share: ${size / firmware.image}`}><i></i><i></i></div>
-        ))}
-      </div>
-      <div class="labels">
-        <div class="image">
-          <p class="size">{formatBinarySize(firmware.image)}</p>
-          <p><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}. <span class="home-pitch"><span class="squares">One square is a flash sector of {SECTOR / 1024} KiB. </span>The proportion is real.</span></p>
-        </div>
-        {dashboard && (
-          <div class="package">
-            <p class="size">{formatBinarySize(dashboard.size)}</p>
-            <p><strong>Changes.</strong> The <a href="/packages/?package=dev.xila.dashboard">Dashboard package</a>.</p>
-          </div>
-        )}
-      </div>
-    </figure>
-    <p class="go">
-      <a class="home-line" href="/explanation/package-management/">See how packages work <Arrow /></a>
-      <a class="home-line" href="/compare/#comparison">Compare with ESP-IDF, Zephyr, NuttX and FreeRTOS <Arrow /></a>
-    </p>
+<section id="updates" class="page-section page-width not-content" aria-labelledby="updates-heading">
+  <div class="page-intro">
+    <h2 id="updates-heading" class="page-headline">Update an application, not the firmware</h2>
+    <p class="page-quiet">The installer verifies the signature and the hash of each file before it replaces the application. The firmware does not change, and the files of the user stay.</p>
   </div>
+  <div class="wide"><Squares {groups} rows={10} /></div>
+  <div class="narrow"><Squares {groups} rows={24} /></div>
+  <div class="amounts">
+    <div>
+      <p class="amount">{formatBinarySize(firmware.image)}</p>
+      <p class="page-text page-quiet"><strong>Stays.</strong> The <a href="/reference/firmware-size/">default firmware</a> of the {firmware.name}. One square is a flash sector of {SECTOR / 1024} KiB.</p>
+    </div>
+    {dashboard && (
+      <div class="changes">
+        <p class="amount">{formatBinarySize(dashboard.size)}</p>
+        <p class="page-text page-quiet"><strong>Changes.</strong> The <a href="/packages/?package=dev.xila.dashboard">Dashboard package</a>.</p>
+      </div>
+    )}
+  </div>
+  <p class="page-actions">
+    <a class="xila-go" href="/explanation/package-management/">See how packages work</a>
+    <a class="xila-go" href="/compare/#comparison">Compare with ESP-IDF, Zephyr, NuttX and FreeRTOS</a>
+  </p>
 </section>
 
 <style>
-  figure { container-type: inline-size; margin: clamp(28px, 3vw, 40px) 0 0; }
-  /* The two parts are one block of flash memory. The changed part is at its end. */
-  .map { --cell: calc(100cqi / var(--columns)); display: flex; justify-content: space-between; }
-  .field { display: flex; --square: color-mix(in oklab, var(--foreground) 24%, var(--background)); }
-  .field i { display: block; width: calc(var(--full) * var(--cell)); height: calc(var(--rows) * var(--cell)); background: conic-gradient(from 90deg at 14% 14%, var(--square) 25%, transparent 0) 0 0 / var(--cell) var(--cell); }
-  .field i + i { width: calc(min(var(--rest), 1) * var(--cell)); height: calc(var(--rest) * var(--cell)); }
-  .field.package { --square: var(--xila-signal); }
-  .labels { display: flex; justify-content: space-between; gap: 32px; margin-top: 10px; }
-  .labels .image { max-width: 62ch; padding-top: 10px; }
-  /* The line joins the changed part and its name. */
-  .labels .package { flex: none; padding: 10px 0 0; border-right: 2px solid var(--xila-signal); padding-right: 14px; text-align: right; }
-  p { font-size: .9375rem; line-height: 1.5; }
-  .size { margin-bottom: 6px; color: var(--foreground); font-size: clamp(1.75rem, 3.4cqi, 2.75rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
-  .package .size { color: var(--xila-signal-text); }
+  p { margin: 0; }
   strong { color: var(--foreground); font-weight: 600; }
-  a:not(.home-line) { color: var(--foreground); text-underline-offset: .25em; }
-  a:focus-visible { outline: 3px solid var(--xila-signal-text); outline-offset: 3px; }
-  .go { display: flex; flex-wrap: wrap; gap: 0 32px; max-width: none; margin: 24px 0 6px; padding-top: 12px; border-top: 1px solid var(--border); }
-  /* A narrow screen has no room for the squares: two bars have the same proportion. */
-  @media (max-width: 767px) {
-    .map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .field { width: calc(var(--share) * 100%); height: 40px; border-radius: 3px; background: var(--square); }
-    .field i, .squares { display: none; }
-    .labels { display: grid; gap: 16px; }
-    .labels .package { padding: 0 0 0 14px; border-right: 0; border-left: 2px solid var(--xila-signal); text-align: left; }
+  .narrow { display: none; }
+  .amounts { display: flex; justify-content: space-between; gap: 1.5rem 2rem; margin-top: 1.75rem; }
+  .amounts > div { max-width: 30rem; }
+  .amount { margin-bottom: 0.5rem; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; }
+  .changes { text-align: end; }
+  .changes .amount { color: var(--xila-signal-text); }
+  .page-actions { row-gap: 0; margin-top: 1.5rem; }
+  @media (max-width: 47.99rem) {
+    .wide { display: none; }
+    .narrow { display: block; }
+    .amounts { display: grid; }
+    .changes { text-align: start; }
   }
-  :global(:root[data-datasheet="on"]) .labels .package { border: 0; padding-inline: 0; }
 </style>

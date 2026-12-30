@@ -1,6 +1,6 @@
 # 0071. Keep the state of the project in the last section of the home page
 
-- Status: Proposed. Changes the update figure and the place of the limits of 0057, items 1 and 9 of 0061, the place of the upgrade limits of 0065, and the home page of 0070.
+- Status: Proposed. Changes the update figure and the place of the limits of 0057, items 1 and 9 of 0061, the place of the upgrade limits of 0065, and the home page of 0070. 0072 replaces the list of the limits with a link to the evaluation page.
 - Date: 2026-12-27
 - Source: Maintainer rule for the home page on 2026-12-21: no caveat about one board, no weak number and no self-deprecation
 - Crates: none

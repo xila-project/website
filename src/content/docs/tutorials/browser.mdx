@@ -11,17 +11,14 @@ head:
       content: "Try the Xila touch desktop in your browser"
 ---
 
-import { LinkButton } from "@astrojs/starlight/components";
 import DemonstrationLanguages from "@/components/DemonstrationLanguages.astro";
 
-<LinkButton
-  href="/demonstration/"
-  target="_blank"
-  icon="external"
-  style="min-height: 2.75rem"
->
-  Start browser demonstration<span class="sr-only"> (opens in a new tab)</span>
-</LinkButton>
+<p class="not-content">
+  <a class="xila-action" href="/demonstration/" target="_blank">
+    {"Start Xila in the browser"}
+    <span class="sr-only"> (opens in a new tab)</span>
+  </a>
+</p>
 
 <p>
   <DemonstrationLanguages />

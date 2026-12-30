@@ -1,0 +1,295 @@
+/*
+ * The look of every page (decision record 0072). The values and the parts, with
+ * the prefix `xila`, come from the package `xila-web-interface`. The classes with
+ * the prefix `page` are the layout and the type of the pages of this site.
+ */
+@import "xila-web-interface/values.css";
+@import "xila-web-interface/parts.css";
+
+:root {
+  /* One type scale and one space between the sections. */
+  --size-display: clamp(2.5rem, 1.35rem + 4.55vw, 5rem);
+  --size-page: clamp(2.25rem, 1.4rem + 3.5vw, 4rem);
+  --size-title: clamp(1.875rem, 1.35rem + 2.1vw, 3.25rem);
+  --size-heading: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  --size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --section: clamp(4.5rem, 9vw, 8.5rem);
+
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4'/%3E%3C/svg%3E");
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(a, button, summary, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--xila-signal-text);
+  outline-offset: 3px;
+}
+
+.page-width {
+  width: 100%;
+  padding-inline: var(--xila-edge);
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--xila-gap);
+}
+
+/* The first screen of a page. */
+.page-top {
+  padding-top: clamp(2.25rem, 3.6vw, 3.25rem);
+  background: var(--muted);
+}
+
+/* Its facts, one for each line. */
+.page-facts {
+  margin: 0;
+}
+
+.page-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5625rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.page-facts dt {
+  color: var(--muted-foreground);
+}
+
+.page-facts dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: end;
+}
+
+.page-facts a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-facts a:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* Its last line: the state of Xila. */
+.page-before {
+  margin: clamp(1.25rem, 2vw, 1.75rem) 0 0;
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--xila-text-small);
+  line-height: 1.55;
+}
+
+/* Buttons and links that stand alone. */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+
+/* The head of a section: the headline, and what it says in one sentence. */
+.page-intro {
+  display: grid;
+  gap: 1.25rem var(--xila-gap);
+  align-items: end;
+  margin-bottom: clamp(2.25rem, 4.5vw, 4rem);
+}
+
+.page-intro > p {
+  max-width: 60ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  .page-intro {
+    grid-template-columns: 7fr 1fr 4fr;
+  }
+
+  .page-intro > p {
+    grid-column: 3;
+  }
+}
+
+.page-section {
+  padding-block: var(--section);
+  scroll-margin-top: var(--xila-header-height);
+}
+
+.page-section:not([data-ground]) + .page-section:not([data-ground]) {
+  padding-top: 0;
+}
+
+.page-section[data-ground="paper"] {
+  background: var(--muted);
+}
+
+:is(.page-display, .page-headline, .page-heading, .page-lead, .page-small) {
+  margin: 0;
+  color: var(--foreground);
+}
+
+.page-display {
+  text-wrap: balance;
+  font-size: var(--size-display);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+}
+
+.page-headline {
+  font-size: var(--size-title);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+.page-heading {
+  font-size: var(--size-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.page-lead {
+  font-size: var(--size-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.page-small {
+  font-size: var(--xila-text-small);
+  line-height: 1.55;
+}
+
+.page-label {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--xila-text-label);
+  line-height: 1.5;
+}
+
+.page-quiet {
+  color: var(--muted-foreground);
+}
+
+/*
+ * Links in a text, one signal for each kind:
+ *
+ * - a link to another page of this site has a thin line;
+ * - an API link (the `Api` component and `rust:` links) is monospace and has the
+ *   colour of its item kind, from /styles/api-colors.css;
+ * - a link to source code on GitHub has the GitHub icon;
+ * - any other external link has the external link icon.
+ *
+ * Each icon has the colour of the text, and a hidden text says the same thing
+ * to a screen reader.
+ */
+:where(.not-content a:not([class], [role])),
+.page-text a:not([class]),
+.sl-markdown-content a:not([class], [role], .not-content *),
+:is(.source-reference-link, .external-reference-link) {
+  color: var(--foreground);
+  text-decoration: underline 1px var(--xila-input);
+  text-underline-offset: 0.25em;
+}
+
+.page-text a:not([class]):hover,
+.sl-markdown-content a:not([class], [role], .not-content *):hover,
+:is(.source-reference-link, .external-reference-link):hover {
+  text-decoration-color: currentColor;
+}
+
+:is(.source-reference-link, .external-reference-link)::after {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  mask: var(--icon) no-repeat center / contain;
+}
+
+.source-reference-link::after {
+  --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z'/></svg>");
+}
+
+.external-reference-link::after {
+  --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19.33 10.18a1 1 0 0 1-.77 0 1 1 0 0 1-.62-.93l.01-1.83-8.2 8.2a1 1 0 0 1-1.41-1.42l8.2-8.2H14.7a1 1 0 0 1 0-2h4.25a1 1 0 0 1 1 1v4.25a1 1 0 0 1-.62.93Z'/><path d='M11 4a1 1 0 1 1 0 2H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4a1 1 0 1 1 2 0v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4Z'/></svg>");
+}
+
+.reference-link {
+  font-family: var(--xila-font-mono);
+  text-decoration: none;
+}
+
+.reference-link:is(:hover, :focus-visible, [data-api-kind="mod"]) {
+  text-decoration: underline;
+}
+
+.reference-link:is(
+  [data-api-kind="struct"],
+  [data-api-kind="enum"],
+  [data-api-kind="union"],
+  [data-api-kind="type"],
+  [data-api-kind="primitive"],
+  [data-api-kind="foreigntype"],
+  [data-api-kind="trait"],
+  [data-api-kind="traitalias"],
+  [data-api-kind="associatedtype"]
+) {
+  color: var(--xila-api-type);
+}
+
+.reference-link:is(
+  [data-api-kind="fn"],
+  [data-api-kind="method"],
+  [data-api-kind="tymethod"]
+) {
+  color: var(--xila-api-function);
+}
+
+.reference-link:is(
+  [data-api-kind="macro"],
+  [data-api-kind="attr"],
+  [data-api-kind="derive"],
+  [data-api-kind="attribute"]
+) {
+  color: var(--xila-api-macro);
+}
+
+.reference-link:is(
+  [data-api-kind="constant"],
+  [data-api-kind="static"],
+  [data-api-kind="associatedconstant"]
+) {
+  color: var(--xila-api-constant);
+}
+
+.reference-link[data-api-kind="keyword"] {
+  color: var(--xila-api-keyword);
+}
+
+.reference-link[data-api-kind="mod"] {
+  color: var(--xila-api-module);
+}
+
+/* The names of the look before decision record 0072. Only the board flasher uses them. */
+:root {
+  --xila-button-border: color-mix(in oklab, currentColor 38%, transparent);
+  --xila-radius-small: 4px;
+  --xila-text-section: clamp(1.875rem, 1.72vw + 1.45625rem, 3rem);
+  --xila-text-title: 1.5rem;
+  --xila-tracking-display: -0.042em;
+}

@@ -1,16 +1,16 @@
 ---
 /*
- * Sidebar with a filter field. "/" focuses it and Escape clears it. Matching
- * links stay visible with their groups opened; a section or group whose
- * label matches keeps all of its entries.
+ * The side list of Starlight with a filter field. "/" focuses the field, and
+ * Escape clears it. A link that matches stays visible, with its groups open. A
+ * group whose name matches keeps all of its links.
  */
 import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
-import SidebarSublist from "./SidebarSublist.astro";
+import SidebarSublist from "@astrojs/starlight/components/SidebarSublist.astro";
 
 const { sidebar } = Astro.locals.starlightRoute;
 ---
 
-<div class="sidebar-filter">
+<search class="filter">
   <input
     type="search"
     placeholder="Filter sidebar"
@@ -19,142 +19,98 @@ const { sidebar } = Astro.locals.starlightRoute;
     spellcheck="false"
   />
   <kbd aria-hidden="true">/</kbd>
-</div>
-<SidebarPersister>
-  <SidebarSublist sublist={sidebar} />
-</SidebarPersister>
+</search>
+<SidebarPersister><SidebarSublist sublist={sidebar} /></SidebarPersister>
 
 <script>
-  const HIDDEN = "data-filter-hidden";
+  const input = document.querySelector<HTMLInputElement>(".filter input");
+  const list = document.querySelector(".sidebar-content .top-level");
+  const opened = new Map<HTMLDetailsElement, boolean>();
 
-  for (const input of document.querySelectorAll<HTMLInputElement>(
-    ".sidebar-filter input",
-  )) {
-    const root = input.closest(".sidebar-content");
-    if (!root) continue;
-    const openState = new Map<HTMLDetailsElement, boolean>();
-
-    const hide = (el: Element) => {
-      (el as HTMLElement).hidden = true;
-      el.setAttribute(HIDDEN, "");
-    };
-    const showAll = (scope: Element) => {
-      for (const el of scope.querySelectorAll<HTMLElement>(`[${HIDDEN}]`)) {
-        el.hidden = false;
-        el.removeAttribute(HIDDEN);
-      }
-    };
-
-    const apply = () => {
-      const query = input.value.trim().toLowerCase();
-      showAll(root);
-      // Sections and collapsible groups, outermost first.
-      const groups = [
-        ...root.querySelectorAll<HTMLElement>("[data-sidebar-group]"),
-      ];
-      const details = groups.filter(
-        (group): group is HTMLDetailsElement =>
-          group instanceof HTMLDetailsElement,
-      );
-
-      if (!query) {
-        for (const [group, open] of openState) group.open = open;
-        openState.clear();
-        return;
-      }
-
-      for (const group of details) {
-        if (!openState.has(group)) openState.set(group, group.open);
-      }
-      for (const link of root.querySelectorAll("a.entry-link")) {
-        if (!link.textContent?.toLowerCase().includes(query)) {
-          const item = link.closest("li");
-          if (item) hide(item);
-        }
-      }
-      for (const group of groups) {
-        const label = group.querySelector(
-          ":scope > [data-group-label]",
-        )?.textContent;
-        const overview = group.parentElement?.querySelector(
-          ":scope > .overview-link",
-        )?.textContent;
-        if (
-          [label, overview].some((text) => text?.toLowerCase().includes(query))
-        )
-          showAll(group);
-      }
-      // Check the innermost groups first, so parents see their visible entries.
-      for (const group of groups.reverse()) {
-        const visible = [
-          ...group.querySelectorAll(":scope > .group-content a, :scope > ul a"),
-        ].some((link) => !link.closest(`[${HIDDEN}]`));
-        const item = group.closest("li");
-        if (!visible && item) hide(item);
-        else if (group instanceof HTMLDetailsElement) group.open = true;
-      }
-    };
-
-    input.addEventListener("input", apply);
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        input.value = "";
-        apply();
-        input.blur();
-      }
-    });
+  /** Hides what does not match, and returns true if something stays. */
+  function filter(items: Iterable<Element>, query: string): boolean {
+    let isFound = false;
+    for (const item of items as Iterable<HTMLElement>) {
+      const group = item.querySelector<HTMLDetailsElement>(":scope > details");
+      const name = item.querySelector("summary, a")!.textContent!;
+      const matches = name.toLowerCase().includes(query);
+      const isShown = group
+        ? filter(group.querySelector("ul")!.children, matches ? "" : query)
+        : matches;
+      item.hidden = !isShown;
+      isFound ||= isShown;
+      if (!group) continue;
+      if (!opened.has(group)) opened.set(group, group.open);
+      group.open = input!.value.trim() ? isShown : opened.get(group)!;
+    }
+    return isFound;
   }
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    if (target?.closest("input, textarea, select, [contenteditable]")) return;
-    const input = [
-      ...document.querySelectorAll<HTMLInputElement>(".sidebar-filter input"),
-    ].find((element) => element.offsetParent !== null);
-    if (!input) return;
-    event.preventDefault();
-    input.focus();
-  });
+  function apply() {
+    filter(list!.children, input!.value.trim().toLowerCase());
+    if (!input!.value.trim()) opened.clear();
+  }
+
+  if (input && list) {
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", ({ key }) => {
+      if (key !== "Escape") return;
+      input.value = "";
+      apply();
+      input.blur();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey)
+        return;
+      const at = event.target as HTMLElement;
+      if (at.closest("input, textarea, select, [contenteditable]")) return;
+      // A narrow page has no side list.
+      if (!input.offsetParent) return;
+      event.preventDefault();
+      input.focus();
+    });
+  }
 </script>
 
 <style>
-  .sidebar-filter {
+  .filter {
     position: sticky;
     top: 0;
     z-index: 1;
     display: flex;
     align-items: center;
-    margin-block-end: 0.5rem;
-    padding-block: 0.25rem;
-    background-color: var(--sl-color-bg-sidebar);
+    margin: 0 0 1rem -6px;
+    padding: 0.25rem 0 0.25rem 6px;
+    background: var(--background);
   }
   input {
     width: 100%;
     height: 2.25rem;
-    padding: 0 2.25rem 0 0.75rem;
+    padding: 0 2rem 0 0.75rem;
     border: 1px solid var(--border);
     border-radius: var(--xila-radius-control);
-    background-color: transparent;
+    background: transparent;
     color: var(--foreground);
-    font: inherit;
-    font-size: var(--sl-text-sm);
+    font: 400 0.8125rem var(--xila-font);
   }
-  input::placeholder {
-    color: var(--muted-foreground);
+  input:hover {
+    border-color: var(--xila-input);
   }
   input:focus-visible {
-    outline: 2px solid var(--xila-signal-text);
     outline-offset: -1px;
+  }
+  input::placeholder,
+  kbd {
+    color: var(--muted-foreground);
+    opacity: 1;
   }
   input::-webkit-search-cancel-button {
     display: none;
   }
   kbd {
     position: absolute;
-    inset-inline-end: 0.5rem;
+    right: 0.75rem;
+    font: 400 0.75rem var(--xila-font-mono);
     pointer-events: none;
   }
 </style>

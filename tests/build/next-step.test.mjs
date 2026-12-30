@@ -13,7 +13,7 @@ const tests = (section) => selectAll("ol li", section).map(toString);
 
 // Decision record 0064 and 0069.
 test("Packages ends with the evaluation", () => {
-  const last = selectAll("section.landing-section", read("packages")).at(-1);
+  const last = selectAll("main section", read("packages")).at(-1);
   assert.equal(last.properties.id, "evaluate", "packages");
   assert.ok(select(EVALUATION, last), "packages");
   assert.ok(select('a[href^="mailto:"]', last), "packages");
@@ -54,7 +54,17 @@ test("the pages state the limits of an upgrade, the firmware and the screens", (
     /To upgrade the application[^.]+serial console, with a cable/,
   );
   assert.match(
-    toString(select("#parts", read("reference/supported-hardware"))),
-    /Not measured/,
+    toString(select("main", read("reference/supported-hardware"))),
+    /no record gives the frame rate/,
   );
+});
+
+// On a phone, a row of these tables is a block, so no table needs a minimum width.
+test("each cell of the wide hardware tables names its column", () => {
+  const page = read("reference/supported-hardware");
+  const tables = selectAll("table.xila-table", page);
+  assert.ok(tables.length >= 4);
+  for (const table of tables)
+    for (const cell of selectAll("tbody td", table))
+      assert.ok(cell.properties.dataLabel, toString(cell));
 });

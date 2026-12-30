@@ -233,7 +233,7 @@ export function validateDocs({
     }
   }
 
-  // The link convention of src/styles/xila.css: every generated link carries
+  // The link convention of src/styles/site.css: every generated link carries
   // its icon class and a visually hidden text, so that a CodeReference link
   // renders the GitHub icon and "(source on GitHub)", any other external link
   // the external icon and "(external site)", and an API link the kind colour
@@ -241,17 +241,18 @@ export function validateDocs({
   let sourceLinks = 0;
   let externalLinks = 0;
   let apiReferenceLinks = 0;
-  const styleSheetPath = path.join(root, "src", "styles", "xila.css");
+  const styleSheetPath = path.join(root, "src", "styles", "site.css");
   if (fs.existsSync(styleSheetPath)) {
     const styleSheet = fs.readFileSync(styleSheetPath, "utf8");
     if (
-      !styleSheet.includes(`${SOURCE_LINK_CLASS}::after`) ||
-      !styleSheet.includes("var(--xila-icon-github)") ||
-      !styleSheet.includes(`${EXTERNAL_LINK_CLASS}::after`) ||
-      !styleSheet.includes("var(--xila-icon-external)")
+      ![SOURCE_LINK_CLASS, EXTERNAL_LINK_CLASS].every((name) =>
+        new RegExp(`^\\.${name}::after \\{\\s*--icon: url`, "m").test(
+          styleSheet,
+        ),
+      )
     )
       errors.add(
-        "src/styles/xila.css: the GitHub and external link icons are not drawn",
+        "src/styles/site.css: the GitHub and external link icons are not drawn",
       );
   }
   for (const [file, { html }] of documents) {

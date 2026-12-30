@@ -2,13 +2,13 @@
 
 The D2 layout engine measures labels with these four fonts so the boxes fit
 the text. The site stylesheet draws the labels with the Montserrat web font in
-`public/fonts/`. The social preview generator also uses `Montserrat-bold.ttf`
-to draw the title and domain name in each PNG image.
+`node_modules/xila-web-interface/src/fonts/`. The social preview generator
+also uses `Montserrat-bold.ttf` to draw the title and domain name in each PNG image.
 
-Each file is a static instance of the variable font `public/fonts/Montserrat-normal.woff2`
-(or `Montserrat-italic.woff2` for the italic file), reduced to Basic Latin,
+Each file is a static instance of the variable font `node_modules/xila-web-interface/src/fonts/Montserrat-normal.woff2`
+(or `public/fonts/Montserrat-italic.woff2` at commit `c3a915f2` for the italic file), reduced to Basic Latin,
 Latin-1 and a few punctuation marks, without hinting and without kerning.
-The SIL Open Font License of `public/fonts/OFL-Montserrat.txt` applies.
+The SIL Open Font License of `node_modules/xila-web-interface/src/fonts/OFL-Montserrat.txt` applies.
 
 Generate the files again with `fontTools` (Python):
 
@@ -24,7 +24,7 @@ instances = [
     ("italic", "Montserrat-italic", 400),
 ]
 for name, source, weight in instances:
-    font = TTFont(f"public/fonts/{source}.woff2")
+    font = TTFont(f"{source}.woff2")  # a copy of the two source files
     static = instancer.instantiateVariableFont(font, {"wght": weight})
     static.flavor = None
     static.save(f"scratch-{name}.ttf")

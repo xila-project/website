@@ -1,14 +1,14 @@
 ---
 title: "Supported hardware"
 docType: reference
-description: "Compare ESP32 touch panels and boards that run Xila: build features, flasher images, part costs, limits, and hardware test results."
+description: "Compare the boards that run Xila, with a touch panel or without a screen: build features, flasher images, part costs, limits, and hardware test results."
 head:
   - tag: title
-    content: "ESP32 touch panels and supported hardware"
+    content: "ESP32 touch panels and boards without a screen"
   - tag: meta
     attrs:
       property: og:title
-      content: "ESP32 touch panels and supported hardware"
+      content: "ESP32 touch panels and boards without a screen"
 ---
 
 import { Code } from "@astrojs/starlight/components";
@@ -61,9 +61,9 @@ Install or update Xila with the [board flasher](/board-flasher/) or the [Xila bo
 
 ## Boards
 
-Default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/platforms/tree/d4973f0edb6c9f0423017eaa0c814b94d8d5083f) (20 December 2026); generic boards from [Platforms decision 0080](https://github.com/xila-project/platforms/blob/d469cc39351b230ae9a21976e7f3cc3ed6db2a5c/documentation/decisions/0080-generic-images-for-development-boards.md) (`d469cc39`, 21 December 2026); ESP32-2432S028R from [Platforms commit `1fca2bf7`](https://github.com/xila-project/platforms/tree/1fca2bf7b86866825052d92a4c12f4d262b26a5a/examples/boards/esp32-2432s028r) (28 December 2026). See the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> and the [continuous integration workflow](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/.github/workflows/ci.yml). **Tested on hardware** means a maintainer booted Xila on the board; **Renode emulator** means CI boots it in Renode only; **Build only** means CI builds it with no recorded boot.
-
 <BoardList />
+
+Default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/platforms/tree/d4973f0edb6c9f0423017eaa0c814b94d8d5083f) (20 December 2026); generic boards from [Platforms decision 0080](https://github.com/xila-project/platforms/blob/d469cc39351b230ae9a21976e7f3cc3ed6db2a5c/documentation/decisions/0080-generic-images-for-development-boards.md) (`d469cc39`, 21 December 2026); ESP32-2432S028R from [Platforms commit `1fca2bf7`](https://github.com/xila-project/platforms/tree/1fca2bf7b86866825052d92a4c12f4d262b26a5a/examples/boards/esp32-2432s028r) (28 December 2026). See the <CodeReference repo="platforms" path="examples/boards/README.md">board guide</CodeReference> and the [continuous integration workflow](https://github.com/xila-project/platforms/blob/d4973f0edb6c9f0423017eaa0c814b94d8d5083f/.github/workflows/ci.yml). **Tested on hardware** means a maintainer booted Xila on the board; **Renode emulator** means CI boots it in Renode only; **Build only** means CI builds it with no recorded boot.
 
 <span id="software" class="sr-only"></span>
 <span id="display-and-input" class="sr-only"></span>
@@ -75,13 +75,6 @@ Default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/
 
 ## Run without a board
 
-<div
-  class="table-scroll"
-  role="region"
-  tabindex="0"
-  aria-label="Targets that run without a board"
->
-
 | Target           | Processor or target         | Status        | Display and input                                                 | Network and storage                          | Applications and shell                                                                                                             |
 | ---------------- | --------------------------- | ------------- | ----------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | ESP32-S3 in QEMU | ESP32-S3                    | Emulator only | One test frame at boot                                            | Built with Wi-Fi (no radio); 640 KiB         | WAMR classic, linked C programs, UART0                                                                                             |
@@ -89,8 +82,6 @@ Default builds at [Platforms commit `d4973f0e`](https://github.com/xila-project/
 | ESP32-C6 in QEMU | ESP32-C6                    | Emulator only | No                                                                | No; 1.94 MiB                                 | No Wasm, linked C programs, UART0 (no account on fresh disk)                                                                       |
 | Browser          | `wasm32-unknown-unknown`    | Host runtime  | HTML canvas; mouse and touch                                      | Fetch API; 16 MiB memory disk                | Wasmi, linked native applications, graphical shell, command-line shell in the Terminal application only                            |
 | Native Linux     | Host CPU (CI builds x86-64) | Host runtime  | `--gui` window or `--display-driver headless`; mouse and keyboard | Mock only (`--mock-wifi`); 16 MiB disk image | Wasmi, linked native applications, graphical shell (`--gui`), command-line shell with `--terminal` and in the Terminal application |
-
-</div>
 
 QEMU targets emulate 4 MiB of flash with no PSRAM and do not cover physical boards. The [linked C programs](https://github.com/xila-project/platforms/blob/main/examples/boards/README.md#linked-c-programs) are `c_demo` and `hexdump`; a Wasm application is a `wasm32-wasip1` guest. Try the [browser tutorial](/tutorials/browser/) or [run Xila natively](/tutorials/native/).
 
@@ -105,6 +96,7 @@ QEMU targets emulate 4 MiB of flash with no PSRAM and do not cover physical boar
 - **WT32-SC01 Plus:** screen dimming and shut-off (Settings, Appearance) have no board test, Wi-Fi traffic is tested only with the [package commands](#registry-installation-on-boards), and the firmware exposes plain HTTP at `/devices/network/http_client`.
 - **WT32-SC01 Plus:** pin 11 is reserved for PWM; `can` and `one_wire` reserve extra pins ([build options](/how-to/install-on-a-board/#build-options)).
 - **WT32-SC01:** no Wi-Fi in the default build because it overflows flash and shrinks the main stack below 40 KiB ([Platforms issue 200](https://github.com/xila-project/platforms/issues/200)).
+- **WT32-SC01 and WT32-SC01 Plus:** no record gives the frame rate of the screen.
 - **WT32-SC01 and WT32-SC01 Plus:** there is no UART, I2C or RS-485 device for your application.
 - **WT32-SC01 and WT32-SC01 Plus:** the shell has no GPIO configuration command (applications use device control commands); on the WT32-SC01, the firmware withholds every pin that has no GPIO device so no GPIO device can change the display, touch panel, console, flash or memory.
 - **Generic Espressif boards:** the 4 MiB layout leaves extra flash unused; octal flash modules (for example ESP32-S3-WROOM-2) are unsupported; on ESP32-S3 and ESP32-C3, `wifi connect` needs a root shell (`sudo /applications/executables/command_line_shell`).
@@ -130,7 +122,7 @@ QEMU targets emulate 4 MiB of flash with no PSRAM and do not cover physical boar
 
 Only the WT32-SC01 Plus image in [`development-2026-12-28-1fca2bf7b8`](https://github.com/xila-project/platforms/releases/tag/development-2026-12-28-1fca2bf7b8) ([board flasher](/board-flasher/#wt32-sc01-plus)) includes verified HTTPS (`/devices/network/https_client`) and signed trust anchors with an interim development key ([Platforms decision 0081](https://github.com/xila-project/platforms/blob/1fca2bf7b86866825052d92a4c12f4d262b26a5a/documentation/decisions/0081-verified-https-in-wt32-sc01-plus-development-releases.md)).
 
-On 27 December 2026, a WT32-SC01 Plus installed `dev.xila.serpent` 0.2.0 from the official registry over verified HTTPS, started it and removed it. The installation ran an earlier local build with the release settings, not the published files. On the published files of 28 December 2026, `package search` found the same version over verified HTTPS. No update from the registry is tested. [Platforms issue 186](https://github.com/xila-project/platforms/issues/186) records these tests and stays open.
+On 27 December 2026, a WT32-SC01 Plus installed `dev.xila.serpent` 0.2.0 from the official registry over verified HTTPS, started it and removed it. The installation ran an earlier local build with the release settings, not the published files. On the published files of 28 December 2026, `package search` found the same version over verified HTTPS. No update from the registry is tested, so it still needs a hardware test. [Platforms issue 186](https://github.com/xila-project/platforms/issues/186) records these tests and stays open.
 
 HTTPS needs network time, and that time is not authenticated ([Core issue 1008](https://github.com/xila-project/core/issues/1008)). `package search` and `package install` fail until the board has the time from the network. To enable HTTPS in a custom build, see [Build options](/how-to/install-on-a-board/#build-options).
 
@@ -140,15 +132,8 @@ A maintainer booted Xila on {countStatus("Tested on hardware")} of the {boards.l
 
 <ProofTable />
 
-<details class="hardware-disclosure full-test-record" id="full-test-record">
+<details class="xila-details full-test-record" id="full-test-record">
   <summary>Full hardware test record</summary>
-
-<div
-  class="table-scroll"
-  role="region"
-  tabindex="0"
-  aria-label="Full hardware test record"
->
 
 | Target                      | Feature                              | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Source                                                                                                                                         |
 | --------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,47 +162,40 @@ A maintainer booted Xila on {countStatus("Tested on hardware")} of the {boards.l
 | ESP32-C3 in QEMU            | Boot, LittleFS, login prompt         | CI runs `mise run test:esp32-c3-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
 | ESP32-C6 in QEMU            | Boot, LittleFS, login prompt         | CI runs `mise run test:esp32-c6-qemu` on each pull request. The job is advisory and is not part of the required gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | <CodeReference repo="platforms" path=".github/workflows/ci.yml" />                                                                             |
 
-</div>
-
 </details>
 
 ### Stress tests
 
 On 13 December 2026, a maintainer ran a logged-in stress test of about 10 minutes on each WT32-SC01 board. Each reboot cycle logs in, starts the guest applications one at a time, uses the shell and reboots, which stops the guests. The firmware is Platforms <a href={`https://github.com/xila-project/platforms/tree/${TESTED_FIRMWARE.commit}`}><code>{commit}</code></a> ([pull request 443](https://github.com/xila-project/platforms/pull/443)) with the {TESTED_FIRMWARE.engine}, flashed with a fresh storage partition. The results cover only the guests that each board starts: open the full hardware test record above for the exceptions.
 
-<div
-  class="table-scroll"
-  role="region"
-  tabindex="0"
-  aria-label="Logged-in stress test results"
->
-  <table>
-    <thead>
+<table class="xila-table">
+  <thead>
+    <tr>
+      <th scope="col">Target</th>
+      <th scope="col">Duration</th>
+      <th scope="col">Reboot cycles</th>
+      <th scope="col">Guest starts</th>
+      <th scope="col">Guests that kept running until the reboot</th>
+    </tr>
+  </thead>
+  <tbody>
+    {STRESS_TESTS.map((test) => (
       <tr>
-        <th scope="col">Target</th>
-        <th scope="col">Duration</th>
-        <th scope="col">Reboot cycles</th>
-        <th scope="col">Guest starts</th>
-        <th scope="col">Guests that kept running until the reboot</th>
+        <th scope="row">{test.board.name}</th>
+        <td data-label="Duration">{test.seconds} s</td>
+        <td data-label="Reboot cycles">{test.reboots}</td>
+        <td data-label="Guest starts">{test.starts}</td>
+        <td data-label="Guests that kept running until the reboot">
+          {test.keptRunning}
+        </td>
       </tr>
-    </thead>
-    <tbody>
-      {STRESS_TESTS.map((test) => (
-        <tr>
-          <th scope="row">{test.board.name}</th>
-          <td>{test.seconds} s</td>
-          <td>{test.reboots}</td>
-          <td>{test.starts}</td>
-          <td>{test.keptRunning}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+    ))}
+  </tbody>
+</table>
 
 ### Serial log excerpt
 
-<details class="hardware-disclosure">
+<details class="xila-details">
   <summary>{SERIAL_EXCERPT.board.name}, USB console ({SERIAL_EXCERPT.date}, {SERIAL_EXCERPT.lines.length} lines)</summary>
 
 <p>

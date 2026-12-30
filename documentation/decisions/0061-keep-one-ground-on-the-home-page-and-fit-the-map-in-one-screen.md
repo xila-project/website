@@ -1,6 +1,6 @@
 # 0061. Keep one ground on the home page and fit the map in one screen
 
-- Status: Proposed. Supersedes the pinned scroll of 0056, and the ground of the sections, the first picture and the update figure of 0057. 0070 gives three sections of the home page the paper colour. 0071 moves the limits of item 9 and changes the labels of the update figure.
+- Status: Proposed. Supersedes the pinned scroll of 0056, and the ground of the sections, the first picture and the update figure of 0057. 0070 gives three sections of the home page the paper colour. 0071 moves the limits of item 9 and changes the labels of the update figure. 0072 supersedes the ground and the figures.
 - Date: 2026-12-24
 - Source: Recorded (https://github.com/xila-project/website/issues/374)
 - Crates: none

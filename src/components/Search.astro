@@ -8,12 +8,15 @@
  *   "Navigate" hint is true.
  * The extras are inserted into the dialog on the client; styles are global
  * because the dialog's content is rendered by Starlight and Pagefind.
+ *
+ * The button has the look of the shared header (decision record 0072).
  */
 import { Icon } from "@astrojs/starlight/components";
 import Default from "@astrojs/starlight/components/Search.astro";
+import SearchButton from "./SearchButton.astro";
 ---
 
-<Default />
+<SearchButton><Default /></SearchButton>
 <template id="xila-search-extras">
   <div
     class="sr-only"
@@ -205,109 +208,6 @@ import Default from "@astrojs/starlight/components/Search.astro";
 </script>
 
 <style is:global>
-  /*
-    Small screens (below 768px): the theme hides the whole `site-search`
-    element. The hidden element also hides the dialog, so the keyboard
-    shortcut opens a dialog that nobody can see. Show the element again with
-    an icon-only button beside the menu button. The auto margin keeps the
-    button next to the menu and pushes the right group to the edge.
-  */
-  @media (max-width: 47.9375rem) {
-    site-search {
-      display: flex;
-      width: auto;
-      margin-inline-end: auto;
-    }
-    site-search::after {
-      display: none;
-    }
-    site-search > button[data-open-modal] {
-      justify-content: center;
-      width: var(--xila-header-button);
-      height: var(--xila-header-button);
-      padding: 0;
-      border-radius: var(--xila-radius-control);
-      background-color: transparent;
-      color: var(--foreground);
-    }
-    site-search > button[data-open-modal]:hover {
-      background-color: var(--xila-hover);
-    }
-    site-search > button[data-open-modal] > svg {
-      display: block;
-      width: 1.125rem;
-      height: 1.125rem;
-    }
-    site-search > button[data-open-modal] > span {
-      display: none;
-    }
-  }
-
-  /*
-    Wide screens (1024px and above): the header gives the search its own
-    action block on the right, so the button is compact instead of the
-    theme's fixed wide field: the magnifier, the word "Search" and the
-    shortcut keys. Below 1280px the word no longer fits beside the centered
-    navigation, so only the magnifier and the keys remain.
-  */
-  @media (min-width: 64rem) {
-    site-search {
-      width: auto;
-    }
-    site-search > button[data-open-modal] {
-      width: auto;
-      padding-inline: 0.75rem;
-    }
-    site-search > button[data-open-modal] > span {
-      display: none;
-    }
-  }
-
-  @media (min-width: 80rem) {
-    site-search > button[data-open-modal] > span {
-      display: block;
-    }
-  }
-
-  /* Header button: show the magnifier and the shortcut keys, in a field
-     with a hairline, 40 pixels high, without the theme's separator. */
-  @media (min-width: 48rem) {
-    site-search::after {
-      display: none;
-    }
-    site-search > button[data-open-modal] {
-      height: var(--xila-header-button);
-      border-radius: var(--xila-radius-control);
-      gap: 0.5rem;
-      border: 1px solid var(--border);
-      background-color: transparent;
-      color: var(--muted-foreground);
-    }
-    site-search > button[data-open-modal]:hover {
-      border-color: var(--muted-foreground);
-      color: var(--foreground);
-    }
-    site-search > button[data-open-modal] > svg {
-      display: block;
-      flex-shrink: 0;
-      width: 1rem;
-      height: 1rem;
-    }
-    site-search > button[data-open-modal] > kbd {
-      display: flex;
-      gap: 0.25rem;
-      margin-inline-start: auto;
-      padding: 0;
-      border: 0;
-      background: none;
-    }
-  }
-
-  /* Also on a phone, where the dialog fills the screen. */
-  site-search dialog {
-    background-color: var(--background);
-  }
-
   /* Dialog: compact, with the input separated from the results by a rule. */
   @media (min-width: 50rem) {
     site-search dialog {
@@ -399,7 +299,7 @@ import Default from "@astrojs/starlight/components/Search.astro";
   #starlight__search .pagefind-ui__result-link:focus-visible {
     outline: 2px solid var(--xila-signal-text);
     outline-offset: 2px;
-    border-radius: var(--xila-radius-small);
+    border-radius: var(--xila-radius-control);
   }
 
   /* No page contains a typed word: the sentence replaces the results. */
