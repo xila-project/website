@@ -19,7 +19,7 @@ function writeFile(file, contents) {
 
 // The smallest page that the shell recognises as rustdoc output.
 const page = (name) =>
-  `<html><head><meta charset="utf-8"><meta name="rustdoc-vars"></head><body>${name}</body></html>`;
+  `<html><head><meta charset="utf-8"><meta name="rustdoc-vars"><script>if(window.location.protocol!=="file:")preload()</script></head><body>${name}</body></html>`;
 
 // Point both checkouts at missing directories so the fixture never picks up a
 // real sibling checkout of Core or Applications.

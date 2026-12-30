@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,10 +11,13 @@ import {
   writeShellAssets,
 } from "../scripts/api-shell.mjs";
 
+const INLINE =
+  'if(window.location.protocol!=="file:")preload("../static.files/")';
 const PAGE =
   '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
   '<link rel="stylesheet" href="../static.files/rustdoc.css">' +
   '<meta name="rustdoc-vars" data-root-path="../">' +
+  `<script>${INLINE}</script>` +
   '<script src="../static.files/storage.js"></script>' +
   '<link rel="alternate icon" type="image/png" href="../static.files/favicon.png">' +
   '<link rel="icon" type="image/svg+xml" href="../static.files/favicon.svg">' +
@@ -24,6 +28,62 @@ test("runs the frame script before rustdoc's storage script", () => {
   const script = html.indexOf('<script src="/api/xila-shell/shell.js">');
   const storage = html.indexOf("storage.js");
   assert.ok(script > 0 && script < storage);
+});
+
+test("permits only served scripts and the inline script of rustdoc", () => {
+  const html = applyShellToPage(PAGE);
+  const hash = createHash("sha256").update(INLINE).digest("base64");
+  assert.ok(
+    html.includes(
+      `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-${hash}'"><script src="/api/xila-shell/shell.js">`,
+    ),
+  );
+});
+
+for (const [name, page] of [
+  ["without the inline script", PAGE.replace(`<script>${INLINE}</script>`, "")],
+  [
+    "with another inline script",
+    PAGE.replace("<main>", "<main><script>other()</script>"),
+  ],
+  ["with a changed inline script", PAGE.replace(INLINE, "other()")],
+  [
+    "with a script in an attribute",
+    PAGE.replace("<main>", '<main title="a>b" onclick="other()">'),
+  ],
+  [
+    "with a script in an address",
+    PAGE.replace("<main>", '<main><a href="javascript:other()">a</a>'),
+  ],
+])
+  test(`fails on a rustdoc page ${name}`, () => {
+    assert.throws(() => applyShellToPage(page), /Unexpected (inline )?script/);
+  });
+
+test("accepts the JSON data of rustdoc", () => {
+  const page = PAGE.replace(
+    "<main>",
+    '<main><script type="text/json" id="notable-traits-data">{}</script>',
+  );
+  assert.ok(applyShellToPage(page));
+});
+
+test("accepts text that only names a script", () => {
+  const page = PAGE.replace(
+    "<main>",
+    '<main title=" onclick=1"><pre>&lt;a onclick=&quot;x&quot;&gt;</pre>',
+  );
+  assert.ok(applyShellToPage(page));
+});
+
+test("gives the Back link of rustdoc to the frame script", () => {
+  const html = applyShellToPage(
+    PAGE.replace(
+      "<main>",
+      '<main><a id="back" href="javascript:void(0)" onclick="history.back();">Back</a>',
+    ),
+  );
+  assert.ok(html.includes('<a id="back" href="#">Back</a>'));
 });
 
 test("adds the style sheets after rustdoc's and replaces the icons", () => {
